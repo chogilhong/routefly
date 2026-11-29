@@ -41,12 +41,13 @@
     function checkedToday() { var l = st.log[st.log.length - 1]; return l && l.day === today() ? l : null; }
 
     /** 마지막으로 알림을 맞춘 때 - 다시 볼 때(visibilitychange) 한 시간 넘었으면 다시 맞춤(2026-11-03). */
-    var schedAt = 0;
+    var schedAt = 0, schedSeq = 0;   // schedSeq - 맞추기 순번: 늦게 끝난 앞 맞추기가 뒤 것(오늘 확인 뒤)을 덮지 않게(점검 16차 J10)
 
     /** 앱 알림 다시 맞춤 - 안부(7일 치). 앱이 아니면 아무것도 안 함. */
     function reschedule() {
         if (!LN) return Promise.resolve();
         schedAt = Date.now();
+        var my = ++schedSeq;
         var ids = [];
         for (var i = 7100; i < 7232; i++) ids.push({ id: i });   // 7일 × 16 + 예전 늦은 귀가(7130 · 7131)
         return Promise.resolve(LN.createChannel({ id: CH, name: T("routefly 안부 확인", "routefly check-in"), importance: 5, visibility: 1, vibration: true })).catch(function () { /* 이미 있음 */ })
@@ -62,7 +63,7 @@
                 var lastAt = Math.max.apply(null, plan.map(function (p) { return p.at; }));
                 list.forEach(function (x, i) { if (plan[i].at === lastAt) x.body += T(" 맞춰 둔 마지막 알림이에요 - 앱을 열어 알림을 이어 주세요.", " This is the last scheduled reminder - open the app to keep them going."); });
                 return Promise.resolve(LN.requestPermissions()).catch(function () { return null; })
-                    .then(function () { return LN.schedule({ notifications: list }); });
+                    .then(function () { return my === schedSeq ? LN.schedule({ notifications: list }) : null; });   // 권한 창을 기다리는 사이 다시 맞췄으면 그쪽만
             }).catch(function () { toast(T("알림을 맞추지 못했습니다(알림 권한을 확인하세요).", "Could not set reminders (check notification permission)."), 5000); });
     }
 
@@ -81,6 +82,9 @@
         $("log").textContent = last.length ? T("최근 확인: ", "Recent: ") + last.join(" · ") : "";
         // 📞 보호자에게 전화(2026-10-18 홍TV님 - 119 처럼 누르면 전화 걸기 화면). 번호가 없으면 설정으로
         $("helpCall").href = st.gTel ? "tel:" + st.gTel : "#settings";
+    }
+    /** 설정 칸을 저장값으로 채움 - 처음 · 저장 · 초기화 때만. 다른 앱에 갔다 와도(visibilitychange → draw) 치던 칸은 그대로(점검 16차 J9). */
+    function fillForm() {
         timeSel.set.time(st.time);
         $("gName").value = st.gName;
         $("gTel").value = RF.telFormat(st.gTel);
@@ -120,6 +124,7 @@
         st.on = true;
         save();
         draw();
+        fillForm();
         reschedule().then(function () { toast(LN ? T("저장했습니다. 매일 " + st.time + " 에 알림이 울립니다.", "Saved. Reminder every day at " + st.time + ".") : T("저장했습니다.", "Saved.")); });
     });
 
@@ -158,6 +163,7 @@
         try { localStorage.removeItem(KEY); } catch (e) { /* 이번만 */ }
         reschedule();   // on 이 꺼져 매일 알림은 지우기만 함
         draw();
+        fillForm();
         toast(T("처음 상태로 되돌렸습니다.", "Settings reset."));
     });
     $("helpCall").addEventListener("click", function () {
@@ -166,6 +172,7 @@
     // 전화번호는 숫자만 쳐도 010-1234-5678 로, - 를 쳐도 무시(2026-10-18 홍TV님)
     $("gTel").addEventListener("input", function () { var v = RF.telFormat(this.value); if (v !== this.value) this.value = v; });
     draw();
+    fillForm();
     reschedule();
     document.addEventListener("visibilitychange", function () {   // 날이 바뀐 뒤 다시 열 때 - 알림도 7일 치를 다시(열어만 두고 저장하지 않아도 끊기지 않게, 2026-11-03)
         if (document.visibilityState !== "visible") return;

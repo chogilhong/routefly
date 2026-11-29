@@ -53,7 +53,8 @@
         el.style.display = "block";
     }
     function getJson(url) {
-        return fetch(url, { headers: { "Accept": "application/json" } }).then(function (r) {
+        var early = window.rfEarly && window.rfEarly.take(url);   // 머리(map-early.js)에서 미리 물은 지도 설정 · 코스(점검 16차 K2) - 한 번만
+        return (early || fetch(url, { headers: { "Accept": "application/json" } })).then(function (r) {
             return r.json().catch(function () { return { success: false, message: T("응답을 읽지 못했습니다 (HTTP ", "Could not read the response (HTTP ") + r.status + ")" }; })
                 .then(function (j) {
                     if (!r.ok || !j.success) {
@@ -284,6 +285,7 @@
     }
 
     function loadCourses() {
+        list.later = false;
         var url = "api/courses?", bb = null, kind = list.kind;
         var askBb = null;   // 서버에 묻는 범위(내 주변이면 고정 격자로 넓힌 것)
         if (list.q) url += "q=" + encodeURIComponent(list.q);
@@ -387,13 +389,14 @@
                 : list.nationwide ? (courses.length ? "이 범위에는 없어 전국 " + RF.kindOf(list.kind).label + " 코스 " : "전국 " + RF.kindOf(list.kind).label + " 코스 ") : "지도 범위 안 ") + num(courses.length) + "개"
             + (list.truncated ? " 넘음 - 앞 " + num(courses.length) + "개만 보여 줍니다. " + (list.q ? "검색어를 더 적어 주세요." : "지도를 확대하거나 검색하세요.") : "");
         box.appendChild(head);
+        if ($("listStatus")) $("listStatus").textContent = head.textContent;   // 화면 읽기에 몇 개인지(점검 16차 K14 - 목록 전체에 live 를 걸면 너무 많이 읽음)
         if (!courses.length) {
             var e = document.createElement("div");
             e.className = "empty";
             e.textContent = EN ? (list.q ? "No trail names match this search." : list.nationwide ? "No " + RF.kindOf(list.kind).label.toLowerCase() + " trails yet." : "No trails in this area. Move the map or search above.")
                 : list.q ? "이름에 이 검색어가 든 코스가 없습니다."
-                : list.nationwide ? "아직 " + RF.kindOf(list.kind).label + " 코스가 없습니다. (routefly-batch 배치가 넣습니다)"
-                : "이 범위에 코스가 없습니다. 지도를 옮기거나 위에서 검색하세요. (코스는 routefly-batch 의 forestTrail · durunubi · courseImport 배치가 넣습니다)";
+                : list.nationwide ? "아직 " + RF.kindOf(list.kind).label + " 코스가 없습니다. 지도를 옮기거나 위 검색칸에 산 이름을 적어 보세요."
+                : "이 범위에 코스가 없습니다. 지도를 옮기거나 위 검색칸에 산 이름을 적어 보세요.";   // 손님에게 개발용 글(배치 이름)을 보이지 않음(점검 16차 K8)
             box.appendChild(e);
             return;
         }
@@ -410,6 +413,7 @@
             item.appendChild(nm);
             item.appendChild(st);
             item.addEventListener("click", function () { select(c.course_id); });
+            RF.keyTap(item);   // 키보드로도 고름(점검 16차 K13 - 따라가기 목록과 같게)
             box.appendChild(item);
         });
     }
@@ -526,6 +530,7 @@
             var similar = !RF.parseJoinId(id) && e.data && e.data.similar || [];   // 이은 코스는 조각 하나의 비슷한 코스가 아니라 그냥 오류로(2026-10-30 점검)
             if (similar.length) {
                 courses = similar;
+                list.later = false;   // 같은 산 코스 목록을 펼 때 덮지 않게(K3)
                 list.truncated = false;
                 list.nationwide = false;
                 renderList();
@@ -721,9 +726,11 @@
         });
     }
 
+    var guideSeq = 0;   // 아래 안내 칸 순번 - 늦게 온 앞 칸(날씨 등) 답이 뒤에 고른 칸을 덮지 않게(점검 16차 J6)
     function openGuide(kind, btn) {
         var c = guide.c;
         if (!c) return;
+        var my = ++guideSeq, live = function () { return my === guideSeq && $("guideSheet").classList.contains("open") && guide.c === c; };
         if (anim.running) stop();
         [].forEach.call($("guideBar").children, function (b) { b.classList.toggle("on", b === btn); });
         var body = $("guideBody"), start = RF.at(c, 0);
@@ -750,7 +757,7 @@
             var pk = el("div");
             body.appendChild(pk);
             getJson("api/parking?lat=" + start.lat.toFixed(4) + "&lon=" + start.lon.toFixed(4)).then(function (w) {
-                if (w.unavailable || !$("guideSheet").classList.contains("open") || guide.c !== c) return;
+                if (w.unavailable || !live()) return;
                 pk.appendChild(el("div", "gDay", T("🅿 들머리 근처 주차장", "🅿 Parking near the trailhead")));
                 var prk = w.radius_km || 3;
                 if (!(w.lots || []).length) { pk.appendChild(el("div", "gNote", EN ? "No registered parking within " + prk + " km of the trailhead." : "들머리 " + prk + "km 안에 등록된 주차장이 없습니다.")); return; }
@@ -842,7 +849,7 @@
             var midP = wxP.then(function (x) { return x.mid || null; }).catch(function () { return null; });
             var region = null;   // 행정동 - 기상청 날씨누리 링크(2026-10-30)
             wxP.then(function (x) { region = x.region || null; return x.weather || { unavailable: true }; }).then(function (w) {
-                if (!$("guideSheet").classList.contains("open") || guide.c !== c) return;
+                if (!live()) return;
                 body.textContent = "";
                 var ab = el("div", "gNote", "");
                 body.appendChild(ab);
@@ -887,13 +894,13 @@
                     if (any) midBox.appendChild(el("div", "gNote", EN ? "Later days: KMA mid-range forecast (" + m.tmFc + ") · " + RF.regionEn(m.region) + " · temperatures for " + NM(m.city) + "."
                         : "그 뒤: 기상청 중기예보(" + m.tmFc + " 발표) · " + m.region + " 권역 · 기온은 " + m.city + " 기준."));
                 });
-            }).catch(function () { body.textContent = ""; body.appendChild(el("div", "gNote", T("날씨를 받지 못했습니다.", "Could not get the weather."))); });
+            }).catch(function () { if (!live()) return; body.textContent = ""; body.appendChild(el("div", "gNote", T("날씨를 받지 못했습니다.", "Could not get the weather."))); });
         } else if (kind === "stay" || kind === "food") {
             var food = kind === "food", what = food ? T("식당", "Restaurants") : T("숙박", "Lodging"), petOnly = !!guide.petOnly;
             title.textContent = food ? T("🍚 들머리 근처 식당", "🍚 Restaurants near the trailhead") : T("🛏 들머리 근처 숙박", "🛏 Lodging near the trailhead");
             body.appendChild(el("div", "gNote", T("불러오는 중…", "Loading…")));
             getJson("api/stays?lat=" + start.lat.toFixed(4) + "&lon=" + start.lon.toFixed(4) + (food ? "&kind=food" : "") + (petOnly ? "&pet=1" : "")).then(function (w) {
-                if (!$("guideSheet").classList.contains("open") || guide.c !== c || title.textContent.indexOf(what) < 0) return;
+                if (!live()) return;   // 🐾 바꾸기도 openGuide 를 다시 불러 순번이 오름 - 앞 답이 뒤 답을 덮지 않음
                 body.textContent = "";
                 // 🐾 반려동물 동반 가능한 곳만(관광공사 반려동물 동반여행 서비스 - 2026-10-14 홍TV님) - 누르면 다시 받음
                 var tg = el("a", "gPetToggle", petOnly ? T("🐾 반려동물 동반 가능한 곳만 보는 중 · 모두 보기", "🐾 Showing pet-friendly places only · show all") : T("🐾 반려동물 동반 가능한 곳만 보기", "🐾 Pet-friendly places only"));
@@ -953,7 +960,7 @@
                 else body.appendChild(el("div", "gNote", "자료: " + (kk ? "카카오 · " : "") + "한국관광공사 " + (petOnly ? "반려동물 동반여행 서비스" : "TourAPI") + (kk ? "" : "(관광공사에 등록된 곳)") + " · 들머리 " + rk + "km 안 · 가까운 순."
                     + (rk > 5 ? " 5km 안에 없어 " + rk + "km 까지 넓혀 찾았습니다." : "")
                     + (food ? " 영업시간 · 휴무는 가게에 확인하세요." : " 예약 · 요금은 숙소에 확인하세요.")));
-            }).catch(function () { body.textContent = ""; body.appendChild(el("div", "gNote", EN ? "Could not get " + what.toLowerCase() + " info." : what + " 정보를 받지 못했습니다.")); });
+            }).catch(function () { if (!live()) return; body.textContent = ""; body.appendChild(el("div", "gNote", EN ? "Could not get " + what.toLowerCase() + " info." : what + " 정보를 받지 못했습니다.")); });
         }
     }
 
@@ -1404,6 +1411,17 @@
     /**
      * 영상 바탕(우리 지도)의 대피소 · 100대 명산 표시(RF.famousFetch, 기록 보기와 같은 자료) · 아이콘 그림. 같은 이름의 OSM 봉우리 · 대피소는 숨겨 두 번 안 나오게.
      */
+    /** pmtiles.js(7KB gz) - 영상 모드의 우리 지도(RFMap.open)만 씀: 그때 한 번 붙임(점검 16차 K7 - 3D 화면을 열 때마다 받았음). */
+    function pmtilesLib() {
+        if (window.pmtiles) return Promise.resolve();
+        return new Promise(function (ok, no) {
+            var sc = document.createElement("script");
+            sc.src = "vendor/pmtiles-4.5.0/pmtiles.js";
+            sc.onload = ok;
+            sc.onerror = no;
+            document.head.appendChild(sc);
+        });
+    }
     function videoMarks() {
         map.on("styleimagemissing", function (e) { RFMap.iconImage(map, e.id); });
         RF.famousFetch().then(function (f) {
@@ -1688,14 +1706,17 @@
         });
         // 처음 목록은 지도가 뜨기 전에 바로 받습니다(처음 화면 = 우리나라 전체 범위). 따라가기 화면에서 찾던 말이 있으면 그것으로.
         readSharedSearch();
-        loadCourses();
+        var m = /[#&]c=([^&]+)/.exec(location.hash);
+        var id = m ? RF.safeDecode(m[1]) : null;   // 깨진 주소(#c=%E0)면 그냥 목록
+        // 코스(#c=)로 열면 나라 전체 목록은 안 받음 - select 가 목록을 바로 접고, 코스로 날아간 뒤 moveend 가 그 범위로 받음.
+        // 그 전에 목록을 펴면(‹ 뒤로) 그때 받음(setListOpen, 점검 16차 K3 - 쓰지 않을 300줄을 받았음)
+        if (!id || list.q) loadCourses();
         // 2026-10-09 홍TV님: 목록을 펼친 채로 시작합니다('코스' · '접기' 단추를 없애 한 단계 줄임). 핸드폰에서 코스를 고르거나
         // 날기 시작하면 목록을 접어 지도를 넓게 쓰고, '‹ 뒤로' 를 누르면 다시 목록으로 돌아옵니다.
         setListOpen(true);
+        if (id && !list.q) list.later = true;
         map.on("moveend", scheduleViewLoad);
         map.on("render", declutterSoon);   // 이름표 겹침 - 지도가 움직이는 동안 0.15초마다 다시
-        var m = /[#&]c=([^&]+)/.exec(location.hash);
-        var id = m ? RF.safeDecode(m[1]) : null;   // 깨진 주소(#c=%E0)면 그냥 목록
         if (id) select(id);
     }
 
@@ -1862,6 +1883,7 @@
         // 핸드폰에서 목록을 다시 펼치면 고른 코스의 아래 판(미리보기 · 속도 · 고도 그래프)이 목록과 겹쳤습니다 - 펼친 동안 숨김
         document.body.classList.toggle("listopen", open);
         setBackLabel();
+        if (open && list.later) loadCourses();   // 코스로 열어 아직 안 받은 목록(K3)
         // 핸드폰에서 목록을 펼치면 펼쳐진 출처 글 상자가 검색창을 덮으므로 ⓘ 로 접습니다 - 지도를 끌 때 MapLibre 가
         // 스스로 접는 것과 같고, ⓘ 를 누르면 다시 보입니다(2026-10-09).
         if (open && isNarrow()) {
@@ -1916,7 +1938,7 @@
         .catch(function () { return { demUrl: "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png", vworldKey: null }; }), firstData])
         .then(function (r) {
             // 영상(위성 없음)은 우리 지도 파일이 있으면 그것을 바탕으로(없거나 못 읽으면 전처럼 지형 음영만)
-            (VIDEO && !VIDEO.sat ? RFMap.open(r[0].basemapUrl, r[0].demUrl, { lang: LANG }) : Promise.resolve(null)).then(function (vs) {
+            (VIDEO && !VIDEO.sat ? pmtilesLib().then(function () { return RFMap.open(r[0].basemapUrl, r[0].demUrl, { lang: LANG }); }, function () { return null; }) : Promise.resolve(null)).then(function (vs) {
                 videoVec = !!vs;
                 start(r[0], r[1], vs);
             });

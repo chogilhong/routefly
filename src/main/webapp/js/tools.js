@@ -658,7 +658,7 @@
             $("cmpBtn").textContent = T("폰을 평평하게 들어 주세요", "Hold the phone flat");
             if ("ondeviceorientationabsolute" in window) window.addEventListener("deviceorientationabsolute", onOri);
             else window.addEventListener("deviceorientation", onOri);
-            setTimeout(function () { if (!$("cmpOut").textContent) $("cmpOut").textContent = T("방향을 읽지 못했습니다 - 핸드폰에서 열어 주세요", "No compass reading - open this on a phone"); }, 2500);
+            setTimeout(function () { if (cmpOn && !$("cmpOut").textContent) $("cmpOut").textContent = T("방향을 읽지 못했습니다 - 핸드폰에서 열어 주세요", "No compass reading - open this on a phone"); }, 2500);
         }
         var D = window.DeviceOrientationEvent;
         if (D && typeof D.requestPermission === "function") {   // iOS 13+ - 누를 때 허락받기
@@ -667,6 +667,16 @@
         } else if (D) start();
         else $("cmpOut").textContent = T("이 기기는 방향 센서를 쓸 수 없습니다", "This device has no compass sensor");
     });
+    /** 나침반 끄기 - 칸을 접거나 화면을 떠날 때 센서 듣기를 멈춤(점검 16차 J15 - 한 번 켜면 떠날 때까지 센서를 받았음). */
+    function cmpStop() {
+        if (!cmpOn) return;
+        cmpOn = false;
+        window.removeEventListener("deviceorientationabsolute", onOri);
+        window.removeEventListener("deviceorientation", onOri);
+        $("cmpBtn").textContent = T("나침반 켜기", "Turn on compass");
+        $("cmpOut").textContent = "";
+    }
+    $("t-cmp").addEventListener("toggle", function () { if (!this.open) cmpStop(); });
 
     // ── 📯 호루라기(SOS 박자) · 🔦 화면 손전등 ──
     var ac = null, whTimer = null, osc = null, gain = null, wake = null;
@@ -713,7 +723,11 @@
     }
     $("ltBtn").addEventListener("click", function () {
         $("light").style.display = "flex";
-        if (navigator.wakeLock && navigator.wakeLock.request) navigator.wakeLock.request("screen").then(function (w) { wake = w; }).catch(function () { /* 꺼질 수 있음 */ });
+        // 잠금 답이 손전등을 끈 뒤(ltStop)에 오거나 두 번 눌러 이미 있으면 바로 놓음 - 끈 뒤에도 화면이 안 꺼지던 것(점검 16차 J15, hike.js keepAwake 와 같게)
+        if (navigator.wakeLock && navigator.wakeLock.request) navigator.wakeLock.request("screen").then(function (w) {
+            if (wake || $("light").style.display !== "flex") { try { w.release(); } catch (e) { /* 이미 */ } return; }
+            wake = w;
+        }).catch(function () { /* 꺼질 수 있음 */ });
         toast(T("화면 밝기를 가장 밝게 올리세요", "Turn screen brightness all the way up"));
     });
     $("ltSos").addEventListener("click", function () {
@@ -721,7 +735,7 @@
         else { ltSos(0); this.textContent = T("깜박임 멈춤", "Stop blinking"); }
     });
     $("ltOff").addEventListener("click", ltStop);
-    function stopAll() { whStop(); ltStop(); tgStop(); blStop(); }
+    function stopAll() { whStop(); ltStop(); tgStop(); blStop(); cmpStop(); }
     window.addEventListener("pagehide", stopAll);
 
     function val(id) { return String($(id).value).replace(/,/g, "").trim(); }

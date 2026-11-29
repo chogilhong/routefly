@@ -576,21 +576,22 @@
   }
 
   // ---- 비행 날씨 · 날 수 있는 시간(2026-11-18) - 약 5km 고정 칸 가운데로 /api/weather(기상청 단기예보, 산 페이지와 같은 것)를 묻고 판정은 폰이 ----
-  var wxCache = {}, wxWait = {};   // wxWait[칸] - 묻는 중 true, 못 받은 때(ms) - 2분 동안 다시 묻지 않음(문화재 칸과 같게)
+  var wxCache = {}, wxWait = {};   // wxWait[칸] - 묻는 중 true, 못 받은 때(ms) - 2분 동안 다시 묻지 않음(문화재 칸과 같게). wxCache[칸] - {d, at 받은 때}
+  var WX_FRESH_MS = 30 * 60000;   // 이만큼 지난 날씨는 다시 받음 - 아침에 연 화면을 오후에 봐도 몇 시간 전 바람 · 비가 아니게(점검 16차 J11)
   function wxFor(lat, lon) {
-    var c = wxCell(lat, lon), key = c.join(',');
-    if (wxCache[key]) return wxCache[key];
+    var c = wxCell(lat, lon), key = c.join(','), hit = wxCache[key];
+    if (hit && Date.now() - hit.at < WX_FRESH_MS) return hit.d;
     var w = wxWait[key];
     if (!w || (w !== true && Date.now() - w > 120000)) {
       wxWait[key] = true;
       fetch('api/weather?lat=' + c[0] + '&lon=' + c[1]).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
         if (!d || d.unavailable || !d.hours) { wxWait[key] = Date.now(); drawWx(); return; }
         wxWait[key] = false;
-        wxCache[key] = d;
+        wxCache[key] = { d: d, at: Date.now() };
         if (here && wxCell(here.lat, here.lon).join(',') === key) drawWx();
       }).catch(function () { wxWait[key] = Date.now(); drawWx(); });
     }
-    return null;
+    return hit ? hit.d : null;   // 지난 것은 새로 받는 동안(못 받으면 그대로) 보임
   }
   function windLimit() {
     var v = parseFloat($('windMax').value);
@@ -1103,6 +1104,8 @@
     }
     function paintLang() {
       rootEl.setAttribute('lang', lang);
+      var cn = document.querySelector('link[rel="canonical"]');
+      if (cn) cn.setAttribute('href', cn.getAttribute('href').split('?')[0] + (lang === 'en' ? '?lang=en' : ''));   // 영어 화면은 영어 주소(?lang=en)가 제 canonical - 검색에 영어 화면도 남게(점검 15차 E11, 머리의 hreflang 짝과 같게)
       document.title = tr('드론플라이 비행금지 · 허용구역 · 비행승인 - dronefly', 'dronefly - drone no-fly zones, UA airspace and flight approval');
       $('back').setAttribute('href', lang === 'en' ? 'en/m/' : 'm/');
       fixed.forEach(function (f) { f[0].innerHTML = lang === 'en' ? f[0].getAttribute('data-en') : f[1]; });

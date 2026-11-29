@@ -148,7 +148,7 @@ later.push(function () {
     var LN = { createChannel: function () {}, cancel: function () {}, requestPermissions: function () {}, schedule: function (o) { got.push(o.notifications); } };
     var ctx = { LN: LN, CH: "rf-anbu", EN: false, T: function (k) { return k; }, RF: RFK, Promise: Promise, Date: Date, Math: Math, toast: function (t) { throw new Error(t); },
         st: { on: true, time: "09:00", rep5: false, log: [] }, checkedToday: function () { return null; } };
-    vm.runInNewContext("var schedAt = 0;" + fn(ANBU, "reschedule") + " this.f = reschedule; this.at = function () { return schedAt; };", ctx);
+    vm.runInNewContext("var schedAt = 0, schedSeq = 0;" + fn(ANBU, "reschedule") + " this.f = reschedule; this.at = function () { return schedAt; };", ctx);
     return ctx.f().then(function () {
         var l = got[0], last = l.reduce(function (a, x) { return +x.schedule.at > +a.schedule.at ? x : a; });
         assert(l.length > 7, "7일 치"); n++;

@@ -439,7 +439,8 @@
     }
 
     function getJson(url) {
-        return fetch(url, { headers: { "Accept": "application/json" } }).then(readJson);
+        var early = window.rfEarly && window.rfEarly.take(url);   // 머리(map-early.js)에서 미리 물은 지도 설정 · 코스(점검 16차 K2) - 한 번만
+        return (early || fetch(url, { headers: { "Accept": "application/json" } })).then(readJson);
     }
     /** fetch 답 → JSON(실패 답이면 오류). 지도 설정은 early.js 가 미리 물어 둔 답을 이것으로 읽음(2026-11-02 홍TV님 속도 점검). */
     function readJson(r) {
@@ -549,11 +550,31 @@
      * 일꾼에서 등고선을 그림(새 자료 · 키 없음, 끈 동안은 받지 않음). 줌마다 간격(m) [가는 선, 굵은 선]. 글자(높이 숫자)는 지도 글꼴이 없어 넣지 않음.
      * 켠 것은 이 기기에 기억(rf-contour - 개인정보 방침 2장).
      */
-    var CONTOUR_KEY = "rf-contour", CONTOUR_STEPS = RFMap.CONTOUR_STEPS;   // 간격 · 색은 기록 보기(trip.js)와 함께 우리 지도 패키지(RFMap)에
-    var contourOn = false, demContour = null;
+    var CONTOUR_KEY = "rf-contour";   // 간격(RFMap.CONTOUR_STEPS) · 색(RFMap.contourPaint)은 기록 보기(trip.js)와 함께 우리 지도 패키지(RFMap)에
+    var contourOn = false, demContour = null, contourLibP = null;
     try { contourOn = localStorage.getItem(CONTOUR_KEY) === "1"; } catch (e) { /* 기본 끔 */ }
 
-    var contourPaint = RFMap.contourPaint;
+    /**
+     * 등고선 · 거리 재기 높이가 쓰는 라이브러리(maplibre-contour 10KB · 우리 지도 패키지 14KB, gz) - 처음 쓸 때 한 번 붙임(점검 16차 K7: 등고선은 기본 끔인데 늘 받았음).
+     * 서비스워커가 담아 두어 산속에서도 붙음. 못 붙이면 다음에 다시.
+     */
+    function contourLibs() {
+        if (window.mlcontour && window.RFMap) return Promise.resolve();
+        if (!contourLibP) contourLibP = ["vendor/maplibre-contour-0.1.1/maplibre-contour.min.js", "vendor/rfmap-1.1.8/rfmap.js"].reduce(function (p, src) {
+            return p.then(function () {
+                if (/contour/.test(src) ? window.mlcontour : window.RFMap) return null;
+                return new Promise(function (ok, no) {
+                    var sc = document.createElement("script");
+                    sc.src = src;
+                    sc.onload = ok;
+                    sc.onerror = function () { no(new Error(src)); };
+                    document.head.appendChild(sc);
+                });
+            });
+        }, Promise.resolve()).catch(function (e) { contourLibP = null; throw e; });
+        return contourLibP;
+    }
+    function contourPaint(light) { return RFMap.contourPaint(light); }
 
     /** 등고선 · 거리 재기 높이가 함께 쓰는 지형 타일(바탕 음영과 같은 주소 · maxzoom). 라이브러리가 없으면 null. */
     function demSource() {
@@ -565,11 +586,19 @@
     }
 
     function setContour(on, quiet) {
+        if (on && !(window.mlcontour && window.RFMap)) {   // 라이브러리를 붙인 뒤 다시(그 사이 끄면 그대로 끔)
+            contourOn = true;
+            contourLibs().then(function () { if (contourOn) setContour(true, quiet); }, function () {
+                contourOn = false;
+                if (!quiet) toast(T("등고선을 불러오지 못했습니다 - 잠시 뒤 다시 눌러 주세요.", "Could not load contour lines - tap again shortly."), 3000);
+            });
+            return;
+        }
         contourOn = !!on;
         try { localStorage.setItem(CONTOUR_KEY, contourOn ? "1" : "0"); } catch (e) { /* 기억 못 해도 됨 */ }
         if (contourOn && !map.getSource("contours") && demSource()) {
             map.addSource("contours", { type: "vector", maxzoom: 15, tiles: [demContour.contourProtocolUrl({
-                thresholds: CONTOUR_STEPS, overzoom: 1, contourLayer: "contours", elevationKey: "ele", levelKey: "level" })] });
+                thresholds: RFMap.CONTOUR_STEPS, overzoom: 1, contourLayer: "contours", elevationKey: "ele", levelKey: "level" })] });
             var cp = contourPaint(basemap === "light" || !cfg.vworldKey);
             map.addLayer({ id: "contours", type: "line", source: "contours", "source-layer": "contours", minzoom: 11,
                 paint: { "line-color": cp.color, "line-opacity": cp.opacity, "line-width": ["match", ["get", "level"], 1, 1.4, 0.7] } },
@@ -638,6 +667,7 @@
 
     function setMeasure(on) {
         measure.on = !!on;
+        if (measure.on) contourLibs().catch(function () { /* 높이 없이 거리만 */ });   // 오르막 · 내리막은 지형 타일(demSource)로
         measure.pts = [];
         var b = $("measureBtn");
         b.classList.toggle("on", measure.on);
@@ -659,13 +689,14 @@
     }
 
     /**
-     * 주소에 코스(#c=)가 있으면 첫 나라 전체(z6.2) 화면에서 위성 · 밝은 지도 타일을 받지 않음 - 곧 코스로 옮겨 버릴 타일이었음(2026-11-02 홍TV님 속도 점검).
+     * 첫 나라 전체(z6.2) 화면에서는 위성 · 밝은 지도 타일을 받지 않음(코스가 있든 없든 - 점검 16차 K1) - 곧 코스로 옮겨 버릴 타일이었음(2026-11-02 홍TV님 속도 점검).
      * 그 동안은 어두운 바탕 · 지형만. z7 넘게 옮기거나 코스에 맞추면(긴 코스는 z7 아래로 맞춰짐 - 2026-11-03 홍TV님 점검: 바탕 지도가 안 나왔음)
      * 그때부터 예전처럼(다시 나라 전체로 줄여도 보임).
      */
     var SAT_HOLD_Z = 7, satRelease = null;
     function startMap() {
-        var hold = /[#&]c=/.test(location.hash);
+        // 코스 없이 연 첫 화면(코스 목록 #pick 이 지도를 덮음)도 막음 - 아무도 못 보는 위성 타일을 받았음(점검 16차 K1). 코스를 열어 맞추거나 z7 넘게 옮기면 풂
+        var hold = true;
         // prefetchZoomDelta 1 - 나라 전체(6.2)에서 코스로 맞출 때 그 사이 단계 타일까지 미리 받던 것을 줄임(기본 4) · pixelRatio 는 2 까지(3배 화면에서
         // 타일 · 그리기가 2.25배 - 2026-11-02 홍TV님 점검)
         map = new maplibregl.Map({ container: "map", style: buildStyle(cfg, hold), center: [127.8, 36.3], zoom: 6.2, prefetchZoomDelta: 1, locale: RF.mapLocale(),
@@ -4345,6 +4376,33 @@
         if (lastShelterList && lastShelterList.seq === pickSeq) listCourses.apply(null, lastShelterList.args);
     }).catch(function () { /* 없이 */ });
 
+    /** 화면 읽기용 한 줄(#pickStatus, role=status) - 목록 전체에 live 를 걸면 너무 많이 읽어 몇 개인지만(점검 16차 K14). */
+    function pickStatus(t) { var e = $("pickStatus"); if (e) e.textContent = t; }
+    /** 찾은 코스가 없을 때 다음에 할 일(점검 16차 K9): 종류 탭 때문이면 "모든 종류에서", 주변 5km 면 "10km 로 넓혀", 산 이름이 한두 자 틀렸으면 "혹시 ○○?". */
+    function emptyNext(box, from) {
+        var row = document.createElement("div"), q = lastQ, my = pickSeq;
+        row.className = "msg";
+        var btn = function (text, f) {
+            var b = document.createElement("button");
+            b.type = "button"; b.className = "more"; b.textContent = text;
+            b.addEventListener("click", f);
+            row.appendChild(b);
+        };
+        if (kindFilter) btn(T("모든 종류에서 찾기", "Search all kinds"), function () { var t = document.querySelector('#kindTabs button[data-kind=""]'); if (t) t.click(); });
+        if (from && nearAt && (nearAt.m || NEAR_M) < NEAR_WIDE_M) { var at = nearAt; btn(T("🔍 " + NEAR_WIDE_M / 1000 + "km 로 넓혀 보기", "🔍 Widen to " + NEAR_WIDE_M / 1000 + " km"), function () { nearList(at.lat, at.lon, NEAR_WIDE_M); }); }
+        if (row.children.length) box.appendChild(row);
+        if (from || !q) return;
+        Promise.all([jsonOnce("data/mountains100.json"), jsonOnce("data/mountains-more.json")].map(function (p) { return p.catch(function () { return null; }); })).then(function (ds) {
+            if (my !== pickSeq) return;
+            var names = [];
+            ds.forEach(function (d) { ((d && d.peaks) || []).forEach(function (k) { var n = k.id || k.name; if (n && names.indexOf(n) < 0) names.push(n); }); });
+            var near = RF.nearName(q, names);
+            if (!near) return;
+            btn(T("혹시 " + near + "?", "Did you mean " + RF.enName(near) + "?"), function () { $("q").value = near; $("q").dispatchEvent(new Event("input")); });
+            if (!row.parentNode) box.appendChild(row);
+        });
+    }
+
     function listCourses(rows, from, note) {
         lastShelterList = shelterData ? null : { args: [rows, from, note], seq: pickSeq };
         rows = (rows || []).filter(function (r) { return !RF.isClosedTrail(r.name) && !RF.isHiddenCourse(listNotes, r.course_id); });   // 지금은 없는 탐방로(park-notes hide - 가야산3코스)도   // 비법정탐방로(비매칭코스)는 목록에서 뺌(2026-10-13 홍TV님)
@@ -4357,11 +4415,15 @@
             nd.textContent = note;
             box.appendChild(nd);
         }
+        var nearKm = Math.round(((nearAt && nearAt.m) || NEAR_M) / 1000);
+        pickStatus(rows.length ? T("코스 " + rows.length + "개", rows.length + (rows.length === 1 ? " trail" : " trails"))
+            : from ? T("주변 " + nearKm + "km 안에 코스가 없습니다", "No trails within " + nearKm + " km") : T("찾은 코스가 없습니다", "No trails found"));   // 화면 읽기에 몇 개인지(점검 16차 K14)
         if (!rows.length) {
             var m = document.createElement("div");
             m.className = "msg";
-            m.textContent = from ? T("주변 5km 안에 코스가 없습니다. 산 이름으로 찾아보세요.", "No trails within 5 km. Search by mountain name.") : T("찾은 코스가 없습니다.", "No trails found.");
+            m.textContent = from ? T("주변 " + nearKm + "km 안에 코스가 없습니다. 산 이름으로 찾아보세요.", "No trails within " + nearKm + " km. Search by mountain name.") : T("찾은 코스가 없습니다.", "No trails found.");
             box.appendChild(m);
+            emptyNext(box, from);
             return;
         }
         // 탐방 안내도 먼저 - 산에 가면 탐방 안내도부터 보고 갈 코스를 고르듯(2026-10-12 홍TV님). 안내도에서 탐방로를 누르면 미리보기 · 산행하기
@@ -4653,7 +4715,7 @@
         if (!q) {
             pickSeq++;
             if (wasQ) { nearAt = null; pickHome(); }
-            else if (nearAt) nearList(nearAt.lat, nearAt.lon);
+            else if (nearAt) nearList(nearAt.lat, nearAt.lon, nearAt.m);
             return;
         }
         nearAt = null;
@@ -4716,16 +4778,16 @@
 
     /** 내 주변(약 5km) 코스 - 지금 종류 탭(kindFilter)으로, 출발점이 가까운 순. */
     /** 내 주변 코스를 볼 반지름(m) - 출발점이 이 안인 코스, 가까운 순. */
-    var NEAR_M = 5000;
+    var NEAR_M = 5000, NEAR_WIDE_M = 10000;   // 넓혀 보기(점검 16차 K9)
 
     /**
      * 내 주변(약 5km) 코스 - 지금 종류 탭(kindFilter)으로, 출발점이 가까운 순.
      * 2026-10-11 위치기반서비스 비신고 요건 ②: 서버에는 내 위치를 담은 범위를 보내지 않고, 모든 사용자에게 같은 고정 격자 칸
      * (RF.gridCells, 약 10km)만 칸마다 묻습니다. 5km 안 고르기 · 거리 계산은 핸드폰이 정확한 위치로 합니다.
      */
-    function nearList(lat, lon) {
-        var r = 0.05, my = ++pickSeq;   // 5km 를 덮는 범위(위도 0.045° · 경도는 위도가 높을수록 넓게)
-        nearAt = { lat: lat, lon: lon };
+    function nearList(lat, lon, wide) {
+        var away = wide || NEAR_M, r = away / 100000, my = ++pickSeq;   // 반지름을 덮는 범위(5km → 위도 0.05° · 경도는 위도가 높을수록 넓게)
+        nearAt = { lat: lat, lon: lon, m: away };
         var rl = r / Math.max(0.5, Math.cos(lat * Math.PI / 180));
         var cells = RF.gridCells([lon - rl, lat - r, lon + rl, lat + r]);
         Promise.all(cells.map(function (bb) {
@@ -4738,12 +4800,16 @@
                     if (seen[x.course_id]) return;
                     seen[x.course_id] = 1;
                     x.away = distM(lat, lon, +x.start_lat, +x.start_lon);
-                    if (x.away <= NEAR_M) rows.push(x);
+                    if (x.away <= away) rows.push(x);
                 });
             });
             rows.sort(function (a, b) { return a.away - b.away; });
             if (my === pickSeq) listCourses(rows, true);
-        }).catch(function (e) { if (my === pickSeq) toast(T("코스를 찾지 못했습니다: ", "Could not find trails: ") + e.message); });
+        }).catch(function () {   // 검색 쪽과 같은 쉬운 말(점검 16차 K9 - "Failed to fetch" 같은 영어 예외 글이 그대로 나왔음)
+            if (my !== pickSeq) return;
+            toast(navigator.onLine === false ? T("인터넷이 끊겨 주변 코스를 찾을 수 없습니다.", "You're offline, so nearby trails can't be found.")
+                : T("지금은 주변 코스를 찾을 수 없습니다. 잠시 뒤 다시 해 보세요.", "Nearby trails aren't available right now. Please try again in a moment."), 5000);
+        });
     }
 
     // ------------------------------------------------------------------ 시작
@@ -5691,7 +5757,7 @@
 
     // 지도 설정은 early.js 가 머리에서 미리 물어 둔 답(window.rfMapCfg)을 씀 - 여기는 MapLibre(약 330KB)까지 다 받은 뒤라
     // 그때 물으면 느린 망에서 지도가 그만큼 늦게 떴음(2026-11-02 홍TV님 속도 점검). 없으면 예전처럼 지금 물음
-    (window.rfMapCfg ? window.rfMapCfg.then(readJson) : getJson("api/map-config")).catch(function () {
+    getJson("api/map-config").catch(function () {
         return { demUrl: "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png", vworldKey: null };
     }).then(function (j) {
         cfg = { demUrl: j.demUrl || "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png", vworldKey: j.vworldKey || null };

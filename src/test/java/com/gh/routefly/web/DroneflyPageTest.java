@@ -47,7 +47,7 @@ public class DroneflyPageTest {
     @Test
     public void 한_EN_가_단추() throws Exception {
         String h = read("src/main/webapp/dronefly.html"), js = read("src/main/webapp/js/dronefly.js");
-        int theme = h.indexOf("id=\"theme\""), lang = h.indexOf("<button type=\"button\" data-lang=\"ko\" aria-pressed=\"true\">한</button><button type=\"button\" data-lang=\"en\" aria-pressed=\"false\">EN</button>"), size = h.indexOf("id=\"size\"");
+        int theme = h.indexOf("id=\"theme\""), lang = h.indexOf("<button type=\"button\" data-lang=\"ko\" lang=\"ko\" aria-label=\"한국어\" aria-pressed=\"true\">한</button><button type=\"button\" data-lang=\"en\" lang=\"en\" aria-label=\"English\" aria-pressed=\"false\">EN</button>"), size = h.indexOf("id=\"size\"");
         assertTrue("모드 · 한/EN · 가 차례", theme > 0 && lang > theme && size > lang);
         assertTrue(h.contains("<h1 data-en=\"Before you fly\">드론 비행 전 확인</h1>") && js.contains("save('tf-lang', lang)") && js.contains("save('tf-size', next)"));
     }

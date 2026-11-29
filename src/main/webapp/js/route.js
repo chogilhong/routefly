@@ -22,7 +22,8 @@
     var numbered = !!trail || /^osmh-/.test(prefix);
 
     function getJson(url) {
-        return fetch(url, { headers: { "Accept": "application/json" } }).then(function (r) {
+        var early = window.rfEarly && window.rfEarly.take(url);   // 머리(map-early.js)에서 미리 물은 지도 설정(점검 16차 K2) - 한 번만
+        return (early || fetch(url, { headers: { "Accept": "application/json" } })).then(function (r) {
             return r.json().catch(function () { return { success: false, message: "응답을 읽지 못했습니다 (HTTP " + r.status + ")" }; })
                 .then(function (j) {
                     if (!r.ok || !j || j.success === false) throw new Error((j && j.message) || ("HTTP " + r.status));

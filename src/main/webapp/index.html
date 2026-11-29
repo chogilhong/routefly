@@ -5,6 +5,7 @@
 <script src="js/root-go.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>routefly(루트플라이) 코스 미리보기</title>
+<script src="js/map-early.js" data-course data-only-course></script><!-- 지도 설정 · 코스를 MapLibre 전에(점검 16차 K2) -->
 <link rel="canonical" href="https://routefly.kr/routefly/">
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2"><link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
 <meta name="theme-color" content="#15324f">
@@ -224,6 +225,7 @@ html.video #videoCredit { position:fixed; left:10px; right:10px; bottom:12px; z-
             <button type="button" id="gpxOpen" title="다른 앱 · 친구가 보내 준 GPX 파일을 미리 날아 봅니다" data-en="📂 Open GPX" data-en-title="Open a GPX file from another app or a friend and fly it">📂 GPX 열기</button>
             <input type="file" id="gpxFile" accept=".gpx,application/gpx+xml,application/xml,text/xml,application/octet-stream" hidden>
         </div></div>
+    <div id="listStatus" role="status" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap"></div><!-- 목록 수 - 화면 읽기(점검 16차 K14) -->
     <div id="list"><div class="empty" data-en="Loading trails…">코스를 불러오는 중…</div></div>
     <div class="foot" data-en="&lt;a href=&quot;about-en.html&quot;&gt;About · sources&lt;/a&gt; · &lt;a href=&quot;terms-en.html&quot;&gt;Terms&lt;/a&gt; · &lt;a href=&quot;privacy-en.html&quot;&gt;Privacy&lt;/a&gt; · &lt;a href=&quot;lbs-terms-en.html&quot;&gt;Location terms&lt;/a&gt;"><a href="about.html">안내 · 출처</a> · <a href="terms.html">이용약관</a> · <a href="privacy.html">개인정보처리방침</a> · <a href="lbs-terms.html">위치기반서비스 이용약관</a></div>
 </div>
@@ -270,7 +272,7 @@ html.video #videoCredit { position:fixed; left:10px; right:10px; bottom:12px; z-
 <div id="videoCredit" hidden></div>
 
 <script src="vendor/maplibre-gl-5.24.0/maplibre-gl.js"></script>
-<script src="vendor/pmtiles-4.5.0/pmtiles.js"></script><!-- 3D 비행 영상 바탕 = 우리 지도(2026-11-23, BSD-3) -->
+<!-- pmtiles.js(BSD-3)는 3D 비행 영상 바탕 = 우리 지도(2026-11-23)일 때만 app.js pmtilesLib 가 붙임(점검 16차 K7) -->
 <script src="vendor/rfmap-1.1.8/rfmap.js"></script><!-- 우리 지도 패키지(tools 저장소 map/rfmap 복사본, 2026-11-23) -->
 <script src="js/kit-app.js"></script>
 <script src="js/app.js"></script>

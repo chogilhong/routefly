@@ -575,9 +575,21 @@
         try { return decodeURIComponent(s); } catch (e) { return null; }
     }
 
+    /** 누르는 칸(div)을 키보드 · 화면 읽기로도 - tabIndex 0 · role(기본 button) · Enter · Space 는 누름(3D 코스 목록 · 기록 보기 대피소 카드, 점검 16차 K13). 안쪽 링크는 그대로. */
+    function keyTap(el, role) {
+        el.tabIndex = 0;
+        el.setAttribute("role", role || "button");
+        el.addEventListener("keydown", function (e) {
+            if (e.target !== el || (e.key !== "Enter" && e.key !== " ")) return;
+            e.preventDefault();
+            el.click();
+        });
+        return el;
+    }
+
     /**
      * 🎒 추천 상품 상품 하나(2026-11-03 홍TV님 "가민 택틱스 8", 챙길 것 목록은 뺌) - 쿠팡 파트너스 배너(이미지 + 텍스트) 그림을 원래 크기로, 그림 전체가 링크.
-     * 그림은 줄이지 않음(2026-11-03 홍TV님 "1로 해줘" - 72px 로 줄이니 글이 안 읽혔음). 배너 안 이름은 한 줄로 잘려 그림 아래에 이름 전체를 글로(같은 날 "대부분 짤리잖아"), 그림 설명(alt)도 이름.
+     * 그림은 줄이지 않음(2026-11-03 홍TV님 "1로 해줘" - 72px 로 줄이니 글이 안 읽혔음). 배너 안 이름은 한 줄로 잘려 그림 아래에 이름 전체를 글로(같은 날 "대부분 짤리잖아"), 그림 설명(alt)은 비움(점검 16차 K15).
      * f - api/partners 의 featured {name, img, href}(서버가 쿠팡 주소인지 봄). 그림은 화면에 가까워질 때 받음(loading=lazy). 없으면 null.
      */
     /** 순수 함수 - api/partners 의 featured(여러 개, 2026-11-03 홍TV님 "5개쯤 넣어 놓고 랜덤하게")에서 하나를 고름. rnd 는 0 이상 1 미만(없으면 Math.random). 없으면 null. */
@@ -591,8 +603,9 @@
         if (!f || !/^https:\/\//.test(f.href || "") || !/^https:\/\//.test(f.img || "") || !f.name) return null;
         var a = document.createElement("a"), img = document.createElement("img");
         a.href = f.href; a.target = "_blank"; a.rel = "noopener sponsored"; a.className = "rfFeat";
+        a.setAttribute("aria-label", f.name + " (새 창)");   // 부르는 곳(산 · 코스 페이지 · 3D 안내)은 모두 한국어 화면만
         a.style.cssText = "display:block;width:fit-content;max-width:100%;margin:4px auto 12px;border-radius:12px;overflow:hidden;line-height:0;text-decoration:none";   // 이름 글 밑줄 없음(2026-11-04 홍TV님)
-        img.src = f.img; img.alt = f.name; img.loading = "lazy";
+        img.src = f.img; img.alt = ""; img.loading = "lazy";   // 이름은 아래 글 · 링크 이름에 있어 그림 설명은 비움 - 화면 읽기가 두 번 읽지 않게(점검 16차 K15)
         img.style.cssText = "display:block;max-width:min(100%,240px);height:auto;background:#fff";
         a.appendChild(img);
         // 상품 이름 전체를 그림 아래 글로(2026-11-03 홍TV님 "제품 설명이 그림 안에 있으니 대부분 짤리잖아" - 배너 안 이름은 한 줄로 잘림)
@@ -2630,6 +2643,7 @@
         infoText: infoText,
         parkOf: parkOf,
         safeDecode: safeDecode,
+        keyTap: keyTap,
         snapOut: snapOut,
         spotText: spotText,
         spotSummary: spotSummary,

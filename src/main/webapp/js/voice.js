@@ -362,6 +362,7 @@
 
   // 전체 듣기(audio)와 한 줄 듣기(one)는 따로 - 한 줄을 들어도 멈춘 전체 자리는 남음
   var audio = null, audioSig = null, audioTimes = null, one = null, nowLine = -1;
+  var PLAY_FAIL = '소리를 틀지 못했습니다 - 화면을 한 번 누른 뒤 다시 눌러 보세요';   // 자동 재생 차단 등(점검 15차 C8)
   /**
    * 전체 듣기 중 읽는 줄을 밝히고 화면 가운데로(2026-11-26 홍TV님 "6까지 읽었어. 그럼 스크롤을 올려서 다음 줄부터 볼 수 있도록") -
    * 줄이 바뀔 때만 옮김. i 가 -1 이면 밝힘만 지움.
@@ -390,7 +391,8 @@
   }
   function resume() {
     if (one) one.pause();
-    audio.play();
+    var a = audio;
+    playOr(a, function () { if (audio === a) { pause(); info(PLAY_FAIL); } });
     $('vcPlay').textContent = '⏹ 멈춤';
     $('vcRestart').hidden = true;
   }
@@ -398,12 +400,19 @@
     stop();
     if (one) one.pause();
     audio = new Audio(URL.createObjectURL(new Blob([wav], { type: 'audio/wav' })));
+    var a = audio;
     audioSig = sig; audioTimes = times;
-    if (from > 0) audio.currentTime = from;
+    // 자리는 길이를 안 뒤에 맞춤 - 사파리는 metadata 전에 넣은 currentTime 을 버려 처음부터 나옴(점검 15차 C8)
+    if (from > 0) a.addEventListener('loadedmetadata', function () { if (audio === a) a.currentTime = from; });
     audio.onended = stop;
     audio.ontimeupdate = function () { if (audio) markLine(lineAt(times, audio.currentTime)); };
     $('vcPlay').textContent = '⏹ 멈춤';
-    audio.play();
+    playOr(a, function () { if (audio === a) { stop(); info(PLAY_FAIL); } });
+  }
+  /** play() 가 막히면(자동 재생 차단 등) 단추를 "⏹ 멈춤" 으로 둔 채 소리 없이 있지 않게 - 실패를 받음. */
+  function playOr(a, fail) {
+    var p = a.play();
+    if (p && p.catch) p.catch(fail);
   }
   function playParts(parts) {
     var j = joinWav(parts, 0);
@@ -521,6 +530,7 @@
     stop();
     $('vcName').value = name; save('vcName', name);
     $('vcText').value = text; save('vcText', text);
+    $('vcEn').value = load(enKey()) || '';   // 영어 칸도 새 산 것으로(값만 바꾸면 change 가 안 일어나 앞 산 글이 남았음 - 점검 15차 C3)
     var ta = $('vcText');
     ta.scrollTop = 0;   // 새로 연 글은 1번 줄부터 보이게(2026-11-28 홍TV님 "열기로 새롭게 문서를 열면 해설 부분을 1번 줄 제일 위로" - 보던 자리(아래쪽)에 머물렀음)
     try { ta.setSelectionRange(0, 0); } catch (e) { /* 고를 수 없는 칸 */ }
@@ -530,6 +540,8 @@
     info(msg);
   }
   function fileName() { return ($('vcName').value.trim() || 'voice').replace(/[\\/:*?"<>|]/g, ''); }
+  /** 영어 자막 글을 남기는 열쇠 - 산 이름마다. */
+  function enKey() { return 'en:' + fileName(); }
 
   function start() {
     ['vcName', 'vcRate', 'vcGap', 'vcText'].forEach(function (id) {
@@ -646,7 +658,6 @@
     $('vcWav').onclick = function () { var j = joined(); if (j) download(j.wav, 'audio/wav', fileName() + '.wav'); };
     $('vcSrt').onclick = function () { var j = joined(); if (j) download(srt(j.texts, j.times), 'application/x-subrip', fileName() + '.srt'); };
     // ⬇ 영어 srt - 같은 줄 시각에 영어 글(소리는 새로 안 만듦). 영어 글은 산 이름마다 이 브라우저에 남김
-    var enKey = function () { return 'en:' + fileName(); };
     $('vcEn').value = load(enKey()) || '';
     $('vcEn').addEventListener('input', function () { save(enKey(), $('vcEn').value); });
     $('vcName').addEventListener('change', function () { $('vcEn').value = load(enKey()) || ''; });

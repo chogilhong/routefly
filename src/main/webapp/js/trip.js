@@ -41,7 +41,8 @@
     try { contourOn = localStorage.getItem(CONTOUR_KEY) === "1"; } catch (e) { /* 기본 끔 */ }
 
     function getJson(url) {
-        return fetch(url, { headers: { "Accept": "application/json" } }).then(function (r) { return r.ok ? r.json() : {}; });
+        var early = window.rfEarly && window.rfEarly.take(url);   // 머리(map-early.js)에서 미리 물은 지도 설정(점검 16차 K2) - 한 번만
+        return (early || fetch(url, { headers: { "Accept": "application/json" } })).then(function (r) { return r.ok ? r.json() : {}; });
     }
     function two(n) { return (n < 10 ? "0" : "") + n; }
     /** 한국 시각 "2026. 11. 20. 11:33". */
@@ -482,6 +483,7 @@
                 map.easeTo({ center: [q.s.lon, q.s.lat], zoom: Math.max(map.getZoom(), 14), duration: 600 });
                 if (prof) prof.set(q.d);
             };
+            RF.keyTap(card);   // 키보드로도 그 자리로(점검 16차 K13)
             // 내 사진 · 메모 카드 가운데 거리가 더 먼 첫 카드 앞에(없으면 맨 뒤)
             var after = null;
             for (var i = 0; i < items.length; i++) if (items[i].d != null && items[i].d > q.d) { after = cards[i]; break; }
@@ -895,11 +897,14 @@
     function keepOpen(text, name) {
         try { sessionStorage.setItem(OPEN_KEY, JSON.stringify({ name: name, text: text })); history.replaceState(null, "", "#open"); return true; } catch (e) { return false; }
     }
+    var openSeq = 0;   // 📂 열기 순번 - 지형 높이(terrainRec, 최대 6초)가 늦게 온 앞 파일이 뒤 파일 지도 · 그래프를 덮지 않게(점검 15차 C4)
     function openText(text, fname) {
         var f = { name: fname };
         var got = RF.gpxRecord(text, true, f.name);   // 시각 없는 코스 GPX 도(선 · 지점 · 고도만, 속도 · 시간 없이)
         if (!got) { RFDialog.alert(T("GPX 에 길(점)이 없습니다.", "The GPX has no track points.")); return; }
+        var my = ++openSeq;
         terrainRec(got.rec).then(function (r) {
+            if (my !== openSeq) return;
             got.rec = r;   // 🛩 3D 영상도 지형 높이로(flyFile 이 누를 때 got.rec 를 씀)
             show(r, function (id) {
                 var b = photoBlob(got.photos[id]);

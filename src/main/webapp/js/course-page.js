@@ -17,7 +17,7 @@
     })();
     var f = document.getElementById("ssForm");
     if (!f || !window.RF || !window.RF.staySearch) return;
-    var partnersP = fetch("../api/partners").then(function (r) { return r.json(); });
+    var partnersP = window.rfPartnersP || (window.rfPartnersP = fetch("../api/partners").then(function (r) { return r.json(); }));   // 한 화면에서 한 번 - PC 양옆 쿠팡 카드(ads.js)도 이 약속을 씀(window.rfPartnersP, 점검 15차 D8)
     partnersP.catch(function () { /* 제휴 설정 없음 - 카카오맵 등만 */ });
     window.RF.staySearch(f, document.getElementById("ssOut"), partnersP, "../", false);
     // 🎒 추천 상품(점검 14차 E1) - 산 페이지(mountain.js featBox)와 같은 모양: 제목에 "광고", 쿠팡 파트너스 문구는 상품 앞에(공정위 심사지침)

@@ -702,6 +702,29 @@
         return "tmap://route?referrer=com.skt.Tmap&goalx=" + x + "&goaly=" + y + "&goalname=" + nm + "&rGoName=" + nm + "&rGoX=" + x + "&rGoY=" + y;
     }
 
+    /**
+     * 순수 함수 - 찾은 코스가 없을 때 "혹시 ○○산?"(점검 16차 K9): 산 이름 목록에서 글자가 한 자(네 자 넘으면 두 자) 다른 이름 가운데 가장 가까운 것. 같거나 없으면 null.
+     * 띄어쓰기는 보지 않음. 거리가 같으면 목록 앞의 것.
+     */
+    function nearName(q, names) {
+        var a = String(q == null ? "" : q).replace(/\s+/g, "");
+        if (a.length < 2) return null;
+        var best = null, bestD = a.length >= 4 ? 3 : 2;
+        (names || []).forEach(function (nm) {
+            var b = String(nm || "").replace(/\s+/g, "");
+            if (!b || b === a || Math.abs(b.length - a.length) >= bestD) return;
+            var prev = [], k, j;
+            for (j = 0; j <= b.length; j++) prev[j] = j;
+            for (k = 1; k <= a.length; k++) {
+                var cur = [k];
+                for (j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[k - 1] === b[j - 1] ? 0 : 1));
+                prev = cur;
+            }
+            if (prev[b.length] < bestD) { bestD = prev[b.length]; best = nm; }
+        });
+        return best;
+    }
+
     function stampKey(name) { return String(name || "").replace(/\s+/g, "").replace(/인증센터$/, ""); }
 
     /**
@@ -2418,7 +2441,13 @@
 
     /** 운영자 기기인가 - GET api/course-upload 의 owner(서버가 /stats 쿠키로 확인). 한 번만 묻고 기억(점검 14차 F2 - 화면마다 같은 물음 여섯 벌). root - 앞 경로("../" 등). */
     var ownerQ = null;
+    var OWNER_HINT = "rf-own-hint";   // /stats 를 연 기기(stats.js) - 운영자인지 서버에 물어볼 만한 기기
     function ownerDevice(root) {
+        // /stats 를 연 기기 표시(stats.js 가 남김, 비밀 아님)가 없으면 서버에 묻지 않음 - /m/ · 기록 보기를 연 손님 모두가 no-store 요청을 보냈음(점검 16차 K4).
+        // 판정은 그대로 서버(rf-owner 쿠키는 HttpOnly 라 화면이 못 봄)
+        var hint = false;
+        try { hint = localStorage.getItem(OWNER_HINT) === "1"; } catch (e) { /* 저장소를 못 쓰면 손님 */ }
+        if (!ownerQ && !hint) ownerQ = Promise.resolve(false);
         if (!ownerQ) ownerQ = fetch((root || "") + "api/course-upload", { headers: { Accept: "application/json" }, cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; })
             .then(function (j) { return !!(j && j.owner); }).catch(function () { return false; });
         return ownerQ;
@@ -4374,6 +4403,7 @@
         routeGuides: routeGuides,
         safeDecode: safeDecode,
         urlQuery: urlQuery,
+        nearName: nearName,
         tmapHref: tmapHref,
         gridCells: gridCells,
         stampsDue: stampsDue,

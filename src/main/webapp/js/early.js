@@ -9,10 +9,9 @@ if (!/[#&]c=/.test(location.hash)) document.documentElement.className += " picki
  * 다 받은 뒤에야 돌아, 그때 물으면 느린 망(4G 약함)에서 지도 · 첫 타일이 1초 가까이 늦었음. 답은 hike.js 가 한 번 읽음(readJson).
  * 못 받으면 hike.js 가 예전처럼 기본 지형으로. 여기서는 오류 알림만 막음(.catch - 같은 약속을 hike.js 가 그대로 받음)
  */
+// 묻는 일은 js/map-early.js(data-wait 로 머리에 먼저 붙음, 점검 16차 K2 - 다른 지도 화면과 한 벌) - 주소가 코스 하나(#c=)면 그 코스도 같이
 function rfMapCfgEarly() {
-    if (!window.fetch || window.rfMapCfg) return;
-    window.rfMapCfg = fetch("api/map-config", { headers: { "Accept": "application/json" } });
-    window.rfMapCfg.catch(function () { /* hike.js 가 처리 */ });
+    if (window.rfEarly) window.rfEarly.start();
 }
 
 /*

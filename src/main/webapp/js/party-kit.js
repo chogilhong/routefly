@@ -277,12 +277,25 @@
         if (x.getTime() < new Date(n.getFullYear(), n.getMonth(), n.getDate() - 1).getTime()) x = new Date(n.getFullYear() + 1, mo - 1, d);
         return x;
     }
-    /** 순수 함수 - 시각을 숫자로: "0700" · "700" · "7:00" · "7" · "15" · "15시 30분" · "7시" · "15시" → [시, 분](24시간). 틀리면 null. */
+    /**
+     * 순수 함수 - 시각을 숫자로: "0700" · "700" · "7:00" · "7" · "15" · "15시 30분" · "7시" · "15시" → [시, 분](24시간). 틀리면 null.
+     * "7시 반" · "7시반" 은 30분, "오후 3시" · "3pm" · "3:30 PM" 은 +12(오후 12시는 12시), "오전 12시" · "12am" 은 0시(점검 16차 J12 - "7시 반" 이 7:00, "3pm" 이 3:00 으로 읽혔음).
+     * 모르는 글자가 섞이면(예: "7시쯤") null - 칸 아래 안내가 뜸.
+     */
     function parseTime(s) {
-        var t = String(s == null ? "" : s).trim(), m = t.match(/^(\d{1,2})(?:\D+(\d{1,2}))?\D*$/), h, mi;
-        if (m && !(m[2] === undefined && /^\d{3,}$/.test(t))) { h = +m[1]; mi = m[2] === undefined ? 0 : +m[2]; }
-        else if (/^\d{3,4}$/.test(t)) { h = +t.slice(0, t.length - 2); mi = +t.slice(-2); }
-        else return null;
+        var t = String(s == null ? "" : s).trim().toLowerCase(), ap = "", half = false, m, h, mi;
+        var side = function (x) { ap = ap || (/후|p/.test(x) ? "pm" : "am"); return ""; };
+        t = t.replace(/^(오전|오후|a\.?m\.?|p\.?m\.?)\s*/, side).replace(/\s*(오전|오후|a\.?m\.?|p\.?m\.?)$/, side);
+        t = t.replace(/\s*반$/, function () { half = true; return ""; });
+        if (/^\d{3,4}$/.test(t) && !half) { h = +t.slice(0, t.length - 2); mi = +t.slice(-2); }
+        else if ((m = /^(\d{1,2})(?:(?:\s*(?:시|:|\.|h)\s*|\s+)(?:(\d{1,2})\s*분?)?)?$/.exec(t))) {
+            if (half && m[2] !== undefined) return null;
+            h = +m[1]; mi = half ? 30 : m[2] === undefined ? 0 : +m[2];
+        } else return null;
+        if (ap) {
+            if (h < 1 || h > 12) return null;
+            h = ap === "pm" ? (h === 12 ? 12 : h + 12) : (h === 12 ? 0 : h);
+        }
         return h < 24 && mi < 60 ? [h, mi] : null;
     }
 

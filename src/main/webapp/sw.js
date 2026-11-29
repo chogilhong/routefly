@@ -7,7 +7,7 @@
  *   - MapLibre(vendor): 바뀌지 않으므로 받아 둔 것 먼저
  *   - 판 붙은 js · css(js/x.js?v=내용 해시 - war 만들 때 tools/minify/version.js 가 붙임, 2026-11-01): 내용이 바뀌면 주소가 바뀌므로 받아 둔 것 먼저
  */
-var SHELL = "rf-shell-v435", API = "rf-api-v1", TILES = "rf-tiles-rt-v1", OFFLINE = "rf-offline-v1";
+var SHELL = "rf-shell-v436", API = "rf-api-v1", TILES = "rf-tiles-rt-v1", OFFLINE = "rf-offline-v1";
 var TILE_KEEP = 1500;   // 지나가며 본 타일은 이만큼만 남깁니다(저장 공간)
 // 2026-10-09 점검: API 캐시도 한도 - 지도를 움직일 때마다 목록 주소(bbox)가 하나씩 늘어 끝없이 커졌습니다.
 // 오프라인 저장한 코스는 OFFLINE 캐시에 따로 있어 지워지지 않습니다.
@@ -15,10 +15,48 @@ var API_KEEP = 300;
 
 // 회사 사무실(PC · 인터넷 있을 때 씀) 파일은 미리 담지 않음 - 앱을 고칠 때마다 모든 손님이 다시 받던 것(2026-10-29 점검). 처음 열 때 그대로 담김
 // 2026-11-02 홍TV님 속도 점검: 첫 주소("./")는 이제 작은 넘김 화면(root.html)이라, 예전 공유 링크(…/routefly/#c=)가 신호 없을 때도 3D 화면으로 열리게 index.html 도 담음
-var SHELL_FILES = ["hike.html", "about.html", "about-en.html", "park.html", "js/kit-park.js", "js/park.js", "route.html", "js/kit-route.js", "js/route.js", "series.html", "js/kit-series.js", "js/series.js", "data/series.json", "data/mountains100.json", "data/park-notes.json", "data/knps-close.json", "data/np-stamps.json", "./", "index.html", "css/course-kit.css", "js/kit-hike.js", "js/kit-app.js", "js/seen.js", "js/hike.js", "js/party-kit.js", "party.html", "js/kit-party.js", "js/party.js", "js/no-kakao.js", "js/party-bar.js", "vendor/qrcode-generator-1.4.4/qrcode.js", "js/app.js", "js/early.js", "js/sw-reg.js", "js/about.js", "js/onboard.js", "js/app-perm.js", "js/app-store.js", "js/root-go.js", "privacy.html",
-    "vendor/maplibre-gl-5.24.0/maplibre-gl.js", "vendor/maplibre-gl-5.24.0/maplibre-gl.css", "vendor/maplibre-contour-0.1.1/maplibre-contour.min.js", "vendor/rfmap-1.1.8/rfmap.js", "favicon.svg", "manifest.json",
-    "img/icon-192.png", "img/kakaomap.png", "data/peak-elev.json", "js/rf-dialog.js", "js/rf-theme.js", "css/rf-light.css",
-    "trip.html", "js/kit-trip.js", "js/trip.js", "vendor/pmtiles-4.5.0/pmtiles.js", "js/ads.js"];   // 🗺 기록 보기(🛩 3D · 💾 저장이 여기로 옮김) · 따라가기가 부르는 ads.js 도 산속에서(점검 14차 D1)   // 밝은 · 다크 모드(2026-11-21) - 산속에서도 고른 모드. v288 - 따라가기 알림 말 맞춤. v289 - 밝은 모드 안내 글 · 안부 칸. v290 - 대피소 예약 산 탭   // icon-512(홈 화면 설치 그림)는 빼고 - 산속에서 쓰지 않음(2026-11-03 P3)
+// 점검 15차 D5(2026-11-29): 설치 때 57개 3.7MB 를 모두 받던 것 - 이제 서비스워커를 깐 화면(SHELL_BY_PAGE)에 드는 묶음만 받음. 3D · 안부 · 별거별거만 본 사람은
+// 따라가기 · 산악회 · 기록 보기 파일을 받지 않음. 그 밖의 화면은 처음 열 때 networkFirst 가 담음. 새 판으로 바뀔 때는 예전 rf-shell 에 있던 화면의 묶음도 다시 받음(wantedUrls).
+var SHELL_COMMON = ["favicon.svg", "manifest.json", "img/icon-192.png", "js/rf-dialog.js", "js/rf-theme.js", "css/rf-light.css", "css/course-kit.css", "js/seen.js", "js/sw-reg.js", "js/no-kakao.js", "js/app-perm.js", "js/app-store.js", "js/onboard.js", "js/ads.js", "privacy.html"];
+var SHELL_SETS = {
+    map: ["js/map-early.js", "vendor/maplibre-gl-5.24.0/maplibre-gl.js", "vendor/maplibre-gl-5.24.0/maplibre-gl.css", "vendor/rfmap-1.1.8/rfmap.js"],
+    app: ["./", "index.html", "js/root-go.js", "js/kit-app.js", "js/app.js", "vendor/pmtiles-4.5.0/pmtiles.js", "data/mountains100.json", "data/park-notes.json"],
+    hike: ["hike.html", "js/early.js", "js/kit-hike.js", "js/hike.js", "js/party-kit.js", "js/party-bar.js", "vendor/maplibre-contour-0.1.1/maplibre-contour.min.js", "img/kakaomap.png",
+        "data/series.json", "data/mountains100.json", "data/park-notes.json", "data/knps-close.json", "data/np-stamps.json", "data/peak-elev.json"],
+    party: ["party.html", "js/kit-party.js", "js/party-kit.js", "js/party.js", "vendor/qrcode-generator-1.4.4/qrcode.js"],
+    trip: ["trip.html", "js/kit-trip.js", "js/trip.js", "vendor/pmtiles-4.5.0/pmtiles.js", "vendor/maplibre-contour-0.1.1/maplibre-contour.min.js"],   // 🗺 기록 보기(🛩 3D · 💾 저장이 여기로 옮김) · 따라가기가 부르는 ads.js 도 산속에서(점검 14차 D1)
+    park: ["park.html", "js/kit-park.js", "js/park.js", "data/park-notes.json", "data/knps-close.json"],
+    route: ["route.html", "js/kit-route.js", "js/route.js"],
+    series: ["series.html", "js/kit-series.js", "js/series.js", "data/series.json", "data/np-stamps.json"],
+    about: ["about.html", "about-en.html", "js/about.js"]
+};
+// 서비스워커를 까는 화면(sw-reg.js) → 받을 묶음. 따라가기는 산속에서 여는 화면이 모두라 예전처럼 전부, 산악회 방은 따라가기와 함께. 안부 · GPX 편집 · 별거별거는 공통만
+// 열쇠는 화면 이름(.html 뺌, "" 는 첫 주소 ./)
+var SHELL_BY_PAGE = { hike: ["map", "hike", "party", "trip", "park", "route", "series", "about", "app"], party: ["map", "party", "hike"], index: ["map", "app"], "": ["map", "app"], anbu: [], studio: [], tools: [] };
+/** 순수 함수 - 연 화면 · 예전 캐시 주소들 → 미리 받을 파일(공통 + 그 화면들의 묶음, 겹침 없이). 아는 화면이 하나도 없으면 모두(예전과 같게). */
+function shellFiles(urls) {
+    var sets = {}, known = false;
+    (urls || []).forEach(function (u) {
+        var page = String(u).split(/[?#]/)[0].replace(/^.*\//, "").replace(/\.html$/, "");
+        if (Object.prototype.hasOwnProperty.call(SHELL_BY_PAGE, page)) { known = true; SHELL_BY_PAGE[page].forEach(function (k) { sets[k] = 1; }); }
+    });
+    var out = SHELL_COMMON.slice();
+    Object.keys(SHELL_SETS).forEach(function (k) {
+        if (known && !sets[k]) return;
+        SHELL_SETS[k].forEach(function (f) { if (out.indexOf(f) < 0) out.push(f); });
+    });
+    return out;
+}
+/** 서비스워커를 깐 화면(아직 이 워커가 맡지 않은 창 포함)과 예전 판 rf-shell 에 담겨 있던 화면 주소. */
+function wantedUrls() {
+    var open = self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (cs) { return cs.map(function (c) { return c.url; }); }).catch(function () { return []; });
+    var old = caches.keys().then(function (names) {
+        return Promise.all(names.filter(function (n) { return n.indexOf("rf-shell-") === 0 && n !== SHELL; }).map(function (n) {
+            return caches.open(n).then(function (c) { return c.keys(); }).then(function (ks) { return ks.map(function (k) { return k.url; }).filter(function (u) { return /\.html(?:$|\?)|\/$/.test(u); }); });
+        }));
+    }).then(function (ls) { return [].concat.apply([], ls); }).catch(function () { return []; });
+    return Promise.all([open, old]).then(function (r) { return r[0].concat(r[1]); });
+}
 // war 를 만들 때 tools/minify/version.js 가 위 js · css 에 ?v=<내용 해시> 를 붙임(2026-11-03 홍TV님 점검 P2) - 화면이 방금 받은 같은 판 주소라 브라우저 캐시(1년)에서 바로 오고,
 // 이미 담아 둔 판은 다시 받지 않음. ?없는 주소로도 담음(산 페이지 "신호 없을 때 보기" 와 오프라인 versioned() 가 ?없는 주소를 찾음)
 
@@ -28,7 +66,8 @@ function shellPut(c, f) {
     return c.match(f).then(function (hit) {
         if (hit) return null;
         // X-RF-Prefetch - 미리 받기라 서버 통계에서 화면 수로 세지 않게(2026-10-20 - 한 사람이 화면 9~10개 본 것으로 잡혔음, Stats.isPageView)
-        return fetch(new Request(f, { headers: { "X-RF-Prefetch": "1" } })).then(function (res) {
+        // no-cache - 브라우저 캐시의 옛 hike.html · js 를 담지 않게 서버에 바뀌었는지 물음(networkFirst 와 같게, 점검 15차 C10)
+        return fetch(new Request(f, { cache: "no-cache", headers: { "X-RF-Prefetch": "1" } })).then(function (res) {
             if (!res || !res.ok) return null;
             if (f === plain) return c.put(f, res);
             var abs = new URL(plain, self.location).href, absF = new URL(f, self.location).href;
@@ -42,8 +81,9 @@ function shellPut(c, f) {
 
 self.addEventListener("install", function (e) {
     // 하나씩 - addAll 은 하나만 못 받아도 모두 버려 오프라인 화면이 통째로 비었음(2026-10-11 오픈 전 점검)
-    e.waitUntil(caches.open(SHELL).then(function (c) {
-        return Promise.all(SHELL_FILES.map(function (f) { return shellPut(c, f); }));
+    e.waitUntil(wantedUrls().then(function (urls) {
+        var files = shellFiles(urls);
+        return caches.open(SHELL).then(function (c) { return Promise.all(files.map(function (f) { return shellPut(c, f); })); });
     }));
     self.skipWaiting();
 });
@@ -219,7 +259,7 @@ function cacheFirst(req, cacheName) {
 /**
  * 판 붙은 js · css(?v=내용 해시, 2026-11-01 점검 - 화면을 열 때마다 파일 20여 개를 서버에 304 로 묻던 것): 받아 둔 것 먼저.
  * 서버가 지금 판이라고 답한 것(immutable)만 그 주소로 담고, 같은 파일의 예전 판은 지움(배포마다 쌓이지 않게). ?없는 주소도 새것으로 고쳐 둠.
- * 못 받으면(산속 오프라인) ?없는 주소로 받아 둔 것 - 미리 받은 SHELL_FILES · 산 페이지 "신호 없을 때 보기"(rf-offline)가 ?없는 주소라서.
+ * 못 받으면(산속 오프라인) ?없는 주소로 받아 둔 것 - 미리 받은 화면 파일(shellFiles) · 산 페이지 "신호 없을 때 보기"(rf-offline)가 ?없는 주소라서.
  */
 function versioned(e) {
     var req = e.request, plain = req.url.split("?")[0];

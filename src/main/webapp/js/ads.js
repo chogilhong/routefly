@@ -79,8 +79,11 @@
      * 양옆 자리에 쿠팡 파트너스 추천 상품(api/partners featured - 서버가 쿠팡 주소인지 봄)을 세로 카드로(점검 14차 E2, 2026-11-24 홍TV님 "우리가 필요한 위치에 넣을거야").
      * 자리마다 다른 상품, "광고 · 쿠팡 파트너스" 표시와 공정위 문구를 카드 안에. 상품이 없으면 자리를 지움. 애드센스 설정이 생기면 그쪽이 먼저(위).
      */
+    var LAW_KO = "이 안내는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";   // course-kit COUPANG_NOTE 와 같은 글(공정위 추천 · 보증 심사지침)
+    var LAW_EN = "As part of Coupang Partners, routefly receives a commission from this.";
     function coupangRails(spots) {
-        fetch(root + "api/partners").then(function (r) { return r.ok ? r.json() : {}; }).then(function (p) {
+        // 산 · 코스 페이지가 이미 받은 것이 있으면 그것(window.rfPartnersP - 같은 화면에서 두 번 나가던 것, 점검 15차 D8)
+        (window.rfPartnersP || (window.rfPartnersP = fetch(root + "api/partners").then(function (r) { return r.ok ? r.json() : {}; }))).then(function (p) {
             var list = (Array.isArray(p && p.featured) ? p.featured : p && p.featured ? [p.featured] : []).filter(function (f) {
                 return f && f.name && /^https:\/\/(link\.coupang\.com|coupa\.ng)\//.test(f.href || "") && /^https:\/\//.test(f.img || "");
             });
@@ -97,14 +100,15 @@
                     note.textContent = en ? "Ad · Coupang Partners" : "광고 · 쿠팡 파트너스";
                     note.style.cssText = "margin:0 0 4px;font-size:12px;color:var(--dim,#6b7684)";
                     a.href = f.href; a.target = "_blank"; a.rel = "noopener sponsored";
+                    a.setAttribute("aria-label", f.name + (en ? " (opens in a new tab)" : " (새 창)"));
                     // 누름 수를 자리별로(2026-11-24 홍TV님 - /stats "광고 카드 누름"): 서버가 이 화면 주소로 자리 이름만 셈, 누른 사람 정보는 보내지 않음
                     a.addEventListener("click", function () { try { if (navigator.sendBeacon) navigator.sendBeacon(root + "api/adclick"); } catch (e) { /* 못 세도 그만 */ } });
                     a.style.cssText = "display:block;text-decoration:none;color:inherit;line-height:0;border-radius:10px;overflow:hidden;background:#fff";
-                    img.src = f.img; img.alt = f.name; img.loading = "lazy";
+                    img.src = f.img; img.alt = ""; img.loading = "lazy";   // 이름은 아래 글 · 링크 이름에 - 화면 읽기가 두 번 읽지 않게(점검 16차 K15)
                     img.style.cssText = "display:block;width:160px;max-width:100%;height:auto";
                     cap.textContent = f.name;
                     cap.style.cssText = "display:block;padding:6px 6px 8px;line-height:1.4;font-size:12.5px;color:#1b2430;word-break:keep-all;overflow-wrap:anywhere";
-                    law.textContent = "이 안내는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";   // course-kit COUPANG_NOTE 와 같은 글(공정위 추천 · 보증 심사지침)
+                    law.textContent = LAW_KO + (en ? " " + LAW_EN : "");   // 영어 화면은 한국어 문구 뒤에 영어(점검 15차 C7 - 한국어만 나왔음)
                     law.style.cssText = "margin:4px 0 0;font-size:11px;line-height:1.4;color:var(--dim,#6b7684)";
                     a.appendChild(img); a.appendChild(cap);
                     box.appendChild(note); box.appendChild(a); box.appendChild(law);

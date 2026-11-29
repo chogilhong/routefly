@@ -358,6 +358,18 @@
     var PARKS = ["지리산", "경주", "계룡산", "한려해상", "설악산", "속리산", "한라산", "내장산", "가야산", "덕유산", "오대산", "주왕산",
         "태안해안", "다도해해상", "북한산", "치악산", "월악산", "소백산", "월출산", "변산반도", "무등산", "태백산", "팔공산"];
 
+    /** 누르는 칸(div)을 키보드 · 화면 읽기로도 - tabIndex 0 · role(기본 button) · Enter · Space 는 누름(3D 코스 목록 · 기록 보기 대피소 카드, 점검 16차 K13). 안쪽 링크는 그대로. */
+    function keyTap(el, role) {
+        el.tabIndex = 0;
+        el.setAttribute("role", role || "button");
+        el.addEventListener("keydown", function (e) {
+            if (e.target !== el || (e.key !== "Enter" && e.key !== " ")) return;
+            e.preventDefault();
+            el.click();
+        });
+        return el;
+    }
+
     /**
      * 순수 함수 - 코스 목록에 든 노선(국토종주 자전거길 osmb- · 국가숲길 kmf- · 코리아둘레길 drnb-)의 노선 안내도(route.html) 카드.
      * [{prefix 또는 trail, name, kind, n}],
@@ -1603,7 +1615,13 @@
 
     /** 운영자 기기인가 - GET api/course-upload 의 owner(서버가 /stats 쿠키로 확인). 한 번만 묻고 기억(점검 14차 F2 - 화면마다 같은 물음 여섯 벌). root - 앞 경로("../" 등). */
     var ownerQ = null;
+    var OWNER_HINT = "rf-own-hint";   // /stats 를 연 기기(stats.js) - 운영자인지 서버에 물어볼 만한 기기
     function ownerDevice(root) {
+        // /stats 를 연 기기 표시(stats.js 가 남김, 비밀 아님)가 없으면 서버에 묻지 않음 - /m/ · 기록 보기를 연 손님 모두가 no-store 요청을 보냈음(점검 16차 K4).
+        // 판정은 그대로 서버(rf-owner 쿠키는 HttpOnly 라 화면이 못 봄)
+        var hint = false;
+        try { hint = localStorage.getItem(OWNER_HINT) === "1"; } catch (e) { /* 저장소를 못 쓰면 손님 */ }
+        if (!ownerQ && !hint) ownerQ = Promise.resolve(false);
         if (!ownerQ) ownerQ = fetch((root || "") + "api/course-upload", { headers: { Accept: "application/json" }, cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; })
             .then(function (j) { return !!(j && j.owner); }).catch(function () { return false; });
         return ownerQ;
@@ -2447,6 +2465,7 @@
         storeGpx: storeGpx,
         infoText: infoText,
         baseStyle: baseStyle,
+        keyTap: keyTap,
         at: at,
         snap: snap,
         indexAt: indexAt,

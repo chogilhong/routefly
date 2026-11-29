@@ -1,6 +1,8 @@
 /* 통계 화면 - 주소의 ?key= 를 지움(방문 기록 · 화면 공유에 열쇠가 남지 않게, 2026-10-21). 쿠키는 서버가 이미 줌 */
 (function () {
     if (location.search && history.replaceState) history.replaceState(null, "", location.pathname + location.hash);
+    // 이 기기는 운영자 기기일 수 있음 - 화면(RF.ownerDevice)이 이 표시가 있을 때만 서버에 물음(점검 16차 K4). 비밀이 아니고 판정은 서버가 함
+    try { localStorage.setItem("rf-own-hint", "1"); } catch (e) { /* 저장소를 못 쓰면 GPX 편집 고리가 안 보일 뿐 */ }
     // 접는 칸은 하나만 펴짐(2026-10-22 홍TV님) - details name="st" 를 모르는 옛 브라우저용
     var all = document.querySelectorAll('details[name="st"]');
     Array.prototype.forEach.call(all, function (d) {

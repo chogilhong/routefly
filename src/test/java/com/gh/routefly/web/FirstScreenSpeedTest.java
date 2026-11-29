@@ -69,7 +69,8 @@ public class FirstScreenSpeedTest {
         String hike = web("hike.html"), js = web("js/hike.js");
         assertTrue("early.js(머리)가 hike.js 보다 먼저", hike.indexOf("<script src=\"js/early.js\">") < hike.indexOf("<script src=\"js/hike.js\">")
                 && hike.indexOf("<script src=\"js/early.js\">") < hike.indexOf("</head>"));
-        assertTrue("미리 물어 둔 답을 씀(없으면 예전처럼)", js.contains("(window.rfMapCfg ? window.rfMapCfg.then(readJson) : getJson(\"api/map-config\")).catch("));
+        assertTrue("미리 물어 둔 답을 씀(없으면 예전처럼) - 점검 16차 K2 부터 map-early.js 의 rfEarly.take(셈은 first-screen.test.js)", js.contains("var early = window.rfEarly && window.rfEarly.take(url);")
+                && js.contains("    getJson(\"api/map-config\").catch(function () {") && hike.indexOf("<script src=\"js/map-early.js\" data-wait data-course>") < hike.indexOf("<script src=\"js/early.js\">"));
         for (String h : new String[] {hike, web("index.html")}) {
             assertTrue("타일 곳 미리 연결", h.contains("<link rel=\"preconnect\" href=\"https://s3.amazonaws.com\" crossorigin>")
                     && h.contains("<link rel=\"preconnect\" href=\"https://api.vworld.kr\" crossorigin>"));

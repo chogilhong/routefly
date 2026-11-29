@@ -225,6 +225,7 @@ html.rfwait body { visibility:hidden; }   /* 앱을 처음 열 때 서버에 닿
 #pickList .easy button { padding:5px 11px; border-radius:14px; border:1px solid var(--ln); background:rgba(255,255,255,0.05); color:var(--tx); font-size:13px; }
 #pickList .easy button.on { background:var(--sky); border-color:var(--sky); color:var(--onsky,#062b30); font-weight:bold; }
 #pickList .msg { padding:16px 14px; color:var(--dim); font-size:14px; line-height:1.5; }
+#pickList .msg button.more { min-height:44px; margin:6px 8px 0 0; padding:0 14px; border-radius:22px; border:1px solid var(--sky); background:transparent; color:var(--sky); font-size:14px; cursor:pointer; }   /* 찾은 코스가 없을 때 다음 할 일(점검 16차 K9) */
 #pickList .msg.sec { padding:16px 14px 6px; }
 #pickList .msg.sec b { display:block; font-size:17px; color:var(--tx); }   /* 📥 저장한 코스 · ★ 찜한 코스 제목(2026-10-18) */
 #pickList .msg.sec small { display:block; font-size:13px; margin-top:2px; }
@@ -440,6 +441,7 @@ html.picking #pick { display:flex; }
 #onboard .ob-row button { flex:1; height:44px; border-radius:10px; border:1px solid var(--ln); background:rgba(255,255,255,0.06); color:var(--tx); font-size:15px; }
 #onboard .ob-row button.main { background:var(--sky); border-color:var(--sky); color:var(--onsky,#062b30); font-weight:bold; }
 </style>
+<script src="js/map-early.js" data-wait data-course></script><!-- 지도 설정 · 코스를 MapLibre 전에(점검 16차 K2, early.js 가 시작) -->
 <script src="js/early.js"></script>
 <script src="js/rf-theme.js"></script><link rel="stylesheet" href="css/rf-light.css"><!-- 밝은 · 다크 모드(2026-11-21 홍TV님) -->
 </head>
@@ -533,6 +535,7 @@ html.picking #pick { display:flex; }
     </header>
     <div id="loadFail" class="msg" role="alert" hidden style="margin:8px 14px 0;padding:10px 12px;border:1px solid #ffb84d;border-radius:10px;background:#2b2412;line-height:1.5"></div>   <!-- 코스를 못 열었을 때 남는 띠(js/hike.js loadFail, 2026-11-02 홍TV님 점검) -->
     <div data-app-store="12px 14px 0" hidden></div>   <!-- 안드로이드 브라우저에만 앱 설치 띠(js/app-store.js) - 첫 화면 가운데(2026-11-10 홍TV님 "첫 화면 중간에") -->
+    <div id="pickStatus" class="vh" role="status" aria-live="polite"></div><!-- 찾은 코스 수 - 화면 읽기(점검 16차 K14) -->
     <div id="pickList"><div class="msg" data-en="Search by mountain name, or tap &quot;Near me&quot; at a trailhead.">산 이름으로 찾거나, 산 입구에서 "내 주변 코스" 를 누르세요.</div></div>
     <!-- ⛰️ 코스 모음(/m/ - 2026-10-15 홍TV님) -->
     <!-- 늘 보이는 아랫줄(2026-10-11 PC: 사용법 링크가 안내 글 안에만 있어 지난 검색 목록이 떠 있으면 안 보였음) -->
@@ -833,7 +836,7 @@ html.picking #pick { display:flex; }
 </div>
 
 <script src="vendor/maplibre-gl-5.24.0/maplibre-gl.js"></script>
-<script src="vendor/maplibre-contour-0.1.1/maplibre-contour.min.js"></script><!-- 등고선(BSD-3, 2026-11-22) -->
+<!-- 등고선(maplibre-contour BSD-3, 2026-11-22) · 우리 지도 패키지(rfmap)는 등고선 · 거리 재기를 처음 쓸 때 hike.js contourLibs 가 붙임(점검 16차 K7) -->
 <!-- 기기 사이 기록 옮기기 QR 창(2026-10-28) -->
 <div id="xferBox" hidden role="dialog" aria-modal="true" aria-labelledby="xferTitle" style="position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.75);align-items:center;justify-content:center;padding:16px">
     <div style="background:#fff;color:#111;border-radius:14px;padding:18px;max-width:360px;width:100%;text-align:center;font:15px/1.6 Arial,'Malgun Gothic',sans-serif">
@@ -845,7 +848,6 @@ html.picking #pick { display:flex; }
         <p><button type="button" id="xferClose" style="min-height:48px;width:100%;padding:0 18px;border-radius:10px;border:0;background:#1b2430;color:#fff;font-size:16px;font-weight:bold;cursor:pointer" data-en="Close">닫기</button></p><!-- 2026-11-22 홍TV님 "닫기 버튼이 거의 안 보여" - 흰 창에 흰 글이었음 -->
     </div>
 </div>
-<script src="vendor/rfmap-1.1.8/rfmap.js"></script><!-- 등고선 간격 · 색(우리 지도 패키지, 2026-11-23) -->
 <script src="js/kit-hike.js"></script>
 <script src="js/rf-dialog.js"></script>
 <script src="js/party-kit.js"></script>
