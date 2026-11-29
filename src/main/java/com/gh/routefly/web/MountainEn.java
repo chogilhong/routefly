@@ -137,7 +137,7 @@ final class MountainEn {
                 + "weather forecast, air quality, sunrise and sunset. Preview each trail in 3D and follow it on your phone.";
         StringBuilder b = new StringBuilder(head(name + " Hiking Trails, Weather & Sunrise", desc, url, koUrl, base, base + "/og/en/" + slug + ".png"));
         b.append("<main><p class=\"crumb\"><a href=\"").append(REL).append("/en/m/\">‹ 100 Famous Mountains</a></p>");
-        b.append("<h1>").append(esc(name)).append(" Hiking Trails <small lang=\"ko\">").append(esc(ko)).append("</small></h1>");
+        b.append("<h1").append(peak.has("closePark") ? " data-park=\"" + esc(ko) + "\"" : "").append(">").append(esc(name)).append(" Hiking Trails <small lang=\"ko\">").append(esc(ko)).append("</small></h1>");   // data-park - 한국어 페이지와 같게 공원 산만(16차 K5 두 벌)
         b.append(MountainServlet.jsonLd(peak, name, url, desc));
         b.append("<p class=\"lead\">One of Korea's 100 Famous Mountains (Korea Forest Service)");
         String topNm = MountainServlet.topName(peak);   // 정상 자리가 꼭대기가 아니면(점봉산 곰배령 등) 높이와 이름을 붙이지 않음

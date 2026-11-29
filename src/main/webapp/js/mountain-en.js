@@ -85,8 +85,8 @@
         csList.parentNode.insertBefore(none, csList.nextSibling);
         applyEasy("");
     }
-    // 국립공원 산이면 그 계절 산불예방 통제 안내 + 공단 통제정보 링크(data/knps-close.json, 안전). 공원 이름은 제목의 한글 이름(<small lang="ko">)
-    var lead = document.querySelector(".lead"), koName = document.querySelector("h1 small[lang=ko]"), pkName = koName && koName.textContent.trim();
+    // 국립공원 산이면 그 계절 산불예방 통제 안내 + 공단 통제정보 링크(data/knps-close.json, 안전). 공원 산만 서버가 제목에 data-park(한글 이름)를 넣음 - 한국어 mountain.js 와 같게(16차 K5)
+    var lead = document.querySelector(".lead"), h1 = document.querySelector("h1[data-park]"), pkName = h1 && h1.getAttribute("data-park");
     if (lead && pkName && RF.parkClose) fetch("../../data/knps-close.json").then(function (r) { return r.json(); }).then(function (d) {
         var pc = RF.parkClose(d, pkName, Date.now(), true);
         if (!pc) return;

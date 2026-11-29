@@ -60,4 +60,18 @@ public class Checkup16Test {
         assertTrue("화면도 서버 셈", read("src/main/webapp/js/voice.js").contains("billed = +r.headers.get('X-Billed-Chars') || x.length;"));
         assertTrue("이번 작업 예상도 서버 셈(셈은 voice.test.js billedGuess)", read("src/main/webapp/js/voice.js").contains("jobTotal = todo.reduce(function (s, x) { return s + billedGuess(x, o.voice, o.rate); }, 0);"));
     }
+
+    /** 합칠 때(2026-11-29): 16차 K5 의 data-park 를 영어 산 페이지에도 - 두 벌(mountain.js · mountain-en.js 셈은 checkup16-screen.test.js). */
+    @Test
+    public void 영어_산_페이지도_data_park() throws Exception {
+        com.google.gson.JsonObject p = new com.google.gson.JsonObject();
+        p.addProperty("id", "북한산");
+        p.addProperty("lat", 37.6587);
+        p.addProperty("lon", 126.9779);
+        String plain = MountainEn.page(p, new java.util.ArrayList<>(), new java.util.ArrayList<>(), null, "https://r.kr");
+        assertFalse("공원 아닌 산은 표시 없음", plain.contains("data-park"));
+        p.addProperty("closePark", true);
+        assertTrue(MountainEn.page(p, new java.util.ArrayList<>(), new java.util.ArrayList<>(), null, "https://r.kr").contains("<h1 data-park=\"북한산\">"));
+        assertTrue(read("src/main/webapp/js/mountain-en.js").contains("h1 = document.querySelector(\"h1[data-park]\"), pkName = h1 && h1.getAttribute(\"data-park\");"));
+    }
 }
