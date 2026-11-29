@@ -25,12 +25,7 @@ final class Ads {
         return en ? h.replace("aria-label=\"광고\"><p class=\"adNote\">광고</p>", "aria-label=\"Ad\"><p class=\"adNote\">Ad</p>") : h;
     }
 
-    /** 순수 함수 - 광고 자리 HTML("광고" 표시 + 애드센스 칸). 꼴이 틀리면 "". 한국어 산 · 코스 페이지 깊이(..). */
-    static String box(String client, String slot) {
-        return box(client, slot, MountainServlet.REL);
-    }
-
-    /** rel - 화면에서 웹앱 뿌리까지 상대 주소(한국어 "..", 영어 "../.."). */
+    /** 순수 함수 - 광고 자리 HTML("광고" 표시 + 애드센스 칸). 꼴이 틀리면 "". rel - 화면에서 웹앱 뿌리까지 상대 주소(한국어 "..", 영어 "../.."). */
     static String box(String client, String slot, String rel) {
         if (client == null || slot == null || !CLIENT.matcher(client.trim()).matches() || !SLOT.matcher(slot.trim()).matches()) return "";
         return "<aside class=\"adBox\" aria-label=\"광고\"><p class=\"adNote\">광고</p><ins class=\"adsbygoogle\" style=\"display:block\" data-ad-client=\"" + client.trim()

@@ -131,7 +131,7 @@ public class CourseSourceTest {
         k.addProperty("kind", "hike");
         k.addProperty("distance_m", 3980);
         k.addProperty("start_lat", 35.80); k.addProperty("start_lon", 128.09); k.addProperty("end_lat", 35.8233); k.addProperty("end_lon", 128.1204);
-        String html = CoursePageServlet.page(k, null, null, null, null, new com.google.gson.JsonArray(), false, "https://r.kr");
+        String html = CoursePageServlet.page(k, null, null, null, null, new com.google.gson.JsonArray(), false, "https://r.kr", java.util.List.of());
         assertTrue("코스 소개 페이지 부제 아래", html.contains("<p class=\"dim made\">출처: 산림청</p>"));
         assertTrue(html.indexOf("class=\"dim made\"") > html.indexOf("class=\"lead\""));
         JsonObject gaya = made("{\"id\":\"가야산\",\"name\":\"가야산\",\"lat\":35.822544,\"lon\":128.122849}");

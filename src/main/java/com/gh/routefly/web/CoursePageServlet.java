@@ -133,8 +133,23 @@ public class CoursePageServlet extends HttpServlet {
             Peaks.Miss miss = Peaks.miss(rawName, plat, plon, Peaks.named(getServletContext()));
             if (miss != null) course.addProperty("summit_miss", miss.name());
         }
+        // 코스 최고 높이도 정상을 지나면 공식 높이(점검 16차 G3 - /api/course · 산 페이지 목록과 같은 규칙, 대청봉 1,700 → 1,708)
+        Integer top = Peaks.courseTop(course.has("ele_max_m") && !course.get("ele_max_m").isJsonNull() ? course.get("ele_max_m").getAsDouble() : null,
+                Peaks.passed(Peaks.tops(getServletContext()), plat, plon));
+        if (top != null) course.addProperty("ele_max_m", top);
         JsonObject peak = peakOf(peaks(), course);
         boolean index = indexable(id, rawName, str(course, "kind"), peak, pk);
+        // 정상에서 시작하게 적힌 코스는 산 페이지처럼 들머리부터(점검 16차 G2 - 같은 MountainServlet.upward): 이름 · 오르막 · 내리막 · 따라가기 &rev=1,
+        // 고도 그림 · 지나는 곳 · 스탬프 차례도 거꾸로(전에는 🚌 출발점 가는 길은 들머리인데 따라가기는 정상에서 시작했음)
+        if (peak != null && MountainServlet.fromTop(course, peak)) {
+            course = MountainServlet.upward(List.of(course), peak).get(0);
+            double total = dist.length > 0 ? dist[dist.length - 1] : 0;
+            pois = reversePois(pois, total);
+            dist = reverseDist(dist);
+            ele = reverse(ele);
+            plat = reverse(plat);
+            plon = reverse(plon);
+        }
         resp.setHeader("Cache-Control", "public, max-age=600");
         Shelters.load(getServletContext());   // 🏠 대피소 칸(page 가 Shelters.current 로) - 코스가 없을 때도
         resp.getWriter().print(page(course, peak, info, dist, ele, pois, index, base, stampsOn(npStamps(), plat, plon, dist)));
@@ -344,9 +359,39 @@ public class CoursePageServlet extends HttpServlet {
         return ele[i];
     }
 
-    /** 순수 함수 - 코스 페이지. */
-    static String page(JsonObject c, JsonObject peak, JsonObject info, double[] dist, Double[] ele, JsonArray pois, boolean index, String base) {
-        return page(c, peak, info, dist, ele, pois, index, base, List.of());
+    /** 순수 함수 - 거꾸로 걸을 때 누적 거리(끝까지 - 거리, 차례도 거꾸로). */
+    static double[] reverseDist(double[] dist) {
+        if (dist == null) return null;
+        double total = dist.length > 0 ? dist[dist.length - 1] : 0;
+        double[] out = new double[dist.length];
+        for (int i = 0; i < dist.length; i++) out[i] = total - dist[dist.length - 1 - i];
+        return out;
+    }
+
+    static double[] reverse(double[] a) {
+        if (a == null) return null;
+        double[] out = new double[a.length];
+        for (int i = 0; i < a.length; i++) out[i] = a[a.length - 1 - i];
+        return out;
+    }
+
+    static Double[] reverse(Double[] a) {
+        if (a == null) return null;
+        Double[] out = new Double[a.length];
+        for (int i = 0; i < a.length; i++) out[i] = a[a.length - 1 - i];
+        return out;
+    }
+
+    /** 순수 함수 - 거꾸로 걸을 때 지점(dist_m = 끝까지 - dist_m, 차례도 거꾸로). 원래 것은 그대로. */
+    static JsonArray reversePois(JsonArray pois, double total) {
+        JsonArray out = new JsonArray();
+        if (pois == null) return out;
+        for (int i = pois.size() - 1; i >= 0; i--) {
+            JsonObject p = pois.get(i).getAsJsonObject().deepCopy();
+            if (p.has("dist_m") && !p.get("dist_m").isJsonNull()) p.addProperty("dist_m", (int) Math.round(Math.max(0, total - p.get("dist_m").getAsDouble())));
+            out.add(p);
+        }
+        return out;
     }
 
     /** 국립공원 스탬프투어 인증지가 코스 선에서 이만큼(m) 안이면 코스 페이지에 냄. */
@@ -418,7 +463,7 @@ public class CoursePageServlet extends HttpServlet {
         // 단추
         String m = peakId != null ? "&amp;m=" + esc(MountainServlet.enc(peakId)) : "";
         // 따라가기를 맨 앞 주 단추로(2026-11-07 전체 점검: 세 단추가 같은 테두리라 할 일이 눈에 안 띄었음)
-        b.append("<p class=\"go\"><a class=\"main\" href=\"").append(REL).append("/hike.html?lang=ko#c=").append(esc(id)).append(m).append("\">🥾 따라가기</a>")
+        b.append("<p class=\"go\"><a class=\"main\" href=\"").append(REL).append("/hike.html?lang=ko#c=").append(esc(id)).append(MountainServlet.revArg(c)).append(m).append("\">🥾 따라가기</a>")
                 .append("<a href=\"").append(REL).append("/index.html?lang=ko#c=").append(esc(id)).append(m).append("\">🛩 3D 로 미리 날기</a>");
         double[] start = peak != null ? MountainServlet.trailhead(c, peak) : new double[] {c.get("start_lat").getAsDouble(), c.get("start_lon").getAsDouble()};
         if (start != null) b.append("<a href=\"").append(esc(MountainServlet.kakaoTo(name.replaceFirst(" · .*$", "") + " 출발점", start)))

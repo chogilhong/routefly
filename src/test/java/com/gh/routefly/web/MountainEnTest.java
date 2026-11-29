@@ -78,7 +78,7 @@ public class MountainEnTest {
         assertTrue(html.contains("call <b>119</b>") && html.contains("src=\"../../js/mountain-en.js\""));
         JsonArray groups = JsonParser.parseString("[{\"kind\":\"walk\",\"title\":\"코리아둘레길\",\"series\":[{\"name\":\"해파랑길\"},{\"name\":\"지리산둘레길\",\"match\":\"지리산\",\"km\":289}]},"
                 + "{\"kind\":\"bike\",\"series\":[{\"name\":\"한강 자전거길(서울)\",\"prefix\":\"osmb-1-\",\"km\":56}]},{\"kind\":\"hike\",\"series\":[{\"summits\":\"\"}]}]").getAsJsonArray();
-        String idx = MountainEn.indexPage(peaks, groups, "https://routefly.kr/routefly");
+        String idx = MountainEn.indexPage(peaks, groups, "https://routefly.kr/routefly", "");
         assertTrue("🧰 Handy tools 링크", idx.contains("/tools.html?lang=en\">🧰 Handy tools"));
         assertTrue("🎮 Mini games 는 Handy tools 아래", idx.indexOf("/games.html?lang=en\">🎮 Mini games") > idx.indexOf("/tools.html?lang=en"));
         assertTrue(idx.contains("<a href=\"../../route.html?trail=%ED%95%B4%ED%8C%8C%EB%9E%91%EA%B8%B8&amp;name=Haeparang%20Trail&amp;back=en&amp;lang=en\">Haeparang Trail <small lang=\"ko\">해파랑길</small></a>"));

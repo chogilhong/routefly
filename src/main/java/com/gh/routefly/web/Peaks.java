@@ -375,6 +375,18 @@ final class Peaks {
     }
 
     /** 순수 함수 - 지형 자료 최고점(demMax)과 지나는 정상들의 공식 높이 → 화면 "최고" 높이. 지나는 정상이 없거나 너무 다르면 null(그대로). */
+    /** 순수 함수 - 코스 선(점 lat · lon 을 차례로 이은 선분)이 PASS_M 안으로 지나는 정상의 공식 높이들(겹치면 하나). /api/course(applyDetail) · 코스 페이지 /c/ 가 함께 씀(점검 16차 G3). */
+    static List<Integer> passed(List<Top> tops, double[] lat, double[] lon) {
+        List<Integer> out = new ArrayList<>();
+        if (lat == null || lon == null) return out;
+        for (int i = 0; i < lat.length && i < lon.length; i++) {
+            int j = Math.max(0, i - 1);   // 앞 점과 이은 선분
+            Integer h = passing(tops, lat[j], lon[j], lat[i], lon[i], PASS_M);
+            if (h != null && !out.contains(h)) out.add(h);
+        }
+        return out;
+    }
+
     static Integer courseTop(Double demMax, List<Integer> passed) {
         Integer best = null;
         for (Integer h : passed) if (best == null || h > best) best = h;
@@ -386,14 +398,6 @@ final class Peaks {
      * 순수 함수 - /api/course 응답 고치기: 정상 근처 지점의 ele_m 을 공식 높이로(+ ele_official, 지점 pois · 조망점 spots), 정상을 지나면 course.ele_max_m 도.
      * points 는 [경도, 위도, 고도, 누적 거리].
      */
-    static void applyDetail(JsonObject detail, List<Top> tops) {
-        applyDetail(detail, tops, List.of());
-    }
-
-    static void applyDetail(JsonObject detail, List<Top> tops, List<Top> shelters) {
-        applyDetail(detail, tops, shelters, List.of());
-    }
-
     /** shelters - 공단 대피소(이름에 "대피소" 가 든 지점이 SHELTER_M 안이면 그 높이), subs - 정상이 아닌 봉우리(이름이 들고 SUB_M 안). */
     static void applyDetail(JsonObject detail, List<Top> tops, List<Top> shelters, List<Top> subs) {
         if (detail == null) return;
@@ -421,13 +425,14 @@ final class Peaks {
         }
         JsonObject course = detail.has("course") && detail.get("course").isJsonObject() ? detail.getAsJsonObject("course") : null;
         if (course == null || !detail.has("points")) return;
-        List<Integer> passed = new ArrayList<>();
         JsonArray pts = detail.getAsJsonArray("points");
+        double[] la = new double[pts.size()], lo = new double[pts.size()];
         for (int i = 0; i < pts.size(); i++) {
-            JsonArray p = pts.get(i).getAsJsonArray(), q = pts.get(Math.max(0, i - 1)).getAsJsonArray();   // 앞 점과 이은 선분
-            Integer h = passing(tops, q.get(1).getAsDouble(), q.get(0).getAsDouble(), p.get(1).getAsDouble(), p.get(0).getAsDouble(), PASS_M);
-            if (h != null && !passed.contains(h)) passed.add(h);
+            JsonArray p = pts.get(i).getAsJsonArray();
+            la[i] = p.get(1).getAsDouble();
+            lo[i] = p.get(0).getAsDouble();
         }
+        List<Integer> passed = passed(tops, la, lo);
         Double dem = course.has("ele_max_m") && !course.get("ele_max_m").isJsonNull() ? course.get("ele_max_m").getAsDouble() : null;
         Integer top = courseTop(dem, passed);
         if (top != null) course.addProperty("ele_max_m", top);

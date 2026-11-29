@@ -29,7 +29,7 @@ import com.google.gson.JsonParser;
  *   <li>{@code GET /check/voice?list=1} - 한국어(ko-KR) 목소리 목록(Azure voices/list, 하루 담아 둠).</li>
  *   <li>{@code POST /check/voice} {text, voice, rate} - 한 줄을 Azure 음성(신경망 TTS)으로 만들어 wav(24kHz 16bit 모노) 그대로.</li>
  * </ul>
- * 키는 설정 voice.azure.key · voice.azure.region(서버에만, 브라우저로 나가지 않음). 무료 등급(F0)은 한 달 50만 자를 넘으면 멈출 뿐 돈이 나가지 않음.
+ * 키는 설정 voice.azure.key · voice.azure.region(서버에만, 브라우저로 나가지 않음). 2026-11-28 부터 S0 유료라 한 달 상한(voice.monthMax)을 서버가 지킴(점검 15차 A2 · 16차 A7).
  * 이번 달에 보낸 글자 수는 파일(stats.dir/voice-usage.txt "달 글자")에 남김 - 서버를 다시 켜도 이어 셈(2026-11-26 홍TV님 "50만자 중 기존 얼마를 사용했고").
  * 이 셈을 시작하기 전(2026-11-26 전)에 쓴 양 · 다른 곳에서 같은 키로 쓴 양은 모름 - 정확한 양은 Azure 포털.
  */
@@ -58,6 +58,8 @@ public class VoiceServlet extends HttpServlet {
     private static long monthChars;
     /** 이번 달 글자 파일 - null 이면 아직 안 읽음. 테스트는 바꿔 끼움. */
     static java.nio.file.Path usageFile;
+    /** 마지막 셈을 파일에 남겼는가. */
+    private static boolean usageSaved = true;
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
@@ -124,8 +126,14 @@ public class VoiceServlet extends HttpServlet {
         String body = ssml(text.trim(), voice, rate);
         int n = billed(body);   // Azure 가 세는 대로(점검 16차 H3 - 글 길이만 세어 SSML 태그 몫이 빠졌음)
         // 보내기 전에 이번 달 몫을 잡아 둠(동시에 여러 줄을 보내도 상한을 못 넘게) - 못 만들면 돌려놓음
-        if (!reserve(n, monthMax())) { json(resp, 429, err("이번 달 글자 상한(" + monthMax() + "자)에 이르렀습니다 - 설정 voice.monthMax")); return; }
+        if (!reserve(n, monthMax())) {
+            json(resp, 429, err(usageSaved ? "이번 달 글자 상한(" + monthMax() + "자)에 이르렀습니다 - 설정 voice.monthMax"
+                    : "이번 달 글자 셈을 파일에 남기지 못해 막았습니다 - stats.dir 폴더 권한을 봐 주세요"));   // 셈이 재시작 때 0 으로 돌아가지 않게(16차 H3 · A7)
+            return;
+        }
+        String reservedMonth = usageMonth();   // 돌려놓기는 같은 달일 때만(16차 G8 - 달이 바뀐 뒤 돌려놓으면 새 달 셈에서 빠졌음)
         boolean ok = false;
+        byte[] wav = null;
         try {
             HttpResponse<byte[]> r = HTTP.send(HttpRequest.newBuilder(URI.create("https://" + region + ".tts.speech.microsoft.com/cognitiveservices/v1"))
                     .timeout(Duration.ofSeconds(30)).header("Ocp-Apim-Subscription-Key", key).header("Content-Type", "application/ssml+xml")
@@ -133,21 +141,29 @@ public class VoiceServlet extends HttpServlet {
                     .POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8)).build(), HttpResponse.BodyHandlers.ofByteArray());
             if (r.statusCode() != 200) {
                 // 429 - 무료 등급 한도 · 너무 잦음, 401 · 403 - 키 · 지역이 틀림
-                json(resp, r.statusCode() == 429 ? 429 : 502, err(r.statusCode() == 429 ? "Azure 한도에 걸렸습니다(잠시 뒤 · 이번 달 무료 양 확인)" : "목소리를 만들지 못했습니다(HTTP " + r.statusCode() + ")"));
+                json(resp, r.statusCode() == 429 ? 429 : 502, err(r.statusCode() == 429 ? "Azure 가 너무 잦다고 막았습니다(잠시 뒤 다시 · Azure 포털 사용량 확인)" : "목소리를 만들지 못했습니다(HTTP " + r.statusCode() + ")"));
                 return;
             }
             ok = true;
-            resp.setHeader("X-Billed-Chars", String.valueOf(n));   // 화면의 "이번 작업 · 남은 것" 도 같은 셈으로
-            resp.setContentType("audio/wav");
-            resp.setContentLength(r.body().length);
-            resp.getOutputStream().write(r.body());
+            wav = r.body();
         } catch (IOException | RuntimeException e) {
             json(resp, 502, err("목소리를 만들지 못했습니다"));
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             json(resp, 502, err("목소리를 만들지 못했습니다"));
         } finally {
-            if (!ok) used(-n);   // Azure 가 만들지 않은 줄은 셈에서 뺌
+            if (!ok) refund(n, reservedMonth);   // Azure 가 만들지 않은 줄은 셈에서 뺌
+        }
+        if (wav == null) return;
+        // 보내기는 따로(16차 G8): 손님이 창을 닫아 쓰다 끊기면 전에는 catch 의 json() 이 getWriter 를 불러 IllegalStateException 이 톰캣 오류로 남았음 -
+        // Azure 는 이미 만들었으니 셈은 그대로 두고 조용히 끝냄
+        try {
+            resp.setHeader("X-Billed-Chars", String.valueOf(n));   // 화면의 "이번 작업 · 남은 것" 도 같은 셈으로
+            resp.setContentType("audio/wav");
+            resp.setContentLength(wav.length);
+            resp.getOutputStream().write(wav);
+        } catch (IOException e) {
+            // 손님이 끊음
         }
     }
 
@@ -174,11 +190,26 @@ public class VoiceServlet extends HttpServlet {
         }
     }
 
-    /** 이번 달 셈에 n 을 더해도 max 를 넘지 않으면 더하고 true, 넘으면 그대로 false(점검 15차 A2 · B1). */
+    /**
+     * 이번 달 셈에 n 을 더해도 max 를 넘지 않으면 더하고 true, 넘으면 그대로 false(점검 15차 A2 · B1).
+     * 더한 셈을 파일에 남기지 못하면 되돌리고 false(16차 H3 · A7 - 메모리로만 세다 재시작하면 0 부터라 상한이 듣지 않았음).
+     */
     static synchronized boolean reserve(int n, long max) {
         if (used(0) + n > max) return false;
         used(n);
+        if (!usageSaved) { monthChars = Math.max(0, monthChars - n); return false; }
         return true;
+    }
+
+    /** 지금 세는 달("2026-11"). */
+    static synchronized String usageMonth() {
+        used(0);
+        return month;
+    }
+
+    /** reserve 로 잡은 n 을 돌려놓음 - 잡은 달(m)이 지금 달일 때만(달이 바뀌었으면 새 달 셈은 그대로). */
+    static synchronized void refund(int n, String m) {
+        if (m != null && m.equals(usageMonth())) used(-n);
     }
 
     /** 순수 함수 - 보낼 수 없는 요청이면 까닭, 되면 null. */
@@ -248,10 +279,13 @@ public class VoiceServlet extends HttpServlet {
         if (!m.equals(month)) { month = m; monthChars = 0; }
         monthChars = Math.max(0, monthChars + n);
         if (n != 0) {
+            // 쓰다 꺼져도 빈 파일이 남지 않게(점검 15차 A7 - writeString 은 먼저 비우고 써서 셈이 0 으로 돌아갔음)
             try {
-                java.nio.file.Files.createDirectories(usageFile.getParent());
-                java.nio.file.Files.writeString(usageFile, month + " " + monthChars + "\n", StandardCharsets.UTF_8);
-            } catch (IOException | RuntimeException e) { /* 메모리로만 셈 */ }
+                PrivateFile.write(usageFile, month + " " + monthChars + "\n");
+                usageSaved = true;
+            } catch (IOException | RuntimeException e) {
+                usageSaved = false;
+            }
         }
         return monthChars;
     }

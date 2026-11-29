@@ -96,12 +96,11 @@ public class CourseUploadServlet extends HttpServlet {
         // kind 폴더는 만들기만 하고 권한은 손대지 않음 - setPosixFilePermissions 가 setgid(2750)를 지워, 새 파일 묶음이 tomcat 이 되어
         // 배치(routefly 묶음)가 AccessDenied 로 못 읽었음(2026-11-16 PC: 종주 5개가 11-15 부터 코스 목록에 안 들어감). 새 폴더는 부모의 setgid · 묶음을 이어받음
         if (!kd.isDirectory() && !kd.mkdir()) throw new IOException("올림 폴더를 만들지 못함");
-        File out = new File(kd, id + ".gpx"), tmp = new File(kd, "." + id + ".tmp");
+        File out = new File(kd, id + ".gpx");
         if (out.exists()) return null;
-        Files.write(tmp.toPath(), gpx(name, kind, pts).getBytes(StandardCharsets.UTF_8));
-        perms(tmp.toPath(), "rw-r-----");
-        sameGroup(tmp.toPath(), kd.toPath());   // setgid 가 없어도 파일 묶음을 폴더 묶음으로(톰캣이 그 묶음 소속일 때만 됨)
-        Files.move(tmp.toPath(), out.toPath(), StandardCopyOption.ATOMIC_MOVE);
+        // 처음부터 640 으로 만들어 한 번 쓰고 옮김(점검 16차 G12: 기본 권한으로 만든 뒤 chmod 하던 사이 · 남은 .tmp 바로 가기 · 실패하면 .tmp 가 남던 것) -
+        // setgid 가 없어도 파일 묶음을 폴더 묶음으로(톰캣이 그 묶음 소속일 때만 됨)
+        PrivateFile.write(out.toPath(), gpx(name, kind, pts).getBytes(StandardCharsets.UTF_8), "rw-r-----", tmp -> sameGroup(tmp, kd.toPath()));
         makers.put(id, maker, now);
         return id;
     }
@@ -130,14 +129,6 @@ public class CourseUploadServlet extends HttpServlet {
             if (!g.equals(Files.getAttribute(file, "posix:group"))) Files.setAttribute(file, "posix:group", g);
         } catch (Exception e) {
             // 윈도우(PC 개발) · 바꿀 권한 없음 - 폴더 setgid 에 맡김
-        }
-    }
-
-    static void perms(java.nio.file.Path p, String rwx) {
-        try {
-            Files.setPosixFilePermissions(p, java.nio.file.attribute.PosixFilePermissions.fromString(rwx));
-        } catch (Exception e) {
-            // 윈도우(PC 개발) - 그대로
         }
     }
 

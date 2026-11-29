@@ -55,7 +55,7 @@ public class CheckupStage6Test {
         String css = read("main", "webapp", "css", "mountain.css"), kitCss = read("main", "webapp", "css", "course-kit.css");
         assertFalse("안내판 · 난이도 모양은 course-kit.css 한 곳에", css.contains(".rf-board {") || css.contains(".lv0 {") || css.contains(".rfBoardBox {"));
         assertTrue(kitCss.contains(".rf-board {") && kitCss.contains(".lv0 {") && kitCss.contains(".rfBoardBox {"));
-        String page = MountainServlet.notFoundPage("x", "b"), en = MountainEn.notFoundPage("x", "b");
+        String page = MountainServlet.notFoundPage("x", new com.google.gson.JsonArray(), "b"), en = MountainEn.notFoundPage("x", "b");
         for (String h : new String[] {page, en})
             assertTrue("산 페이지가 course-kit.css 를 먼저 읽음", h.indexOf("/css/course-kit.css") > 0 && h.indexOf("/css/course-kit.css") < h.indexOf("/css/mountain.css"));
         assertTrue("오프라인 저장에도", read("main", "webapp", "js", "course-kit.js").contains("rel + \"/css/course-kit.css\", rel + \"/css/mountain.css\""));

@@ -220,7 +220,8 @@ public class StatsServlet extends HttpServlet {
             if (d.has("engines")) for (var e : d.getAsJsonObject("engines").entrySet()) engines.merge(e.getKey(), e.getValue().getAsInt(), Integer::sum);
             if (d.has("devUniq")) for (var e : d.getAsJsonObject("devUniq").entrySet()) devs.merge(e.getKey(), e.getValue().getAsInt(), Integer::sum);
             Integer hu = humans(d);   // 사람 확인 - 방문자 바로 옆(2026-11-21 홍TV님 "방문자 옆에 사람 확인 넣어줘")
-            rows.append("<tr><td>").append(last.get(i)).append("</td><td class=\"num\">").append(n(u)).append("</td><td class=\"num\">").append(hu == null ? "-" : n(hu))
+            // 다시 켠 날은 ↻(15차 A6 - 방문자 · 사람 확인이 부풀 수 있음)
+            rows.append("<tr><td>").append(last.get(i)).append(d.has("restarts") ? " <span title=\"이 날 서버를 다시 켬 - 방문자 · 사람 확인이 부풀 수 있음\">↻</span>" : "").append("</td><td class=\"num\">").append(n(u)).append("</td><td class=\"num\">").append(hu == null ? "-" : n(hu))
                     .append("</td><td class=\"num\">").append(dev(d, "모바일")).append("</td><td class=\"num\">").append(dev(d, "PC"))
                     .append("</td><td class=\"num\">").append(d.has("jsApp") ? n(d.get("jsApp").getAsInt()) : "-")   // 앱으로 들어온 사람(사람 확인 중, 2026-11-11 부터)
                     .append("</td><td class=\"num\">").append(n(views)).append("</td><td class=\"num\">").append(n(b)).append("</td></tr>");

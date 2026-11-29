@@ -9,11 +9,11 @@ public class AdsTest {
 
     @Test
     public void boxOnlyWithValidIds() {
-        assertEquals("", Ads.box(null, null));
-        assertEquals("", Ads.box("ca-pub-123", "1234567890"));   // 짧음
-        assertEquals("", Ads.box("ca-pub-1234567890123456", "12a"));
-        assertEquals("", Ads.box("ca-pub-1234567890123456\"><script>", "1234567890"));
-        String h = Ads.box("ca-pub-1234567890123456", "1234567890");
+        assertEquals("", Ads.box(null, null, MountainServlet.REL));
+        assertEquals("", Ads.box("ca-pub-123", "1234567890", MountainServlet.REL));   // 짧음
+        assertEquals("", Ads.box("ca-pub-1234567890123456", "12a", MountainServlet.REL));
+        assertEquals("", Ads.box("ca-pub-1234567890123456\"><script>", "1234567890", MountainServlet.REL));
+        String h = Ads.box("ca-pub-1234567890123456", "1234567890", MountainServlet.REL);
         assertTrue(h.contains("class=\"adsbygoogle\"") && h.contains("data-ad-slot=\"1234567890\"") && h.contains(">광고<"));
         assertFalse("화면 안 스크립트 없음(우리 파일 ads.js 만)", h.replace("<script src=\"../js/ads.js\" defer></script>", "").contains("<script"));
     }

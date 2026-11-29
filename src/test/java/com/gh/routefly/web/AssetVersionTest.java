@@ -61,12 +61,12 @@ public class AssetVersionTest {
     @Test
     public void serverPagesUseSameVersions() {
         AssetVersion.load("{\"js/kit-m.js\": \"0123456789\", \"css/course-kit.css\": \"abcdefabcd\", \"js/seen.js\": \"1111111111\"}");
-        for (String h : new String[] {MountainServlet.notFoundPage("x", "b"), MountainEn.notFoundPage("x", "b")}) {
+        for (String h : new String[] {MountainServlet.notFoundPage("x", new com.google.gson.JsonArray(), "b"), MountainEn.notFoundPage("x", "b")}) {
             assertTrue(h, h.contains("/css/course-kit.css?v=abcdefabcd\"") && h.contains("/js/kit-m.js?v=0123456789\"") && h.contains("/js/seen.js?v=1111111111\""));
             assertTrue("표에 없는 파일은 그대로", h.contains("/css/mountain.css\""));
         }
         AssetVersion.load(null);
-        assertTrue("표가 없으면 예전과 같음", MountainServlet.notFoundPage("x", "b").contains("<script src=\"../js/kit-m.js\"></script>"));
+        assertTrue("표가 없으면 예전과 같음", MountainServlet.notFoundPage("x", new com.google.gson.JsonArray(), "b").contains("<script src=\"../js/kit-m.js\"></script>"));
     }
 
     @Test

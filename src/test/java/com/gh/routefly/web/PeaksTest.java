@@ -23,7 +23,7 @@ public class PeaksTest {
         JsonObject d = JsonParser.parseString("{\"course\":{\"ele_max_m\":1700.4},"
                 + "\"points\":[[128.44,38.10,300,0],[128.4654,38.1191,1700,9000],[128.47,38.12,1500,10000]],"
                 + "\"pois\":[{\"name\":\"대청봉\",\"lat\":38.1192,\"lon\":128.4652,\"ele_m\":1700.0},{\"name\":\"오색\",\"lat\":38.08,\"lon\":128.5,\"ele_m\":285}]}").getAsJsonObject();
-        Peaks.applyDetail(d, tops);
+        Peaks.applyDetail(d, tops, List.of(), List.of());
         assertEquals(1708, d.getAsJsonArray("pois").get(0).getAsJsonObject().get("ele_m").getAsInt());
         assertTrue(d.getAsJsonArray("pois").get(0).getAsJsonObject().get("ele_official").getAsBoolean());
         assertEquals("정상에서 먼 지점은 그대로", 285, d.getAsJsonArray("pois").get(1).getAsJsonObject().get("ele_m").getAsInt());
@@ -39,7 +39,7 @@ public class PeaksTest {
         assertNull("300m 밖", Peaks.near(tops, 38.125, 128.4655, Peaks.POI_M));
         // 코스가 정상 근처를 지나지 않으면 최고 높이 그대로
         JsonObject d = JsonParser.parseString("{\"course\":{\"ele_max_m\":1200},\"points\":[[128.40,38.05,1200,0]],\"pois\":[]}").getAsJsonObject();
-        Peaks.applyDetail(d, tops);
+        Peaks.applyDetail(d, tops, List.of(), List.of());
         assertEquals(1200, d.getAsJsonObject("course").get("ele_max_m").getAsInt());
     }
 
@@ -50,7 +50,7 @@ public class PeaksTest {
         assertEquals(Integer.valueOf(1708), Peaks.passing(tops, 38.119, 128.4605, 38.1192, 128.4705, Peaks.PASS_M));
         assertNull("비켜 가는 선분", Peaks.passing(tops, 38.125, 128.4605, 38.125, 128.4705, Peaks.PASS_M));
         JsonObject d = JsonParser.parseString("{\"course\":{\"ele_max_m\":1690},\"points\":[[128.4605,38.119,1600,0],[128.4705,38.1192,1650,900]],\"pois\":[]}").getAsJsonObject();
-        Peaks.applyDetail(d, tops);
+        Peaks.applyDetail(d, tops, List.of(), List.of());
         assertEquals(1708, d.getAsJsonObject("course").get("ele_max_m").getAsInt());
     }
 
@@ -60,7 +60,7 @@ public class PeaksTest {
         assertEquals("높이 없는 것은 뺌", 1, sh.size());
         JsonObject d = JsonParser.parseString("{\"course\":{},\"points\":[],\"pois\":[{\"name\":\"중청대피소\",\"lat\":38.1206,\"lon\":128.4636,\"ele_m\":1651},"
                 + "{\"name\":\"중청\",\"lat\":38.1206,\"lon\":128.4636,\"ele_m\":1651}]}").getAsJsonObject();
-        Peaks.applyDetail(d, List.of(), sh);
+        Peaks.applyDetail(d, List.of(), sh, List.of());
         assertEquals(1640, d.getAsJsonArray("pois").get(0).getAsJsonObject().get("ele_m").getAsInt());
         assertEquals("이름에 대피소가 없으면 그대로", 1651, d.getAsJsonArray("pois").get(1).getAsJsonObject().get("ele_m").getAsInt());
         // 웹 앱의 파일이 JSON 이고 높이가 숫자
@@ -81,7 +81,7 @@ public class PeaksTest {
         assertEquals("DB 가 더 크면 DB", Integer.valueOf(900), Steep.ascent(900, 650.0));
         assertEquals(Integer.valueOf(650), Steep.ascent(null, 650.0));
         JsonObject d = JsonParser.parseString("{\"course\":{\"ascent_m\":6,\"ele_max_m\":446},\"points\":[[127.0,37.7,150,0],[127.01,37.71,446,2000],[127.02,37.72,300,3250]],\"pois\":[]}").getAsJsonObject();
-        Peaks.applyDetail(d, Peaks.tops(PEAKS));
+        Peaks.applyDetail(d, Peaks.tops(PEAKS), List.of(), List.of());
         assertEquals(296, d.getAsJsonObject("course").get("ascent_m").getAsInt());
     }
 
@@ -114,7 +114,7 @@ public class PeaksTest {
         assertEquals("GPS 로는 못 가려냄(차이가 문턱 안)", 1, tops.size());
         JsonObject d = JsonParser.parseString("{\"course\":{\"ele_max_m\":1404},\"points\":[[128.97308,37.43459,1404,5000]],"
                 + "\"pois\":[{\"name\":\"청옥산\",\"lat\":37.43459,\"lon\":128.97308,\"ele_m\":1404},{\"name\":\"두타산 정상\",\"lat\":37.4346,\"lon\":128.9733,\"ele_m\":1340}]}").getAsJsonObject();
-        Peaks.applyDetail(d, tops);
+        Peaks.applyDetail(d, tops, List.of(), List.of());
         assertEquals("이름이 다르면 그대로(청옥산)", 1404, d.getAsJsonArray("pois").get(0).getAsJsonObject().get("ele_m").getAsInt());
         assertEquals("이름이 그 산이면 공식", 1357, d.getAsJsonArray("pois").get(1).getAsJsonObject().get("ele_m").getAsInt());
         assertEquals("정상보다 높은 곳을 지나는 코스는 최고 그대로", 1404, d.getAsJsonObject("course").get("ele_max_m").getAsInt());
@@ -143,7 +143,7 @@ public class PeaksTest {
         assertFalse("다른 이름", Peaks.sameTop("사라오름", halla));
         JsonObject d = JsonParser.parseString("{\"spots\":[{\"kind\":\"view\",\"name\":\"백록담\",\"lat\":33.3612,\"lon\":126.5352,\"ele_m\":1950},"
                 + "{\"kind\":\"view\",\"name\":\"사라오름\",\"lat\":33.3613,\"lon\":126.5357,\"ele_m\":1324}]}").getAsJsonObject();
-        Peaks.applyDetail(d, List.of(halla));
+        Peaks.applyDetail(d, List.of(halla), List.of(), List.of());
         assertEquals(1947, d.getAsJsonArray("spots").get(0).getAsJsonObject().get("ele_m").getAsInt());
         assertEquals("이름이 다르면 그대로", 1324, d.getAsJsonArray("spots").get(1).getAsJsonObject().get("ele_m").getAsInt());
     }

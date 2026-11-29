@@ -72,9 +72,7 @@ public class WeekendServlet extends HttpServlet {
             o.addProperty("key", ck);
             o.addProperty("madeAt", now);
             o.add("data", data);
-            java.nio.file.Path f = file();
-            java.nio.file.Files.createDirectories(f.getParent());
-            java.nio.file.Files.writeString(f, o.toString(), java.nio.charset.StandardCharsets.UTF_8);
+            PrivateFile.write(file(), o.toString());   // 쓰다 꺼져도 반쯤 쓴 파일이 남지 않게(점검 16차 G9)
         } catch (Exception e) {
             // 다음 차례에
         }

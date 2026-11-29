@@ -17,7 +17,7 @@ public class RevenueA11yTest {
 
     @Test
     public void staysAndEnglishAds() throws Exception {
-        String box = Ads.box("ca-pub-1234567890123456", "1234567");
+        String box = Ads.box("ca-pub-1234567890123456", "1234567", MountainServlet.REL);
         assertTrue(box.contains(">광고</p>"));
         String ko = read("src/main/java/com/gh/routefly/web/MountainServlet.java"), en = read("src/main/java/com/gh/routefly/web/MountainEn.java");
         assertTrue(!ko.contains("id=\\\"stays\\\" data-name=") && en.contains("MountainServlet.staysBlock(peak, true)"));   // 근처 숙소 찾기 칸만 - "근처 숙소(트립닷컴)" 한 줄은 뺌(2026-11-03 홍TV님)

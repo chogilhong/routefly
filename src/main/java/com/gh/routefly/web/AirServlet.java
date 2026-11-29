@@ -193,9 +193,7 @@ public class AirServlet extends HttpServlet {
 
     private static void toFile(String text) {
         try {
-            java.nio.file.Path f = stationsFile();
-            java.nio.file.Files.createDirectories(f.getParent());
-            java.nio.file.Files.writeString(f, text, StandardCharsets.UTF_8);
+            PrivateFile.write(stationsFile(), text);   // 쓰다 꺼져도 반쯤 쓴 파일이 남지 않게(점검 16차 G9)
         } catch (Exception e) {
             log.warn("[AIR] 측정소 목록 파일을 쓰지 못함 - {}", e.toString());
         }

@@ -20,8 +20,10 @@ import java.util.EnumSet;
  * 전에는 createFile 로 만든 뒤 Files.writeString 이 다시 열어(그 사이 바꿔치기한 바로 가기를 따라감) fsync 없이 옮겼음 -
  * 이제 한 번만 CREATE_NEW(있으면 실패 - 바로 가기도) · 600 으로 열어 쓰고 force 한 뒤 ATOMIC_MOVE(안 되면 REPLACE_EXISTING).
  * 깨진 파일(*.bad-시각)은 BAD_KEEP_MS 가 지나면 읽을 때 지움(좌표가 들어 있어 영영 남지 않게 - privacy · docs/lbs-internal.md).
+ * 점검 16차 G9 · A5 · A7 · G12(2026-11-29): 서버가 남기는 파일 쓰기는 모두 이 도우미 하나로(통계 · 목소리 사용량 · 측정소 · 주말 · 한도 · 물때 · 공역 · 받은 코스 등) -
+ * 전에는 writeString 이 파일을 먼저 비우고 써서 쓰는 중에 꺼지면 빈 파일이 남았고, 옮기기 전에 실패하면 .tmp 가 남았음.
  */
-final class PrivateFile {
+public final class PrivateFile {
 
     /** 깨진 파일을 남겨 두는 기간 - 7일(홍TV님이 살펴볼 만큼). */
     static final long BAD_KEEP_MS = 7L * 24 * 3600_000L;
@@ -29,31 +31,58 @@ final class PrivateFile {
     private PrivateFile() {
     }
 
-    private static FileAttribute<?>[] owner(Path p) {
+    /** 옮기기 바로 전에 임시 파일에 할 일(받은 코스 폴더 묶음 맞추기 등). */
+    interface BeforeMove {
+        void run(Path tmp) throws IOException;
+    }
+
+    private static FileAttribute<?>[] owner(Path p, String perm) {
         return p.getFileSystem().supportedFileAttributeViews().contains("posix")
-            ? new FileAttribute<?>[] {PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------"))}
+            ? new FileAttribute<?>[] {PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString(perm))}
             : new FileAttribute<?>[0];   // 윈도(PC 개발)
     }
 
     /** 새 파일(이미 있으면 실패)에 한 번 열어 쓰고 디스크까지. */
     private static void create(Path p, byte[] data) throws IOException {
-        try (SeekableByteChannel ch = Files.newByteChannel(p, EnumSet.of(StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE), owner(p))) {
+        create(p, data, "rw-------");
+    }
+
+    private static void create(Path p, byte[] data, String perm) throws IOException {
+        try (SeekableByteChannel ch = Files.newByteChannel(p, EnumSet.of(StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE), owner(p, perm))) {
             ByteBuffer b = ByteBuffer.wrap(data);
             while (b.hasRemaining()) ch.write(b);
             if (ch instanceof java.nio.channels.FileChannel fc) fc.force(true);
         }
     }
 
-    /** file 을 통째로 바꿈 - 옆의 <이름>.tmp 에 쓰고 옮김. */
-    static void write(Path file, String text) throws IOException {
-        Files.createDirectories(file.getParent());
+    /** file 을 통째로 바꿈 - 옆의 <이름>.tmp 에 쓰고 옮김(이 계정만 읽게 600). */
+    public static void write(Path file, String text) throws IOException {
+        write(file, text.getBytes(StandardCharsets.UTF_8), "rw-------", null);
+    }
+
+    /**
+     * file 을 통째로 바꿈 - 옆의 <이름>.tmp 를 perm 권한으로 처음부터 만들어 한 번 쓰고 디스크까지, before 를 한 뒤 ATOMIC_MOVE(안 되면 REPLACE_EXISTING).
+     * 중간에 실패하면 .tmp 를 지우고 예외를 그대로 넘김(원래 파일은 그대로).
+     */
+    static void write(Path file, byte[] data, String perm, BeforeMove before) throws IOException {
+        Path dir = file.toAbsolutePath().getParent();
+        if (dir != null) Files.createDirectories(dir);
         Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
         Files.deleteIfExists(tmp);   // 바로 가기면 그 바로 가기만 지움
-        create(tmp, text.getBytes(StandardCharsets.UTF_8));
+        boolean moved = false;
         try {
-            Files.move(tmp, file, StandardCopyOption.ATOMIC_MOVE);
-        } catch (AtomicMoveNotSupportedException e) {
-            Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
+            create(tmp, data, perm);
+            if (before != null) before.run(tmp);
+            try {
+                Files.move(tmp, file, StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException e) {
+                Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
+            }
+            moved = true;
+        } finally {
+            if (!moved) {
+                try { Files.deleteIfExists(tmp); } catch (IOException e) { /* 그대로 */ }
+            }
         }
     }
 

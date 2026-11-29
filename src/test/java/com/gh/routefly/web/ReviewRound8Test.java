@@ -95,10 +95,10 @@ public class ReviewRound8Test {
         JsonObject c = JsonParser.parseString("{\"course_id\":\"knps-1\",\"name\":\"가산 · 가 → 나\",\"kind\":\"hike\",\"distance_m\":1000,\"ascent_m\":20,\"descent_m\":5,"
                 + "\"start_lat\":37.5,\"start_lon\":127.0,\"end_lat\":37.51,\"end_lon\":127.0}").getAsJsonObject();
         JsonObject info = JsonParser.parseString("{\"up_min\":30,\"level\":\"보통(2.57)\"}").getAsJsonObject();
-        String with = CoursePageServlet.page(c, null, info, null, null, new com.google.gson.JsonArray(), false, "");
+        String with = CoursePageServlet.page(c, null, info, null, null, new com.google.gson.JsonArray(), false, "", java.util.List.of());
         assertTrue(with, with.contains("<dt>난이도</dt><dd><i class=\"lv lv2\" title=\"국립공원공단 공식 난이도\">공단 보통(2.57)</i>"));
         assertFalse("routefly 어림은 빼고", with.contains("매우 쉬움"));
-        String without = CoursePageServlet.page(c, null, null, null, null, new com.google.gson.JsonArray(), false, "");
+        String without = CoursePageServlet.page(c, null, null, null, null, new com.google.gson.JsonArray(), false, "", java.util.List.of());
         assertTrue(without.contains("<dt>난이도</dt><dd><i class=\"lv lv0\">매우 쉬움</i>"));
     }
 

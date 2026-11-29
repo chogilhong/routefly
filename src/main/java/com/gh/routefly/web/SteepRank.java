@@ -60,7 +60,7 @@ final class SteepRank {
     }
 
     /** 순위 파일 모양 번호 - 칸이 바뀌면 올림(옛 파일은 읽지 않고 다시 셈). 2 = 코스 id(2026-11-28). */
-    static final int FILE_V = 2;
+    static final int FILE_V = 3;   // 3 - 들머리부터 · 정상까지 가는 코스만(15차 A4, 2026-11-29) - 옛 파일은 다시 셈
 
     /** 파일에 남긴 순위 - 셈한 시각(at, ms)과 결과. */
     static final class Saved {
@@ -163,7 +163,7 @@ final class SteepRank {
             JsonObject best = null;
             double bestDeg = -1;
             for (JsonObject c : cs) {
-                if (!num(c, "distance_m") || !num(c, "ascent_m")) continue;
+                if (!num(c, "distance_m") || !num(c, "ascent_m") || MountainServlet.str(c, "name") == null) continue;   // 이름 없는 코스(u- 등)는 뺌(15차 A8 - getAsString 예외로 순위 셈 전체가 실패)
                 Double a = angle(c.get("distance_m").getAsInt(), c.get("ascent_m").getAsInt());
                 if (a == null) continue;
                 double deg = a;
@@ -186,11 +186,6 @@ final class SteepRank {
 
     private static boolean num(JsonObject o, String k) {
         return o.has(k) && o.get(k).isJsonPrimitive() && o.get(k).getAsJsonPrimitive().isNumber();
-    }
-
-    /** 순수 함수 - html(r, en, 0): 모두 접힌 채. */
-    static String html(Result r, boolean en) {
-        return html(r, en, 0);
     }
 
     /** 순수 함수 - "?open=steep1" · "steep2" → 펼칠 표 1 · 2, 아니면 0. */

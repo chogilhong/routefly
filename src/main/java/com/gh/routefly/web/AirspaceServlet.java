@@ -111,11 +111,7 @@ public class AirspaceServlet extends HttpServlet {
             String s = build(data, wfs, LocalDate.now(KST).toString());
             if (!sane(s, baseline())) { log.info("[AIRSPACE] 받은 공역 수가 고정 파일의 절반 아래 - 앞의 것 그대로"); return; }
             current = s;
-            Path f = file();
-            Files.createDirectories(f.getParent());
-            Path tmp = f.resolveSibling(f.getFileName() + ".tmp");
-            Files.writeString(tmp, s, StandardCharsets.UTF_8);
-            Files.move(tmp, f, java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+            PrivateFile.write(file(), s);   // 서버 파일 쓰기 도우미 하나로(점검 16차 G9)
             log.info("[AIRSPACE] 새로 받음 {}", counts(s));
         } catch (Exception e) {
             log.info("[AIRSPACE] 실패 - {} (앞의 것 그대로)", e.getClass().getSimpleName());   // 키가 든 주소는 남기지 않음

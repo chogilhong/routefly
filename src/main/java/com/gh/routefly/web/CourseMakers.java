@@ -52,13 +52,7 @@ final class CourseMakers {
         map().put(id, o);
         JsonObject all = new JsonObject();
         byId.forEach(all::add);
-        Files.createDirectories(file.toAbsolutePath().getParent());
-        Path tmp = file.resolveSibling("course-makers.json.tmp");
-        Files.deleteIfExists(tmp);
-        try { Files.createFile(tmp, java.nio.file.attribute.PosixFilePermissions.asFileAttribute(java.nio.file.attribute.PosixFilePermissions.fromString("rw-------"))); }
-        catch (UnsupportedOperationException ex) { Files.createFile(tmp); }   // 윈도우(PC 개발)
-        Files.writeString(tmp, all.toString(), StandardCharsets.UTF_8);
-        Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        PrivateFile.write(file, all.toString());   // 600 · 한 번 열어 쓰고 옮김(점검 16차 G9 - 서버 파일 쓰기 도우미 하나로)
     }
 
     private Map<String, JsonObject> map() {

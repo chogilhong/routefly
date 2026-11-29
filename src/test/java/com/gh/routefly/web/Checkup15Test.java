@@ -72,7 +72,7 @@ public class Checkup15Test {
         String v = read("src/main/java/com/gh/routefly/web/VoiceServlet.java");
         int reserve = v.indexOf("if (!reserve(n, monthMax()))"), send = v.indexOf("cognitiveservices/v1");
         assertTrue("Azure 에 보내기 전에", reserve > 0 && send > reserve);
-        assertTrue(v.contains("if (!ok) used(-n);"));
+        assertTrue("못 만든 줄은 돌려놓음(16차 G8 - 잡은 달일 때만)", v.contains("if (!ok) refund(n, reservedMonth);"));
         assertTrue("화면 상한도 서버 값", read("src/main/webapp/js/voice.js").contains("if (j.monthMax > 0) LIMIT = j.monthMax;"));
     }
 

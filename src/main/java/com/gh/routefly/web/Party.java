@@ -549,11 +549,6 @@ final class Party {
 
     // ---------------------------------------------------------------- 만들기 · 참가
 
-    synchronized Member create(String name, long departAt, long endAt, int buses, int seats, List<String> stops,
-                               String leaderName, String leaderPhone, List<String> plates, long now) {
-        return create(name, departAt, endAt, buses, seats, null, stops, leaderName, leaderPhone, plates, now);
-    }
-
     /** busSeats - 호차마다 좌석 수(없거나 모자라면 seats). */
     synchronized Member create(String name, long departAt, long endAt, int buses, int seats, List<Integer> busSeats, List<String> stops,
                                String leaderName, String leaderPhone, List<String> plates, long now) {
@@ -616,10 +611,6 @@ final class Party {
         if (r == null && code != null && endedWhy.containsKey("#" + code.trim().toUpperCase())) throw new Ended("이미 끝난 방입니다 - " + endedWhy.get("#" + code.trim().toUpperCase()));
         if (r == null) throw new IllegalArgumentException("방 코드를 찾지 못했습니다. 인솔자에게 다시 확인해 주세요.");
         return r;
-    }
-
-    synchronized Member join(String code, String nick, String role, Integer bus, Integer seat, String stop, long now) {
-        return join(code, nick, role, bus, seat, stop, false, now);
     }
 
     /**
@@ -1454,11 +1445,6 @@ final class Party {
         return m;
     }
 
-    /** 인솔자 - 방 끝내기 · 산행 취소(cancel). */
-    synchronized void end(Member lead, boolean cancel, long now) {
-        end(lead, cancel, null, true, now);
-    }
-
     /**
      * 방 끝내기 · 산행 취소 - 주 인솔자 · 회사 사무실만(2026-10-28).
      * 안전(2026-10-28 홍TV님 "모두 구현"): SOS 가 켜진 회원이 있으면 막음. 출발한 뒤 하산 확인이 안 된 회원이 있으면 force 없이는 막음(NotDown - 화면이 한 번 더 묻고 보냄).
@@ -1541,12 +1527,8 @@ final class Party {
         save();
     }
 
-    /** 사무실 화면 - 이 회사의 지금 방들(숫자만, 위치 없음) + 끝난 산행 요약. */
-    synchronized JsonObject officeRooms(String key, long now) {
-        return officeRooms(key, now, null);
-    }
-
     /**
+     * 사무실 화면 - 이 회사의 지금 방들(숫자만, 위치 없음) + 끝난 산행 요약.
      * endedSig - 화면이 이미 가진 끝난 산행의 표시(수 · 가장 새 것의 끝난 때). 같으면 ended 를 빼고 endedSig 만(2026-10-29 점검: 30초마다 최대 500건을 통째로 보냈음).
      */
     synchronized JsonObject officeRooms(String key, long now, String endedSig) {

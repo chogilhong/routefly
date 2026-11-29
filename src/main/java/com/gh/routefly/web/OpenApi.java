@@ -65,9 +65,7 @@ public final class OpenApi {
         try {
             com.google.gson.JsonObject o = new com.google.gson.JsonObject();
             BLOCK.forEach((k, v) -> { if (v[1] == 0 && v[0] > now + 60 * 60_000L) o.addProperty(k, v[0]); });   // 한도 초과(자정까지)만
-            java.nio.file.Path f = limitsFile();
-            java.nio.file.Files.createDirectories(f.getParent());
-            java.nio.file.Files.writeString(f, o.toString(), StandardCharsets.UTF_8);
+            PrivateFile.write(limitsFile(), o.toString());   // 쓰다 꺼져도 반쯤 쓴 파일이 남지 않게(점검 16차 G9)
         } catch (Exception e) {
             // 다음에
         }

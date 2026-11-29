@@ -109,7 +109,7 @@ public class CoursePageTest {
         JsonObject info = JsonParser.parseString("{\"up_min\":120,\"down_min\":90,\"level\":\"어려움\",\"notice\":null}").getAsJsonObject();
         JsonArray pois = JsonParser.parseString("[{\"name\":\"<b>백운대\",\"ele_m\":836,\"dist_m\":3980,\"off_route_m\":3},"
                 + "{\"name\":\"만경대\",\"ele_m\":801,\"dist_m\":1800,\"off_route_m\":120}]").getAsJsonArray();
-        String html = CoursePageServlet.page(c, peak, info, new double[] {0, 2000, 3980}, new Double[] {200.0, 500.0, 836.0}, pois, true, "https://routefly.kr/routefly");
+        String html = CoursePageServlet.page(c, peak, info, new double[] {0, 2000, 3980}, new Double[] {200.0, 500.0, 836.0}, pois, true, "https://routefly.kr/routefly", java.util.List.of());
         assertTrue(html.contains("<title>북한산 · 우이동 → 백운대 등산 코스 - routefly</title>"));
         assertTrue(html.contains("rel=\"canonical\" href=\"https://routefly.kr/routefly/c/knps-77\""));
         assertFalse("검색에 냄", html.contains("noindex"));
@@ -122,7 +122,7 @@ public class CoursePageTest {
         assertTrue("출발점 가는 길(정상에서 먼 쪽 = 시작)", html.contains("https://map.kakao.com/link/to/%EB%B6%81%ED%95%9C%EC%82%B0%20%EC%B6%9C%EB%B0%9C%EC%A0%90,37.660000,127.010000"));
         assertTrue("고도 그림", html.contains("<svg class=\"prof\""));
         assertTrue("자료 날짜", html.contains("코스 자료 날짜 <time datetime=\"2026-10-11\">2026-10-11</time>"));
-        assertFalse("날짜가 없으면 줄 없음", CoursePageServlet.page(course("x-1", "x", "walk", 37.5, 127.0, 37.6, 127.1), null, null, null, null, new JsonArray(), false, "").contains("자료 날짜"));
+        assertFalse("날짜가 없으면 줄 없음", CoursePageServlet.page(course("x-1", "x", "walk", 37.5, 127.0, 37.6, 127.1), null, null, null, null, new JsonArray(), false, "", java.util.List.of()).contains("자료 날짜"));
         assertTrue("옆을 지나는 봉우리는 코스선 높이 + 떨어진 거리", html.contains("만경대</b> <span>1.8km · 해발 500m · 길에서 120m 옆</span>"));
         assertTrue("이름표는 이스케이프", html.contains("&lt;b&gt;백운대") && !html.contains("<b><b>"));
         assertTrue("출처", html.contains("국립공원공단 「국립공원 탐방로 공간데이터」"));
@@ -137,7 +137,7 @@ public class CoursePageTest {
         assertTrue(html.contains("/js/rf-theme.js\"></script>"));
         assertTrue(html.contains("/js/kit-m.js\"></script>") && html.contains("/js/course-page.js\"></script>"));
         assertTrue(html.contains("/js/seen.js\"></script>"));
-        String no = CoursePageServlet.page(course("osmb-1-2", "국토종주 <x>", "bike", 37.5, 127.0, 37.6, 127.1), null, null, null, null, new JsonArray(), false, "https://r.kr");
+        String no = CoursePageServlet.page(course("osmb-1-2", "국토종주 <x>", "bike", 37.5, 127.0, 37.6, 127.1), null, null, null, null, new JsonArray(), false, "https://r.kr", java.util.List.of());
         assertTrue(no.contains("<meta name=\"robots\" content=\"noindex, follow\">"));
         assertTrue("자전거 시간", no.contains("시속 15km"));
         assertTrue("OSM 출처", no.contains("© OpenStreetMap contributors</a>(ODbL)"));

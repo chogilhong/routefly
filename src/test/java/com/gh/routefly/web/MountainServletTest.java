@@ -37,7 +37,7 @@ public class MountainServletTest {
         rows.add(course("knps-7013", "가야산 · 해인사 → 상왕봉(우두봉)", 35.80, 128.09, 35.8233, 128.1204));
         rows.add(course("x", "가야산 · 비법정 길", 35.80, 128.09, 35.8226, 128.1229));
         rows.add(course("near", "가야산 · 백운동 → 서성재", 35.83, 128.13, 35.8300, 128.1300));
-        List<JsonObject> out = MountainServlet.near(rows, gaya, MountainServlet.NEAR_M);
+        List<JsonObject> out = MountainServlet.near(rows, gaya, MountainServlet.NEAR_M, MountainServlet.MAX_COURSES);
         assertEquals(Arrays.asList("knps-7013", "near"), out.stream().map(c -> c.get("course_id").getAsString()).toList());
         JsonArray peaks = JsonParser.parseString("[{\"id\":\"가야산\",\"lat\":35.822544,\"lon\":128.122849},{\"id\":\"비슬산\",\"lat\":35.69,\"lon\":128.52},"
                 + "{\"id\":\"덕유산\",\"lat\":35.86,\"lon\":127.75},{\"id\":\"한라산\",\"lat\":33.36,\"lon\":126.53}]").getAsJsonArray();
@@ -94,7 +94,7 @@ public class MountainServletTest {
                 && idx.contains("<span class=\"ft\">🥾 걷기</span><span class=\"fs\">국가숲길 · 코리아둘레길</span>") && idx.contains("<span class=\"ft\">🚴 자전거</span>"));
         assertTrue("길은 노선 안내도로(돌아오기 back=m)", idx.contains("href=\"../route.html?prefix=kmf-9900000006-&amp;name=%EC%A7%80%EB%A6%AC%EC%82%B0%EB%91%98%EB%A0%88%EA%B8%B8&amp;back=m&amp;lang=ko\">지리산둘레길 <small>289km</small>"));
         assertTrue("코리아둘레길은 trail=(match)", idx.contains("route.html?trail=DMZ%ED%8F%89%ED%99%94%EC%9D%98%EA%B8%B8&amp;"));
-        assertTrue(MountainServlet.notFoundPage("<x>", "").contains("&lt;x&gt;"));
+        assertTrue(MountainServlet.notFoundPage("<x>", new com.google.gson.JsonArray(), "").contains("&lt;x&gt;"));
         assertEquals("국립공원공단 기준 1km 34분(쉬는 시간 포함, 2026-11-04 홍TV님) - 3km 102분", "1시간 42분", MountainServlet.hours(3000));
     }
 

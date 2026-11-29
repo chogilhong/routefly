@@ -309,6 +309,8 @@ final class Stats {
         load();
         String d = LocalDate.now(WeatherServlet.KST).toString();
         if (!d.equals(today)) {   // 날이 바뀜 - 어제 방문자 집합 · 소금은 버림
+            // 서버를 다시 켠 날(15차 A6): 파일에서 읽은 오늘 숫자는 남았는데 오늘 본 사람 집합은 비어 같은 사람을 다시 첫 방문으로 셈 - 막을 수 없어 /stats 에 표시
+            if (today.isEmpty() && DAYS.containsKey(d)) restartMark(DAYS.get(d));
             today = d;
             seen.clear();
             jsSeen.clear();
@@ -365,6 +367,11 @@ final class Stats {
         dirty = true;
     }
 
+    /** 순수 함수 - 그 날 다시 켠 수(restarts)를 하나 더함. */
+    static void restartMark(JsonObject day) {
+        day.addProperty("restarts", (day.has("restarts") ? day.get("restarts").getAsInt() : 0) + 1);
+    }
+
     private static void add(JsonObject o, String k) {
         o.addProperty(k, (o.has(k) ? o.get(k).getAsInt() : 0) + 1);
     }
@@ -402,13 +409,26 @@ final class Stats {
         if (loaded) return;
         loaded = true;
         new SecureRandom().nextBytes(salt);
+        Path f = file();
         try {
-            Path f = file();
             if (!Files.isRegularFile(f)) return;
             JsonObject o = JsonParser.parseString(Files.readString(f, StandardCharsets.UTF_8)).getAsJsonObject();
             for (String k : o.keySet()) if (k.matches("\\d{4}-\\d\\d-\\d\\d") && o.get(k).isJsonObject()) DAYS.put(k, o.getAsJsonObject(k));
         } catch (Exception e) {
-            log.warn("[STATS] 통계 파일을 읽지 못함 - {}", e.toString());
+            // 점검 15차 A5: 전에는 읽다 실패해도 빈 내용으로 10분 뒤 덮어써 400일 통계가 사라졌음 - 원본을 stats.json.bad-<시각> 으로 남기고 빈 것으로 시작
+            DAYS.clear();
+            log.warn("[STATS] 통계 파일을 읽지 못함 - {} (원본은 {})", e.toString(), keepBad(f));
+        }
+    }
+
+    /** 읽지 못한 통계 파일을 옆에 남김(지우지 않음 - 홍TV님이 되살릴 수 있게). 돌려줌: 남긴 파일 이름 또는 "남기지 못함". */
+    static String keepBad(Path f) {
+        try {
+            Path b = f.resolveSibling(f.getFileName() + ".bad-" + System.currentTimeMillis());
+            Files.copy(f, b);
+            return b.getFileName().toString();
+        } catch (IOException | RuntimeException e) {
+            return "남기지 못함";
         }
     }
 
@@ -416,13 +436,9 @@ final class Stats {
     static synchronized void save() {
         if (!dirty) return;
         try {
-            Path f = file();
-            Files.createDirectories(f.getParent());
             JsonObject o = new JsonObject();
             DAYS.forEach(o::add);
-            Path tmp = f.resolveSibling("stats.json.tmp");
-            Files.writeString(tmp, o.toString(), StandardCharsets.UTF_8);
-            Files.move(tmp, f, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            PrivateFile.write(file(), o.toString());   // 임시 파일에 쓰고 ATOMIC_MOVE(15차 A5 - 전에는 그냥 옮김)
             dirty = false;
         } catch (IOException e) {
             log.warn("[STATS] 통계 파일을 쓰지 못함 - {}", e.toString());

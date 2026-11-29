@@ -30,7 +30,7 @@ public class TideflyEntryTest {
 
     @Test
     public void 영어_코스_모음도() {
-        String h = MountainEn.indexPage(new JsonArray(), GROUPS, "https://r.kr/routefly");
+        String h = MountainEn.indexPage(new JsonArray(), GROUPS, "https://r.kr/routefly", "");
         int tf = h.indexOf("🎣 tide<span class=\"fly\">fly</span>(fishing trips)");
         assertTrue(h, tf > h.indexOf("🚴"));
         // /routefly/en/m/ 에서 이 주소를 풀면 /routefly/tidefly.html 이어야 함(2026-11-15 PC: ../ 하나라 /routefly/en/tidefly.html 404)

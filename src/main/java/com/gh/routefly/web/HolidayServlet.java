@@ -59,7 +59,8 @@ public class HolidayServlet extends HttpServlet {
                 return got;
             });
         }
-        return out;
+        // 앞 사람의 물음을 기다리다 시간이 넘으면 Flight 가 null(점검 16차 G7 - Json.ok 가 NPE 로 500 이었음, Weather · Mid 처럼 "지금 못 받음")
+        return out != null ? out : unavailable(y);
     }
 
     private static JsonObject fetch(int y) {

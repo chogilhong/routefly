@@ -109,4 +109,132 @@ public class Checkup16ServerTest {
         assertNull(MountainServlet.slashFix("/x/", "/routefly/m/%2e%2e/x/", null));
         assertEquals("/routefly/m/x", MountainServlet.slashFix("/x/", "/routefly/m/x/", null));
     }
+
+    private static com.google.gson.JsonArray peaks100() throws Exception {
+        return com.google.gson.JsonParser.parseString(read("src/main/webapp/data/mountains100.json")).getAsJsonObject().getAsJsonArray("peaks");
+    }
+
+    private static JsonObject j(String s) {
+        return com.google.gson.JsonParser.parseString(s).getAsJsonObject();
+    }
+
+    @Test
+    public void 단계3_서버_버그() throws Exception {
+        com.google.gson.JsonArray hundred = peaks100();
+        com.google.gson.JsonArray all = MountainServlet.plusMore(hundred, com.google.gson.JsonParser.parseString("[{\"id\":\"청계산\",\"summit\":\"매봉\",\"lat\":37.43,\"lon\":127.05}]").getAsJsonArray());
+        JsonObject cg = MountainServlet.find(all, "청계산"), gaya = MountainServlet.find(all, "가야산");
+        // G1 이름난 산은 English 링크 · hreflang en 없음(영어 페이지는 100대만)
+        String more = MountainServlet.page(cg, java.util.List.of(), java.util.List.of(), null, "https://r.kr", 11);
+        assertFalse(more.contains("hreflang=\"en\""));
+        assertTrue(MountainServlet.page(gaya, java.util.List.of(), java.util.List.of(), null, "https://r.kr", 11).contains("hreflang=\"en\""));
+        // K10 코스 0개 · 없는 산 - 검색어를 넘김 · 비슷한 산
+        assertTrue(more.contains("/hike.html?lang=ko&amp;q=%EC%B2%AD%EA%B3%84%EC%82%B0\">따라가기에서 청계산 찾아보기</a>"));
+        String nf = MountainServlet.notFoundPage("가야", all, "https://r.kr");
+        assertTrue(nf.contains("routefly 산 목록(100대 명산 · 이름난 산)에 없는 산입니다") && nf.contains("&amp;q=%EA%B0%80%EC%95%BC\">따라가기에서 가야 찾기</a>"));
+        assertTrue("혹시 이 산", nf.contains("혹시 이 산인가요? <a href=\"../m/%EA%B0%80%EC%95%BC%EC%82%B0\">가야산</a>"));
+        assertTrue("오타 한 글자", MountainServlet.similar(all, "설학산", 3).stream().anyMatch(o -> "설악산".equals(o.get("id").getAsString())));
+        assertTrue("동떨어진 이름은 없음", MountainServlet.similar(all, "아무개봉우리", 3).isEmpty());
+        // K11 가까운 이름난 산(한국어만) - 100대와 따로 칸
+        JsonObject gwanak = MountainServlet.find(all, "관악산");
+        java.util.List<Object[]> nb = MountainServlet.nearbyBoth(all, gwanak);
+        assertTrue(nb.stream().anyMatch(o -> MountainServlet.isMore((JsonObject) o[0])));
+        String gw = MountainServlet.page(gwanak, java.util.List.of(), nb, null, "https://r.kr", 11);
+        assertTrue(gw.contains("<h2>가까운 이름난 산</h2>") && gw.contains("<h2>가까운 100대 명산</h2>") && gw.contains(">청계산 <small>"));
+        // A3 이름난 산 공유 그림 영어 글
+        assertTrue(OgServlet.english(cg)[1].startsWith("Famous mountain in Korea"));
+        assertTrue(OgServlet.english(gaya)[1].startsWith("Korea's 100 Famous Mountains"));
+        // A10 영어 안전 칸에 레이더
+        assertTrue(MountainEn.page(gaya, java.util.List.of(), java.util.List.of(), null, "").contains("radar rain (stations within 15 km, every 10 min)"));
+        // G2 정상에서 시작하게 적힌 코스는 /c/ 도 들머리부터 - 산 페이지와 같은 upward
+        assertArrayEquals(new double[] {0, 300, 1000}, CoursePageServlet.reverseDist(new double[] {0, 700, 1000}), 1e-9);
+        com.google.gson.JsonArray rp = CoursePageServlet.reversePois(com.google.gson.JsonParser.parseString("[{\"name\":\"정상\",\"dist_m\":0},{\"name\":\"샘\",\"dist_m\":400}]").getAsJsonArray(), 1000);
+        assertEquals("샘", rp.get(0).getAsJsonObject().get("name").getAsString());
+        assertEquals(600, rp.get(0).getAsJsonObject().get("dist_m").getAsInt());
+        assertEquals(1000, rp.get(1).getAsJsonObject().get("dist_m").getAsInt());
+        String cp = read(WEB + "CoursePageServlet.java");
+        assertTrue(cp.contains("course = MountainServlet.upward(List.of(course), peak).get(0);") && cp.contains("append(MountainServlet.revArg(c)).append(m).append(\"\\\">🥾 따라가기</a>\")"));
+        JsonObject up = MountainServlet.upward(java.util.List.of(j("{\"name\":\"가야산 · 정상 → 해인사\",\"ascent_m\":50,\"descent_m\":700,\"start_lat\":" + gaya.get("lat") + ",\"start_lon\":" + gaya.get("lon")
+                + ",\"end_lat\":" + (gaya.get("lat").getAsDouble() - 0.03) + ",\"end_lon\":" + gaya.get("lon") + "}")), gaya).get(0);
+        assertEquals("가야산 · 해인사 → 정상", up.get("name").getAsString());
+        assertEquals(700, up.get("ascent_m").getAsInt());
+        JsonObject cpc = up.deepCopy();
+        cpc.addProperty("course_id", "frst-1-a");
+        cpc.addProperty("kind", "hike");
+        cpc.addProperty("distance_m", 4000);
+        assertTrue("따라가기는 들머리부터", CoursePageServlet.page(cpc, null, null, null, null, new com.google.gson.JsonArray(), true, "", java.util.List.of()).contains("#c=frst-1-a&amp;rev=1\">🥾 따라가기</a>"));
+        // G3 /c/ 최고 높이도 정상을 지나면 공식 높이 - /api/course 와 같은 Peaks.passed
+        java.util.List<Peaks.Top> tops = java.util.List.of(new Peaks.Top(37.0, 127.0, 1708, "설악산", null));
+        assertEquals(java.util.List.of(1708), Peaks.passed(tops, new double[] {36.999, 37.0001, 37.001}, new double[] {127.0, 127.0, 127.0}));
+        assertEquals(Integer.valueOf(1708), Peaks.courseTop(1700.0, Peaks.passed(tops, new double[] {36.999, 37.001}, new double[] {127.0, 127.0})));
+        assertTrue(cp.contains("Peaks.passed(Peaks.tops(getServletContext()), plat, plon)"));
+        // G7 공휴일 - 함께 기다리다 시간이 넘으면 "지금 못 받음"
+        assertTrue(read(WEB + "HolidayServlet.java").contains("return out != null ? out : unavailable(y);"));
+        // G8 목소리 - 보내기는 따로 · 돌려놓기는 잡은 달일 때만
+        String v = read(WEB + "VoiceServlet.java");
+        assertTrue(v.contains("String reservedMonth = usageMonth();") && v.indexOf("if (wav == null) return;") > v.indexOf("if (!ok) refund(n, reservedMonth);"));
+        Path vf = Files.createTempDirectory("voice16").resolve("voice-usage.txt");
+        VoiceServlet.resetUsage(vf);
+        assertTrue(VoiceServlet.reserve(100, 1000));
+        VoiceServlet.refund(100, "1999-01");
+        assertEquals("다른 달 몫은 돌려놓지 않음", 100, VoiceServlet.used(0));
+        VoiceServlet.refund(100, VoiceServlet.usageMonth());
+        assertEquals(0, VoiceServlet.used(0));
+        // A7 · H3 셈 파일을 못 쓰면 막음(재시작 때 0 부터가 되지 않게)
+        Path blocker = Files.createTempFile("voice16", ".x");
+        VoiceServlet.resetUsage(blocker.resolve("voice-usage.txt"));   // 파일 아래 파일 - 못 씀
+        assertFalse(VoiceServlet.reserve(10, 1000));
+        assertEquals("막은 줄은 세지 않음", 0, VoiceServlet.used(0));
+        VoiceServlet.resetUsage(vf);
+        // G9 · A5 · A7 · G12 파일 쓰기 도우미 하나 - 실패하면 .tmp 를 지우고 원래 파일은 그대로
+        Path dir = Files.createTempDirectory("pf16"), f = dir.resolve("a.json");
+        PrivateFile.write(f, "1");
+        try { PrivateFile.write(f, "2".getBytes(StandardCharsets.UTF_8), "rw-------", t -> { throw new java.io.IOException("x"); }); fail(); }
+        catch (java.io.IOException e) { /* 맞음 */ }
+        assertEquals("1", Files.readString(f));
+        assertFalse(Files.exists(dir.resolve("a.json.tmp")));
+        for (String w : new String[] {"AirServlet", "OpenApi", "WeekendServlet", "AirspaceServlet", "MountainServlet", "Stats", "VoiceServlet", "CourseMakers", "CourseSubmitServlet", "CourseUploadServlet", "PartyLog"}) {
+            String src = read(WEB + w + ".java");
+            assertTrue(w, src.contains("PrivateFile.write(") && !src.contains("Files.writeString(tmp") && !src.contains("Files.write(tmp"));
+        }
+        assertTrue(read("src/main/java/com/gh/routefly/tidefly/TideflyServlet.java").contains("com.gh.routefly.web.PrivateFile.write(dir.resolve(code + \"-\" + day + \".json\"), new Gson().toJson(t));"));
+        // A5 못 읽은 통계 파일은 남김
+        Path sf = dir.resolve("stats.json");
+        Files.writeString(sf, "{깨짐");
+        String kept = Stats.keepBad(sf);
+        assertTrue(kept.startsWith("stats.json.bad-") && Files.readString(dir.resolve(kept)).equals("{깨짐"));
+        // A6 다시 켠 날 표시
+        JsonObject day = new JsonObject();
+        Stats.restartMark(day);
+        Stats.restartMark(day);
+        assertEquals(2, day.get("restarts").getAsInt());
+        assertTrue(read(WEB + "StatsServlet.java").contains("d.has(\"restarts\") ? \" <span title=\\\"이 날 서버를 다시 켬"));
+        // A4 · A8 가파른 산 순위 - 들머리부터 · 정상까지 가는 코스만 · 이름 없는 코스는 뺌
+        JsonObject off = j("{\"name\":\"옆봉\",\"distance_m\":2000,\"ascent_m\":900,\"summit_off\":\"가야산\"}"), none = j("{\"distance_m\":2000,\"ascent_m\":900}");
+        JsonObject ok = j("{\"name\":\"가야산 · 해인사 → 정상\",\"course_id\":\"frst-1-b\",\"distance_m\":3000,\"ascent_m\":500,\"start_lat\":35.7,\"start_lon\":128.1,\"end_lat\":35.8,\"end_lon\":128.2}");
+        assertEquals(java.util.List.of(ok), MountainServlet.steepInput(gaya, java.util.List.of(off, ok)));
+        com.google.gson.JsonArray one = new com.google.gson.JsonArray();
+        JsonObject ge = gaya.deepCopy();
+        ge.addProperty("elev", 1433);   // peak-elev.json 은 서블릿이 붙임 - 여기서는 손으로
+        one.add(ge);
+        SteepRank.Result r = SteepRank.rank(one, java.util.Map.of(MountainEn.id(gaya), java.util.List.of(none, ok)));
+        assertEquals("가야산 · 해인사 → 정상", r.steepest.get(0).course);
+        assertEquals(3, SteepRank.FILE_V);
+        assertTrue(read(WEB + "MountainServlet.java").contains("if (cs != null) map.put(MountainEn.id(p), steepInput(p, cs));"));
+        // G11 잘리면 올린 코스(u-)를 따로
+        CourseQueries.Sql us = CourseQueries.uploadedSql(new double[] {127, 37, 128, 38}, "hike");
+        assertTrue(us.sql().endsWith(" AND course_id LIKE 'u-%' LIMIT " + CourseQueries.LIST_LIMIT) && us.params().length == 3);
+        // L16 16진 산 코드도 같은 묶음
+        assertEquals("frst-1a2b3c-", CourseQueries.groupPrefix("frst-1a2b3c-24c8b1"));
+        // A9 · G10 호출하는 곳이 없던 판은 지움(테스트는 남은 판을 부름)
+        assertFalse(read(WEB + "Ads.java").contains("static String box(String client, String slot) {"));
+        assertFalse(read(WEB + "MountainEn.java").contains("static String indexPage(JsonArray peaks, JsonArray groups, String base) {"));
+        assertFalse(read(WEB + "SteepRank.java").contains("static String html(Result r, boolean en) {"));
+        String party = read(WEB + "Party.java");
+        assertFalse(party.contains("synchronized void end(Member lead, boolean cancel, long now) {") || party.contains("synchronized JsonObject officeRooms(String key, long now) {")
+                || party.contains("String stop, long now) {\n        return join(") || party.contains("List<String> plates, long now) {\n        return create("));
+        assertFalse(read(WEB + "Peaks.java").contains("static void applyDetail(JsonObject detail, List<Top> tops) {"));
+        assertFalse(read(WEB + "XferServlet.java").contains("static JsonObject handle(String path, JsonObject in, long now) {"));
+        assertFalse(read(WEB + "MountainServlet.java").contains("static List<JsonObject> near(JsonArray rows, JsonObject peak, double nearM) {"));
+        assertFalse(cp.contains("JsonArray pois, boolean index, String base) {\n        return page("));
+    }
 }

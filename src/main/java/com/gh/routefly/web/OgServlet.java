@@ -110,7 +110,8 @@ public class OgServlet extends HttpServlet {
     static String[] english(JsonObject peak) {
         String summit = MountainServlet.topName(peak);
         Integer h = MountainServlet.elev(peak);
-        String second = "Korea's 100 Famous Mountains" + (summit != null && !summit.equals(str(peak, "name")) ? " · " + MountainEn.summitName(summit, str(peak, "name")) : "")
+        // 이름난 산(100대 밖)은 "100 Famous" 라 쓰지 않음(15차 A3 - 운영 서버는 한글 글꼴이 없어 이 영어 그림이 나감)
+        String second = (MountainServlet.isMore(peak) ? "Famous mountain in Korea" : "Korea's 100 Famous Mountains") + (summit != null && !summit.equals(str(peak, "name")) ? " · " + MountainEn.summitName(summit, str(peak, "name")) : "")
                 + (h != null ? String.format(Locale.US, " · %,d m", h) : "");
         return new String[] {MountainEn.name(peak), second, "Hiking trails · Weather · Sunrise · 3D preview"};
     }

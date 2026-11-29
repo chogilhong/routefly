@@ -107,7 +107,7 @@ public class MountainServlet extends HttpServlet {
         }
         if (peak == null) {
             resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
-            resp.getWriter().print(notFoundPage(name, base));
+            resp.getWriter().print(notFoundPage(name, all, base));
             return;
         }
         List<JsonObject> courses = courses(peak);
@@ -115,7 +115,7 @@ public class MountainServlet extends HttpServlet {
         if (failed) courses = new ArrayList<>();
         Shelters.load(getServletContext());   // 🏠 대피소 칸(page 가 Shelters.current 로)
         resp.setHeader("Cache-Control", failed ? "no-store" : "public, max-age=600");
-        resp.getWriter().print(withFire(page(peak, courses, nearby(hundred(all), peak, NEARBY_MAX, NEARBY_M), parking(courses), base,
+        resp.getWriter().print(withFire(page(peak, courses, nearbyBoth(all, peak), parking(courses), base,
                 seasonMonth(all, season, java.time.LocalDate.now(WeatherServlet.KST))), System.currentTimeMillis()));
     }
 
@@ -205,7 +205,7 @@ public class MountainServlet extends HttpServlet {
                     for (JsonElement e : all) {
                         JsonObject p = e.getAsJsonObject();
                         List<JsonObject> cs = courses(p);
-                        if (cs != null) map.put(MountainEn.id(p), cs);
+                        if (cs != null) map.put(MountainEn.id(p), steepInput(p, cs));
                     }
                     boolean ok = !all.isEmpty() && map.size() * 10 >= all.size() * 8;   // 8할 넘게 읽혀야(DB 가 안 되면 다음에)
                     if (ok) {
@@ -231,10 +231,7 @@ public class MountainServlet extends HttpServlet {
     /** 순위 파일 쓰기(임시 파일에 쓰고 한 번에 옮김). 실패해도 화면은 메모리 값으로 - 다음 기동 때 다시 셈. */
     private static void saveSteep(String json) {
         try {
-            java.nio.file.Path f = steepFile(), tmp = f.resolveSibling("steep-rank.json.tmp");
-            java.nio.file.Files.createDirectories(f.getParent());
-            java.nio.file.Files.writeString(tmp, json, StandardCharsets.UTF_8);
-            java.nio.file.Files.move(tmp, f, java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+            PrivateFile.write(steepFile(), json);   // 서버 파일 쓰기 도우미 하나로(점검 16차 G9)
         } catch (IOException | RuntimeException e) {
             log.warn("[MOUNTAIN] 가파른 산 순위 파일 못 씀 - {}", e.toString());
         }
@@ -260,7 +257,15 @@ public class MountainServlet extends HttpServlet {
         try (Connection c = Db.open()) {
             double lat = peak.get("lat").getAsDouble(), lon = peak.get("lon").getAsDouble();
             double dLat = 0.05, dLon = 0.05 / Math.cos(Math.toRadians(lat));
-            JsonArray rows = CourseQueries.list(c, new double[] {lon - dLon, lat - dLat, lon + dLon, lat + dLat}, "hike", null);
+            double[] bb = {lon - dLon, lat - dLat, lon + dLon, lat + dLat};
+            JsonArray rows = CourseQueries.list(c, bb, "hike", null);
+            if (rows.size() > CourseQueries.LIST_LIMIT) {   // 잘림(점검 16차 G11) - 가까운 출발점 순이라 먼 들머리의 올린 종주가 먼저 빠짐: 그것만 따로 물어 더함
+                log.info("[MOUNTAIN] {} 조회 {}줄에서 잘림 - 올린 코스(u-)를 따로 물음", str(peak, "id"), CourseQueries.LIST_LIMIT);
+                java.util.Set<String> have = new java.util.HashSet<>();
+                for (JsonElement e : rows) have.add(str(e.getAsJsonObject(), "course_id"));
+                CourseQueries.Sql us = CourseQueries.uploadedSql(bb, "hike");
+                for (JsonElement e : Json.rows(c, us.sql(), us.params())) if (have.add(str(e.getAsJsonObject(), "course_id"))) rows.add(e);
+            }
             courses = near(rows, peak, NEAR_M, MAX_COURSES * 2);   // 정상 이름만 같은 다른 산길을 뺀 뒤에도 30개가 차게 넉넉히(2026-10-30 점검)
             List<JsonObject> far = near(rows, peak, NEAR_M, FAR_M, FAR_MAX);   // 들머리 · 끝이 2 ~ 5km 인 원점회귀 · 종주 - 정상을 지날 때만 아래에서 남김(2026-11-21)
             List<JsonObject> mine = mine(rows, peak, far);   // 홍TV님이 올린 종주(u-) - 들머리가 멀어도 정상을 지나면 남김(2026-11-25 덕유산 육구종주)
@@ -579,11 +584,6 @@ public class MountainServlet extends HttpServlet {
         return b.append("</ul></section>").append(foot(base)).toString();
     }
 
-    /** 순수 함수 - 정상(또는 alt)에서 nearM 안에 끝(또는 시작)이 있는 코스, 가까운 차례. 비법정 · 비매칭 길은 뺌. */
-    static List<JsonObject> near(JsonArray rows, JsonObject peak, double nearM) {
-        return near(rows, peak, nearM, MAX_COURSES);
-    }
-
     /**
      * 들머리 · 끝이 정상에서 NEAR_M 넘게 ~ FAR_M 안인 코스도 후보로(많아야 FAR_MAX 개) - 선이 정상을 지나면(through) 산 페이지에 넣음.
      * 2026-11-21 PC: /m/백운산(정선) - 동강자연휴양림에서 백운산 정상을 지나 되돌아오는 원점회귀(u-20261121-161922, 들머리가 정상에서 약 2.3km)가 빠졌음.
@@ -611,7 +611,7 @@ public class MountainServlet extends HttpServlet {
         for (JsonElement e : rows) {
             JsonObject c = e.getAsJsonObject();
             String id = str(c, "course_id");
-            if (id == null || !id.startsWith("u-") || far.contains(c)) continue;
+            if (id == null || !id.startsWith("u-") || far.contains(c) || str(c, "name") == null) continue;   // 이름 없는 코스는 near 처럼 뺌(15차 A8)
             double d = Double.POSITIVE_INFINITY;
             for (double[] t : tops) d = Math.min(d, Math.min(gap(c, "end_lat", "end_lon", t), gap(c, "start_lat", "start_lon", t)));
             if (d > NEAR_M) out.add(c);
@@ -619,7 +619,7 @@ public class MountainServlet extends HttpServlet {
         return out;
     }
 
-    /** max - 가까운 차례로 많아야 몇 개. */
+    /** 순수 함수 - 정상(또는 alt)에서 nearM 안에 끝(또는 시작)이 있는 코스, 가까운 차례로 많아야 max 개. 비법정 · 비매칭 길은 뺌. */
     static List<JsonObject> near(JsonArray rows, JsonObject peak, double nearM, int max) {
         return near(rows, peak, -1, nearM, max);
     }
@@ -1387,6 +1387,15 @@ public class MountainServlet extends HttpServlet {
         return 6371000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
+    /** 순수 함수 - 한국어 산 페이지 아래 가까운 산: 100대 명산 NEARBY_MAX 곳 + 이름난 산 NEARBY_MAX 곳(60km 안, 16차 K11). 영어 페이지는 100대만. */
+    static List<Object[]> nearbyBoth(JsonArray all, JsonObject peak) {
+        JsonArray more = new JsonArray();
+        for (JsonElement e : all) if (isMore(e.getAsJsonObject())) more.add(e);
+        List<Object[]> out = new ArrayList<>(nearby(hundred(all), peak, NEARBY_MAX, NEARBY_M));
+        out.addAll(nearby(more, peak, NEARBY_MAX, NEARBY_M));
+        return out;
+    }
+
     /** 순수 함수 - 이 산에서 maxM 안의 다른 100대 명산, 가까운 차례로 max 곳. 각 [산, 거리 m]. */
     static List<Object[]> nearby(JsonArray peaks, JsonObject peak, int max, double maxM) {
         double lat = peak.get("lat").getAsDouble(), lon = peak.get("lon").getAsDouble();
@@ -1550,6 +1559,11 @@ public class MountainServlet extends HttpServlet {
     }
 
     /** 순수 함수 - 이 산 정상까지 가는 코스만(옆 봉우리 summit_off · 이름의 정상을 안 가는 summit_miss 는 뺌). 문답(한국어 · 영어)이 씀. */
+    /** 순수 함수 - 가파른 산 순위에 넣을 코스: 산 페이지와 같게 들머리부터(upward) · 정상에 안 가는 옆 봉우리 · 정상 미포함 코스는 뺌(15차 A4 - "정상까지 가는 코스" 인데 섞였음). */
+    static List<JsonObject> steepInput(JsonObject peak, List<JsonObject> courses) {
+        return toSummit(upward(courses, peak));
+    }
+
     static List<JsonObject> toSummit(List<JsonObject> courses) {
         List<JsonObject> out = new ArrayList<>();
         for (JsonObject c : courses) if (str(c, "summit_off") == null && str(c, "summit_miss") == null) out.add(c);
@@ -1647,8 +1661,9 @@ public class MountainServlet extends HttpServlet {
         String title = name + " 등산코스 · 날씨 · 일출 일몰";
         String desc = name + (summit != null && !summit.equals(name) ? "(" + summit + ")" : "") + " 등산코스 " + courses.size() + "개 - 거리 · 오르막 · 예상 시간, "
                 + "오늘 날씨와 일출 · 일몰. 3D 지형 위로 코스를 미리 날아 보고 핸드폰으로 따라 걷기.";
-        String enPath = "/en/m/" + Roman.slug(name);
-        StringBuilder b = new StringBuilder(head(title, desc, url, base, base + enPath, base + "/og/m/" + enc(name) + ".png"));   // 산마다 공유 그림(2026-10-15)
+        // 영어 페이지는 100대 명산만 - 이름난 산은 English 링크 · hreflang 을 넣지 않음(점검 16차 G1: /en/m/<slug> 가 404 였음)
+        String enPath = isMore(peak) ? null : "/en/m/" + Roman.slug(name);
+        StringBuilder b = new StringBuilder(head(title, desc, url, base, enPath == null ? null : base + enPath, base + "/og/m/" + enc(name) + ".png"));   // 산마다 공유 그림(2026-10-15)
         b.append("<main><p class=\"crumb\"><a href=\"").append(REL).append("/m/\">‹ 코스 모음</a></p>");   // 펼친 칸은 코스 모음이 기억했다가 그대로(RF.foldMemory, 2026-11-24 홍TV님 - 전에는 ?open=peaks 로 늘 100대 명산을 펼쳤음)
         b.append("<h1>").append(esc(name)).append(" 등산코스</h1>");
         Integer height = MountainServlet.elev(peak);
@@ -1683,7 +1698,8 @@ public class MountainServlet extends HttpServlet {
         int trails0 = b.length();   // 코스 칸 - 아래 안내 글까지 한 칸으로 접음(foldSec - 처음에는 접어 둠, 🥾 코스 n개 바로 보기 ↓ 를 누르면 펴고 감, 2026-11-20 홍TV님)
         b.append("<section id=\"trails\"><h2>코스 ").append(courses.size()).append("개</h2>");
         if (courses.isEmpty()) b.append("<p class=\"dim\">정상까지 가는 코스를 찾지 못했습니다. <a href=\"").append(REL)
-                .append("/hike.html?lang=ko\">따라가기에서 산 이름으로 찾아보세요</a>.</p>");
+                .append("/hike.html?lang=ko&amp;q=").append(esc(enc(str(peak, "name") != null ? str(peak, "name") : name))).append("\">따라가기에서 ").append(esc(str(peak, "name") != null ? str(peak, "name") : name))
+                .append(" 찾아보기</a>.</p>");   // 검색어를 넘김(점검 16차 K10 - 다시 적어야 했음, hike.js urlQuery)
         else {
             b.append("<ul class=\"cs\">");
             for (JsonObject c : courses) {
@@ -1740,16 +1756,18 @@ public class MountainServlet extends HttpServlet {
             b.append(foldSec(f.append("</dl></section>").toString())).append(faqLd(qa));
         }
         b.append(foldSec(tips()));
-        if (!nearby.isEmpty()) {   // 가까운 100대 명산(2026-10-15) - 다음 산행 고르기 · 산 페이지끼리 잇기
-            b.append("<section><h2>가까운 100대 명산</h2><ul class=\"ms\">");
+        // 가까운 100대 명산(2026-10-15) - 다음 산행 고르기 · 산 페이지끼리 잇기, 가까운 이름난 산(점검 16차 K11 - 이름난 산 133쪽은 코스 모음 한 곳에서만 링크를 받았음)
+        for (boolean more : new boolean[] {false, true}) {
+            StringBuilder li = new StringBuilder();
             for (Object[] n : nearby) {
                 JsonObject o = (JsonObject) n[0];
-                b.append("<li><a href=\"").append(REL).append("/m/").append(esc(enc(str(o, "id")))).append("\">").append(esc(str(o, "id")))
+                if (isMore(o) != more) continue;
+                li.append("<li><a href=\"").append(REL).append("/m/").append(esc(enc(str(o, "id")))).append("\">").append(esc(str(o, "id")))
                         .append(" <small>").append(Math.round((Double) n[1] / 1000)).append("km</small></a></li>");
             }
-            b.append("</ul></section>");
+            if (li.length() > 0) b.append("<section><h2>").append(more ? "가까운 이름난 산" : "가까운 100대 명산").append("</h2><ul class=\"ms\">").append(li).append("</ul></section>");
         }
-        b.append(foot(base, REL + enPath));
+        b.append(foot(base, enPath == null ? null : REL + enPath));
         return b.toString();
     }
 
@@ -1969,10 +1987,49 @@ public class MountainServlet extends HttpServlet {
                 + "<li>혼자 갈 때는 가족에게 코스와 돌아올 시각을 알려 두세요. 따라가기 화면의 공유 → 📨 가족에게 산행 계획 알리기를 누르면 코스 · 출발 · 하산 예정 시각이 담긴 문자가 내 문자 앱으로 열립니다.</li></ul></section>";
     }
 
-    static String notFoundPage(String name, String base) {
-        return head("산을 찾지 못했습니다", "routefly 100대 명산 등산코스", base + "/m/", base)
-                + "<main><h1>" + esc(name) + "</h1><p>100대 명산 목록에 없는 산입니다. <a href=\"" + REL + "/m/\">목록 보기</a> · <a href=\""
-                + REL + "/hike.html?lang=ko\">따라가기에서 찾기</a></p>" + foot(base);
+    /** 없는 산 - 이름이 비슷한 산(similar) 링크 · 따라가기 검색에 이름을 넘김(점검 16차 K10: 이름난 산도 생겨 "100대 명산 목록에 없는" 은 틀린 말이었고, 검색어를 버렸음). */
+    static String notFoundPage(String name, JsonArray all, String base) {
+        StringBuilder alt = new StringBuilder();
+        for (JsonObject o : similar(all, name, 3))
+            alt.append(alt.length() == 0 ? "" : " · ").append("<a href=\"").append(REL).append("/m/").append(esc(enc(str(o, "id")))).append("\">").append(esc(str(o, "id"))).append("</a>");
+        return head("산을 찾지 못했습니다", "routefly 등산코스", base + "/m/", base)
+                + "<main><h1>" + esc(name) + "</h1><p>routefly 산 목록(100대 명산 · 이름난 산)에 없는 산입니다. <a href=\"" + REL + "/m/\">목록 보기</a> · <a href=\""
+                + REL + "/hike.html?lang=ko&amp;q=" + esc(enc(name)) + "\">따라가기에서 " + esc(name) + " 찾기</a></p>"
+                + (alt.length() > 0 ? "<p>혹시 이 산인가요? " + alt + "</p>" : "") + foot(base);
+    }
+
+    /** 순수 함수 - 이름(지역 괄호 · 끝 "산" 뺌)이 비슷한 산 max 곳: 한쪽이 다른 쪽을 품거나 글자 하나만 다름(편집 거리 1, 두 글자 넘는 이름은 2까지). */
+    static List<JsonObject> similar(JsonArray all, String name, int max) {
+        String q = bare(name);
+        List<Object[]> hit = new ArrayList<>();
+        if (q.isEmpty() || all == null) return new ArrayList<>();
+        for (JsonElement e : all) {
+            JsonObject o = e.getAsJsonObject();
+            String id = str(o, "id") != null ? str(o, "id") : str(o, "name");
+            if (id == null) continue;
+            String n = bare(id);
+            int d = n.isEmpty() ? 99 : n.contains(q) || q.contains(n) ? 0 : edit(n, q);
+            if (d <= (Math.min(n.length(), q.length()) > 2 ? 2 : 1)) hit.add(new Object[] {o, d});
+        }
+        hit.sort(Comparator.comparingInt(x -> (Integer) x[1]));
+        List<JsonObject> out = new ArrayList<>();
+        for (Object[] h : hit) if (out.size() < max) out.add((JsonObject) h[0]);
+        return out;
+    }
+
+    private static String bare(String s) {
+        return s == null ? "" : s.replaceAll("\\(.*?\\)", "").replaceAll("\\s+", "").replaceFirst("산$", "");
+    }
+
+    private static int edit(String a, String b) {
+        int[] prev = new int[b.length() + 1], cur = new int[b.length() + 1];
+        for (int j = 0; j <= b.length(); j++) prev[j] = j;
+        for (int i = 1; i <= a.length(); i++) {
+            cur[0] = i;
+            for (int j = 1; j <= b.length(); j++) cur[j] = Math.min(Math.min(cur[j - 1] + 1, prev[j] + 1), prev[j - 1] + (a.charAt(i - 1) == b.charAt(j - 1) ? 0 : 1));
+            int[] t = prev; prev = cur; cur = t;
+        }
+        return prev[b.length()];
     }
 
     private static String head(String title, String desc, String url, String base) {

@@ -50,7 +50,7 @@ public class GapCourseTest {
         JsonObject g = JsonParser.parseString("{\"id\":\"osmgap-1-2\",\"name\":\"북한산 · 숨은벽 → 백운대\","
                 + "\"coords\":[[126.9770,37.6619,585.7],[126.97807,37.65872,808.4]]}").getAsJsonObject();
         JsonObject d = CourseServlet.gapDetail(g);
-        Peaks.applyDetail(d, java.util.List.of(t));
+        Peaks.applyDetail(d, java.util.List.of(t), java.util.List.of(), java.util.List.of());
         JsonObject end = d.getAsJsonArray("pois").get(1).getAsJsonObject();
         assertEquals(836, end.get("ele_m").getAsInt());
         assertTrue(end.get("ele_official").getAsBoolean());

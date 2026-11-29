@@ -49,7 +49,7 @@ public class MoreMountainsTest {
         assertTrue(idx.contains("<li><a href=\"../m/%EC%B2%AD%EA%B3%84%EC%82%B0\">청계산</a></li>"));
         assertTrue("시 · 도가 없으면 그 밖 칸", idx.contains("<p class=\"rg\">그 밖 <small>1</small></p><ul class=\"ms\">"));
         assertTrue("접힌 줄에도", idx.contains("<span class=\"fs\">100대 명산 · 이름난 산 · 백두대간 · 종주</span>"));
-        assertFalse("영어 코스 모음 산 목록에는 없음", MountainEn.indexPage(MountainServlet.hundred(all), groups, "https://r.kr").contains("<small lang=\"ko\">청계산</small>"));
+        assertFalse("영어 코스 모음 산 목록에는 없음", MountainEn.indexPage(MountainServlet.hundred(all), groups, "https://r.kr", "").contains("<small lang=\"ko\">청계산</small>"));
         assertEquals("이름난 산이 없으면 칸도 없음", -1, MountainServlet.indexPage(hundred, groups, "https://r.kr", false, "", "", new com.google.gson.JsonArray()).indexOf("이름난 산"));
 
         String page = MountainServlet.page(cg, List.of(), List.of(), null, "https://routefly.kr/routefly", 11);

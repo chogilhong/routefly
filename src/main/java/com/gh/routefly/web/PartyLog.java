@@ -68,11 +68,9 @@ final class PartyLog {
                 List<String> lines = Files.readAllLines(f, StandardCharsets.UTF_8), keep = new ArrayList<>();
                 for (String l : lines) if (p.matcher(l).find()) n++; else keep.add(l);
                 if (keep.size() == lines.size()) continue;
-                Path tmp = dir.resolve(f.getFileName() + ".tmp");
-                Files.deleteIfExists(tmp);
-                create(tmp);
-                Files.write(tmp, keep, StandardCharsets.UTF_8, StandardOpenOption.TRUNCATE_EXISTING);
-                Files.move(tmp, f, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+                StringBuilder sb = new StringBuilder();
+                for (String l : keep) sb.append(l).append(System.lineSeparator());
+                PrivateFile.write(f, sb.toString());   // 600 · 한 번 열어 쓰고 옮김(점검 16차 G9 - 서버 파일 쓰기 도우미 하나로)
             } catch (IOException e) {
                 org.apache.logging.log4j.LogManager.getLogger(PartyLog.class).warn("확인자료를 지우지 못함: {}", e.toString());
             }

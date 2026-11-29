@@ -48,7 +48,8 @@ final class CourseQueries {
     static final String COURSE_COLUMNS = "course_id, name, kind, distance_m, ascent_m, descent_m, ele_min_m, ele_max_m,"
             + " ele_source, point_cnt, start_lat, start_lon, end_lat, end_lon, min_lat, min_lon, max_lat, max_lon";
 
-    private static final Pattern GROUP_ID = Pattern.compile("^((?:frst|osmb|osmh|kmp|kmf)-[0-9]+-)");
+    // 산 코드는 숫자 또는 16진(배치 ForestTrailBatch - 이름에 숫자가 없으면 Integer.toHexString, 점검 16차 L16: a ~ f 가 든 코드는 묶음에 안 잡혔음)
+    private static final Pattern GROUP_ID = Pattern.compile("^((?:frst|osmb|osmh|kmp|kmf)-[0-9a-f]+-)");
 
     /**
      * 순수 함수 - 같은 산(산림청 산 코드 · 한국등산트레킹지원센터 봉우리 kmp) · 같은 자전거길 · 등산 · 걷기 노선(OSM relation osmb · osmh, 국가숲길 kmf) 코스 ID 의 앞부분.
@@ -264,6 +265,16 @@ final class CourseQueries {
     /** 순수 함수 - 격자 칸 크기(도). 범위의 긴 변 ÷ {@link #GRID_CELLS}, 0.01° 보다 작게는 나누지 않습니다. */
     static double gridCellDeg(double[] bbox) {
         return Math.max(0.01, Math.max(bbox[2] - bbox[0], bbox[3] - bbox[1]) / GRID_CELLS);
+    }
+
+    /**
+     * 순수 함수 - 범위 안 올린 코스(u-)만(점검 16차 G11): 산 페이지 조회가 LIST_LIMIT 에서 잘리면 출발점이 먼 종주(육구종주 등)가 먼저 빠져 따로 물음.
+     * course_id 는 PRIMARY KEY 라 LIKE 'u-%' 가 앞부분 색인을 탐.
+     */
+    static Sql uploadedSql(double[] bbox, String kind) {
+        List<Object> params = new ArrayList<>();
+        String w = where(bbox, kind, null, params);
+        return new Sql("SELECT " + LIST_COLUMNS + " FROM route_course" + w + (w.isEmpty() ? " WHERE " : " AND ") + "course_id LIKE 'u-%' LIMIT " + LIST_LIMIT, params.toArray());
     }
 
     private static String where(double[] bbox, String kind, String q, List<Object> params) {

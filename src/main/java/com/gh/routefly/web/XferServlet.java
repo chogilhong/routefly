@@ -104,12 +104,7 @@ public class XferServlet extends HttpServlet {
         }
     }
 
-    /** 처리(시험이 시각을 넣음). */
-    static JsonObject handle(String path, JsonObject in, long now) {
-        return handle(path, in, now, null);
-    }
-
-    /** owner - 자리를 여는 곳(같은 곳은 동시에 PER_KEY_SLOTS 개까지, null 이면 세지 않음). */
+    /** 처리(시험이 시각을 넣음). owner - 자리를 여는 곳(같은 곳은 동시에 PER_KEY_SLOTS 개까지, null 이면 세지 않음). */
     static JsonObject handle(String path, JsonObject in, long now, String owner) {
         String id = str(in, "id");
         if (id == null || !ID.matcher(id).matches()) throw new IllegalArgumentException("코드가 올바르지 않습니다.");

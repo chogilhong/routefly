@@ -587,11 +587,8 @@ public final class TideflyServlet extends HttpServlet {
     static void saveTide(java.nio.file.Path dir, String code, java.time.LocalDate day, Tide t) {
         if (t == null || t.events() == null || !code.matches("[A-Z]{2}_[0-9]{4}")) return;
         try {
-            java.nio.file.Files.createDirectories(dir);
-            java.nio.file.Path tmp = java.nio.file.Files.createTempFile(dir, code, ".tmp");
-            java.nio.file.Files.writeString(tmp, new Gson().toJson(t), StandardCharsets.UTF_8);
-            java.nio.file.Files.move(tmp, dir.resolve(code + "-" + day + ".json"), java.nio.file.StandardCopyOption.REPLACE_EXISTING,
-                    java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+            // 점검 16차 G9: 옮기기 전에 실패하면 createTempFile 의 .tmp 가 남았음 - 서버 파일 쓰기 도우미 하나로(실패하면 .tmp 지움)
+            com.gh.routefly.web.PrivateFile.write(dir.resolve(code + "-" + day + ".json"), new Gson().toJson(t));
         } catch (Exception e) {
             // 2026-11-15 PC: 다시 뜰 때마다 오늘 · 내일 114건을 새로 물음 - 파일이 안 남는 듯해 첫 실패 한 번은 warn 으로(폴더 권한 등)
             if (SAVE_WARNED.compareAndSet(false, true)) log.warn("[TIDEFLY-TIDE] 물때를 파일로 남기지 못함({}) - {}", dir, e.toString());

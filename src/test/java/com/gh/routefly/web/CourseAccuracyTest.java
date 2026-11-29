@@ -25,7 +25,7 @@ public class CourseAccuracyTest {
         assertEquals(Double.valueOf(50), Steep.minClimb(new Double[] {null, 1000.0, 1050.0, 400.0}));
         // 상세(applyDetail)도 같은 규칙
         JsonObject d = JsonParser.parseString("{\"course\":{\"ascent_m\":0,\"ele_max_m\":1708},\"points\":[[128.46,38.11,1708,0],[128.47,38.12,1200,1500],[128.48,38.13,450,3200]],\"pois\":[]}").getAsJsonObject();
-        Peaks.applyDetail(d, Peaks.tops(new JsonArray()));
+        Peaks.applyDetail(d, Peaks.tops(new JsonArray()), java.util.List.of(), java.util.List.of());
         assertEquals(0, d.getAsJsonObject("course").get("ascent_m").getAsInt());
     }
 

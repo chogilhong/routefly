@@ -157,8 +157,9 @@ final class MountainEn {
         b.append("<section id=\"wx\" data-lat=\"").append(peak.get("lat").getAsDouble()).append("\" data-lon=\"").append(peak.get("lon").getAsDouble())
                 .append("\"><h2>Weather · Air quality · Sunrise &amp; Sunset</h2><div class=\"days\" role=\"group\" aria-label=\"Pick a day\"></div><p class=\"dim\" id=\"wxBody\">Weather, air quality, sunrise and sunset (KMA · AirKorea) for today and the next few days appear here.</p></section>");
         // ⛑️ Today's hiking safety(api/safety - 한국어 산 페이지와 같게, 2026-10-18) - js/mountain-en.js 가 채움
-        b.append("<section id=\"safe\"><h2>⛑️ Today's hiking safety</h2><ul class=\"wl sfl\" id=\"sfList\"><li><span>Weather warnings, wildfire risk, UV and the nearest emergency room appear here.</span></li></ul>")
-                .append("<h3>🏥 Nearest emergency rooms</h3><ul class=\"wl\" id=\"sfEr\"></ul><p class=\"dim\">Weather warnings and UV: Korea Meteorological Administration. Wildfire risk: Korea Forest Service. Emergency rooms: National Medical Center (region from the nearest ER's address). In an emergency call <b>119</b>.</p></section>");
+        b.append("<section id=\"safe\"><h2>⛑️ Today's hiking safety</h2><ul class=\"wl sfl\" id=\"sfList\"><li><span>Weather warnings, radar rain, wildfire risk, UV and the nearest emergency room appear here.</span></li></ul>")
+                // 레이더 비구름(15차 A10 - 한국어 글에는 있고 영어에는 빠졌음)
+                .append("<h3>🏥 Nearest emergency rooms</h3><ul class=\"wl\" id=\"sfEr\"></ul><p class=\"dim\">Weather warnings, radar rain (stations within 15 km, every 10 min) and UV: Korea Meteorological Administration. Wildfire risk: Korea Forest Service. Emergency rooms: National Medical Center (region from the nearest ER's address). In an emergency call <b>119</b>.</p></section>");
         b.append(Shelters.block(Shelters.current(), Shelters.ofPark(Shelters.current(), ko), REL, true));   // 🏠 국립공원 대피소(한국어 페이지와 같게, 2026-11-19)
         b.append(MountainServlet.staysBlock(peak, true));   // 🏨 모든 산을 위로(한국어 페이지와 같게, 2026-11-21 홍TV님)
         b.append(MountainServlet.fishLine(peak, true));   // 바다 가까운 산 → tidefly(점검 10차 E5, 한국어와 같게)
@@ -261,10 +262,6 @@ final class MountainEn {
     }
 
     /** 순수 함수 - 영어 목록(/en/m/): 로마자 차례, 한글 이름 · 좌표(내 근처 찾기 - js/mountain-en.js), 아래에 걷기 · 자전거 길(groups - data/series.json). */
-    static String indexPage(JsonArray peaks, JsonArray groups, String base) {
-        return indexPage(peaks, groups, base, "");
-    }
-
     /** steep - 🧗 Steepest mountains(SteepRank.html, 없으면 ""). */
     static String indexPage(JsonArray peaks, JsonArray groups, String base, String steep) {
         String desc = "Hiking trails, weather and sunrise for all " + peaks.size() + " of Korea's 100 Famous Mountains (Korea Forest Service) - "

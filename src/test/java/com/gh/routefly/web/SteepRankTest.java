@@ -86,10 +86,10 @@ public class SteepRankTest {
         SteepRank.Result r = SteepRank.rank(peaks, m);
         assertEquals("전체(2026-10-18 홍TV님)", 12, r.avg.size());
         assertEquals(12, r.steepest.size());
-        String h = SteepRank.html(r, false);
+        String h = SteepRank.html(r, false, 0);
         assertTrue("10위 뒤에 접은 줄", h.contains("<details class=\"stMore\"><summary>11위 ~ 12위 보기</summary></details></td></tr></tbody><tbody class=\"stRest\"><tr><td class=\"rk\">11</td>"));
         assertTrue(h.contains("<span class=\"fs\">전체 12곳</span>"));
-        assertTrue(SteepRank.html(r, true).contains("Show #11–12"));
+        assertTrue(SteepRank.html(r, true, 0).contains("Show #11–12"));
         assertEquals("산3", r.avg.get(0).id);
         assertEquals("산12", r.avg.get(1).id);
         assertEquals("산3", r.steepest.get(0).id);
@@ -102,12 +102,12 @@ public class SteepRankTest {
 
     @Test
     public void 화면() throws Exception {
-        assertEquals("셈하기 전에는 칸이 없음", "", SteepRank.html(null, false));
+        assertEquals("셈하기 전에는 칸이 없음", "", SteepRank.html(null, false, 0));
         JsonArray peaks = new JsonArray();
         peaks.add(peak("백운산(정선)", 884));
         Map<String, List<JsonObject>> m = new HashMap<>();
         m.put("백운산(정선)", List.of(course("문희마을 → 정상 <a>", 1000, 300, 45.04)));
-        String ko = SteepRank.html(SteepRank.rank(peaks, m), false);
+        String ko = SteepRank.html(SteepRank.rank(peaks, m), false, 0);
         assertTrue(ko.contains("🧗 가파른 산 순위"));
         assertTrue(ko.contains("평균이 가장 가파른 산") && ko.contains("가장 가파른 코스를 가진 산"));
         assertTrue("산 페이지 링크(어느 표에서 왔는지)", ko.contains("href=\"../m/" + MountainServlet.enc("백운산(정선)") + "?from=steep1\">백운산(정선)</a>")
@@ -123,7 +123,7 @@ public class SteepRankTest {
         assertTrue("가장 가파른 코스는 이름 아래", ko.contains("가장 가파른 문희마을 → 정상 &lt;a&gt; 16.7°</small>"));
         assertTrue("각도 · 경사 · 가파른 1km", ko.contains("<b>16.7°</b><small>경사 30.0%</small><small class=\"s1\">가파른 1km 45.0%</small>"));
         assertTrue("이름은 이스케이프", ko.contains("&lt;a&gt;") && !ko.contains("<a>"));
-        String en = SteepRank.html(SteepRank.rank(peaks, m), true);
+        String en = SteepRank.html(SteepRank.rank(peaks, m), true, 0);
         assertTrue(en.contains("🧗 Steepest mountains") && en.contains("<small>grade 30.0%</small><small class=\"s1\">steepest 1 km 45.0%</small>"));
         assertFalse("3칸 - 수치는 한 칸에(360px · 가++ · 영어에서 잘렸음)", ko.contains("<th class=\"n\">경사") || en.contains("<th class=\"n\">Grade"));
         assertTrue("영어 이름 · slug 링크", en.contains("href=\"" + Roman.slug("백운산(정선)") + "?from=steep1\">" + MountainEn.name(peaks.get(0).getAsJsonObject()) + "</a>"));

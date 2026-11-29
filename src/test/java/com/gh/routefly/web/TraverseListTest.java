@@ -28,7 +28,7 @@ public class TraverseListTest {
         JsonArray peaks = JsonParser.parseString(read("src/main/webapp/data/mountains100.json")).getAsJsonObject().getAsJsonArray("peaks");
         JsonArray groups = JsonParser.parseString(read("src/main/webapp/data/series.json")).getAsJsonObject().getAsJsonArray("groups");
         String ko = MountainServlet.indexPage(peaks, groups, "https://routefly.kr/routefly", false, "", "", new com.google.gson.JsonArray());
-        String en = MountainEn.indexPage(peaks, groups, "https://routefly.kr/routefly");
+        String en = MountainEn.indexPage(peaks, groups, "https://routefly.kr/routefly", "");
         assertTrue(ko, ko.contains("<span class=\"ft\">🥾 종주</span><span class=\"fs\">8개</span>"));
         assertTrue(ko.contains("<li><a href=\"../c/u-20261116-003325\">지리산 성중종주 <small>성삼재 → 천왕봉 → 중산리 · 35.9km</small></a> <a class=\"yt\" href=\"https://youtu.be/RlOjuH9X8R4\" target=\"_blank\" rel=\"noopener\">▶ 3D 영상</a></li>")
                 && ko.contains("<li><a href=\"../c/u-20261125-233437\">덕유산 육구종주 <small>육십령 → 남덕유산 → 향적봉 → 구천동 · 30.3km</small></a> <a class=\"yt\" href=\"https://youtu.be/JKiWncRJL4Y\" target=\"_blank\" rel=\"noopener\">▶ 3D 영상</a></li>")
