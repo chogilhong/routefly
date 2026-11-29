@@ -358,6 +358,18 @@
     var PARKS = ["지리산", "경주", "계룡산", "한려해상", "설악산", "속리산", "한라산", "내장산", "가야산", "덕유산", "오대산", "주왕산",
         "태안해안", "다도해해상", "북한산", "치악산", "월악산", "소백산", "월출산", "변산반도", "무등산", "태백산", "팔공산"];
 
+    /** 누르는 칸(div)을 키보드 · 화면 읽기로도 - tabIndex 0 · role(기본 button) · Enter · Space 는 누름(3D 코스 목록 · 기록 보기 대피소 카드, 점검 16차 K13). 안쪽 링크는 그대로. */
+    function keyTap(el, role) {
+        el.tabIndex = 0;
+        el.setAttribute("role", role || "button");
+        el.addEventListener("keydown", function (e) {
+            if (e.target !== el || (e.key !== "Enter" && e.key !== " ")) return;
+            e.preventDefault();
+            el.click();
+        });
+        return el;
+    }
+
     /**
      * 순수 함수 - 코스 목록에 든 노선(국토종주 자전거길 osmb- · 국가숲길 kmf- · 코리아둘레길 drnb-)의 노선 안내도(route.html) 카드.
      * [{prefix 또는 trail, name, kind, n}],
@@ -2453,6 +2465,7 @@
         storeGpx: storeGpx,
         infoText: infoText,
         baseStyle: baseStyle,
+        keyTap: keyTap,
         at: at,
         snap: snap,
         indexAt: indexAt,

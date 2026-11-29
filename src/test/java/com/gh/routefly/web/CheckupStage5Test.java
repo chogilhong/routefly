@@ -46,7 +46,7 @@ public class CheckupStage5Test {
         assertTrue("검색창 비우면 순번", h.contains("if (!q) {\n            pickSeq++;"));
         assertTrue("검색어를 지우면 처음 안내 글(+ 찜한 코스 - 2026-10-15)", h.contains("if (wasQ) { nearAt = null; pickHome(); }")
                 && h.contains("box.innerHTML = PICK_HINT;"));
-        assertTrue("빈 채로 종류 탭 - 내 주변 코스를 그 종류로 다시", h.contains("else if (nearAt) nearList(nearAt.lat, nearAt.lon);"));
+        assertTrue("빈 채로 종류 탭 - 내 주변 코스를 그 종류로 다시", h.contains("else if (nearAt) nearList(nearAt.lat, nearAt.lon, nearAt.m);"));   // 넓혀 본 반지름 그대로(점검 16차 K9)
         assertTrue("예전 실패는 알리지 않음(2026-11-07 부터 목록 칸에 쉬운 말)", h.contains(".catch(function () {\n                    if (my !== pickSeq) return;"));
         assertTrue("나침반 - 그리기는 화면 한 장에 한 번", h.contains("compass.raf = requestAnimationFrame(drawOrientation);"));
         assertTrue("두 번 붙지 않게", h.contains("if (on === !!compass.listening) return;"));

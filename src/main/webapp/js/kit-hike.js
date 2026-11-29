@@ -702,6 +702,29 @@
         return "tmap://route?referrer=com.skt.Tmap&goalx=" + x + "&goaly=" + y + "&goalname=" + nm + "&rGoName=" + nm + "&rGoX=" + x + "&rGoY=" + y;
     }
 
+    /**
+     * 순수 함수 - 찾은 코스가 없을 때 "혹시 ○○산?"(점검 16차 K9): 산 이름 목록에서 글자가 한 자(네 자 넘으면 두 자) 다른 이름 가운데 가장 가까운 것. 같거나 없으면 null.
+     * 띄어쓰기는 보지 않음. 거리가 같으면 목록 앞의 것.
+     */
+    function nearName(q, names) {
+        var a = String(q == null ? "" : q).replace(/\s+/g, "");
+        if (a.length < 2) return null;
+        var best = null, bestD = a.length >= 4 ? 3 : 2;
+        (names || []).forEach(function (nm) {
+            var b = String(nm || "").replace(/\s+/g, "");
+            if (!b || b === a || Math.abs(b.length - a.length) >= bestD) return;
+            var prev = [], k, j;
+            for (j = 0; j <= b.length; j++) prev[j] = j;
+            for (k = 1; k <= a.length; k++) {
+                var cur = [k];
+                for (j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[k - 1] === b[j - 1] ? 0 : 1));
+                prev = cur;
+            }
+            if (prev[b.length] < bestD) { bestD = prev[b.length]; best = nm; }
+        });
+        return best;
+    }
+
     function stampKey(name) { return String(name || "").replace(/\s+/g, "").replace(/인증센터$/, ""); }
 
     /**
@@ -4380,6 +4403,7 @@
         routeGuides: routeGuides,
         safeDecode: safeDecode,
         urlQuery: urlQuery,
+        nearName: nearName,
         tmapHref: tmapHref,
         gridCells: gridCells,
         stampsDue: stampsDue,

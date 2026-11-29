@@ -575,6 +575,18 @@
         try { return decodeURIComponent(s); } catch (e) { return null; }
     }
 
+    /** 누르는 칸(div)을 키보드 · 화면 읽기로도 - tabIndex 0 · role(기본 button) · Enter · Space 는 누름(3D 코스 목록 · 기록 보기 대피소 카드, 점검 16차 K13). 안쪽 링크는 그대로. */
+    function keyTap(el, role) {
+        el.tabIndex = 0;
+        el.setAttribute("role", role || "button");
+        el.addEventListener("keydown", function (e) {
+            if (e.target !== el || (e.key !== "Enter" && e.key !== " ")) return;
+            e.preventDefault();
+            el.click();
+        });
+        return el;
+    }
+
     /**
      * 🎒 추천 상품 상품 하나(2026-11-03 홍TV님 "가민 택틱스 8", 챙길 것 목록은 뺌) - 쿠팡 파트너스 배너(이미지 + 텍스트) 그림을 원래 크기로, 그림 전체가 링크.
      * 그림은 줄이지 않음(2026-11-03 홍TV님 "1로 해줘" - 72px 로 줄이니 글이 안 읽혔음). 배너 안 이름은 한 줄로 잘려 그림 아래에 이름 전체를 글로(같은 날 "대부분 짤리잖아"), 그림 설명(alt)은 비움(점검 16차 K15).
@@ -2631,6 +2643,7 @@
         infoText: infoText,
         parkOf: parkOf,
         safeDecode: safeDecode,
+        keyTap: keyTap,
         snapOut: snapOut,
         spotText: spotText,
         spotSummary: spotSummary,

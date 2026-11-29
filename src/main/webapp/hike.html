@@ -225,6 +225,7 @@ html.rfwait body { visibility:hidden; }   /* 앱을 처음 열 때 서버에 닿
 #pickList .easy button { padding:5px 11px; border-radius:14px; border:1px solid var(--ln); background:rgba(255,255,255,0.05); color:var(--tx); font-size:13px; }
 #pickList .easy button.on { background:var(--sky); border-color:var(--sky); color:var(--onsky,#062b30); font-weight:bold; }
 #pickList .msg { padding:16px 14px; color:var(--dim); font-size:14px; line-height:1.5; }
+#pickList .msg button.more { min-height:44px; margin:6px 8px 0 0; padding:0 14px; border-radius:22px; border:1px solid var(--sky); background:transparent; color:var(--sky); font-size:14px; cursor:pointer; }   /* 찾은 코스가 없을 때 다음 할 일(점검 16차 K9) */
 #pickList .msg.sec { padding:16px 14px 6px; }
 #pickList .msg.sec b { display:block; font-size:17px; color:var(--tx); }   /* 📥 저장한 코스 · ★ 찜한 코스 제목(2026-10-18) */
 #pickList .msg.sec small { display:block; font-size:13px; margin-top:2px; }
@@ -534,6 +535,7 @@ html.picking #pick { display:flex; }
     </header>
     <div id="loadFail" class="msg" role="alert" hidden style="margin:8px 14px 0;padding:10px 12px;border:1px solid #ffb84d;border-radius:10px;background:#2b2412;line-height:1.5"></div>   <!-- 코스를 못 열었을 때 남는 띠(js/hike.js loadFail, 2026-11-02 홍TV님 점검) -->
     <div data-app-store="12px 14px 0" hidden></div>   <!-- 안드로이드 브라우저에만 앱 설치 띠(js/app-store.js) - 첫 화면 가운데(2026-11-10 홍TV님 "첫 화면 중간에") -->
+    <div id="pickStatus" class="vh" role="status" aria-live="polite"></div><!-- 찾은 코스 수 - 화면 읽기(점검 16차 K14) -->
     <div id="pickList"><div class="msg" data-en="Search by mountain name, or tap &quot;Near me&quot; at a trailhead.">산 이름으로 찾거나, 산 입구에서 "내 주변 코스" 를 누르세요.</div></div>
     <!-- ⛰️ 코스 모음(/m/ - 2026-10-15 홍TV님) -->
     <!-- 늘 보이는 아랫줄(2026-10-11 PC: 사용법 링크가 안내 글 안에만 있어 지난 검색 목록이 떠 있으면 안 보였음) -->

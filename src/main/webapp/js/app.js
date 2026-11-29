@@ -389,13 +389,14 @@
                 : list.nationwide ? (courses.length ? "이 범위에는 없어 전국 " + RF.kindOf(list.kind).label + " 코스 " : "전국 " + RF.kindOf(list.kind).label + " 코스 ") : "지도 범위 안 ") + num(courses.length) + "개"
             + (list.truncated ? " 넘음 - 앞 " + num(courses.length) + "개만 보여 줍니다. " + (list.q ? "검색어를 더 적어 주세요." : "지도를 확대하거나 검색하세요.") : "");
         box.appendChild(head);
+        if ($("listStatus")) $("listStatus").textContent = head.textContent;   // 화면 읽기에 몇 개인지(점검 16차 K14 - 목록 전체에 live 를 걸면 너무 많이 읽음)
         if (!courses.length) {
             var e = document.createElement("div");
             e.className = "empty";
             e.textContent = EN ? (list.q ? "No trail names match this search." : list.nationwide ? "No " + RF.kindOf(list.kind).label.toLowerCase() + " trails yet." : "No trails in this area. Move the map or search above.")
                 : list.q ? "이름에 이 검색어가 든 코스가 없습니다."
-                : list.nationwide ? "아직 " + RF.kindOf(list.kind).label + " 코스가 없습니다. (routefly-batch 배치가 넣습니다)"
-                : "이 범위에 코스가 없습니다. 지도를 옮기거나 위에서 검색하세요. (코스는 routefly-batch 의 forestTrail · durunubi · courseImport 배치가 넣습니다)";
+                : list.nationwide ? "아직 " + RF.kindOf(list.kind).label + " 코스가 없습니다. 지도를 옮기거나 위 검색칸에 산 이름을 적어 보세요."
+                : "이 범위에 코스가 없습니다. 지도를 옮기거나 위 검색칸에 산 이름을 적어 보세요.";   // 손님에게 개발용 글(배치 이름)을 보이지 않음(점검 16차 K8)
             box.appendChild(e);
             return;
         }
@@ -412,6 +413,7 @@
             item.appendChild(nm);
             item.appendChild(st);
             item.addEventListener("click", function () { select(c.course_id); });
+            RF.keyTap(item);   // 키보드로도 고름(점검 16차 K13 - 따라가기 목록과 같게)
             box.appendChild(item);
         });
     }

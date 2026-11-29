@@ -483,6 +483,7 @@
                 map.easeTo({ center: [q.s.lon, q.s.lat], zoom: Math.max(map.getZoom(), 14), duration: 600 });
                 if (prof) prof.set(q.d);
             };
+            RF.keyTap(card);   // 키보드로도 그 자리로(점검 16차 K13)
             // 내 사진 · 메모 카드 가운데 거리가 더 먼 첫 카드 앞에(없으면 맨 뒤)
             var after = null;
             for (var i = 0; i < items.length; i++) if (items[i].d != null && items[i].d > q.d) { after = cards[i]; break; }

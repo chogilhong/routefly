@@ -728,6 +728,19 @@
   // 지금 그리는 묶음(find · near · area) - 같은 카드가 두 묶음에 있을 때 숙소 칸이 누른 카드에 붙게(점검 10차 A7)
   var curSec = 'area';
 
+  /** 순수 함수 - 포인트 하나를 바로 여는 주소(이 화면 주소 + ?p=이름 · 말). */
+  function pointLink(page, name, lg) {
+    return String(page).split(/[?#]/)[0] + '?p=' + encodeURIComponent(name) + (lg === 'en' ? '&lang=en' : '&lang=ko');
+  }
+  /** 공유 창(폰) → 없으면 주소 복사 → 그것도 안 되면 주소를 보여 줌. */
+  function sharePoint(name, btn) {
+    var url = pointLink(location.href, name, lang), title = tr('타이드플라이 - ', 'Tidefly - ') + placeName(name);
+    var copied = function () { btn.textContent = '✓'; setTimeout(function () { btn.textContent = '🔗'; }, 1500); };
+    if (navigator.share) { navigator.share({ title: title, url: url }).catch(function () { /* 닫음 */ }); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(copied, function () { window.prompt(tr('이 주소를 복사하세요', 'Copy this link'), url); }); return; }
+    window.prompt(tr('이 주소를 복사하세요', 'Copy this link'), url);
+  }
+
   function card(it, now) {
     var p = it.point || {};
     var sec = curSec;
@@ -771,6 +784,13 @@
     fv.setAttribute('data-fk', 'fav|' + curSec + '|' + p.name);
     fv.addEventListener('click', function () { favs = favToggle(favs, p.name); save('tf-favs', favs); draw(); });
     hh.appendChild(fv);
+    // 🔗 이 포인트 링크 보내기(점검 15차 E2 - 단톡방에 "오늘 여기") - ?p=<이름> 으로 열면 그 카드를 펼침
+    var sh = el('button', 'fav share', '🔗');
+    sh.type = 'button';
+    sh.setAttribute('aria-label', tr('링크 보내기: ', 'Share link: ') + placeName(p.name));
+    sh.setAttribute('data-fk', 'share|' + curSec + '|' + p.name);
+    sh.addEventListener('click', function () { sharePoint(p.name, sh); });
+    hh.appendChild(sh);
     li.appendChild(hh);
 
     var shut = closedText(closed[p.name]);
@@ -1586,6 +1606,8 @@
 
   function paintFixed() {
     root.setAttribute('lang', lang);
+    var cn = document.querySelector('link[rel="canonical"]');
+    if (cn) cn.setAttribute('href', cn.getAttribute('href').split('?')[0] + (lang === 'en' ? '?lang=en' : ''));   // 영어 화면은 영어 주소(?lang=en)가 제 canonical - 검색에 영어 화면도 남게(점검 15차 E11, 머리의 hreflang 짝과 같게)
     document.title = tr('타이드플라이 바다낚시 물때 · 바람 · 파고 - tidefly', 'tidefly - sea fishing tides, wind and waves');   // 코스 모음 "루트플라이 … - routefly" 와 같은 모양(2026-11-17 홍TV님)
     document.getElementById('back').setAttribute('href', lang === 'en' ? 'en/m/' : 'm/');   // 코스 모음 - 영어는 /en/m/
     fixed.forEach(function (f) { f[0].innerHTML = lang === 'en' ? f[0].getAttribute('data-en') : f[1]; });
@@ -1647,7 +1669,7 @@
     e.preventDefault(); clearTimeout(typing); draw(); qEl.blur();
   });
   // 코스 모음 찾기에서 낚시 이름으로 왔으면(?q=, 2026-11-15 홍TV님 "찾기에도 찾아질 수 있도록") 그 말로 찾아 둠
-  var urlQ = /[?&]q=([^&#]*)/.exec(location.search);
+  var urlQ = /[?&]p=([^&#]*)/.exec(location.search) || /[?&]q=([^&#]*)/.exec(location.search);   // ?p= - 🔗 보낸 포인트 링크(점검 15차 E2), 같은 셈
   if (urlQ) { try { qEl.value = decodeURIComponent(urlQ[1].replace(/\+/g, ' ')).slice(0, 40); urlOpen = qEl.value; } catch (e) { /* 깨진 주소는 비워 둠 */ } }
   var nearBtn = document.getElementById('near');
   if (nearBtn) nearBtn.addEventListener('click', function () {

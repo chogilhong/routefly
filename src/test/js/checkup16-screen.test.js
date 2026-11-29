@@ -469,4 +469,57 @@ function mapEarly(attrs, hash) {
         M.indexOf("window.RF.whenSeen(sec, go);") > 0, E.indexOf("window.RF.whenSeen(sec, go);") > 0], [true, true, true, true]);
 })();
 
+// ---- 16차 K8 · K9 · K13 · K14: 찾은 코스가 없을 때 · 키보드 · 화면 읽기
+(function () {
+    var c = { window: {}, navigator: { userAgent: "x" }, document: { addEventListener: function () { } }, console: console };
+    c.window = c; vm.runInNewContext(read("js/kit-hike.js"), c);
+    var RF = c.RF || c.window.RF, names = ["설악산", "가리산", "북한산", "지리산", "오대산", "청량산", "대둔산", "계룡산"];
+    eq("혹시 ○○산?(16차 K9) - 한 자 틀림 · 띄어쓰기 · 같으면 없음 · 멀면 없음", [RF.nearName("설학산", names), RF.nearName("북 한산", names), RF.nearName("설악산", names), RF.nearName("한라봉", names), RF.nearName("산", names)],
+        ["설악산", null, null, null, null]);
+    eq("네 자 넘으면 두 자까지", RF.nearName("계룡산국립공", ["계룡산국립공원"]), "계룡산국립공원");
+    var ca = { window: {}, navigator: { userAgent: "x" }, document: { addEventListener: function () { } }, console: console };
+    ca.window = ca; vm.runInNewContext(read("js/kit-app.js"), ca);
+    var el = El("div"), clicks = 0; el.click = function () { clicks++; };
+    (ca.RF || ca.window.RF).keyTap(el);
+    var ev = function (k, t) { return { key: k, target: t || el, preventDefault: function () { } }; };
+    el.listeners.keydown[0](ev("Enter")); el.listeners.keydown[0](ev(" ")); el.listeners.keydown[0](ev("a")); el.listeners.keydown[0](ev("Enter", El("a")));
+    eq("3D 목록 · 대피소 카드 키보드(16차 K13)", [el.tabIndex, el.attrs.role, clicks], [0, "button", 2]);
+
+    var H = read("js/hike.js"), els = {}, peaks = { peaks: names.map(function (n) { return { id: n }; }) }, wide = [];
+    function $(id) { return els[id] || (els[id] = El(id)); }
+    var tab = El("button"); tab.click = function () { tab.clicked = true; };
+    var ctx = { $: $, T: function (k) { return k; }, RF: RF, kindFilter: "hike", nearAt: null, lastQ: "설학산", pickSeq: 3, NEAR_M: 5000, NEAR_WIDE_M: 10000, Promise: Promise, Event: function () { },
+        document: { createElement: function (t) { return El(t); }, querySelector: function () { return tab; } },
+        jsonOnce: function (u) { return Promise.resolve(/more/.test(u) ? { peaks: [] } : peaks); }, nearList: function (a, b, m) { wide.push(m); } };
+    vm.runInNewContext(fn(H, "emptyNext") + fn(H, "pickStatus") + " this.next = emptyNext; this.st = pickStatus;", ctx);
+    var box = El("div");
+    ctx.next(box, false);
+    pending.push(later(10).then(function () {
+        var b = box.children[0].children;
+        eq("찾은 코스가 없을 때 모든 종류 · 혹시 ○○산?(16차 K9)", b.map(function (x) { return x.textContent; }), ["모든 종류에서 찾기", "혹시 설악산?"]);
+        b[0].listeners.click[0](); eq("모든 종류 단추는 전체 탭을 누름", tab.clicked, true);
+        var nb = El("div"); ctx.kindFilter = ""; ctx.nearAt = { lat: 37, lon: 127, m: 5000 };
+        ctx.next(nb, true); nb.children[0].children[0].listeners.click[0]();
+        eq("내 주변 5km 가 0개면 10km 로 넓혀 보기", [nb.children[0].children[0].textContent, wide], ["🔍 10km 로 넓혀 보기", [10000]]);
+        ctx.st("코스 3개"); eq("화면 읽기 한 줄(16차 K14)", $("pickStatus").textContent, "코스 3개");
+    }));
+    var A = read("js/app.js"), hk = read("hike.html"), ix = read("index.html");
+    eq("3D 빈 목록에 개발용 글 없음(16차 K8)", /routefly-batch/.test(A.slice(A.indexOf("if (!courses.length) {"), A.indexOf("courses.forEach(function (c) {"))), false);
+    eq("화면 읽기 한 줄 칸(16차 K14)", [/id="pickStatus" class="vh" role="status"/.test(hk), /id="listStatus" role="status"/.test(ix), A.indexOf('$("listStatus").textContent = head.textContent;') > 0], [true, true, true]);
+})();
+
+// ---- 15차 E2: 출조 포인트 링크로 바로 열기 · 보내기(tidefly.js)
+(function () {
+    var TF = read("js/tidefly.js"), c = { encodeURIComponent: encodeURIComponent, String: String };
+    vm.runInNewContext(fn(TF, "pointLink", "  ") + " this.f = pointLink;", c);
+    eq("포인트 링크(15차 E2)", [c.f("https://routefly.kr/routefly/tidefly.html?lang=ko&q=x#a", "방포항", "ko"), c.f("https://x/tidefly.html", "Bangpo", "en")],
+        ["https://routefly.kr/routefly/tidefly.html?p=%EB%B0%A9%ED%8F%AC%ED%95%AD&lang=ko", "https://x/tidefly.html?p=Bangpo&lang=en"]);
+    var shared = [], d = { navigator: { share: function (o) { shared.push(o); return Promise.resolve(); } }, location: { href: "https://x/tidefly.html?p=a" }, lang: "ko",
+        tr: function (k) { return k; }, placeName: function (n) { return n; }, encodeURIComponent: encodeURIComponent, String: String, setTimeout: function () { } };
+    vm.runInNewContext(fn(TF, "pointLink", "  ") + fn(TF, "sharePoint", "  ") + " this.s = sharePoint;", d);
+    d.s("방포항", {});
+    eq("🔗 은 폰 공유 창으로 그 포인트 주소", [shared[0].url, shared[0].title], ["https://x/tidefly.html?p=%EB%B0%A9%ED%8F%AC%ED%95%AD&lang=ko", "타이드플라이 - 방포항"]);
+    assert(TF.indexOf("var urlQ = /[?&]p=([^&#]*)/.exec(location.search) || /[?&]q=([^&#]*)/.exec(location.search);") > 0, "?p= 로 열면 그 카드"); n++;
+})();
+
 Promise.all(pending).then(function () { console.log("OK " + n); }, function (e) { console.error(e); process.exit(1); });

@@ -53,4 +53,18 @@ public class Checkup16ScreenTest {
         assertTrue("16차 K2 3D 는 코스도 · 코스 없이 열면 안 물음", read("src/main/webapp/index.html").contains("<script src=\"js/map-early.js\" data-course data-only-course></script>"));
         assertTrue("15차 D5 · K2 오프라인에도", read("src/main/webapp/sw.js").contains("\"js/map-early.js\""));
     }
+
+    /** 6단계 화면 - 검색 · 접근성(셈은 checkup16-screen.test.js). */
+    @Test
+    public void 단계6_검색_접근성() throws Exception {
+        for (String p : new String[] {"series", "anbu"})
+            assertTrue("15차 E10 " + p + " 검색 설명", read("src/main/webapp/" + p + ".html").matches("(?s).*<link rel=\"canonical\"[^>]*>\n<meta name=\"description\" content=\"[^\"]{40,}.*"));
+        for (String p : new String[] {"tidefly", "dronefly"}) {
+            String h = read("src/main/webapp/" + p + ".html"), js = read("src/main/webapp/js/" + p + ".js");
+            assertTrue("15차 E11 " + p + " hreflang 짝", h.contains("<link rel=\"alternate\" hreflang=\"en\" href=\"https://routefly.kr/routefly/" + p + ".html?lang=en\">")
+                    && h.contains("<link rel=\"alternate\" hreflang=\"ko\" href=\"https://routefly.kr/routefly/" + p + ".html\">"));
+            assertTrue("15차 E11 " + p + " 영어 화면은 제 주소가 canonical", js.contains("cn.setAttribute('href', cn.getAttribute('href').split('?')[0] + (lang === 'en' ? '?lang=en' : ''));"));
+            assertTrue("15차 E12 " + p + " 한/EN 이름", h.contains("data-lang=\"ko\" lang=\"ko\" aria-label=\"한국어\"") && h.contains("data-lang=\"en\" lang=\"en\" aria-label=\"English\""));
+        }
+    }
 }
