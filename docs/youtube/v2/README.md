@@ -97,7 +97,7 @@
 
 ## 3-3. 영상 도구가 있는 곳(2026-11-21)
 
-- PC `E:\GH\workspace\tools\video\`(2026-11-29 C 에서 옮김) - GitHub 비공개 저장소 chogilhong/tools 의 `video/` 폴더(홍TV님 "노트북이 오래 돼서" - 다른 노트북에서도 clone 해서 쓰게).
+- PC `C:\GH\workspace\tools\video\`(사진 · 녹음 · 영상은 E:\GH\workspace\media 에, 정션으로 연결 - 2026-11-29) - GitHub 비공개 저장소 chogilhong/tools 의 `video/` 폴더(홍TV님 "노트북이 오래 돼서" - 다른 노트북에서도 clone 해서 쓰게).
   스크립트(make_v2 · make_thumbs · make_bgm · whisper_check …)와 산마다 대본 사본 · photos.tsv · extra.tsv 만 저장소에, 사진 · 목소리 · 영상(photos · vrew · out · _thumbs)은 PC 에만(.gitignore).
   설치 · 쓰는 법은 그 저장소 `video/README.md`. 예전 폴더 `C:\GH\workspace\video-tools` 는 다음 영상 한 편 뒤 지울지 홍TV님이 정함.
 - 이 문서들의 "올릴 파일(PC)" 경로는 tools\video\shorts\… 로 고침(2026-11-21).
