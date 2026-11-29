@@ -233,8 +233,19 @@
     });
     return { name: String(j.name || ''), text: j.text, voice: String(j.voice || ''), rate: +j.rate || 0, gap: +j.gap || 0, t: +j.t || 0, snd: snd };
   }
+  /**
+   * 순수 함수 - 이 줄을 만들 때 Azure 가 세는 글자 수 어림(서버 VoiceServlet.billed 와 같은 셈 - 점검 16차 H3 뒤 2026-11-29 PC: "이번 작업 48 / 18자" 처럼
+   * 보낸 것(서버 셈)이 전체 예상(글 길이)보다 크게 보였음). 글은 XML 이스케이프 뒤, &lt;prosody&gt; · 여러 언어 목소리의 &lt;lang&gt; 태그 몫, 한자 2자.
+   */
+  function billedGuess(text, voice, rate) {
+    var t = String(text || '').trim(), esc = t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+    var r = Math.round(+rate || 0), body = '<prosody rate="' + (r >= 0 ? '+' : '') + r + '%">' + esc + '</prosody>';
+    if (!/^ko-KR-/.test(String(voice || ''))) body = '<lang xml:lang="ko-KR">' + body + '</lang>';
+    var n = Array.from(body).length, han = body.match(/\p{Script=Han}/gu);
+    return n + (han ? han.length : 0);
+  }
   var LIMIT = 600000;   // 서버 상한(voice.monthMax, 점검 15차 A2) - 목록을 받으면 서버 값으로
-  var api = { usageText: usageText, lineNumbers: lineNumbers, lines: lines, spoken: spoken, shown: shown, playSig: playSig, clock: clock, cacheKey: cacheKey, parseWav: parseWav, joinWav: joinWav, srtTime: srtTime, srt: srt, enSrt: enSrt, lineAt: lineAt, lineStart: lineStart, voiceLabel: voiceLabel, resumeFrom: resumeFrom, fromFile: fromFile, savedNames: savedNames, projKeys: projKeys, projFile: projFile, readProj: readProj };
+  var api = { usageText: usageText, billedGuess: billedGuess, lineNumbers: lineNumbers, lines: lines, spoken: spoken, shown: shown, playSig: playSig, clock: clock, cacheKey: cacheKey, parseWav: parseWav, joinWav: joinWav, srtTime: srtTime, srt: srt, enSrt: enSrt, lineAt: lineAt, lineStart: lineStart, voiceLabel: voiceLabel, resumeFrom: resumeFrom, fromFile: fromFile, savedNames: savedNames, projKeys: projKeys, projFile: projFile, readProj: readProj };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   root.RFV = api;
 
@@ -323,7 +334,7 @@
     var todo = (only || lines($('vcText').value)).map(spoken).filter(function (x, i, all) { var c = cache[cacheKey(o.voice, o.rate, x)]; return (!c || c.err) && all.indexOf(x) === i; });
     if (!todo.length) { render(); info('바뀐 줄이 없습니다'); return; }
     busy = true;
-    jobSent = 0; jobTotal = todo.reduce(function (s, x) { return s + x.length; }, 0);
+    jobSent = 0; jobTotal = todo.reduce(function (s, x) { return s + billedGuess(x, o.voice, o.rate); }, 0);   // 서버 셈과 같게(점검 16차 H3 뒤)
     var i = 0;
     (function next() {
       if (i >= todo.length) { busy = false; render(); info('다 만들었습니다'); return; }

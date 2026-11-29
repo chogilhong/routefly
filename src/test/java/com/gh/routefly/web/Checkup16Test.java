@@ -58,5 +58,6 @@ public class Checkup16Test {
         String v = read("src/main/java/com/gh/routefly/web/VoiceServlet.java");
         assertTrue(v.contains("int n = billed(body);") && v.indexOf("int n = billed(body);") < v.indexOf("if (!reserve(n, monthMax()))"));
         assertTrue("화면도 서버 셈", read("src/main/webapp/js/voice.js").contains("billed = +r.headers.get('X-Billed-Chars') || x.length;"));
+        assertTrue("이번 작업 예상도 서버 셈(셈은 voice.test.js billedGuess)", read("src/main/webapp/js/voice.js").contains("jobTotal = todo.reduce(function (s, x) { return s + billedGuess(x, o.voice, o.rate); }, 0);"));
     }
 }
