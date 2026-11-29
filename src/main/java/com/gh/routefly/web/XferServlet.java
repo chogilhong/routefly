@@ -54,7 +54,7 @@ public class XferServlet extends HttpServlet {
     static final Map<String, Slot> SLOTS = new LinkedHashMap<>();
     /** 자리 만들기 - IP(IPv6 는 /48) 마다 1시간에 20번. */
     static final PartyServlet.Quota OPENS = new PartyServlet.Quota(20, 3600_000L);
-    /** 올리는 양 - IP 마다 1시간 IP_HOUR_CHARS(조각 하나를 PART_UNIT 글자로 쳐서 셈). */
+    /** 올리는 양 - IP(IPv6 는 /48 - 점검 16차 H6: /64 를 바꿔 가며 서버 전체 96MB 를 채울 수 있었음) 마다 1시간 IP_HOUR_CHARS(조각 하나를 PART_UNIT 글자로 쳐서 셈). */
     static final int PART_UNIT = 100_000;
     static final PartyServlet.Quota PUT_UNITS = new PartyServlet.Quota((int) (IP_HOUR_CHARS / PART_UNIT), 3600_000L);
 
@@ -69,7 +69,7 @@ public class XferServlet extends HttpServlet {
         // 먼저 자리 잡기 - 실패하면 돌려줌(2026-11-01 점검: over 로 보고 끝난 뒤 take 하면 한꺼번에 보낸 요청이 모두 지나갔음)
         boolean open = "/open".equals(path);
         if (open && !OPENS.take(openKey, now)) { Json.fail(resp, 429, "잠시 뒤 다시 해 주세요."); return; }
-        if ("/put".equals(path) && PUT_UNITS.over(ip, now)) { Json.fail(resp, 429, "한 곳에서 보내는 양이 너무 많습니다. 1시간 뒤 다시 해 주세요."); return; }
+        if ("/put".equals(path) && PUT_UNITS.over(openKey, now)) { Json.fail(resp, 429, "한 곳에서 보내는 양이 너무 많습니다. 1시간 뒤 다시 해 주세요."); return; }
         JsonObject in;
         try {
             in = body(req.getInputStream(), PART_MAX + 4096);
@@ -82,9 +82,9 @@ public class XferServlet extends HttpServlet {
         if ("/put".equals(path)) {
             String part = in.has("part") && in.get("part").isJsonPrimitive() ? in.get("part").getAsString() : "";
             int want = part.length() / PART_UNIT + 1;
-            while (units < want && PUT_UNITS.take(ip, now)) units++;
+            while (units < want && PUT_UNITS.take(openKey, now)) units++;
             if (units < want) {
-                for (; units > 0; units--) PUT_UNITS.give(ip, now);
+                for (; units > 0; units--) PUT_UNITS.give(openKey, now);
                 Json.fail(resp, 429, "한 곳에서 보내는 양이 너무 많습니다. 1시간 뒤 다시 해 주세요.");
                 return;
             }
@@ -100,7 +100,7 @@ public class XferServlet extends HttpServlet {
             Json.fail(resp, 400, "요청을 읽지 못했습니다.");
         } finally {
             if (!ok && open) OPENS.give(openKey, now);
-            if (!ok) for (; units > 0; units--) PUT_UNITS.give(ip, now);
+            if (!ok) for (; units > 0; units--) PUT_UNITS.give(openKey, now);
         }
     }
 

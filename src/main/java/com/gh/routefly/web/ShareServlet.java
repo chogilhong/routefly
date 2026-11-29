@@ -105,9 +105,28 @@ public class ShareServlet extends HttpServlet {
      * Cloudflare 등에 5분 캐시돼 다른 사람이 엉뚱한 사이트로 넘어갈 수 있었음). 프로토콜은 http · https 만.
      */
     static String baseUrl(String configured, String scheme, String host, int port, String contextPath, String forwardedProto) {
+        return baseUrl(configured, hosts(RouteflyConfig.get("site.hosts")), scheme, host, port, contextPath, forwardedProto);
+    }
+
+    /** site.hosts 가 비었을 때 받는 Host(점검 15차 B6) - 운영 이름 · PC 개발. 사설 IPv4(폰으로 PC 를 볼 때)는 따로 받음. */
+    static final java.util.List<String> DEFAULT_HOSTS = java.util.List.of("routefly.kr", "www.routefly.kr", "localhost", "127.0.0.1");
+
+    /** 순수 함수 - 설정 site.hosts("a.kr, b.kr") → 소문자 이름 목록, 비면 DEFAULT_HOSTS. */
+    static java.util.List<String> hosts(String conf) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        if (conf != null) for (String h : conf.split("[,\\s]+")) if (h.matches("[A-Za-z0-9.\\-]+")) out.add(h.toLowerCase(java.util.Locale.ROOT));
+        return out.isEmpty() ? DEFAULT_HOSTS : out;
+    }
+
+    /**
+     * 순수 함수 - site.baseUrl 이 비었을 때 Host 를 받는 목록(allowed)과 견줌(점검 15차 B6, 2026-11-29: nginx 에 아무 Host 나 받는 기본 server 가 없으면
+     * 꾸민 Host 로 만든 /s/ 의 넘어갈 주소 · og:url 이 남의 사이트를 가리켰고 5분 캐시됨). 목록에 없으면 목록 첫 이름으로. 사설 IPv4(10 · 172.16-31 · 192.168)는 받음(PC 개발).
+     */
+    static String baseUrl(String configured, java.util.List<String> allowed, String scheme, String host, int port, String contextPath, String forwardedProto) {
         if (configured != null && configured.matches("https?://[A-Za-z0-9.:\\-]+(/[\\w./-]*)?")) return configured.replaceAll("/+$", "");
         String proto = "https".equalsIgnoreCase(forwardedProto) ? "https" : "https".equalsIgnoreCase(scheme) ? "https" : "http";
-        String h = host == null ? "localhost" : host.replaceAll("[^A-Za-z0-9.\\-]", "");
+        String h = host == null ? "localhost" : host.replaceAll("[^A-Za-z0-9.\\-]", "").toLowerCase(java.util.Locale.ROOT);
+        if (!allowed.contains(h) && !h.matches("(10\\.\\d{1,3}|172\\.(1[6-9]|2\\d|3[01])|192\\.168)\\.\\d{1,3}\\.\\d{1,3}")) h = allowed.get(0);
         boolean defaultPort = port == 80 || port == 443 || "https".equals(proto) && !"https".equalsIgnoreCase(scheme);
         return proto + "://" + h + (defaultPort ? "" : ":" + port) + contextPath;
     }

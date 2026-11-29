@@ -31,6 +31,7 @@ public class ReviewRound3Test {
         PartyOffice.Office a = po.create("시험산악회", "AAAAAA", 0), b = po.create("시험관광", "BBBBBB", 0), c = po.create("시험여행", "CCCCCC", 0);
         long later = PartyOffice.IDLE_MS + 1000;
         po.seen(b, later - 1000);   // 최근에 화면을 엶
+        po.markLinked(b);   // 방이 이어진 적 있음 - 이어진 적 없는 사무실은 30일에 지움(점검 16차 H2, Checkup16ServerTest)
         com.google.gson.JsonObject sum = new com.google.gson.JsonObject();
         sum.addProperty("endedAt", later - 1000);
         po.ended("CCCCCC", sum, later - 1000);   // 끝난 산행 요약이 있음

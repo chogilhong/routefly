@@ -33,6 +33,11 @@ final class PartyOffice {
     static final int MAX_OFFICES = 500, MAX_ENDED = 500;
     /** 1년 동안 사무실 화면을 안 열고, 올라온 방 · 끝난 산행도 없으면 지움(500곳이 차 아무도 못 만들게 되는 것을 막음, 2026-10-29 보안 점검). */
     static final long IDLE_MS = 365L * 24 * 3600_000L;
+    /**
+     * 방이 하나도 이어지지 않은 사무실을 지우는 때 - 만든 뒤 30일(점검 16차 H2 - 홍TV님 결정 2026-11-29 기본안).
+     * 빈 사무실은 1년 동안 안 지워져 하루 30곳씩 17일이면 500곳이 차 1년 동안 새 사무실을 못 만들었음.
+     */
+    static final long UNUSED_MS = 30L * 24 * 3600_000L;
 
     static final class Office {
         String code;   // 회사 코드 바꾸기로 바뀜
@@ -41,6 +46,8 @@ final class PartyOffice {
         final long created;
         long seen;   // 마지막으로 사무실 화면을 연 때(하루 단위로 파일에) - 오래 안 쓴 빈 사무실 정리(2026-10-29 보안 점검)
         final List<JsonObject> ended = new ArrayList<>();   // 끝난 산행 요약(새것이 앞)
+        /** 방이 이어진 적이 있나(16차 H2) - 파일에 이 칸이 없는 옛 사무실은 이어진 것으로 봄(모르는 것은 지우지 않음). */
+        boolean linked;
 
         Office(String code, String name, String key, long created) {
             this.code = code; this.name = name; this.key = key; this.created = created; this.seen = created;
@@ -217,12 +224,20 @@ final class PartyOffice {
             changed |= o.ended.removeIf(x -> now - x.get("endedAt").getAsLong() > KEEP_MS);
             changed |= trimWhy(o, now);
             if (now - o.seen > IDLE_MS && o.ended.isEmpty() && !linked.contains(o.code)) { it.remove(); n++; log.info("[OFFICE] 1년 안 쓴 빈 사무실 지움 code={}", o.code); }
+            else if (!o.linked && now - o.created > UNUSED_MS && o.ended.isEmpty() && !linked.contains(o.code)) { it.remove(); n++; log.info("[OFFICE] 30일 동안 방이 이어지지 않은 사무실 지움 code={}", o.code); }
         }
         if (n > 0 || changed) save();   // 지난 요약만 지워도 파일에 씀(2026-11-22 점검: 사무실을 지울 때만 써서 파일에는 200일 넘게 남았음)
         int nb = bundles.size();   // 1년 안 쓴 묶음 · 빈 묶음도 지움
         bundles.values().removeIf(b -> now - b.seen > IDLE_MS || b.codes.stream().noneMatch(byCode::containsKey) && now - b.seen > 24 * 3600_000L);
         if (bundles.size() != nb) saveBundles();
         return n;
+    }
+
+    /** 이 사무실에 방이 이어짐 - 처음이면 파일에 남김. */
+    synchronized void markLinked(Office o) {
+        if (o.linked) return;
+        o.linked = true;
+        save();
     }
 
     synchronized boolean has(String code) {
@@ -279,6 +294,7 @@ final class PartyOffice {
         for (Office o : byCode.values()) {
             JsonObject x = new JsonObject();
             x.addProperty("code", o.code); x.addProperty("name", o.name); x.addProperty("key", o.key); x.addProperty("created", o.created); x.addProperty("seen", o.seen);
+            x.addProperty("linked", o.linked);
             JsonArray e = new JsonArray();
             o.ended.forEach(e::add);
             x.add("ended", e);
@@ -307,6 +323,7 @@ final class PartyOffice {
                     Office o = new Office(x.get("code").getAsString(), x.get("name").getAsString(), x.get("key").getAsString(), x.get("created").getAsLong());
                     if (x.has("ended")) x.getAsJsonArray("ended").forEach(s -> o.ended.add(s.getAsJsonObject()));
                     if (x.has("seen")) o.seen = x.get("seen").getAsLong();
+                    o.linked = !x.has("linked") || x.get("linked").getAsBoolean();
                     byCode.put(o.code, o);
                 } catch (RuntimeException ex) {
                     bad++;

@@ -67,7 +67,8 @@ public class CheckupRound12Test {
         assertTrue("B6", read("src/main/java/com/gh/routefly/web/PlaceServlet.java").contains("Json.okPrivate(req, resp, out);"));
         assertTrue("B8", !SecurityFilter.CSP.contains(" http: ") && SecurityFilter.CSP.contains("connect-src 'self' https: data: blob:;"));
         assertEquals("B9 IPv6 는 /48 마다", "overflow:2001:db8:1::/48", RateLimiter.overflowKey(RateLimiter.group("2001:db8:1:2::5")));
-        assertEquals("overflow", RateLimiter.overflowKey("1.2.3.4"));
+        assertEquals("IPv4 는 /16 마다(점검 16차 H8)", "overflow:1.2.0.0/16", RateLimiter.overflowKey("1.2.3.4"));
+        assertEquals("주소 꼴이 아니면 하나", "overflow", RateLimiter.overflowKey("?"));
         assertTrue("E1", read("src/test/java/com/gh/routefly/web/DroneProbe.java").contains("return HeritageServlet.wfs(layer, bbox);"));
     }
 

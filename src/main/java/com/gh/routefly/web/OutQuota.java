@@ -22,7 +22,9 @@ final class OutQuota {
             return size() > MAX_KEYS;
         }
     };
-    /** IPv6 /48 → {날 번호, 횟수}(점검 15차 B3) - 한 곳이 /64 를 바꿔 가며 서버 전체 하루 상한을 다 쓰지 못하게. */
+    /**
+     * IPv6 /48 · IPv4 주소 → {날 번호, 횟수}(점검 15차 B3 · 16차 H1) - 한 곳이 /64 를 바꿔 가며, 또는 IPv4 주소 몇 개로 서버 전체 하루 상한을 다 쓰지 못하게.
+     */
     private final Map<String, long[]> nets = new LinkedHashMap<>(64, 0.75f, true) {
         private static final long serialVersionUID = 1L;
 
@@ -37,6 +39,11 @@ final class OutQuota {
      * 운영 접속 기록으로 /48 하나에 /64 가 몇 개 오는지 본 뒤 다시 정함(그때까지 1/2: 한 곳이 하루 몫을 다 쓰지는 못하게만).
      */
     static final int NET_DAY_SHARE = 2;
+    /**
+     * IPv4 주소 하나가 하루에 쓸 수 있는 몫 - 서버 전체 하루 상한의 1/50(적어도 한 주소 한 시간 상한, 점검 16차 H1 2026-11-29).
+     * 전에는 IPv4 에 하루 몫이 없어 주소 50개면 한 시간에, 3개면 17시간에 날씨 하루 3000번을 다 썼음. 통신사 NAT 로 여럿이 한 주소여도 한 시간 몫은 늘 남음.
+     */
+    static final int IP4_DAY_SHARE = 50;
     private long day = Long.MIN_VALUE;
     private int dayCount;
     private boolean dayWarned;
@@ -66,6 +73,11 @@ final class OutQuota {
         return Math.max(perIpHour, perDay / NET_DAY_SHARE);
     }
 
+    /** IPv4 주소 하나의 하루 몫. */
+    int ip4Day() {
+        return Math.max(perIpHour, perDay / IP4_DAY_SHARE);
+    }
+
     /** 이 주소(ip)가 지금 바깥에 새로 물어도 되는가 - 되면 한 번 셈. now 는 ms(시험에서 시간을 정해 넣으려고). */
     synchronized boolean allow(String ip, long now) {
         long d = Math.floorDiv(now + 9 * 3_600_000L, 86_400_000L), h = now / 3_600_000L;
@@ -80,24 +92,26 @@ final class OutQuota {
             return false;
         }
         String g = RateLimiter.group(ip);
+        // 점검 15차 B3(2026-11-29): 집 하나가 받는 /56 · /48 안에서 /64 를 바꿔 가며 부르면 /64 마다 따로 세어, 한 시간 안에 서버 전체 하루 상한을 다 쓰고
+        // 자정까지 모든 사용자의 장소 · 맛집 · 날씨가 "지금 못 받음" 이었음. IPv6 는 /48(PartyServlet.missKey) 마다, IPv4 는 주소마다(16차 H1) 하루 몫도 셈.
+        boolean v6 = g.endsWith(":/64");
+        String nk = v6 ? PartyServlet.missKey(g) : g;
+        int share = v6 ? netDay() : ip4Day();
+        // 하루 몫부터 봄(16차 H1): 막힌 /48 이 /64 를 바꿔 가며 주소 칸을 새로 만들면 다른 주소의 시간 몫 칸이 밀려났음
+        long[] n = nets.get(nk);
+        if (n != null && n[0] == d && n[1] >= share) return false;
         long[] c = ips.computeIfAbsent(g, k -> new long[] {h, 0});
         if (c[0] != h) {
             c[0] = h;
             c[1] = 0;
         }
         if (c[1] >= perIpHour) return false;
-        // 점검 15차 B3(2026-11-29): 집 하나가 받는 /56 · /48 안에서 /64 를 바꿔 가며 부르면 /64 마다 따로 세어, 한 시간 안에 서버 전체 하루 상한을 다 쓰고
-        // 자정까지 모든 사용자의 장소 · 맛집 · 날씨가 "지금 못 받음" 이었음. IPv6 는 /48(PartyServlet.missKey) 마다 하루 몫도 셈. IPv4 는 바꿔 가기 어렵고 통신사 NAT 로 여럿이 같은 주소라 그대로
-        long[] n = null;
-        if (g.endsWith(":/64")) {
-            n = nets.computeIfAbsent(PartyServlet.missKey(g), k -> new long[] {d, 0});
-            if (n[0] != d) {
-                n[0] = d;
-                n[1] = 0;
-            }
-            if (n[1] >= netDay()) return false;
+        n = nets.computeIfAbsent(nk, k -> new long[] {d, 0});
+        if (n[0] != d) {
+            n[0] = d;
+            n[1] = 0;
         }
-        if (n != null) n[1]++;
+        n[1]++;
         c[1]++;
         dayCount++;
         return true;

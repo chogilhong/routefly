@@ -931,6 +931,8 @@
                 + (m.arr && !m.aboard && !m.cancelled ? "<br><small style=\"color:" + (m.late > 0 ? "#ff8787" : "var(--dim)") + "\">⏱ " + T("하산 예상 ", "ETA ") + clock(m.arr)
                     + (m.late > 0 ? T(" · ⚠ 하산 탑승에 약 " + m.late + "분 늦을 듯", " · ⚠ ~" + m.late + " min late for the bus") : "") + "</small>" : "")   // 하산 예상(따라가기 코스로, 2026-11-11)
                 + (m.lateAt ? "<br><small style=\"color:#ffd43b\">" + T("📱 출발 뒤 들어옴 - 본인 확인", "📱 Joined after departure - check") + " (" + clock(m.lateAt) + ")</small>" : "")
+                // 출발 전 명단 이름으로 들어온 폰도(점검 16차 H12 - 방 코드를 맞힌 다른 폰이 이름만 대고 가로챌 수 있음)
+                + (!m.lateAt && m.claimAt ? "<br><small style=\"color:var(--dim)\">" + T("📋 명단 이름으로 들어옴 - 본인 확인", "📋 Joined under a roster name - check") + " (" + clock(m.claimAt) + ")</small>" : "")
                 + (m.cancelled && m.role === "hiker" ? " <button type=\"button\" class=\"undo\" data-undo=\"" + m.id + "\" title=\"" + T("늦게 온 회원", "Late member") + "\">" + T("✅ 탔음", "✅ On bus") + "</button>" : "") + "</td><td>" + (m.aboard ? "-" : newsText(m)) + "</td><td>"
                 + (m.stillMin != null && m.ago != null ? m.stillMin + T("분", " min") : "-") + "</td><td>" + (m.batt != null ? m.batt + "%" : "-") + "</td><td>" + st
                 + (s.role === "lead" && (m.role !== "lead" || (s.chief && !m.chief && !m.office)) ? " <button type=\"button\" class=\"kick\" data-kick=\"" + m.id + "\" title=\"" + T("방에서 내보내기", "Remove from room") + "\" aria-label=\"" + T(esc(m.nick) + " 내보내기", "Remove " + esc(m.nick)) + "\">✕</button>" : "") + "</td></tr>";

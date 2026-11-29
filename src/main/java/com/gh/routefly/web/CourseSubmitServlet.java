@@ -39,6 +39,8 @@ public class CourseSubmitServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
     static final String DEFAULT_DIR = "/opt/routefly/course-submit";
     static final int MAX_FILES = 500, SENDER_MAX = 20, NOTE_MAX = 200;
+    /** 상한에 닿았다고 한 번만 남김(비면 다시). */
+    private static final java.util.concurrent.atomic.AtomicBoolean FULL_WARNED = new java.util.concurrent.atomic.AtomicBoolean();
     /** 남기는 점 수 상한 · 받은 폴더 크기 상한(2026-11-02 홍TV님 점검). */
     static final int KEEP_POINTS = 10_000;
     static final long MAX_BYTES = 200L * 1024 * 1024;
@@ -114,9 +116,18 @@ public class CourseSubmitServlet extends HttpServlet {
                     ? "안내를 읽고 동의에 체크해 주세요." : check(sender, note);
             if (why == null) why = CourseUploadServlet.check(name, kind, pts);
             if (why != null) { Json.fail(resp, 400, why); return; }
-            sweep(dir, now);
-            if (count(dir) >= MAX_FILES || bytes(dir) >= MAX_BYTES) { Json.fail(resp, 503, "받은 코스가 많아 잠시 받지 않습니다. 며칠 뒤 다시 보내 주세요."); return; }
-            JsonObject meta = save(dir, name.trim(), sender, kind, note, simplify(pts, KEEP_POINTS), now);
+            List<double[]> keep = simplify(pts, KEEP_POINTS);
+            JsonObject meta;
+            synchronized (CourseSubmitServlet.class) {   // 세기와 쓰기를 묶음(점검 16차 G12: 한꺼번에 보내면 상한을 조금 넘었음)
+                sweep(dir, now);
+                if (count(dir) >= MAX_FILES || bytes(dir) >= MAX_BYTES) {
+                    if (FULL_WARNED.compareAndSet(false, true)) org.apache.logging.log4j.LogManager.getLogger(CourseSubmitServlet.class).warn("[SUBMIT] 받은 코스가 상한({}건 · {}바이트)에 닿음 - 살펴보고 지워 주세요", MAX_FILES, MAX_BYTES);
+                    Json.fail(resp, 503, "받은 코스가 많아 잠시 받지 않습니다. 며칠 뒤 다시 보내 주세요.");
+                    return;
+                }
+                FULL_WARNED.set(false);
+                meta = save(dir, name.trim(), sender, kind, note, keep, now);
+            }
             if (meta == null) { Json.fail(resp, 409, "잠시 뒤 다시 보내 주세요."); return; }
             ok = true;
             JsonObject o = new JsonObject();
@@ -178,10 +189,7 @@ public class CourseSubmitServlet extends HttpServlet {
     }
 
     private static void put(File dir, File out, String text) throws IOException {
-        File tmp = new File(dir, "." + out.getName() + ".tmp");
-        Files.write(tmp.toPath(), text.getBytes(StandardCharsets.UTF_8));
-        CourseUploadServlet.perms(tmp.toPath(), "rw-------");
-        Files.move(tmp.toPath(), out.toPath(), StandardCopyOption.ATOMIC_MOVE);
+        PrivateFile.write(out.toPath(), text);   // 처음부터 600 · 한 번 열어 쓰고 옮김(점검 16차 G12 - 산악회 파일과 같은 도우미)
     }
 
     /** 받은 것 목록(새것 먼저) - 30일 지난 것은 먼저 지움. 정보 파일을 못 읽으면 그것만 뺌. */
@@ -287,8 +295,11 @@ public class CourseSubmitServlet extends HttpServlet {
         return out;
     }
 
-    private static int count(File dir) {
+    /** 받은 코스 수 - 정보 파일(.json)만 셈(점검 16차 H7: 한 번 보내면 .gpx 와 .json 둘이라 250건이면 찼음). */
+    static int count(File dir) {
         String[] names = dir.list();
-        return names == null ? 0 : names.length;
+        int n = 0;
+        if (names != null) for (String s : names) if (s.endsWith(".json")) n++;
+        return n;
     }
 }

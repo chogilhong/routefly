@@ -12,9 +12,14 @@ public class SecurityTest {
         // 설정이 있으면 그것
         assertEquals("https://routefly.example.kr/routefly", ShareServlet.baseUrl("https://routefly.example.kr/routefly/", "http", "evil.com", 80, "/routefly", null));
         // 없으면 요청 Host(Cloudflare 터널은 https 로 넘겨 줌), 이상한 글자는 지움
-        assertEquals("https://abc.trycloudflare.com/routefly", ShareServlet.baseUrl(null, "http", "abc.trycloudflare.com", 8080, "/routefly", "https"));
+        // 받는 Host 목록(설정 site.hosts, 점검 15차 B6)에 있을 때만 - 없으면 목록 첫 이름
+        java.util.List<String> tunnel = ShareServlet.hosts("abc.trycloudflare.com, localhost");
+        assertEquals("https://abc.trycloudflare.com/routefly", ShareServlet.baseUrl(null, tunnel, "http", "abc.trycloudflare.com", 8080, "/routefly", "https"));
         assertEquals("http://localhost:8080/routefly", ShareServlet.baseUrl(null, "http", "localhost", 8080, "/routefly", null));
-        assertEquals("http://evil.comx/routefly", ShareServlet.baseUrl(null, "http", "evil.com/x\"<", 80, "/routefly", null));   // / " < 같은 글자는 빠짐
+        assertEquals("http://evil.comx/routefly", ShareServlet.baseUrl(null, ShareServlet.hosts("evil.comx"), "http", "evil.com/x\"<", 80, "/routefly", null));   // / " < 같은 글자는 빠짐
+        assertEquals("꾸민 Host 는 받지 않음", "http://routefly.kr/routefly", ShareServlet.baseUrl(null, "http", "evil.com", 80, "/routefly", null));
+        assertEquals("목록이 있으면 그 첫 이름", "http://abc.trycloudflare.com/routefly", ShareServlet.baseUrl(null, tunnel, "http", "evil.com", 80, "/routefly", null));
+        assertEquals("PC 를 폰으로(사설 주소)", "http://192.168.0.7:8080/routefly", ShareServlet.baseUrl(null, "http", "192.168.0.7", 8080, "/routefly", null));
         assertEquals("http://localhost:8080/routefly", ShareServlet.baseUrl("javascript:alert(1)", "http", "localhost", 8080, "/routefly", "gopher"));
     }
 

@@ -125,6 +125,9 @@ public class MountainServlet extends HttpServlet {
      */
     static String slashFix(String pathInfo, String uri, String query) {
         if (pathInfo == null || pathInfo.length() < 2 || !pathInfo.endsWith("/") || uri == null || !uri.endsWith("/")) return null;
+        // 점검 15차 B7(2026-11-29): 날것 "//evil.example/../m/x/" 는 톰캣이 /m/x/ 로 이어 주지만 Location 이 "//evil.example/.." 라 남의 사이트로 넘어갔음 -
+        // 정리 안 된 주소(// 로 시작 · .. · . · \ · 인코딩한 / \ .)면 넘기지 않음(그대로 404 · 페이지)
+        if (uri.startsWith("//") || uri.contains("\\") || uri.matches("(?i).*(/\\.{1,2}(/|$)|%2f|%5c|%2e).*")) return null;
         String u = uri.replaceFirst("/+$", "");
         return u + (query != null && !query.isEmpty() ? "?" + query : "");
     }

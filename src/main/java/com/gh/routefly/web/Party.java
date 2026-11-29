@@ -72,6 +72,8 @@ final class Party {
     static final long TRAIL_MS = 2 * HOUR;
     /** 끝난 방의 열쇠로 오면 왜 끝났는지 알려 줌(이만큼 동안). */
     static final long ENDED_KEEP_MS = 48 * HOUR;
+    /** 회원이 아무도 안 든 출발 전 방을 정리하는 때(점검 16차 H2, Room.emptyLong) - 만든 뒤 48시간 · 그때 출발이 7일 넘게 남음 / 출발 2시간 뒤. */
+    static final long EMPTY_ROOM_MS = 48 * HOUR, EMPTY_FAR_MS = 7 * 24 * HOUR, EMPTY_LATE_MS = 2 * HOUR;
     static final double STILL_M = 30;
     static final String CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";   // 헷갈리는 0 · O · 1 · I 뺌
 
@@ -140,6 +142,8 @@ final class Party {
         String msg;
         /** 출발 뒤 명단 이름으로 핸드폰이 들어온 때(2026-10-28 보안 점검) - 회원 한 줄(msg)과 따로 두어 회원이 덮어쓰지 못하게. 메모리. */
         long lateAt;
+        /** 출발 전 명단 이름으로 핸드폰이 들어온 때(점검 16차 H12 - 방 코드를 맞힌 다른 폰이 이름만 대고 자리를 가로챌 수 있음, 출발 뒤처럼 인솔자 화면에 "본인 확인"). 메모리. */
+        long claimAt;
         long msgAt;
         /** 인솔자 화면이 이 회원의 위치를 마지막으로 받아 간 때(제3자 제공 - 위치정보법 제19조 제3항 매회 즉시 통보, 2026-10-27 위치정보지원센터 답 · 홍TV님 (가)). */
         long providedAt;
@@ -274,7 +278,22 @@ final class Party {
         long graceUntil;
 
         boolean expired(long now) {
-            return now > Math.max(closesAt(), graceUntil) || now - created > MAX_LIFE_MS;
+            return now > Math.max(closesAt(), graceUntil) || now - created > MAX_LIFE_MS || emptyLong(now);
+        }
+
+        /**
+         * 아무도 든 적 없는(명단 · 취소 포함 회원 0명) 출발 전 빈 방을 일찍 정리(점검 16차 H2, 2026-11-29): 빈 방을 날마다 300개 만들면 이레쯤에 2000칸이 차
+         * 출발 당일 인솔자도 못 만들었음. 홍TV님 기본안 "만든 뒤 48시간" 을 그대로 하면 출발 사흘 전에 만들고 회원이 버스 QR 로 출발 직전에 드는 흐름
+         * (PartyDecisionTest · PartyApartTest 등)이 끊겨, 두 가지로 나눔(결정 확인 필요 - 보고):
+         * ① 만든 뒤 EMPTY_ROOM_MS(48시간)가 지났는데 출발이 EMPTY_FAR_MS(7일)보다 많이 남음 ② 출발 시각이 EMPTY_LATE_MS(2시간) 지나도록 아무도 없음.
+         */
+        boolean emptyLong(long now) {
+            if (departed || stopsDone > 0 || sosOn()) return false;
+            boolean far = now - created > EMPTY_ROOM_MS && (departAt <= 0 || departAt - now > EMPTY_FAR_MS);
+            boolean late = departAt > 0 && now > departAt + EMPTY_LATE_MS;
+            if (!far && !late) return false;
+            for (Member m : members.values()) if ("hiker".equals(m.role)) return false;   // 명단 · 취소한 회원도 회원(들어온 적 있음)
+            return true;
         }
 
         /** 산행 회원(취소 빼고). */
@@ -684,7 +703,7 @@ final class Party {
         if (r.departed) {   // 출발 뒤 명단 이름으로 들어옴 - 다른 폰이 이름만 대고 가로챌 수 있어 인솔자에게 알림(2026-10-28 보안 점검)
             pick.lateAt = now;
             audit.info("late claim room={} id={}", r.code, pick.id);
-        }
+        } else pick.claimAt = now;
         mlog(pick, now, "join role=hiker roster");   // 명단 사람 · 위치 제공 동의
         save();
         return pick;
@@ -1517,6 +1536,7 @@ final class Party {
         }
         lead.room.officeCode = o.code;
         lead.room.officeName = o.name;
+        offices.markLinked(o);   // 방이 이어진 적 있는 사무실은 30일 정리에서 뺌(16차 H2)
         audit.info("office room={} office={} pending", lead.room.code, o.code);
         save();
     }
@@ -1909,7 +1929,7 @@ final class Party {
         lastSweep = now;
         boolean changed = false;
         for (Room r : new ArrayList<>(rooms.values())) {
-            if (r.expired(now)) { keepTracks(r); drop(r, "산행 시간이 지나 방이 끝났습니다.", now); changed = true; }
+            if (r.expired(now)) { keepTracks(r); drop(r, r.emptyLong(now) && now <= Math.max(r.closesAt(), r.graceUntil) ? "참가한 회원이 없어 방이 끝났습니다. 다시 만들어 주세요." : "산행 시간이 지나 방이 끝났습니다.", now); changed = true; }
         }
         java.util.Set<String> linked = new java.util.HashSet<>();
         for (Room r : rooms.values()) if (r.officeCode != null) linked.add(r.officeCode);
@@ -2281,6 +2301,7 @@ final class Party {
                 }
             }
             if (staff && m.lateAt > 0) x.addProperty("lateAt", m.lateAt);   // 출발 뒤 명단 이름으로 들어옴 - 인솔자 화면에 "본인 확인"   // 인솔자에게 한 줄
+            if (staff && m.claimAt > 0) x.addProperty("claimAt", m.claimAt);   // 출발 전 명단 이름으로 들어옴 - 인솔자 화면에 "본인 확인"(16차 H12)
             if (staff) {
                 if (m.app) x.addProperty("app", true);   // 📱 앱(화면을 꺼도 보냄) · 아니면 🌐 웹
                 x.addProperty("boarded", m.boarded);

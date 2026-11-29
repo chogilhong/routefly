@@ -49,6 +49,9 @@ weather.serviceKey=
 # (X-Forwarded-Host 는 믿지 않음 - 꾸민 머리글로 만든 페이지가 캐시돼 다른 사람이 엉뚱한 곳으로 넘어가는 것을 막으려고).
 # 운영 서버에만 넣습니다. PC(개발)는 비워 둡니다 - 넣으면 PC 에서 만든 공유 링크가 서버로 넘어갑니다.
 site.baseUrl=
+# site.baseUrl 이 비었을 때 받는 Host 이름(쉼표로, 점검 15차 B6 2026-11-29). 목록에 없는 Host 로 온 요청은 목록 첫 이름으로 주소를 만듦(꾸민 Host 막기).
+# 비우면 routefly.kr · www.routefly.kr · localhost · 127.0.0.1 (+ 사설 IPv4 - PC 를 폰으로 볼 때). 터널을 다시 켜면 그 이름을 넣음.
+#site.hosts=routefly.kr, www.routefly.kr
 
 # 들머리 근처 주차장(fly(3D) 가는 길) - 공공데이터포털 「전국주차장정보표준데이터」 CSV 파일 경로(API 아님, 받아서 저장소 밖에 둠).
 # UTF-8 · MS949 모두 읽음. 없으면 주차장 줄이 안 보임. 2026-10-14

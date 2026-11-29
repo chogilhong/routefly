@@ -39,8 +39,9 @@ public class FeedbackServlet extends HttpServlet {
             Json.fail(resp, 400, "요청을 읽지 못했습니다.");
             return;
         }
-        // IPv6 는 /64 로 묶어 셈(2026-10-28 보안 점검: 주소를 바꿔 가며 하루 전체 한도 200건을 혼자 채울 수 있었음)
-        String ip = RateLimiter.group(SecurityFilter.clientIp(req.getRemoteAddr(), req.getHeader("CF-Connecting-IP"), req.getHeader("X-Forwarded-For")));
+        // IPv6 는 /48 로 묶어 셈(2026-10-28 보안 점검: 주소를 바꿔 가며 하루 전체 한도 200건을 혼자 채울 수 있었음 - 점검 16차 H5 · G6: /64 로만 묶어
+        // /56 하나로 /64 20개를 돌리면 다 찼음, 코스 보내기 · 방 만들기 · 옮기기처럼 /48. IPv4 는 주소 그대로)
+        String ip = CourseSubmitServlet.quotaKey(SecurityFilter.clientIp(req.getRemoteAddr(), req.getHeader("CF-Connecting-IP"), req.getHeader("X-Forwarded-For")));
         try {
             Json.write(resp, 200, handle(Feedback.STORE, in, ip, System.currentTimeMillis()), false);
         } catch (IllegalArgumentException e) {

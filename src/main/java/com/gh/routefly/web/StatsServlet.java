@@ -19,6 +19,8 @@ import com.google.gson.JsonObject;
 /**
  * 운영 통계 보기. {@code GET /stats?key=…} - 설정 {@code stats.key}(12자 이상)와 같을 때만, 아니면 404. 2026-10-15 홍TV님.
  * 맞으면 보기 쿠키(30일)를 주고 {@code /stats} 로 다시 보냄 - 그 뒤 30일은 {@code /stats} 만 열어도 됨.
+ * 점검 15차 B5(2026-11-29): 열쇠는 {@code /stats?login=1} 의 칸에 넣어 POST 로 한 번 보냄(주소 · 접속 기록 · 방문 기록에 열쇠가 남지 않음).
+ * ?key= GET 도 당분간 받음(쿠키를 주고 js/stats.js 가 주소에서 지움 - 예전 즐겨찾기 · 앱).
  * 최근 30일 날마다 방문자 · 화면 수 · 로봇, 30일 인기 산 페이지 20곳, 화면별 수. 검색 엔진에 안 나오게(noindex).
  */
 @WebServlet(urlPatterns = {"/stats"})
@@ -32,6 +34,35 @@ public class StatsServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        // 열쇠 넣는 칸(15차 B5) - 쿠키가 없을 때 /stats?login=1 로 열어 POST 로 한 번만 보냄. 칸만 있어 열쇠 없이는 아무것도 안 보임
+        if (req.getParameter("login") != null && req.getParameter("key") == null) { loginPage(resp); return; }
+        show(req, resp);
+    }
+
+    /** 열쇠 칸에서 보낸 것(application/x-www-form-urlencoded 의 key) - GET ?key= 와 같게 쿠키를 주고 통계를 보임. */
+    @Override
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        show(req, resp);
+    }
+
+    /** 순수 함수 - 열쇠 넣는 칸(같은 주소로 POST, 자동 완성 끔). */
+    static String loginHtml() {
+        return "<!DOCTYPE html><html lang=\"ko\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">"
+                + "<meta name=\"robots\" content=\"noindex\"><title>routefly 통계</title><link rel=\"stylesheet\" href=\"" + AssetVersion.of("css/mountain.css") + "\"></head>"
+                + "<body><main><h1>통계</h1><form method=\"post\" action=\"stats\"><p><label>열쇠 <input type=\"password\" name=\"key\" autocomplete=\"off\" required></label></p>"
+                + "<p><button type=\"submit\">열기</button></p></form></main></body></html>";
+    }
+
+    private static void loginPage(HttpServletResponse resp) throws IOException {
+        resp.setContentType("text/html");
+        resp.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        resp.setHeader("Cache-Control", "no-store");
+        resp.setHeader("X-Robots-Tag", "noindex");
+        resp.setHeader("Referrer-Policy", "no-referrer");
+        resp.getWriter().print(loginHtml());
+    }
+
+    private void show(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         if (!seeOk(req, resp)) return;
         String want = RouteflyConfig.get("stats.key");
         String secure = req.isSecure() || "https".equalsIgnoreCase(req.getHeader("X-Forwarded-Proto")) ? "; Secure" : "";

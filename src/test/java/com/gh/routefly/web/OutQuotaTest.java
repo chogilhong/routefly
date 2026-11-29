@@ -15,7 +15,8 @@ public class OutQuotaTest {
         assertTrue(q.allow("1.2.3.4", t + 1));
         assertFalse("한 주소 한 시간 2번까지", q.allow("1.2.3.4", t + 2));
         assertTrue("다른 주소는 따로", q.allow("5.6.7.8", t + 3));
-        assertTrue("다음 시간이면 다시", q.allow("1.2.3.4", t + 3_600_000L));
+        assertFalse("다음 시간이어도 IPv4 하루 몫(여기서는 한 시간 상한 2번)을 다 씀 - 점검 16차 H1", q.allow("1.2.3.4", t + 3_600_000L));
+        assertTrue("다음 시간 다른 주소", q.allow("1.2.3.5", t + 3_600_000L));
         assertTrue(q.allow("9.9.9.9", t + 3_600_001L));
         assertFalse("하루 5번 다 씀 - 새 주소도 막힘", q.allow("8.8.8.8", t + 3_600_002L));
         long nextDay = java.time.ZonedDateTime.of(2026, 10, 31, 0, 0, 1, 0, WeatherServlet.KST).toInstant().toEpochMilli();
