@@ -49,6 +49,54 @@
     // 산불조심기간 안내는 서버가 html 에 넣음(MountainServlet.withFire, 2026-11-02 홍TV님 점검) - 받아 둔 옛 화면(신호 없을 때 보기)이 기간이 지났으면 뺌
     var fireP = document.querySelector(".fire");
     if (fireP && RF.fireNote && !RF.fireNote(Date.now())) fireP.parentNode.removeChild(fireP);
+    // 아래 셋은 한국어 산 페이지(mountain.js)와 같은 일 - 영어 쪽에만 빠져 있었음(점검 15차 C6). 둘 다 고침
+    // 3D · 따라가기로 갈 때 적어 둠 - 그 화면의 ‹ Back 이 새로 고친 뒤에도 history.back() 으로 이 화면으로(app.js · hike.js 가 rf-fly-back 을 봄)
+    document.addEventListener("click", function (e) {
+        var a = e.target.closest && e.target.closest(".go a");
+        if (a && !a.classList.contains("way")) try { sessionStorage.setItem("rf-fly-back", "1"); } catch (err) { /* 그때는 새로 엶 */ }
+    });
+    // Easy trail filter - 코스가 넷 이상이면 "All · Within 2 h · Within 4 h"(RF.EASY 의 key, 글만 영어)
+    var EASY_EN = { "": "All", "2h": "Within 2 h", "4h": "Within 4 h" };
+    var csList = document.querySelector(".cs");
+    if (csList && RF.EASY && csList.children.length >= 4) {
+        var chips = document.createElement("div"), none = document.createElement("p");
+        chips.className = "days easy";
+        var applyEasy = function (key) {
+            var n = 0;
+            Array.prototype.forEach.call(csList.children, function (li) {
+                var ok = RF.easyOk(key, "hike", li.getAttribute("data-dist"), li.getAttribute("data-asc"), li.getAttribute("data-desc"));
+                li.hidden = !ok;
+                if (ok) n++;
+            });
+            Array.prototype.forEach.call(chips.children, function (b) { var on = b.getAttribute("data-k") === key; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+            none.hidden = n > 0;
+        };
+        RF.EASY.forEach(function (e) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.textContent = EASY_EN[e.key] || e.label;
+            b.setAttribute("data-k", e.key);
+            b.addEventListener("click", function () { applyEasy(e.key); });
+            chips.appendChild(b);
+        });
+        none.className = "dim";
+        none.textContent = "No trail fits in this time. Tap \"All\".";
+        csList.parentNode.insertBefore(chips, csList);
+        csList.parentNode.insertBefore(none, csList.nextSibling);
+        applyEasy("");
+    }
+    // 국립공원 산이면 그 계절 산불예방 통제 안내 + 공단 통제정보 링크(data/knps-close.json, 안전). 공원 이름은 제목의 한글 이름(<small lang="ko">)
+    var lead = document.querySelector(".lead"), koName = document.querySelector("h1 small[lang=ko]"), pkName = koName && koName.textContent.trim();
+    if (lead && pkName && RF.parkClose) fetch("../../data/knps-close.json").then(function (r) { return r.json(); }).then(function (d) {
+        var pc = RF.parkClose(d, pkName, Date.now(), true);
+        if (!pc) return;
+        var p = document.createElement("p"), a = document.createElement("a"), after = document.querySelector(".fire") || lead;
+        p.className = "fire close";
+        p.textContent = pc.text;
+        a.href = pc.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = pc.link;
+        p.appendChild(a);
+        after.parentNode.insertBefore(p, after.nextSibling);
+    }).catch(function () { /* 안내 없이 */ });
     var crumb = document.querySelector(".crumb") || document.querySelector("h1.idx + .lead") || document.querySelector("h1");   // 코스 모음은 설명 줄 오른쪽 - 제목이 한 줄에 들게(2026-10-17)
     if (crumb) {   // 오른쪽 위: 한/EN · 글자 크기(한국어 페이지와 같은 자리)
         var tools = document.createElement("span"), lt = RF.langToggle("en"), tb = RF.textButton();

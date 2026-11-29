@@ -2328,12 +2328,12 @@ eq("favJoinExtra 제목이 없으면 지금 이름의 길", [RF.favJoinExtra("#c
 
 // 🎒 챙길 것 맨 위 상품 하나(2026-11-03 홍TV님 "가민 택틱스 8"): 쿠팡 배너 그림을 원래 크기로, 제휴 표시, 그림은 늦게 받음
 (function () {
-    function el(tag) { return { tag: tag, kids: [], style: {}, appendChild: function (c) { this.kids.push(c); }, set textContent(v) { this._t = v; }, get textContent() { return this._t || ""; } }; }
+    function el(tag) { return { tag: tag, kids: [], style: {}, attrs: {}, setAttribute: function (k, v) { this.attrs[k] = v; }, appendChild: function (c) { this.kids.push(c); }, set textContent(v) { this._t = v; }, get textContent() { return this._t || ""; } }; }
     sandbox.document = { createElement: el };
     var f = { name: "가민 택틱스 8 세라코트 AMOLED", img: "https://thumbnail.coupangcdn.com/test.jpg", href: "https://link.coupang.com/a/TEST" };
     var a = RF.featuredCard(f);
     eq("한 덩어리 링크 · 제휴 표시 · 새 창", [a.tag, a.href, a.rel, a.target], ["a", f.href, "noopener sponsored", "_blank"]);
-    eq("그림 · 이름은 그림 설명 · 늦게 받기", [a.kids[0].tag, a.kids[0].src, a.kids[0].alt, a.kids[0].loading], ["img", f.img, f.name, "lazy"]);
+    eq("그림 · 늦게 받기, 그림 설명은 비우고 이름은 링크 이름에 \"(새 창)\" 과(점검 16차 K15 - 두 번 읽혔음)", [a.kids[0].tag, a.kids[0].src, a.kids[0].alt, a.kids[0].loading, a.attrs["aria-label"]], ["img", f.img, "", "lazy", f.name + " (새 창)"]);
     eq("배너 그림 + 그 아래 상품 이름 전체(배너 안 이름은 잘림 - 2026-11-03 홍TV님 \"대부분 짤리잖아\")", [a.kids.length, a.kids[1].tag, a.kids[1].textContent], [2, "span", f.name]);
     eq("이름 글 밑줄 없음(2026-11-04 홍TV님)", /text-decoration:none/.test(a.style.cssText), true);
     eq("원래 크기(240px 까지) - 72px 로 줄이지 않음", /max-width:min\(100%,240px\)/.test(a.kids[0].style.cssText) && !/72px/.test(a.kids[0].style.cssText), true);

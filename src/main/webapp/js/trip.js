@@ -895,11 +895,14 @@
     function keepOpen(text, name) {
         try { sessionStorage.setItem(OPEN_KEY, JSON.stringify({ name: name, text: text })); history.replaceState(null, "", "#open"); return true; } catch (e) { return false; }
     }
+    var openSeq = 0;   // 📂 열기 순번 - 지형 높이(terrainRec, 최대 6초)가 늦게 온 앞 파일이 뒤 파일 지도 · 그래프를 덮지 않게(점검 15차 C4)
     function openText(text, fname) {
         var f = { name: fname };
         var got = RF.gpxRecord(text, true, f.name);   // 시각 없는 코스 GPX 도(선 · 지점 · 고도만, 속도 · 시간 없이)
         if (!got) { RFDialog.alert(T("GPX 에 길(점)이 없습니다.", "The GPX has no track points.")); return; }
+        var my = ++openSeq;
         terrainRec(got.rec).then(function (r) {
+            if (my !== openSeq) return;
             got.rec = r;   // 🛩 3D 영상도 지형 높이로(flyFile 이 누를 때 got.rec 를 씀)
             show(r, function (id) {
                 var b = photoBlob(got.photos[id]);

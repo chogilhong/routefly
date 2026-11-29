@@ -1,0 +1,225 @@
+/*
+ * 점검 15 · 16차 남은 화면 작업(2026-11-29 홍TV님 "나머지 작업 다 해") - 고친 화면 조각을 node 로 실제로 돌려 봄.
+ * Checkup16ScreenTest 가 부름(node 가 없으면 건너뜀). 사용: node src/test/js/checkup16-screen.test.js
+ */
+"use strict";
+var fs = require("fs"), path = require("path"), vm = require("vm"), assert = require("assert");
+var web = path.join(__dirname, "../../main/webapp");
+function read(f) { return fs.readFileSync(path.join(web, f), "utf8").replace(/\r\n/g, "\n"); }
+var n = 0;
+function eq(name, a, b) { assert.deepStrictEqual(JSON.parse(JSON.stringify(a)), b, name); n++; }
+/** js 에서 (ind 칸 들여 쓴) "function 이름(" 로 시작하는 함수 하나. */
+function fn(js, name, ind) {
+    var sp = ind === undefined ? "    " : ind;
+    var m = new RegExp("\\n" + sp + "function " + name + "\\([^)]*\\) \\{[^\\n]*\\}(   //[^\\n]*)?\\n").exec(js)
+        || new RegExp("\\n" + sp + "function " + name + "\\([^)]*\\) \\{[\\s\\S]*?\\n" + sp + "\\}\\n").exec(js);
+    assert(m, name + " 를 찾지 못함");
+    return m[0];
+}
+var pending = [];
+function later(ms) { return new Promise(function (r) { setTimeout(r, ms || 5); }); }
+
+// ---- 15차 C3 · C8: 목소리 만들기(voice.js)
+(function () {
+    var V = read("js/voice.js");
+    // C3 - 다른 산 글을 열면 영어 칸도 그 산 것으로
+    var els = {}, store = { "en:가야산": "Gayasan EN", "en:북한산": "Bukhansan EN" };
+    function el(id) { return els[id] || (els[id] = { value: "", scrollTop: 5, setSelectionRange: function () { } }); }
+    var ctx = { $: el, save: function (k, v) { store[k] = v; }, load: function (k) { return store[k]; },
+        stop: function () { }, keepText: function () { }, render: function () { }, gutter: function () { }, info: function () { } };
+    vm.runInNewContext(fn(V, "setText", "  ") + fn(V, "fileName", "  ") + fn(V, "enKey", "  ") + " this.setText = setText;", ctx);
+    el("vcName").value = "가야산"; el("vcEn").value = "Gayasan EN";
+    ctx.setText("북한산", "첫 줄", "");
+    eq("다른 산을 열면 영어 칸도 그 산 글(15차 C3)", el("vcEn").value, "Bukhansan EN");
+    ctx.setText("새 산", "첫 줄", "");
+    eq("남긴 영어 글이 없으면 빈 칸", el("vcEn").value, "");
+
+    // C8 - 자리는 길이를 안 뒤에 · play() 실패를 받음
+    function run(playFails, from) {
+        var made = [], infos = [], btn = { textContent: "" };
+        function Audio(src) { var a = this; a.src = src; a.currentTime = 0; a.ls = {}; a.addEventListener = function (k, f) { a.ls[k] = f; }; a.pause = function () { };
+            a.play = function () { return playFails ? Promise.reject(new Error("NotAllowedError")) : Promise.resolve(); }; made.push(a); }
+        var c = { Audio: Audio, URL: { createObjectURL: function () { return "blob:x"; }, revokeObjectURL: function () { } }, Blob: function () { },
+            one: null, audio: null, audioSig: null, audioTimes: null, markLine: function () { }, lineAt: function () { return 0; },
+            info: function (t) { infos.push(t); }, PLAY_FAIL: "소리 못 틂",
+            $: function (id) { return id === "vcPlay" ? btn : { hidden: false }; } };
+        c.stop = function () { c.audio = null; btn.textContent = "🔊 전체 듣기"; };
+        vm.runInNewContext("var audio = null, audioSig, audioTimes, one = null;" + fn(V, "playAll", "  ") + fn(V, "playOr", "  ")
+            + " this.go = function (f) { playAll('w', 's', [[0, 1]], f); }; this.cur = function () { return audio; };", c);
+        c.go(from);
+        var a = made[0], before = a.currentTime;
+        if (a.ls.loadedmetadata) a.ls.loadedmetadata();
+        return later().then(function () { return { before: before, after: a.currentTime, btn: btn.textContent, info: infos[0] || "", live: !!c.cur() }; });
+    }
+    pending.push(Promise.all([run(false, 12.5), run(true, 0)]).then(function (r) {
+        eq("이어 듣기 자리는 metadata 뒤에 넣음(15차 C8)", [r[0].before, r[0].after, r[0].btn], [0, 12.5, "⏹ 멈춤"]);
+        eq("play() 가 막히면 멈춤 단추로 남지 않고 알림", [r[1].btn, r[1].info, r[1].live], ["🔊 전체 듣기", "소리 못 틂", false]);
+    }));
+})();
+
+// ---- 15차 C4: 기록 보기 📂 열기 - 늦게 온 앞 파일이 뒤 파일을 덮지 않음(trip.js)
+(function () {
+    var TR = read("js/trip.js"), shown = [], waits = [];
+    function el() { return { hidden: false }; }
+    var ctx = { RF: { gpxRecord: function (t) { return { rec: { name: t }, photos: {} }; } }, RFDialog: {}, T: function (k) { return k; }, EN: false,
+        terrainRec: function (r) { return new Promise(function (res) { waits.push(function () { res(r); }); }); },
+        show: function (r) { shown.push(r.name); }, $: el, keepOpen: function () { }, flyFile: function () { } };
+    vm.runInNewContext("var openSeq = 0;" + fn(TR, "openText") + " this.open = openText;", ctx);
+    ctx.open("A.gpx", "A"); ctx.open("B.gpx", "B");
+    waits[1](); 
+    pending.push(later().then(function () { waits[0](); return later(); }).then(function () {
+        eq("앞 파일 지형 높이가 늦게 와도 뒤 파일만 그림(15차 C4)", shown, ["B.gpx"]);
+    }));
+})();
+
+// ---- 15차 C5 · C9: GPX 편집(studio.js)
+(function () {
+    var ST = read("js/studio.js");
+    // C5 - 저장마다 연 DB 를 닫음
+    var closed = 0, put = 0, tx = { objectStore: function () { return { put: function () { put++; }, delete: function () { } }; } };
+    var ctx = { workDirty: true, workTimer: 0, clearTimeout: function () { }, tracks: [{ name: "a", track: [[1, 2], [3, 4]] }], sel: 0, Date: Date,
+        workDb: function () { return Promise.resolve({ transaction: function () { return tx; }, close: function () { closed++; } }); } };
+    vm.runInNewContext(fn(ST, "saveWork") + " this.save = saveWork;", ctx);
+    ctx.save();
+    pending.push(later().then(function () { tx.oncomplete(); eq("작업 저장 뒤 DB 연결을 닫음(15차 C5)", [put, closed], [1, 1]); }));
+
+    // C9 - 서버가 못 지우면 목록에서 빼지 않음 · 받는 중 두 번 눌러도 한 번만
+    var msgs = [], loads = 0;
+    var c2 = { msg: function (t) { msgs.push(t); }, loadSubs: function () { loads++; },
+        postJson: function (u, b) { return b.id === "bad" ? Promise.reject(new Error("HTTP 500")) : Promise.resolve({ success: true }); } };
+    vm.runInNewContext(fn(ST, "subDone") + " this.done = subDone;", c2);
+    pending.push(Promise.all([c2.done("bad"), c2.done("ok")]).then(function (r) {
+        eq("못 지우면 false · 알림, 지우면 true · 목록 다시(15차 C9)", [r, loads, /지우지 못했습니다/.test(msgs[0])], [[false, true], 1, true]);
+    }));
+    var fetches = 0, c3 = { tracks: [], subOpening: {}, encodeURIComponent: encodeURIComponent,
+        fetch: function () { fetches++; return new Promise(function () { }); } };
+    vm.runInNewContext(fn(ST, "openSub") + " this.open = openSub;", c3);
+    c3.open({ id: "s1" }, {}); c3.open({ id: "s1" }, {});
+    eq("받는 중에 열기를 두 번 눌러도 한 번만 받음(15차 C9)", fetches, 1);
+})();
+
+// ---- 작은 DOM 흉내 - 산 페이지 스크립트(mountain.js · mountain-en.js)를 통째로 돌려 봄
+function El(tag, attrs) {
+    var e = { tagName: tag, children: [], attrs: attrs || {}, hidden: false, textContent: "", className: "", style: {}, listeners: {}, parentNode: null,
+        classList: { _s: {}, add: function (k) { this._s[k] = 1; }, remove: function (k) { delete this._s[k]; }, toggle: function (k, on) { if (on) this._s[k] = 1; else delete this._s[k]; }, contains: function (k) { return !!this._s[k]; } } };
+    e.getAttribute = function (k) { return k in e.attrs ? String(e.attrs[k]) : null; };
+    e.setAttribute = function (k, v) { e.attrs[k] = v; };
+    e.appendChild = function (c) { c.parentNode = e; e.children.push(c); return c; };
+    e.insertBefore = function (c, ref) { c.parentNode = e; var i = e.children.indexOf(ref); if (i < 0) e.children.push(c); else e.children.splice(i, 0, c); return c; };
+    e.removeChild = function (c) { e.children.splice(e.children.indexOf(c), 1); };
+    e.addEventListener = function (k, f) { (e.listeners[k] = e.listeners[k] || []).push(f); };
+    e.querySelector = function () { return null; };
+    e.querySelectorAll = function () { return []; };
+    e.closest = function () { return null; };
+    Object.defineProperty(e, "firstChild", { get: function () { return e.children[0] || null; } });
+    Object.defineProperty(e, "nextSibling", { get: function () { var p = e.parentNode; return p ? p.children[p.children.indexOf(e) + 1] || null : null; } });
+    return e;
+}
+/** 산 페이지 하나를 흉내 내어 돌림. sel - querySelector 답, kit - 진짜 kit-m.js 의 RF, fetches - 부른 주소. */
+function fixedDate(now) {
+    var D = function () { return arguments.length ? new (Function.prototype.bind.apply(Date, [null].concat([].slice.call(arguments))))() : new Date(now); };
+    D.now = function () { return now; }; D.UTC = Date.UTC; D.parse = Date.parse; D.prototype = Date.prototype;
+    return D;
+}
+function mountainPage(file, sel, ids, fetchAnswer, now) {
+    var kitCtx = { window: {}, navigator: { userAgent: "x" }, document: { addEventListener: function () { } }, console: console };
+    kitCtx.window = kitCtx; vm.runInNewContext(read("js/kit-m.js"), kitCtx);
+    var real = kitCtx.RF || kitCtx.window.RF;
+    var RF = new Proxy(real, { get: function (t, k) { return k in t ? t[k] : function () { return null; }; } });
+    var doc = El("#doc"), body = El("body"), fetches = [], store = {}, timers = [];
+    ["boardButtons", "compareButtons", "recentFold", "offlineBox", "foldOne", "foldMemory", "langToggle", "textButton", "themeButton", "staySearch", "supportLine", "esimLine", "socarLine", "tmapLinks", "ownerDevice"]
+        .forEach(function (k) { real[k] = k === "textButton" ? function () { return El("button"); } : k === "ownerDevice" ? function () { return Promise.resolve(false); } : function () { return null; }; });
+    Object.keys(sel).forEach(function (k) { if (sel[k] && !sel[k].parentNode) body.appendChild(sel[k]); });
+    doc.querySelector = function (q) { return sel[q] || null; };
+    doc.querySelectorAll = function (q) { return q === ".cs li[data-id]" && sel[".cs"] ? sel[".cs"].children : []; };
+    doc.getElementById = function (id) { return (ids || {})[id] || null; };
+    doc.createElement = function (t) { return El(t); };
+    doc.createTextNode = function (t) { return { textContent: t }; };
+    doc.documentElement = El("html");
+    var ctx = { document: doc, RF: RF, navigator: { userAgent: "x" }, location: { search: "", pathname: "/en/m/x", href: "" }, console: console,
+        sessionStorage: { setItem: function (k, v) { store[k] = v; }, getItem: function (k) { return store[k] || null; } },
+        setTimeout: function (f, ms) { timers.push(ms); return 0; }, clearTimeout: function () { }, Date: now ? fixedDate(now) : Date, Promise: Promise, Math: Math, JSON: JSON, encodeURIComponent: encodeURIComponent,
+        fetch: function (u) { fetches.push(u); var a = fetchAnswer && fetchAnswer(u); return a ? Promise.resolve({ ok: true, json: function () { return Promise.resolve(a); } }) : new Promise(function () { }); } };
+    ctx.window = ctx;
+    vm.runInNewContext(read(file), ctx);
+    return { doc: doc, fetches: fetches, store: store, body: body };
+}
+function trailList(n) {
+    var ul = El("ul", { "class": "cs" });
+    for (var i = 0; i < n; i++) ul.appendChild(El("li", { "data-id": "c" + i, "data-dist": i < 2 ? 3000 : 15000, "data-asc": i < 2 ? 200 : 1200 }));
+    return ul;
+}
+
+// ---- 15차 C6: 영어 산 페이지에도 통제 안내 · 쉬운 코스 거르기 · rf-fly-back(mountain.js 와 같게)
+(function () {
+    var knps = JSON.parse(read("data/knps-close.json"));   // 북한산 가을철 11 ~ 12월(2022년 기록)
+    var cs = trailList(5), lead = El("p", { "class": "lead" }), small = El("small", { lang: "ko" }), goA = El("a");
+    small.textContent = "북한산";
+    goA.closest = function (q) { return q === ".go a" ? goA : null; };
+    var pg = mountainPage("js/mountain-en.js", { ".cs": cs, ".lead": lead, "h1 small[lang=ko]": small }, null, function (u) { return /knps-close/.test(u) ? knps : null; }, Date.parse("2026-11-15T03:00:00Z"));
+    var chips = cs.parentNode.children.filter(function (x) { return x.className === "days easy"; })[0];
+    eq("영어 쉬운 코스 거르기 단추(15차 C6)", chips.children.map(function (b) { return b.textContent; }), ["All", "Within 2 h", "Within 4 h"]);
+    chips.children[1].listeners.click[0]();
+    eq("2시간 이내를 누르면 짧은 코스만", cs.children.map(function (li) { return li.hidden; }), [false, false, true, true, true]);
+    pg.doc.listeners.click[0]({ target: goA });
+    eq("영어 페이지도 3D · 따라가기로 갈 때 rf-fly-back", pg.store["rf-fly-back"], "1");
+    eq("영어 페이지도 통제 자료를 받음", pg.fetches.filter(function (u) { return /knps-close/.test(u); }), ["../../data/knps-close.json"]);
+    pending.push(later(10).then(function () {
+        var close = lead.parentNode.children.filter(function (x) { return x.className === "fire close"; })[0];
+        eq("통제 철(11월 북한산)이면 영어 통제 안내 줄", [close.textContent.slice(0, 31), close.children[0].textContent], ["⚠ Wildfire-season closures: som", "Check today's status (KNPS) ›"]);
+    }));
+})();
+
+// ---- 15차 C7 · 16차 K15: PC 양옆 쿠팡 카드(ads.js) - 영어 화면 공정위 문구 · 그림 설명 두 번 읽힘
+function adsRun(lang) {
+    var spot = El("div", { "data-where": "side" }), body = El("body");
+    spot.classList.add("adRail"); spot.offsetWidth = 160; body.appendChild(spot);
+    var doc = { currentScript: { src: "https://x/routefly/js/ads.js" }, documentElement: { lang: lang }, head: El("head"),
+        querySelectorAll: function (q) { return q === ".adSpot[data-where]" ? [spot] : []; }, createElement: function (t) { return El(t); } };
+    var ctx = { document: doc, navigator: {}, Math: Math, encodeURIComponent: encodeURIComponent, Array: Array,
+        matchMedia: function () { return { matches: true }; },
+        fetch: function (u) { var a = /api\/partners/.test(u) ? { featured: [{ name: "등산 스틱", href: "https://link.coupang.com/a/T", img: "https://thumbnail.coupangcdn.com/t.jpg" }] } : {};
+            return Promise.resolve({ ok: true, json: function () { return Promise.resolve(a); } }); } };
+    ctx.window = ctx;
+    vm.runInNewContext(read("js/ads.js"), ctx);
+    return later(10).then(function () {
+        var box = spot.children[0], a = box.children[1];
+        return { law: box.children[2].textContent, alt: a.children[0].alt, label: a.attrs["aria-label"], cap: a.children[1].textContent };
+    });
+}
+pending.push(Promise.all([adsRun("ko"), adsRun("en")]).then(function (r) {
+    var KO = "이 안내는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
+    eq("한국어 화면은 공정위 문구 그대로", r[0].law, KO);
+    eq("영어 화면은 한국어 문구 뒤에 영어(15차 C7)", r[1].law, KO + " As part of Coupang Partners, routefly receives a commission from this.");
+    eq("그림 설명은 비우고 링크 이름에 새 창(16차 K15)", [r[0].alt, r[0].label, r[1].label, r[0].cap], ["", "등산 스틱 (새 창)", "등산 스틱 (opens in a new tab)", "등산 스틱"]);
+}));
+
+// ---- 15차 C10 · D5: 서비스워커 설치 - 깐 화면의 묶음만 · 예전 판에 있던 화면은 다시 · 미리 받기도 no-cache
+function swInstall(pages, oldKeys) {
+    var got = [], reqs = [], ls = {}, store = { "rf-shell-v435": oldKeys || [] };
+    function cache(name) { var keys = store[name] = store[name] || [];
+        return { match: function () { return Promise.resolve(null); }, put: function (k) { got.push(String(k)); return Promise.resolve(); },
+            keys: function () { return Promise.resolve(keys.map(function (u) { return { url: u }; })); }, delete: function () { return Promise.resolve(); } }; }
+    function Request(u, o) { this.url = u; this.cache = o && o.cache; this.headers = o && o.headers; }
+    var ctx = { self: { addEventListener: function (k, f) { ls[k] = f; }, location: "https://x/routefly/sw.js", skipWaiting: function () { },
+            clients: { matchAll: function () { return Promise.resolve(pages.map(function (u) { return { url: u }; })); } } },
+        caches: { open: function (n) { return Promise.resolve(cache(n)); }, keys: function () { return Promise.resolve(Object.keys(store)); } },
+        Request: Request, URL: URL, Promise: Promise,
+        fetch: function (r) { reqs.push(r); return Promise.resolve({ ok: true, clone: function () { return this; } }); } };
+    vm.runInNewContext(read("sw.js"), ctx);
+    var wait = null;
+    ls.install({ waitUntil: function (p) { wait = p; } });
+    return wait.then(function () { return { files: reqs.map(function (r) { return r.url; }), cache: reqs.map(function (r) { return r.cache; }) }; });
+}
+pending.push(Promise.all([swInstall(["https://x/routefly/anbu.html"]), swInstall(["https://x/routefly/index.html#c=1"]), swInstall(["https://x/routefly/hike.html"]),
+    swInstall(["https://x/routefly/anbu.html"], ["https://x/routefly/hike.html", "https://x/routefly/js/hike.js"]), swInstall([])]).then(function (r) {
+    var has = function (x, f) { return x.files.indexOf(f) >= 0; };
+    eq("안부 화면이 깔면 공통만 - 따라가기 · 3D 파일 안 받음(15차 D5)", [has(r[0], "js/hike.js"), has(r[0], "js/kit-app.js"), has(r[0], "js/rf-theme.js"), r[0].files.length], [false, false, true, 15]);
+    eq("3D 화면이 깔면 3D 묶음 · 따라가기 · 산악회는 안 받음", [has(r[1], "js/kit-app.js"), has(r[1], "./"), has(r[1], "js/hike.js"), has(r[1], "js/party.js")], [true, true, false, false]);
+    eq("따라가기가 깔면 예전처럼 모두(산속에서 여는 화면)", [r[2].files.length, has(r[2], "js/party.js"), has(r[2], "park.html")], [57, true, true]);
+    eq("새 판으로 바뀔 때 예전 rf-shell 에 따라가기가 있었으면 그 묶음도 다시", [has(r[3], "js/hike.js"), has(r[3], "js/kit-hike.js")], [true, true]);
+    eq("아는 화면이 없으면 모두(예전과 같게)", r[4].files.length, 57);
+    eq("미리 받기도 브라우저 캐시를 거치지 않음(15차 C10)", r[2].cache.every(function (c) { return c === "no-cache"; }), true);
+}));
+
+Promise.all(pending).then(function () { console.log("OK " + n); }, function (e) { console.error(e); process.exit(1); });

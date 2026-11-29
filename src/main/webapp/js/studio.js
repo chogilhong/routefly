@@ -41,21 +41,26 @@
     }
     function markWork() { workDirty = true; clearTimeout(workTimer); workTimer = setTimeout(saveWork, 1500); }
     function saveWork() {
+        clearTimeout(workTimer);
         if (!workDirty) return;
         workDirty = false;
         var list = tracks.map(function (x) { return { name: x.name, track: x.track, color: x.color, sub: x.sub || null, meta: x.meta || null }; });
         workDb().then(function (db) {
             var tx = db.transaction("work", "readwrite"), st = tx.objectStore("work");
+            tx.oncomplete = tx.onerror = tx.onabort = function () { db.close(); };   // 저장마다 연 연결을 닫음(점검 15차 C5)
             if (list.length) st.put({ tracks: list, sel: sel, at: Date.now() }, "now"); else st.delete("now");
         }).catch(function () { /* 저장 못 함(사생활 창 등) - 편집은 그대로 */ });
     }
+    // 1.5초를 기다리지 않고 바로 - 고친 뒤 곧장 "🗺 탐방 안내도" 고리를 누르거나 탭을 닫아도 마지막 수정이 남게(점검 15차 C5)
+    window.addEventListener("pagehide", saveWork);
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") saveWork(); });
     /** 지난 작업 되살리기 - 목록이 비었을 때만(이미 연 길이 있으면 그대로). */
     function restoreWork() {
         return workDb().then(function (db) {
             return new Promise(function (resolve) {
                 var g = db.transaction("work", "readonly").objectStore("work").get("now");
-                g.onsuccess = function () { resolve(g.result || null); };
-                g.onerror = function () { resolve(null); };
+                g.onsuccess = function () { db.close(); resolve(g.result || null); };
+                g.onerror = function () { db.close(); resolve(null); };
             });
         }).then(function (w) {
             if (!w || !w.tracks || !w.tracks.length || tracks.length) return;
@@ -1070,16 +1075,7 @@
                 del.onclick = function () {
                     ask("\"" + h.textContent + "\" 을(를) 버릴까요?\n받은 GPX 가 서버에서 지워집니다.", { ok: "버리기", danger: true }).then(function (ok) {
                         if (!ok) return;
-                        subDone(it.id);
-                        // 이 편집 화면에 열어 둔 그 길도 목록에서 뺌(2026-11-01 홍TV님: 버린 뒤에도 지도 · 목록에 그대로였음)
-                        if (tracks.some(function (x) { return x.sub === it.id; })) {
-                            push();
-                            var keep = cur();
-                            tracks = tracks.filter(function (x) { return x.sub !== it.id; });
-                            sel = keep && tracks.indexOf(keep) >= 0 ? tracks.indexOf(keep) : tracks.length ? 0 : -1;
-                            closeTool();
-                            draw(true);
-                        }
+                        return subDone(it.id).then(function (gone) { if (gone) dropSub(it.id); });   // 서버가 지운 뒤에만 목록에서 뺌(점검 15차 C9)
                     });
                 };
                 bs.appendChild(op); bs.appendChild(del);
@@ -1088,15 +1084,31 @@
             });
         }).catch(function () { $("subSec").hidden = false; $("subList").textContent = "받은 GPX 를 읽지 못했습니다."; });
     }
-    function subDone(id) {
-        postJson("api/course-submit/done", { id: id }).then(loadSubs).catch(function (e) { msg("받은 GPX 를 지우지 못했습니다: " + (e && e.message || e), 6000); });
+    /** 버린 받은 GPX 를 이 편집 화면 목록에서도 뺌(2026-11-01 홍TV님: 버린 뒤에도 지도 · 목록에 그대로였음). */
+    function dropSub(id) {
+        if (!tracks.some(function (x) { return x.sub === id; })) return;
+        push();
+        var keep = cur();
+        tracks = tracks.filter(function (x) { return x.sub !== id; });
+        sel = keep && tracks.indexOf(keep) >= 0 ? tracks.indexOf(keep) : tracks.length ? 0 : -1;
+        closeTool();
+        draw(true);
     }
+    /** 받은 GPX 를 서버에서 지움 - 지웠으면 true, 못 지웠으면 알리고 false. */
+    function subDone(id) {
+        return postJson("api/course-submit/done", { id: id }).then(function () { loadSubs(); return true; })
+            .catch(function (e) { msg("받은 GPX 를 지우지 못했습니다: " + (e && e.message || e), 6000); return false; });
+    }
+    var subOpening = {};   // 받는 중인 받은 GPX id
     /** 받은 GPX 열기 - 이름은 "보낸 사람 · 코스 이름"(⬆ 코스로 올리기에 그대로), 기존 코스와 겹침을 봄. */
     function openSub(it, ov) {
         // 이미 연 받은 GPX 면 그 길을 고르기만(2026-11-01 홍TV님: "열기" 를 누를 때마다 같은 길이 목록에 또 생겼음)
         var had = tracks.map(function (x) { return x.sub; }).indexOf(it.id);
         if (had >= 0) { sel = had; draw(true); msg("이미 연 길입니다 - 목록에서 골랐습니다.", 3000); return; }
+        if (subOpening[it.id]) return;   // 받는 중에 "열기" 를 또 누름 - 같은 길이 두 개 생기지 않게(점검 15차 C9)
+        subOpening[it.id] = true;
         fetch("api/course-submit/gpx?id=" + encodeURIComponent(it.id), { headers: { Accept: "application/json" }, cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
+            delete subOpening[it.id];
             if (!j || j.success === false) throw new Error(j && j.message || "?");
             var t = RF.gpxTracks(j.gpx)[0];
             if (!t || t.track.length < 2) throw new Error("점이 없습니다");
@@ -1116,7 +1128,7 @@
                 ov.style.color = pct >= 70 ? "#ffd43b" : "";
                 msg(ov.textContent, 6000);
             });
-        }).catch(function (e) { msg("받은 GPX 를 열지 못했습니다: " + (e && e.message || e), 6000); });
+        }).catch(function (e) { delete subOpening[it.id]; msg("받은 GPX 를 열지 못했습니다: " + (e && e.message || e), 6000); });
     }
     /** 길 둘레의 우리 코스 선(0.15° 칸마다 /api/trails - 둘레 · 반올림을 더해도 서버 한도 0.2° 안, 칸 12개까지)과 겹치는 몫. */
     function overlapOf(track) {
