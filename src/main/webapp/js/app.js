@@ -53,7 +53,8 @@
         el.style.display = "block";
     }
     function getJson(url) {
-        return fetch(url, { headers: { "Accept": "application/json" } }).then(function (r) {
+        var early = window.rfEarly && window.rfEarly.take(url);   // 머리(map-early.js)에서 미리 물은 지도 설정 · 코스(점검 16차 K2) - 한 번만
+        return (early || fetch(url, { headers: { "Accept": "application/json" } })).then(function (r) {
             return r.json().catch(function () { return { success: false, message: T("응답을 읽지 못했습니다 (HTTP ", "Could not read the response (HTTP ") + r.status + ")" }; })
                 .then(function (j) {
                     if (!r.ok || !j.success) {
@@ -284,6 +285,7 @@
     }
 
     function loadCourses() {
+        list.later = false;
         var url = "api/courses?", bb = null, kind = list.kind;
         var askBb = null;   // 서버에 묻는 범위(내 주변이면 고정 격자로 넓힌 것)
         if (list.q) url += "q=" + encodeURIComponent(list.q);
@@ -526,6 +528,7 @@
             var similar = !RF.parseJoinId(id) && e.data && e.data.similar || [];   // 이은 코스는 조각 하나의 비슷한 코스가 아니라 그냥 오류로(2026-10-30 점검)
             if (similar.length) {
                 courses = similar;
+                list.later = false;   // 같은 산 코스 목록을 펼 때 덮지 않게(K3)
                 list.truncated = false;
                 list.nationwide = false;
                 renderList();
@@ -1406,6 +1409,17 @@
     /**
      * 영상 바탕(우리 지도)의 대피소 · 100대 명산 표시(RF.famousFetch, 기록 보기와 같은 자료) · 아이콘 그림. 같은 이름의 OSM 봉우리 · 대피소는 숨겨 두 번 안 나오게.
      */
+    /** pmtiles.js(7KB gz) - 영상 모드의 우리 지도(RFMap.open)만 씀: 그때 한 번 붙임(점검 16차 K7 - 3D 화면을 열 때마다 받았음). */
+    function pmtilesLib() {
+        if (window.pmtiles) return Promise.resolve();
+        return new Promise(function (ok, no) {
+            var sc = document.createElement("script");
+            sc.src = "vendor/pmtiles-4.5.0/pmtiles.js";
+            sc.onload = ok;
+            sc.onerror = no;
+            document.head.appendChild(sc);
+        });
+    }
     function videoMarks() {
         map.on("styleimagemissing", function (e) { RFMap.iconImage(map, e.id); });
         RF.famousFetch().then(function (f) {
@@ -1690,14 +1704,17 @@
         });
         // 처음 목록은 지도가 뜨기 전에 바로 받습니다(처음 화면 = 우리나라 전체 범위). 따라가기 화면에서 찾던 말이 있으면 그것으로.
         readSharedSearch();
-        loadCourses();
+        var m = /[#&]c=([^&]+)/.exec(location.hash);
+        var id = m ? RF.safeDecode(m[1]) : null;   // 깨진 주소(#c=%E0)면 그냥 목록
+        // 코스(#c=)로 열면 나라 전체 목록은 안 받음 - select 가 목록을 바로 접고, 코스로 날아간 뒤 moveend 가 그 범위로 받음.
+        // 그 전에 목록을 펴면(‹ 뒤로) 그때 받음(setListOpen, 점검 16차 K3 - 쓰지 않을 300줄을 받았음)
+        if (!id || list.q) loadCourses();
         // 2026-10-09 홍TV님: 목록을 펼친 채로 시작합니다('코스' · '접기' 단추를 없애 한 단계 줄임). 핸드폰에서 코스를 고르거나
         // 날기 시작하면 목록을 접어 지도를 넓게 쓰고, '‹ 뒤로' 를 누르면 다시 목록으로 돌아옵니다.
         setListOpen(true);
+        if (id && !list.q) list.later = true;
         map.on("moveend", scheduleViewLoad);
         map.on("render", declutterSoon);   // 이름표 겹침 - 지도가 움직이는 동안 0.15초마다 다시
-        var m = /[#&]c=([^&]+)/.exec(location.hash);
-        var id = m ? RF.safeDecode(m[1]) : null;   // 깨진 주소(#c=%E0)면 그냥 목록
         if (id) select(id);
     }
 
@@ -1864,6 +1881,7 @@
         // 핸드폰에서 목록을 다시 펼치면 고른 코스의 아래 판(미리보기 · 속도 · 고도 그래프)이 목록과 겹쳤습니다 - 펼친 동안 숨김
         document.body.classList.toggle("listopen", open);
         setBackLabel();
+        if (open && list.later) loadCourses();   // 코스로 열어 아직 안 받은 목록(K3)
         // 핸드폰에서 목록을 펼치면 펼쳐진 출처 글 상자가 검색창을 덮으므로 ⓘ 로 접습니다 - 지도를 끌 때 MapLibre 가
         // 스스로 접는 것과 같고, ⓘ 를 누르면 다시 보입니다(2026-10-09).
         if (open && isNarrow()) {
@@ -1918,7 +1936,7 @@
         .catch(function () { return { demUrl: "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png", vworldKey: null }; }), firstData])
         .then(function (r) {
             // 영상(위성 없음)은 우리 지도 파일이 있으면 그것을 바탕으로(없거나 못 읽으면 전처럼 지형 음영만)
-            (VIDEO && !VIDEO.sat ? RFMap.open(r[0].basemapUrl, r[0].demUrl, { lang: LANG }) : Promise.resolve(null)).then(function (vs) {
+            (VIDEO && !VIDEO.sat ? pmtilesLib().then(function () { return RFMap.open(r[0].basemapUrl, r[0].demUrl, { lang: LANG }); }, function () { return null; }) : Promise.resolve(null)).then(function (vs) {
                 videoVec = !!vs;
                 start(r[0], r[1], vs);
             });

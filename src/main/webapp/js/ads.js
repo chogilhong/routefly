@@ -82,7 +82,8 @@
     var LAW_KO = "이 안내는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";   // course-kit COUPANG_NOTE 와 같은 글(공정위 추천 · 보증 심사지침)
     var LAW_EN = "As part of Coupang Partners, routefly receives a commission from this.";
     function coupangRails(spots) {
-        fetch(root + "api/partners").then(function (r) { return r.ok ? r.json() : {}; }).then(function (p) {
+        // 산 · 코스 페이지가 이미 받은 것이 있으면 그것(window.rfPartnersP - 같은 화면에서 두 번 나가던 것, 점검 15차 D8)
+        (window.rfPartnersP || (window.rfPartnersP = fetch(root + "api/partners").then(function (r) { return r.ok ? r.json() : {}; }))).then(function (p) {
             var list = (Array.isArray(p && p.featured) ? p.featured : p && p.featured ? [p.featured] : []).filter(function (f) {
                 return f && f.name && /^https:\/\/(link\.coupang\.com|coupa\.ng)\//.test(f.href || "") && /^https:\/\//.test(f.img || "");
             });

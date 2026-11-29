@@ -33,11 +33,17 @@ eq("root.html 을 직접 연 주소도", go("/routefly/root.html", "", "#c=knps-
 eq("3D 화면(index.html)의 #c= 는 그대로 머묾", go("/routefly/index.html", "", "#c=knps-1"), null);
 eq("3D 화면을 코스 없이 열면 코스 모음", go("/routefly/index.html", "", ""), "m/");
 
-/** early.js 를 돌려 지도 설정을 미리 묻는지 · 몇 번 묻는지. withFetch - true(빈 ok 답) 또는 가짜 fetch 의 답(Promise)을 만드는 함수. */
-function early(withFetch) {
+/** hike.html 머리처럼 map-early.js(data-wait data-course) 뒤에 early.js 를 돌림(점검 16차 K2 - 묻는 일은 map-early.js 한 벌). */
+function headScripts(ctx) {
+    ctx.document.currentScript = { hasAttribute: function (k) { return k === "data-wait" || k === "data-course"; } };
+    vm.runInNewContext(fs.readFileSync(path.join(web, "js/map-early.js"), "utf8"), ctx);
+    vm.runInNewContext(fs.readFileSync(path.join(web, "js/early.js"), "utf8"), ctx);
+}
+/** early.js 를 돌려 지도 설정을 미리 묻는지 · 몇 번 묻는지. withFetch - true(빈 ok 답) 또는 가짜 fetch 의 답(Promise)을 만드는 함수. hash - 주소 # 뒤. */
+function early(withFetch, hash) {
     var calls = [];
     var ctx = {
-        location: { hash: "", search: "", replace: function () { throw new Error("넘기면 안 됨"); } },
+        location: { hash: hash || "", search: "", replace: function () { throw new Error("넘기면 안 됨"); } },
         document: { documentElement: { className: "" } },
         sessionStorage: { getItem: function () { return null; }, setItem: function () {} },
         localStorage: { getItem: function () { return null; } },
@@ -45,12 +51,15 @@ function early(withFetch) {
     };
     ctx.window = ctx;
     if (withFetch) ctx.fetch = function (u, o) { calls.push([u, o && o.headers && o.headers.Accept]); return typeof withFetch === "function" ? withFetch() : Promise.resolve({ ok: true }); };
-    vm.runInNewContext(fs.readFileSync(path.join(web, "js/early.js"), "utf8"), ctx);
-    return { calls: calls, has: !!ctx.rfMapCfg, picking: ctx.document.documentElement.className, cfg: ctx.rfMapCfg };
+    headScripts(ctx);
+    var cfg = ctx.rfEarly ? ctx.rfEarly.take("api/map-config") : null;
+    return { calls: calls, has: !!cfg, picking: ctx.document.documentElement.className, cfg: cfg, ctx: ctx };
 }
 var e = early(true);
 eq("지도 설정을 한 번 미리 물음(hike.js 의 getJson 과 같은 Accept)", e.calls, [["api/map-config", "application/json"]]);
-eq("답은 window.rfMapCfg", e.has, true);
+eq("답은 rfEarly.take 로 한 번(hike.js getJson)", [e.has, e.ctx.rfEarly.take("api/map-config")], [true, null]);
+var ec = early(true, "#c=knps-12&m=x"), ej = early(true, "#c=knps-1,knps-2~"), eg = early(true, "#c=gpx-abc");
+eq("코스 하나(#c=)면 코스도 미리(점검 16차 K2) · 이은 코스 · 이 기기 GPX 는 안 물음", [ec.calls.map(function (c) { return c[0]; }), ej.calls.length, eg.calls.length], [["api/map-config", "api/course?id=knps-12"], 1, 1]);
 eq("코스 없이 열면 코스 고르기(예전 그대로)", e.picking, " picking");
 eq("fetch 가 없는 브라우저는 그대로(hike.js 가 예전처럼 물음)", early(false).has, false);
 
@@ -66,7 +75,7 @@ function appOpen(headOk) {
         fetch: function (u, o) { calls.push(u + (o && o.method ? " " + o.method : "")); return u === "sw.js" ? Promise.resolve({ ok: headOk }) : Promise.resolve({ ok: true }); }
     };
     ctx.window = ctx;
-    vm.runInNewContext(fs.readFileSync(path.join(web, "js/early.js"), "utf8"), ctx);
+    headScripts(ctx);
     var sync = calls.slice();
     return Promise.resolve().then(function () {}).then(function () { return { sync: sync, calls: calls, went: went, cls: ctx.document.documentElement.className }; });
 }
@@ -76,7 +85,7 @@ var appRuns = [appOpen(true), appOpen(false)];
 var hikeJs = fs.readFileSync(path.join(web, "js/hike.js"), "utf8").replace(/\r\n/g, "\n");   // PC(core.autocrlf)는 CRLF - 정규식이 \n 만 봄(2026-11-02 PC)
 var rj = /\n    function readJson\(r\) \{[\s\S]*?\n    \}\n/.exec(hikeJs);
 assert(rj, "hike.js 에서 readJson 을 찾지 못함");
-assert(hikeJs.indexOf("(window.rfMapCfg ? window.rfMapCfg.then(readJson) : getJson(\"api/map-config\")).catch(function () {") >= 0, "hike.js 가 미리 물은 답을 readJson 으로 읽음");
+assert(hikeJs.indexOf("return (early || fetch(url, { headers: { \"Accept\": \"application/json\" } })).then(readJson);") >= 0, "hike.js 가 미리 물은 답을 readJson 으로 읽음");
 var readJson = vm.runInNewContext("(function () {" + rj[0] + " return readJson; })()", {});
 /** hike.js 와 같은 길: 미리 물은 답 → readJson → 못 읽으면 기본 지형. → demUrl */
 function mapCfg(answer) {

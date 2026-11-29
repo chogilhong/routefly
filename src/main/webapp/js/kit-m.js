@@ -144,6 +144,24 @@
         return n;
     }
 
+    /** el 이 화면 가까이(margin, 기본 300px) 오면 f 를 한 번 - 검색 로봇 · 위에서 나간 사람은 부르지 않음(산 페이지 안전 · 날씨 칸, 점검 15차 D7). IntersectionObserver 가 없으면 바로. */
+    function whenSeen(el, f, margin) {
+        if (!el || !("IntersectionObserver" in window)) { f(); return; }
+        var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); f(); } }, { rootMargin: margin || "300px" });
+        io.observe(el);
+    }
+
+    /**
+     * 순수 함수 - 코스 모음 찾기 말이 산 · 코스 찾기가 분명한가(그러면 낚시 포인트인지 서버에 묻지 않고 바로 따라가기 찾기로, 점검 16차 K6 - 최대 3초 기다렸음).
+     * 낚시 자리 이름(data/tidefly-points · spots)에 없는 말만 셈: 코스 · 둘레 · 종주 · 능선 · 숲 · 계곡 · 고개 · 대피소 · 등산 · 탐방로 · 트레킹 · 봉우리 · 정상 · 산성,
+     * "산" · "봉" · "길" 이나 "○○산 뒷말" 로는 안 봄 - 고산항 · 봉포항 · 삼길포항 · "낭도산 남측" 같은 자리 이름이 있음. 낚시 말(낚시 · 포인트 · 갯바위 · 방파제 · 항)이 있으면 늘 물음.
+     */
+    function mountainQuery(q) {
+        var t = String(q == null ? "" : q).trim();
+        if (!t || /낚시|포인트|갯바위|방파제|항/.test(t)) return false;
+        return /코스|둘레|종주|능선|숲|계곡|고개|대피소|등산|탐방로|트레킹|봉우리|정상|산성/.test(t);
+    }
+
     /**
      * 순수 함수 - 코스 모음 첫 화면 검색칸(2026-11-07): 검색어가 목록의 산 이름이면 그 산 페이지 주소, 아니면 null(→ 따라가기 검색).
      * items: [{ names: ["설악산"] 또는 ["Seoraksan", "설악산"], href }]. 띄어쓰기 · 괄호(지역) · 대소문자는 보지 않고, "설악" · "Seorak" 처럼 산 · san 을 빼도 됨.
@@ -539,7 +557,13 @@
 
     /** 운영자 기기인가 - GET api/course-upload 의 owner(서버가 /stats 쿠키로 확인). 한 번만 묻고 기억(점검 14차 F2 - 화면마다 같은 물음 여섯 벌). root - 앞 경로("../" 등). */
     var ownerQ = null;
+    var OWNER_HINT = "rf-own-hint";   // /stats 를 연 기기(stats.js) - 운영자인지 서버에 물어볼 만한 기기
     function ownerDevice(root) {
+        // /stats 를 연 기기 표시(stats.js 가 남김, 비밀 아님)가 없으면 서버에 묻지 않음 - /m/ · 기록 보기를 연 손님 모두가 no-store 요청을 보냈음(점검 16차 K4).
+        // 판정은 그대로 서버(rf-owner 쿠키는 HttpOnly 라 화면이 못 봄)
+        var hint = false;
+        try { hint = localStorage.getItem(OWNER_HINT) === "1"; } catch (e) { /* 저장소를 못 쓰면 손님 */ }
+        if (!ownerQ && !hint) ownerQ = Promise.resolve(false);
         if (!ownerQ) ownerQ = fetch((root || "") + "api/course-upload", { headers: { Accept: "application/json" }, cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; })
             .then(function (j) { return !!(j && j.owner); }).catch(function () { return false; });
         return ownerQ;
@@ -1763,6 +1787,8 @@
 
     global.RF = {
         peakHref: peakHref,
+        mountainQuery: mountainQuery,
+        whenSeen: whenSeen,
         tmapLinks: tmapLinks,
         ownerDevice: ownerDevice,
         sunset: sunset,

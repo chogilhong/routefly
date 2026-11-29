@@ -47,7 +47,7 @@ public class BasemapTest {
         assertTrue("등고선 켜기 · 끄기 - 따라가기와 같은 라이브러리 · 기억 · 간격 · 색", html.contains("<script src=\"vendor/maplibre-contour-0.1.1/maplibre-contour.min.js\"></script>")
             && js.contains("var CONTOUR_KEY = \"rf-contour\"") && js.contains("thresholds: RFMap.CONTOUR_STEPS") && js.contains("RFMap.contourPaint(true)")
             && js.contains("if (window.mlcontour) map.addControl(contourControl(), \"top-right\");") && js.contains("fold(); setContour(contourOn);"));
-        assertTrue("따라가기도 같은 간격 · 색(두 벌 안 둠)", read("src/main/webapp/js/hike.js").contains("CONTOUR_STEPS = RFMap.CONTOUR_STEPS;") && read("src/main/webapp/js/hike.js").contains("var contourPaint = RFMap.contourPaint;") && read("src/main/webapp/hike.html").contains("<script src=\"vendor/rfmap-1.1.8/rfmap.js\"></script>"));
+        assertTrue("따라가기도 같은 간격 · 색(두 벌 안 둠) - 우리 지도 패키지는 등고선을 켤 때 붙임(점검 16차 K7)", read("src/main/webapp/js/hike.js").contains("thresholds: RFMap.CONTOUR_STEPS, overzoom: 1") && read("src/main/webapp/js/hike.js").contains("function contourPaint(light) { return RFMap.contourPaint(light); }") && read("src/main/webapp/js/hike.js").contains("\"vendor/rfmap-1.1.8/rfmap.js\"].reduce("));
         assertTrue("대피소 · 절 등 아이콘은 필요할 때 그려 넣음(2026-11-22 홍TV님)", js.contains("map.on(\"styleimagemissing\", function (e) { RFMap.iconImage(map, e.id); });") && kit.contains("var ic = MAP_ICONS[id];"));
         assertTrue("지도에 routefly 로고(아이콘 + 글자, 밝은 지도용)", html.contains("<img id=\"brand\" src=\"img/logo.svg\" alt=\"routefly\""));
         assertTrue("표시별 보이기 · 숨기기 - 사진 · 메모는 표시를 감추고 대피소 등은 층 거름으로, 그래프와 안 겹치게",
@@ -80,9 +80,9 @@ public class BasemapTest {
         assertTrue("대피소 사진 - 말풍선 · 사진 목록(기록 위 거리 차례), CC BY-SA 는 자르지 않음, 출처 늘(2026-11-23 홍TV님)", js.contains("RF.stopsAlong(rc, fam.huts.filter(function (h) { return hutPhotos[h.name]; }), HUT_CARD_M)")
             && js.contains("var hp = hutPhotoAt(g[1], g[0]);") && js.contains("(p.sa ? \" asis\" : \"\")") && html.contains(".hutImg.asis { object-fit:contain !important;")
             && read("src/main/webapp/data/shelter-photos.json").contains("\"photos\":"));
-        assertTrue("3D 비행 영상 바탕 = 우리 지도(2026-11-23 홍TV님) - 위성 없을 때만, 층은 모두(2026-11-23 홍TV님 \"뺀 것 다 넣어도\"), 출처 줄에 OpenMapTiles", app.contains("(VIDEO && !VIDEO.sat ? RFMap.open(r[0].basemapUrl, r[0].demUrl, { lang: LANG }) : Promise.resolve(null))")
+        assertTrue("3D 비행 영상 바탕 = 우리 지도(2026-11-23 홍TV님) - 위성 없을 때만, 층은 모두(2026-11-23 홍TV님 \"뺀 것 다 넣어도\"), 출처 줄에 OpenMapTiles", app.contains("(VIDEO && !VIDEO.sat ? pmtilesLib().then(function () { return RFMap.open(r[0].basemapUrl, r[0].demUrl, { lang: LANG }); }, function () { return null; }) : Promise.resolve(null))")
             && !app.contains("VIDEO_DROP") && app.contains("out.sources = Object.assign({}, vs.sources, { terrain: t });\n        return out;") && app.contains("(videoVec ? T(\"지도: \", \"Map: \") + \"© OpenMapTiles | \" : \"\")")
-            && read("src/main/webapp/index.html").contains("<script src=\"vendor/pmtiles-4.5.0/pmtiles.js\"></script>"));
+            && app.contains("sc.src = \"vendor/pmtiles-4.5.0/pmtiles.js\";") && !read("src/main/webapp/index.html").contains("<script src=\"vendor/pmtiles-4.5.0/pmtiles.js\"></script>"));   // 영상 모드만 붙임(점검 16차 K7)
         assertTrue("구간: 지나간 …산 정상에서도 끊기 · 1km 안은 하나로 · 역 단추(2026-11-23 홍TV님 1 · 2 · 도시 안내)", js.contains("SEG_GAP_M = 1000") && js.contains("fam.huts.concat(fam.peaks, namedPeaks, parkEnds)")
             && js.contains("return /산$/.test(f.name || \"\")") && !js.contains("\"rf-rail\", \"🚉\"")
             && read("src/main/webapp/vendor/rfmap-1.1.8/rfmap.js").contains("\"rf-rail\": [\"#ffffff\", \"dot\"],") && read("src/main/webapp/vendor/rfmap-1.1.8/rfmap.js").contains("cityPoi(\"poi-city\", 15, [\"!=\", cityPoiIcon, \"rf-bus\"]), cityPoi(\"poi-bus\", 16, [\"==\", cityPoiIcon, \"rf-bus\"]),") && read("src/main/webapp/vendor/rfmap-1.1.8/rfmap.js").contains("[\"concat\", ko, \"역\"], ko]")

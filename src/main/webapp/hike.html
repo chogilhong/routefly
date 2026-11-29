@@ -440,6 +440,7 @@ html.picking #pick { display:flex; }
 #onboard .ob-row button { flex:1; height:44px; border-radius:10px; border:1px solid var(--ln); background:rgba(255,255,255,0.06); color:var(--tx); font-size:15px; }
 #onboard .ob-row button.main { background:var(--sky); border-color:var(--sky); color:var(--onsky,#062b30); font-weight:bold; }
 </style>
+<script src="js/map-early.js" data-wait data-course></script><!-- 지도 설정 · 코스를 MapLibre 전에(점검 16차 K2, early.js 가 시작) -->
 <script src="js/early.js"></script>
 <script src="js/rf-theme.js"></script><link rel="stylesheet" href="css/rf-light.css"><!-- 밝은 · 다크 모드(2026-11-21 홍TV님) -->
 </head>
@@ -833,7 +834,7 @@ html.picking #pick { display:flex; }
 </div>
 
 <script src="vendor/maplibre-gl-5.24.0/maplibre-gl.js"></script>
-<script src="vendor/maplibre-contour-0.1.1/maplibre-contour.min.js"></script><!-- 등고선(BSD-3, 2026-11-22) -->
+<!-- 등고선(maplibre-contour BSD-3, 2026-11-22) · 우리 지도 패키지(rfmap)는 등고선 · 거리 재기를 처음 쓸 때 hike.js contourLibs 가 붙임(점검 16차 K7) -->
 <!-- 기기 사이 기록 옮기기 QR 창(2026-10-28) -->
 <div id="xferBox" hidden role="dialog" aria-modal="true" aria-labelledby="xferTitle" style="position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.75);align-items:center;justify-content:center;padding:16px">
     <div style="background:#fff;color:#111;border-radius:14px;padding:18px;max-width:360px;width:100%;text-align:center;font:15px/1.6 Arial,'Malgun Gothic',sans-serif">
@@ -845,7 +846,6 @@ html.picking #pick { display:flex; }
         <p><button type="button" id="xferClose" style="min-height:48px;width:100%;padding:0 18px;border-radius:10px;border:0;background:#1b2430;color:#fff;font-size:16px;font-weight:bold;cursor:pointer" data-en="Close">닫기</button></p><!-- 2026-11-22 홍TV님 "닫기 버튼이 거의 안 보여" - 흰 창에 흰 글이었음 -->
     </div>
 </div>
-<script src="vendor/rfmap-1.1.8/rfmap.js"></script><!-- 등고선 간격 · 색(우리 지도 패키지, 2026-11-23) -->
 <script src="js/kit-hike.js"></script>
 <script src="js/rf-dialog.js"></script>
 <script src="js/party-kit.js"></script>

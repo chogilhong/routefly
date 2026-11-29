@@ -21,8 +21,9 @@ public class HikeContourTest {
         String lib = "vendor/maplibre-contour-0.1.1/maplibre-contour.min.js";
         assertTrue("라이브러리는 우리 서버 파일 · BSD-3 허가문 함께", Files.exists(Paths.get("src/main/webapp/" + lib))
                 && read("src/main/webapp/vendor/maplibre-contour-0.1.1/LICENSE").startsWith("BSD 3-Clause License"));
-        int ml = html.indexOf("src=\"vendor/maplibre-gl-5.24.0/maplibre-gl.js\""), mc = html.indexOf("src=\"" + lib + "\""), hk = html.indexOf("src=\"js/hike.js");
-        assertTrue("MapLibre 다음 · hike.js 앞", ml > 0 && mc > ml && hk > mc);
+        // 점검 16차 K7: 등고선은 기본 끔이라 처음 켤 때(또는 거리 재기) hike.js 가 붙임 - 머리 · 몸에 늘 받던 script 는 없음(셈은 checkup16-screen.test.js)
+        org.junit.Assert.assertFalse("늘 받지 않음", html.contains("<script src=\"" + lib + "\""));
+        assertTrue("처음 쓸 때 붙임", js.contains("[\"" + lib + "\", \"vendor/rfmap-1.1.8/rfmap.js\"].reduce(") && js.contains("if (measure.on) contourLibs()"));
         assertTrue("오프라인에도", sw.contains("\"" + lib + "\""));
         assertTrue(html.contains("id=\"contourBtn\"") && html.contains("#contourBtn.on"));
         // 바탕 음영과 같은 지형 타일 · 같은 maxzoom - 새 자료나 키 없음, 끈 동안은 층을 만들지 않음

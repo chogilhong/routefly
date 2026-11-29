@@ -35,7 +35,7 @@
         e.preventDefault();
         var base = mSearch.action.replace(/hike\.html.*$/, ""), q = mSearch.elements.q.value;
         var go = function () { mSearch.submit(); };
-        if (!window.fetch) return go();
+        if (!window.fetch || (window.RF.mountainQuery && window.RF.mountainQuery(q))) return go();   // 산 · 코스 찾기가 분명하면 묻지 않음(점검 16차 K6)
         // 3초 넘게 답이 없으면(산속 통신) 기다리지 않고 코스 찾기로(점검 10차 G3 - 전에는 응답이 멈추면 검색이 안 됐음)
         var done = false, once = function (f) { return function (x) { if (!done) { done = true; f(x); } }; };
         var ctl = window.AbortController ? new AbortController() : null;
@@ -119,7 +119,7 @@
         fun.hidden = false;
     }
     // ☕ Support routefly(PayPal - 설정 donate.en.url 이 있을 때만, 2026-10-17 홍TV님)
-    var partnersP = fetch("../../api/partners").then(function (r) { return r.json(); });
+    var partnersP = window.rfPartnersP || (window.rfPartnersP = fetch("../../api/partners").then(function (r) { return r.json(); }));   // 한 화면에서 한 번 - PC 양옆 쿠팡 카드(ads.js)도 이 약속을 씀(window.rfPartnersP, 점검 15차 D8)
     if (RF.staySearch) RF.staySearch(document.getElementById("ssForm"), document.getElementById("ssOut"), partnersP, "../../", true);   // 🏨 Find lodging near a place(2026-10-29)
     partnersP.then(function (p) {
         RF.supportLine(document.getElementById("support"), p.donateEn, "☕ Support routefly ›");
@@ -236,9 +236,7 @@
                 if (!er.children.length) er.previousElementSibling.hidden = true;
             }).catch(function () { ul.innerHTML = ""; var li = document.createElement("li"); li.textContent = "Could not load safety info right now."; ul.appendChild(li); });
         };
-        if (!("IntersectionObserver" in window)) return go();
-        var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); go(); } }, { rootMargin: "300px" });
-        io.observe(sec);
+        window.RF.whenSeen(sec, go);
     })();
     var rise = RF.sunrise(Date.now() + 86400000, lat, lon);
     if (cs && rise) Array.prototype.forEach.call(cs.children, function (li) {
@@ -338,7 +336,10 @@
         Object.keys(mid.days).sort().forEach(function (d) { if (d > last) addDay(d); });
     }
     // 단기 · 중기예보 · 미세먼지를 한 요청으로(api/wx, 2026-10-28 속도 - 예전엔 셋)
-    var wxAll = fetch("../../api/wx?lat=" + lat.toFixed(4) + "&lon=" + lon.toFixed(4)).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+    // 날씨 칸이 보일 때 물음(안전 칸과 같게, 점검 15차 D7 - JS 를 돌리는 검색 로봇 · 위에서 나간 손님까지 단기 · 중기 · 대기를 물었음)
+    var wxAll = new Promise(function (ok) { window.RF.whenSeen(box, ok); }).then(function () {
+        return fetch("../../api/wx?lat=" + lat.toFixed(4) + "&lon=" + lon.toFixed(4)).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+    });
     wxAll.then(function (x) { return x.mid; }).then(function (m) {
         if (m.unavailable) return;
         mid = m;

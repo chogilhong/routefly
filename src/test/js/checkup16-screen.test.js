@@ -171,7 +171,7 @@ function trailList(n) {
 })();
 
 // ---- 15차 C7 · 16차 K15: PC 양옆 쿠팡 카드(ads.js) - 영어 화면 공정위 문구 · 그림 설명 두 번 읽힘
-function adsRun(lang) {
+function adsRun(lang, shared) {
     var spot = El("div", { "data-where": "side" }), body = El("body");
     spot.classList.add("adRail"); spot.offsetWidth = 160; body.appendChild(spot);
     var doc = { currentScript: { src: "https://x/routefly/js/ads.js" }, documentElement: { lang: lang }, head: El("head"),
@@ -181,12 +181,18 @@ function adsRun(lang) {
         fetch: function (u) { var a = /api\/partners/.test(u) ? { featured: [{ name: "등산 스틱", href: "https://link.coupang.com/a/T", img: "https://thumbnail.coupangcdn.com/t.jpg" }] } : {};
             return Promise.resolve({ ok: true, json: function () { return Promise.resolve(a); } }); } };
     ctx.window = ctx;
+    var asked = [], f0 = ctx.fetch;
+    ctx.fetch = function (u) { asked.push(u.replace(/^.*routefly\//, "")); return f0(u); };
+    if (shared) ctx.rfPartnersP = Promise.resolve({ featured: [{ name: "산 페이지가 받은 것", href: "https://link.coupang.com/a/S", img: "https://thumbnail.coupangcdn.com/s.jpg" }] });
     vm.runInNewContext(read("js/ads.js"), ctx);
     return later(10).then(function () {
         var box = spot.children[0], a = box.children[1];
-        return { law: box.children[2].textContent, alt: a.children[0].alt, label: a.attrs["aria-label"], cap: a.children[1].textContent };
+        return { law: box.children[2].textContent, alt: a.children[0].alt, label: a.attrs["aria-label"], cap: a.children[1].textContent, asked: asked };
     });
 }
+pending.push(adsRun("ko", true).then(function (r) {
+    eq("산 · 코스 페이지가 받은 partners 를 같이 씀 - 두 번 안 나감(15차 D8)", [r.asked, r.cap], [["api/ad?where=side"], "산 페이지가 받은 것"]);
+}));
 pending.push(Promise.all([adsRun("ko"), adsRun("en")]).then(function (r) {
     var KO = "이 안내는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
     eq("한국어 화면은 공정위 문구 그대로", r[0].law, KO);
@@ -216,9 +222,9 @@ pending.push(Promise.all([swInstall(["https://x/routefly/anbu.html"]), swInstall
     var has = function (x, f) { return x.files.indexOf(f) >= 0; };
     eq("안부 화면이 깔면 공통만 - 따라가기 · 3D 파일 안 받음(15차 D5)", [has(r[0], "js/hike.js"), has(r[0], "js/kit-app.js"), has(r[0], "js/rf-theme.js"), r[0].files.length], [false, false, true, 15]);
     eq("3D 화면이 깔면 3D 묶음 · 따라가기 · 산악회는 안 받음", [has(r[1], "js/kit-app.js"), has(r[1], "./"), has(r[1], "js/hike.js"), has(r[1], "js/party.js")], [true, true, false, false]);
-    eq("따라가기가 깔면 예전처럼 모두(산속에서 여는 화면)", [r[2].files.length, has(r[2], "js/party.js"), has(r[2], "park.html")], [57, true, true]);
+    eq("따라가기가 깔면 예전처럼 모두(산속에서 여는 화면)", [r[2].files.length, has(r[2], "js/party.js"), has(r[2], "park.html"), has(r[2], "js/map-early.js")], [58, true, true, true]);
     eq("새 판으로 바뀔 때 예전 rf-shell 에 따라가기가 있었으면 그 묶음도 다시", [has(r[3], "js/hike.js"), has(r[3], "js/kit-hike.js")], [true, true]);
-    eq("아는 화면이 없으면 모두(예전과 같게)", r[4].files.length, 57);
+    eq("아는 화면이 없으면 모두(예전 57개 + 머리 스크립트 map-early.js)", r[4].files.length, 58);
     eq("미리 받기도 브라우저 캐시를 거치지 않음(15차 C10)", r[2].cache.every(function (c) { return c === "no-cache"; }), true);
 }));
 
@@ -379,6 +385,88 @@ function anbuPage(saved, LN) {
     pending.push(Promise.all([run(false, off), run(true, off), run(false, gone), run(true, gone)]).then(function (r) {
         eq("망이 끊기면 한 · 영 쉬운 말, 서버 답은 그대로(16차 J16)", r, ["연결이 안 됩니다 - 잠시 뒤 다시 열어 주세요.", "No connection - please try again in a moment.", "꺼졌거나 없는 기록입니다.", "This record is not available (turned off or the link is wrong)."]);
     }));
+})();
+
+// ---- 16차 K2: 지도 화면 머리에서 지도 설정 · 코스를 먼저(map-early.js) - 화면 getJson 이 한 번 씀
+function mapEarly(attrs, hash) {
+    var calls = [];
+    var ctx = { document: { currentScript: { hasAttribute: function (k) { return attrs.indexOf(k) >= 0; } } }, location: { hash: hash },
+        fetch: function (u) { calls.push(u); return Promise.resolve({ ok: true, status: 200, json: function () { return Promise.resolve({ success: true, from: "early", u: u }); } }); } };
+    ctx.window = ctx;
+    vm.runInNewContext(read("js/map-early.js"), ctx);
+    return { calls: calls, ctx: ctx };
+}
+(function () {
+    eq("3D 화면은 코스 없이 열면(코스 모음으로 넘어감) 안 물음 · 코스가 있으면 둘 다", [mapEarly(["data-course", "data-only-course"], "").calls, mapEarly(["data-course", "data-only-course"], "#c=knps-3").calls],
+        [[], ["api/map-config", "api/course?id=knps-3"]]);
+    eq("안내도 · 노선 · 기록 보기 · GPX 편집은 지도 설정만", mapEarly([], "#c=knps-3").calls, ["api/map-config"]);
+    var e = mapEarly(["data-course"], "#c=knps-3"), fetched = [];
+    var ctx = { window: e.ctx, fetch: function (u) { fetched.push(u); return Promise.resolve({ ok: true, status: 200, json: function () { return Promise.resolve({ success: true, from: "net" }); } }); } };
+    vm.runInNewContext(fn(read("js/hike.js"), "getJson") + fn(read("js/hike.js"), "readJson") + " this.g = getJson;", ctx);
+    pending.push(Promise.all([ctx.g("api/course?id=knps-3"), ctx.g("api/course?id=knps-3")]).then(function (r) {
+        eq("따라가기 getJson 은 미리 물은 답을 한 번만 쓰고, 다음은 새로 물음", [r[0].from, r[1].from, fetched], ["early", "net", ["api/course?id=knps-3"]]);
+    }));
+})();
+
+// ---- 16차 K4: 운영자인지는 /stats 를 연 기기(표시)만 서버에 물음(course-kit ownerDevice · stats.js)
+(function () {
+    function own(hint) {
+        var asked = [], c = { window: {}, navigator: { userAgent: "x" }, document: { addEventListener: function () { } }, console: console,
+            localStorage: { getItem: function (k) { return k === "rf-own-hint" && hint ? "1" : null; } },
+            fetch: function (u) { asked.push(u); return Promise.resolve({ ok: true, json: function () { return Promise.resolve({ owner: true }); } }); } };
+        c.window = c; vm.runInNewContext(read("js/kit-m.js"), c);
+        return (c.RF || c.window.RF).ownerDevice("../").then(function (o) { return [o, asked.length]; });
+    }
+    pending.push(Promise.all([own(false), own(true)]).then(function (r) {
+        eq("표시가 없는 손님 기기는 묻지 않고 false · 표시가 있으면 서버가 판정(16차 K4)", r, [[false, 0], [true, 1]]);
+    }));
+    var set = {};
+    vm.runInNewContext(read("js/stats.js"), { location: { search: "" }, history: {}, document: { querySelectorAll: function () { return []; }, addEventListener: function () { } },
+        setInterval: function () { }, Date: Date, Array: Array, localStorage: { setItem: function (k, v) { set[k] = v; } } });
+    eq("/stats 를 연 기기에 표시를 남김", set, { "rf-own-hint": "1" });
+})();
+
+// ---- 16차 K6: 코스 모음 찾기 - 산 · 코스 찾기가 분명하면 낚시 포인트를 묻지 않음(RF.mountainQuery, mountain.js · mountain-en.js 같이)
+(function () {
+    var c = { window: {}, navigator: { userAgent: "x" }, document: { addEventListener: function () { } }, console: console };
+    c.window = c; vm.runInNewContext(read("js/kit-m.js"), c);
+    var mq = (c.RF || c.window.RF).mountainQuery;
+    eq("산 · 코스 말(16차 K6)", ["북한산 숨은벽 코스", "지리산 둘레길", "설악산 공룡능선", "한라산 등산코스", "북한산성", "화엄사 계곡"].map(mq), [true, true, true, true, true, true]);
+    eq("낚시 말 · 이름 하나 · 고산항 같은 곳은 그대로 물음", ["고산 낚시", "부산 방파제", "고산", "삼길포", "설악산", "낭도산 남측", "추자도", ""].map(mq), [false, false, false, false, false, false, false, false]);
+    var pts = JSON.parse(read("data/tidefly-points.json")), spots = JSON.parse(read("data/tidefly-spots.json")), names = [];
+    (Array.isArray(pts) ? pts : pts.points || []).forEach(function (p) { names.push(p.name); });
+    JSON.stringify(spots).replace(/"name":"([^"]*)"/g, function (_, x) { names.push(x); });
+    eq("낚시 포인트 · 자리 이름은 하나도 산 찾기로 보지 않음", [names.length > 300, names.filter(mq)], [true, []]);
+})();
+
+// ---- 16차 K7: 따라가기 등고선 라이브러리는 처음 쓸 때 한 번 · 3D 는 영상 모드만 pmtiles
+(function () {
+    var H = read("js/hike.js"), added = [];
+    var ctx = { window: {}, Promise: Promise, document: { createElement: function () { return {}; }, head: { appendChild: function (sc) { added.push(sc.src);
+        setTimeout(function () { if (/contour/.test(sc.src)) ctx.window.mlcontour = {}; else ctx.window.RFMap = {}; sc.onload(); }, 1); } } } };
+    ctx.setTimeout = setTimeout;
+    vm.runInNewContext("var contourLibP = null;" + fn(H, "contourLibs") + " this.libs = contourLibs;", ctx);
+    pending.push(Promise.all([ctx.libs(), ctx.libs()]).then(function () { return ctx.libs(); }).then(function () {
+        eq("등고선 · 우리 지도 패키지를 차례로 한 번만 붙임(16차 K7)", added, ["vendor/maplibre-contour-0.1.1/maplibre-contour.min.js", "vendor/rfmap-1.1.8/rfmap.js"]);
+    }));
+    var hk = read("hike.html"), ix = read("index.html");
+    eq("따라가기 · 3D 화면이 늘 받던 script 가 없음", [/maplibre-contour\.min\.js"><\/script>/.test(hk), /rfmap\.js"><\/script>/.test(hk), /pmtiles\.js"><\/script>/.test(ix)], [false, false, false]);
+})();
+
+// ---- 15차 D7: 산 페이지 날씨도 칸이 보일 때 물음(RF.whenSeen - 안전 칸과 같은 셈)
+(function () {
+    var obs = [], c = { window: {}, navigator: { userAgent: "x" }, document: { addEventListener: function () { } }, console: console,
+        IntersectionObserver: function (cb, o) { var me = { cb: cb, o: o, el: null, off: false, observe: function (el) { me.el = el; }, disconnect: function () { me.off = true; } }; obs.push(me); return me; } };
+    c.window = c; vm.runInNewContext(read("js/kit-m.js"), c);
+    var RF = c.RF || c.window.RF, n = 0;
+    RF.whenSeen({ id: "wx" }, function () { n++; });
+    var before = n;
+    obs[0].cb([{ isIntersecting: false }]); var far = n;
+    obs[0].cb([{ isIntersecting: true }]);
+    eq("보이기 전에는 안 부르고, 가까이 오면 한 번(15차 D7)", [before, far, n, obs[0].off, obs[0].o.rootMargin], [0, 0, 1, true, "300px"]);
+    var M = read("js/mountain.js"), E = read("js/mountain-en.js");
+    eq("한국어 · 영어 산 페이지 날씨 · 안전 모두 whenSeen", [/RF\.whenSeen\(box, ok\); \}\)\.then\(function \(\) \{\n        return fetch\("\.\.\/api\/wx/.test(M), /RF\.whenSeen\(box, ok\); \}\)\.then\(function \(\) \{\n        return fetch\("\.\.\/\.\.\/api\/wx/.test(E),
+        M.indexOf("window.RF.whenSeen(sec, go);") > 0, E.indexOf("window.RF.whenSeen(sec, go);") > 0], [true, true, true, true]);
 })();
 
 Promise.all(pending).then(function () { console.log("OK " + n); }, function (e) { console.error(e); process.exit(1); });

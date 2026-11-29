@@ -43,7 +43,7 @@ function studioStyle(key) {
 function satMin(st) { return st.layers.filter(function (l) { return l.id === "sat" || l.id === "base"; }).map(function (l) { return l.minzoom; }); }
 eq("#c= 가 있으면 z7 부터", satMin(hikeStyle("k", true)), [7, 7]);
 eq("없으면 그대로", satMin(hikeStyle("k", false)), [0, 0]);
-assert(/var hold = \/\[#&\]c=\/\.test\(location\.hash\);/.test(HIKE) && HIKE.indexOf("map.setLayerZoomRange(id, 0, 24)") >= 0, "코스로 옮기면 풂"); n++;
+assert(/var hold = true;/.test(HIKE) && HIKE.indexOf("map.setLayerZoomRange(id, 0, 24)") >= 0, "코스로 옮기면 풂(점검 16차 K1 부터 코스 없이 연 첫 화면도 막음)"); n++;
 
 // ---- C3: 산악회 방 화면 위치 받기 - 서버가 받는 때만(locOn), 하산 탑승 · 취소 · 사무실 자리 · 앱 백그라운드 위치면 끔
 function watchRun(states, bg) {

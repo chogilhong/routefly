@@ -1603,7 +1603,13 @@
 
     /** 운영자 기기인가 - GET api/course-upload 의 owner(서버가 /stats 쿠키로 확인). 한 번만 묻고 기억(점검 14차 F2 - 화면마다 같은 물음 여섯 벌). root - 앞 경로("../" 등). */
     var ownerQ = null;
+    var OWNER_HINT = "rf-own-hint";   // /stats 를 연 기기(stats.js) - 운영자인지 서버에 물어볼 만한 기기
     function ownerDevice(root) {
+        // /stats 를 연 기기 표시(stats.js 가 남김, 비밀 아님)가 없으면 서버에 묻지 않음 - /m/ · 기록 보기를 연 손님 모두가 no-store 요청을 보냈음(점검 16차 K4).
+        // 판정은 그대로 서버(rf-owner 쿠키는 HttpOnly 라 화면이 못 봄)
+        var hint = false;
+        try { hint = localStorage.getItem(OWNER_HINT) === "1"; } catch (e) { /* 저장소를 못 쓰면 손님 */ }
+        if (!ownerQ && !hint) ownerQ = Promise.resolve(false);
         if (!ownerQ) ownerQ = fetch((root || "") + "api/course-upload", { headers: { Accept: "application/json" }, cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; })
             .then(function (j) { return !!(j && j.owner); }).catch(function () { return false; });
         return ownerQ;

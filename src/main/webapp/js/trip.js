@@ -41,7 +41,8 @@
     try { contourOn = localStorage.getItem(CONTOUR_KEY) === "1"; } catch (e) { /* 기본 끔 */ }
 
     function getJson(url) {
-        return fetch(url, { headers: { "Accept": "application/json" } }).then(function (r) { return r.ok ? r.json() : {}; });
+        var early = window.rfEarly && window.rfEarly.take(url);   // 머리(map-early.js)에서 미리 물은 지도 설정(점검 16차 K2) - 한 번만
+        return (early || fetch(url, { headers: { "Accept": "application/json" } })).then(function (r) { return r.ok ? r.json() : {}; });
     }
     function two(n) { return (n < 10 ? "0" : "") + n; }
     /** 한국 시각 "2026. 11. 20. 11:33". */

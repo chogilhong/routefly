@@ -73,7 +73,8 @@
     }
 
     // ---- 지도 설정 · 우리 지도 파일 확인은 운영자 확인과 함께 받음(점검 14차 D3 - 전에는 운영자 확인 → 지도 설정 → 지도 파일을 차례로 기다려 첫 화면이 늦었음)
-    var mapCfgP = fetch("api/map-config", { headers: { Accept: "application/json" } }).then(function (r) { return r.json(); }).catch(function () { return {}; }).then(function (j) {
+    var mapCfgP = (window.rfEarly && window.rfEarly.take("api/map-config") || fetch("api/map-config", { headers: { Accept: "application/json" } })).then(function (r) { return r.json(); })   // 머리(map-early.js)에서 미리 물은 답(점검 16차 K2)
+       .catch(function () { return {}; }).then(function (j) {
         // 우리 지도 파일(map.basemap.url)이 있으면 그 모양을 먼저 - 없거나 못 읽으면(404 등) 목록에 안 나옴
         var dem = j.demUrl || "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";
         return (window.RFMap ? RFMap.open(j.basemapUrl, dem) : Promise.resolve(null)).catch(function () { return null; }).then(function (s) { ourStyle = s; return j; });

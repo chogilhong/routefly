@@ -39,4 +39,18 @@ public class Checkup16ScreenTest {
         assertTrue("15차 C6 통제 안내 · 거르기 · rf-fly-back - 한국어 · 영어 같은 일", en.contains("RF.parkClose(d, pkName, Date.now(), true)") && ko.contains("window.RF.parkClose(d, pkName, Date.now(), false)")
                 && en.contains("RF.easyOk(key, \"hike\"") && en.contains("sessionStorage.setItem(\"rf-fly-back\", \"1\")"));
     }
+
+    /** 5단계 화면 속도 - node 로 못 돌린 조각은 소스 글로. */
+    @Test
+    public void 단계5_속도() throws Exception {
+        String h = read("src/main/webapp/js/hike.js"), a = read("src/main/webapp/js/app.js");
+        assertTrue("16차 K1 코스 없이 연 첫 화면도 위성 타일을 막음", h.contains("        var hold = true;") && !h.contains("var hold = /[#&]c=/.test(location.hash);"));
+        assertTrue("16차 K3 코스로 열면 나라 전체 목록은 목록을 펼 때", a.contains("if (!id || list.q) loadCourses();") && a.contains("if (id && !list.q) list.later = true;")
+                && a.contains("if (open && list.later) loadCourses();") && a.contains("list.later = false;   // 같은 산 코스 목록을 펼 때 덮지 않게(K3)"));
+        for (String p : new String[] {"park", "route", "trip", "studio"})
+            assertTrue("16차 K2 " + p + " 머리에서 지도 설정", read("src/main/webapp/" + p + ".html").contains("<script src=\"js/map-early.js\"></script>")
+                    && read("src/main/webapp/js/" + p + ".js").contains("window.rfEarly.take("));
+        assertTrue("16차 K2 3D 는 코스도 · 코스 없이 열면 안 물음", read("src/main/webapp/index.html").contains("<script src=\"js/map-early.js\" data-course data-only-course></script>"));
+        assertTrue("15차 D5 · K2 오프라인에도", read("src/main/webapp/sw.js").contains("\"js/map-early.js\""));
+    }
 }

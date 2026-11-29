@@ -1259,7 +1259,7 @@ tick().then(function () {
 }).then(function () {
     // 점검 14차 F2: 기록 열쇠 · 내 기록 읽기 · 운영자 물음은 course-kit 한 벌(RF.recKey · myRecords · ownerDevice)
     eq("recKey", [RF.recKey({ start: 5, courseId: "knps-1" }), RF.recKey({ start: 5 }), RF.recKey(null)], ["5|knps-1", "5|", ""]);
-    var asked = 0, ls = { "rf-records": JSON.stringify([{ start: 1, track: [[1, 2], [3, 4]] }]) };
+    var asked = 0, ls = { "rf-records": JSON.stringify([{ start: 1, track: [[1, 2], [3, 4]] }]), "rf-own-hint": "1" };   // /stats 를 연 기기(점검 16차 K4 - 표시가 없으면 묻지 않음은 checkup16-screen.test.js)
     sandbox.localStorage = { getItem: function (k) { return ls[k] || null; } };
     sandbox.fetch = function (u, o) { asked++; eq("운영자 물음 주소 · 캐시 안 함", [u, o.cache], ["../api/course-upload", "no-store"]); return Promise.resolve({ ok: true, json: function () { return Promise.resolve({ owner: true }); } }); };
     return Promise.all([RF.ownerDevice("../"), RF.ownerDevice("../"), RF.myRecords()]).then(function (v) {

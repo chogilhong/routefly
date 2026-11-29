@@ -124,8 +124,8 @@ public class Checkup14Test {
         assertTrue(hk.contains("$(\"photoBig\").focus();") && hk.contains("if (e.key === \"Escape\" || e.key === \"Enter\" || e.key === \" \") { e.preventDefault(); e.stopPropagation(); photoBigClose(); }"));
         // C7 같은 길 두 번 · C8 출처 접기 · D3 지도 설정 함께 받기
         assertEquals("안내도 · 기록(두 곳) · 넘겨받은 GPX", 4, st.split(java.util.regex.Pattern.quote("addOnce("), -1).length - 2);
-        assertTrue(st.contains("        if (phone()) foldAttrib();") && st.contains("var mapCfgP = fetch(\"api/map-config\"") && st.contains("        mapCfgP.then(function (j) {"));
-        assertTrue("지도 설정을 운영자 확인보다 먼저 묻기 시작", st.indexOf("var mapCfgP = fetch(") < st.indexOf("var ownerP = RF.ownerDevice()"));
+        assertTrue(st.contains("        if (phone()) foldAttrib();") && st.contains("var mapCfgP = (window.rfEarly && window.rfEarly.take(\"api/map-config\") || fetch(\"api/map-config\"") && st.contains("        mapCfgP.then(function (j) {"));
+        assertTrue("지도 설정을 운영자 확인보다 먼저 묻기 시작", st.indexOf("var mapCfgP = (") < st.indexOf("var ownerP = RF.ownerDevice()"));
         // F2 한 벌로: 시간 글 · 운영자 물음 · 기록 열쇠 · 내 기록 읽기 · 광고 자리 CSS
         assertTrue(kit.contains("recKey: recKey, myRecords: myRecords, ownerDevice: ownerDevice,") && !tj.contains("function hm("));
         for (String f : new String[] {"trip.js", "studio.js", "hike.js", "park.js", "route.js", "mountain.js"})

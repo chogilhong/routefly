@@ -19,7 +19,7 @@ var API_KEEP = 300;
 // 따라가기 · 산악회 · 기록 보기 파일을 받지 않음. 그 밖의 화면은 처음 열 때 networkFirst 가 담음. 새 판으로 바뀔 때는 예전 rf-shell 에 있던 화면의 묶음도 다시 받음(wantedUrls).
 var SHELL_COMMON = ["favicon.svg", "manifest.json", "img/icon-192.png", "js/rf-dialog.js", "js/rf-theme.js", "css/rf-light.css", "css/course-kit.css", "js/seen.js", "js/sw-reg.js", "js/no-kakao.js", "js/app-perm.js", "js/app-store.js", "js/onboard.js", "js/ads.js", "privacy.html"];
 var SHELL_SETS = {
-    map: ["vendor/maplibre-gl-5.24.0/maplibre-gl.js", "vendor/maplibre-gl-5.24.0/maplibre-gl.css", "vendor/rfmap-1.1.8/rfmap.js"],
+    map: ["js/map-early.js", "vendor/maplibre-gl-5.24.0/maplibre-gl.js", "vendor/maplibre-gl-5.24.0/maplibre-gl.css", "vendor/rfmap-1.1.8/rfmap.js"],
     app: ["./", "index.html", "js/root-go.js", "js/kit-app.js", "js/app.js", "vendor/pmtiles-4.5.0/pmtiles.js", "data/mountains100.json", "data/park-notes.json"],
     hike: ["hike.html", "js/early.js", "js/kit-hike.js", "js/hike.js", "js/party-kit.js", "js/party-bar.js", "vendor/maplibre-contour-0.1.1/maplibre-contour.min.js", "img/kakaomap.png",
         "data/series.json", "data/mountains100.json", "data/park-notes.json", "data/knps-close.json", "data/np-stamps.json", "data/peak-elev.json"],

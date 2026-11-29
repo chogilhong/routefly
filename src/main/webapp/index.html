@@ -5,6 +5,7 @@
 <script src="js/root-go.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>routefly(루트플라이) 코스 미리보기</title>
+<script src="js/map-early.js" data-course data-only-course></script><!-- 지도 설정 · 코스를 MapLibre 전에(점검 16차 K2) -->
 <link rel="canonical" href="https://routefly.kr/routefly/">
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2"><link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
 <meta name="theme-color" content="#15324f">
@@ -270,7 +271,7 @@ html.video #videoCredit { position:fixed; left:10px; right:10px; bottom:12px; z-
 <div id="videoCredit" hidden></div>
 
 <script src="vendor/maplibre-gl-5.24.0/maplibre-gl.js"></script>
-<script src="vendor/pmtiles-4.5.0/pmtiles.js"></script><!-- 3D 비행 영상 바탕 = 우리 지도(2026-11-23, BSD-3) -->
+<!-- pmtiles.js(BSD-3)는 3D 비행 영상 바탕 = 우리 지도(2026-11-23)일 때만 app.js pmtilesLib 가 붙임(점검 16차 K7) -->
 <script src="vendor/rfmap-1.1.8/rfmap.js"></script><!-- 우리 지도 패키지(tools 저장소 map/rfmap 복사본, 2026-11-23) -->
 <script src="js/kit-app.js"></script>
 <script src="js/app.js"></script>
