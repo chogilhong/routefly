@@ -149,6 +149,9 @@ final class Steep {
         }
     }
 
+    /** 점을 한 번에 받는 줄 수(나눠 받기). */
+    static final int FETCH_ROWS = 2000;
+
     private static void load(Connection c, List<String> ids, long now, List<Peaks.Top> tops, List<Peaks.Top> named, List<Peaks.Top> pass, Map<String, String> names) {
         if (CACHE.size() > MAX_ENTRIES) {
             CACHE.clear();
@@ -161,6 +164,9 @@ final class Steep {
                     + String.join(",", Collections.nCopies(part.size(), "?")) + ") ORDER BY course_id, seq";
             try (PreparedStatement ps = c.prepareStatement(sql)) {
                 for (int i = 0; i < part.size(); i++) ps.setString(i + 1, part.get(i));
+                // 나눠 받기(2026-11-29 PC: 배포 뒤 가파른 산 순위 첫 셈 - 100개 산 코스의 점을 100개씩 통째로 메모리에 받다 톰캣 -Xmx768m 이 넘쳐 꺼졌음).
+                // MariaDB 드라이버는 fetchSize 를 주면 그만큼씩 받음(안 주면 답 전체를 한 번에)
+                ps.setFetchSize(FETCH_ROWS);
                 try (ResultSet rs = ps.executeQuery()) {
                     String cur = null;
                     List<Double> ds = new ArrayList<>(), es = new ArrayList<>(), las = new ArrayList<>(), los = new ArrayList<>();

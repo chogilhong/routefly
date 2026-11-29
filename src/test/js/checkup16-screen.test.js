@@ -476,6 +476,8 @@ function mapEarly(attrs, hash) {
     eq("혹시 ○○산?(16차 K9) - 한 자 틀림 · 띄어쓰기 · 같으면 없음 · 멀면 없음", [RF.nearName("설학산", names), RF.nearName("북 한산", names), RF.nearName("설악산", names), RF.nearName("한라봉", names), RF.nearName("산", names)],
         ["설악산", null, null, null, null]);
     eq("네 자 넘으면 두 자까지", RF.nearName("계룡산국립공", ["계룡산국립공원"]), "계룡산국립공원");
+    // 2026-11-29 PC: "설학산" → 무학산(둘 다 한 자 차이, 목록 앞) - 한글은 초성 · 중성 · 종성으로 견줘 학 ↔ 악(초성만 다름)이 가까움
+    eq("한 자 차이가 여럿이면 소리가 가까운 쪽", [RF.nearName("설학산", ["무학산", "설악산"]), RF.nearName("설학산", ["설악산", "무학산"]), RF.nearName("무악산", ["무학산", "설악산"])], ["설악산", "설악산", "무학산"]);
     var ca = { window: {}, navigator: { userAgent: "x" }, document: { addEventListener: function () { } }, console: console };
     ca.window = ca; vm.runInNewContext(read("js/kit-app.js"), ca);
     var el = El("div"), clicks = 0; el.click = function () { clicks++; };

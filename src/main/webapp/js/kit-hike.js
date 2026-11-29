@@ -706,21 +706,39 @@
      * 순수 함수 - 찾은 코스가 없을 때 "혹시 ○○산?"(점검 16차 K9): 산 이름 목록에서 글자가 한 자(네 자 넘으면 두 자) 다른 이름 가운데 가장 가까운 것. 같거나 없으면 null.
      * 띄어쓰기는 보지 않음. 거리가 같으면 목록 앞의 것.
      */
+    /**
+     * 순수 함수 - 두 글자를 바꾸는 값(0 ~ 1). 한글 음절은 초성 · 중성 · 종성 가운데 다른 것 수 / 3(2026-11-29 PC: "설학산" 이 무학산 · 설악산 둘 다 1글자 차이라
+     * 목록 앞의 무학산을 골랐음 - 학 ↔ 악 은 초성만 달라 1/3, 설 ↔ 무 는 1), 그 밖은 같으면 0 · 다르면 1.
+     */
+    function syllableGap(x, y) {
+        if (x === y) return 0;
+        var p = x.charCodeAt(0) - 0xAC00, q = y.charCodeAt(0) - 0xAC00;
+        if (p < 0 || q < 0 || p > 11171 || q > 11171) return 1;
+        return ((Math.floor(p / 588) !== Math.floor(q / 588)) + (Math.floor(p % 588 / 28) !== Math.floor(q % 588 / 28)) + (p % 28 !== q % 28)) / 3;
+    }
+
     function nearName(q, names) {
         var a = String(q == null ? "" : q).replace(/\s+/g, "");
         if (a.length < 2) return null;
-        var best = null, bestD = a.length >= 4 ? 3 : 2;
-        (names || []).forEach(function (nm) {
-            var b = String(nm || "").replace(/\s+/g, "");
-            if (!b || b === a || Math.abs(b.length - a.length) >= bestD) return;
+        var limit = a.length >= 4 ? 3 : 2, best = null, bestD = Infinity;
+        /** 고치는 값 - 받아들이는 것은 글자 수(sub 0/1)로, 같은 글자 수끼리는 소리 차이(syllableGap)로 고름. */
+        function dist(b, sub) {
             var prev = [], k, j;
             for (j = 0; j <= b.length; j++) prev[j] = j;
             for (k = 1; k <= a.length; k++) {
                 var cur = [k];
-                for (j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[k - 1] === b[j - 1] ? 0 : 1));
+                for (j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + sub(a[k - 1], b[j - 1]));
                 prev = cur;
             }
-            if (prev[b.length] < bestD) { bestD = prev[b.length]; best = nm; }
+            return prev[b.length];
+        }
+        (names || []).forEach(function (nm) {
+            var b = String(nm || "").replace(/\s+/g, "");
+            if (!b || b === a || Math.abs(b.length - a.length) >= limit) return;
+            var n = dist(b, function (x, y) { return x === y ? 0 : 1; });
+            if (n >= limit) return;
+            var d = n + dist(b, syllableGap) / 10;   // 글자 수가 먼저, 같으면 소리가 가까운 쪽(2026-11-29 PC: "설학산" → 무학산)
+            if (d < bestD) { bestD = d; best = nm; }
         });
         return best;
     }

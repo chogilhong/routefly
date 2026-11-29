@@ -126,20 +126,19 @@ public class MountainServlet extends HttpServlet {
      * 만든 산 페이지 HTML(15차 D4, 2026-11-29) - 열쇠(화면 · 산 · 날짜 · 주소 뿌리) → {만든 때, html}, PAGE_MS 동안. 전에는 코스는 10분 담아도
      * 페이지 글(목록 · 순위 · 철 칸 · 대표 사진)은 요청마다 새로 만들었고 ETag 가 없어 max-age 가 지나면 늘 전체를 다시 보냈음.
      * 찾은 산 · 코스 모음만 담음(없는 산 이름은 담지 않음 - 칸이 끝없이 늘지 않게), 대표 사진 무작위도 10분마다.
+     * 2026-11-29 PC: v504 배포 뒤 톰캣이 메모리가 모자라 꺼졌음(-Xmx768m) - 처음엔 2000쪽까지 담아 한 쪽 10만 자(자바 글자 2바이트) × 주소 뿌리 여럿이면 수백 MB 가 될 수 있었음.
+     * 이제 /c/ 와 같은 ResultCache 로 쪽 수(400)와 글자 수(1600만 자 ≒ 32MB)를 함께 묶고, 넘치면 오래 안 쓴 것부터 버림.
      */
-    private static final java.util.Map<String, Object[]> PAGES = new java.util.concurrent.ConcurrentHashMap<>();
     static final long PAGE_MS = 10 * 60_000L;
-    static final int PAGES_MAX = 2000;
+    private static final ResultCache PAGES = new ResultCache(400, 16L * 1024 * 1024, PAGE_MS, () -> "-", System::currentTimeMillis);
 
     /** 담아 둔 것이 있으면 그것, 없으면 make 로 만들어 담음. make 가 null(못 만듦)이면 담지 않고 null. */
     static String cached(String key, java.util.function.Supplier<String> make) {
-        long now = System.currentTimeMillis();
-        Object[] hit = PAGES.get(key);
-        if (hit != null && now - (Long) hit[0] < PAGE_MS) return (String) hit[1];
+        ResultCache.Entry hit = PAGES.get(key, "-");
+        if (hit != null) return hit.body();
         String html = make.get();
         if (html == null) return null;
-        if (PAGES.size() >= PAGES_MAX) PAGES.entrySet().removeIf(e -> now - (Long) e.getValue()[0] >= PAGE_MS);
-        if (PAGES.size() < PAGES_MAX) PAGES.put(key, new Object[] {now, html});
+        PAGES.put(key, "-", html, "");
         return html;
     }
 

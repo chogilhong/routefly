@@ -74,4 +74,21 @@ public class Checkup16Test {
         assertTrue(MountainEn.page(p, new java.util.ArrayList<>(), new java.util.ArrayList<>(), null, "https://r.kr").contains("<h1 data-park=\"북한산\">"));
         assertTrue(read("src/main/webapp/js/mountain-en.js").contains("h1 = document.querySelector(\"h1[data-park]\"), pkName = h1 && h1.getAttribute(\"data-park\");"));
     }
+
+    /** 2026-11-29 PC: v504 배포 뒤 톰캣 메모리 넘침 - 산 페이지 HTML 담기는 쪽 수 · 글자 수 상한, 순위 첫 셈의 점은 나눠 받기. */
+    @Test
+    public void 메모리_넘침_막기() throws Exception {
+        String m = read("src/main/java/com/gh/routefly/web/MountainServlet.java");
+        assertTrue(m.contains("private static final ResultCache PAGES = new ResultCache(400, 16L * 1024 * 1024, PAGE_MS, () -> \"-\", System::currentTimeMillis);"));
+        assertFalse("쪽 수만 세던 지도는 없음", m.contains("PAGES_MAX"));
+        String big = "가".repeat(3_000_000);   // 상한(1600만 자)의 1/8 을 넘는 한 쪽은 담지 않음
+        int[] made = {0};
+        String k = "mem-test-" + System.nanoTime();
+        MountainServlet.cached(k, () -> { made[0]++; return big; });
+        MountainServlet.cached(k, () -> { made[0]++; return big; });
+        assertEquals("너무 큰 쪽은 담지 않아 다시 만듦", 2, made[0]);
+        String s = read("src/main/java/com/gh/routefly/web/Steep.java");
+        assertTrue(s.contains("ps.setFetchSize(FETCH_ROWS);") && s.indexOf("ps.setFetchSize(FETCH_ROWS);") < s.indexOf("try (ResultSet rs = ps.executeQuery()) {\n                    String cur = null;"));
+        assertTrue("nearName 소리 셈은 checkup16-screen.test.js", read("src/main/webapp/js/course-kit.js").contains("var d = n + dist(b, syllableGap) / 10;"));
+    }
 }
