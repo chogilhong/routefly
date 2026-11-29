@@ -233,6 +233,7 @@
 
     function pick(t) {
         if (t) {
+            bestSeq++;   // 직접 고른 탐방로가 늦게 온 대표 코스 답에 지워지지 않게(점검 16차 J7)
             exStart = null;
             exRound = null;
             exPeak = null;
@@ -519,10 +520,13 @@
     // 🏞 로 연 곳에서 가면 "&via=map" - 따라가기는 "‹ 안내도" 도, 지도 위 🏞 도 안 보임(2026-10-13 홍TV님: 🏞 가 다시 생겼음)
     function viaTag() { return from && backTo !== "list" ? "&via=map" : "&via=park"; }
 
+    var bestSeq = 0;   // 대표 코스 칩 순번 - 빨리 바꿔 누르면 늦게 온 앞 칩이 덮지 않게(점검 16차 J7)
     function showBest(b, keepView) {
+        var my = ++bestSeq;
         var parts = RF.parseJoinId(b.course) || [{ id: b.course, base: b.course, rev: false, r0: null, r1: null }];
         var bases = parts.map(function (p) { return p.base; }).filter(function (x, k, arr) { return arr.indexOf(x) === k; });
         Promise.all(bases.map(function (id) { return getJson("api/course?id=" + encodeURIComponent(id)); })).then(function (rs) {
+            if (my !== bestSeq) return;
             var got = {};
             bases.forEach(function (id, k) { got[id] = rs[k]; });
             var pts = [], meters = 0;
@@ -587,7 +591,14 @@
             $("sheet").appendChild(nm);
             $("sheet").appendChild(st);
             $("sheet").appendChild(row);
-        }).catch(function () { /* 코스를 못 받음 - 그대로 */ });
+        }).catch(function () {   // 코스를 못 받음 - 그대로 두되 말없이 있지 않게(오프라인에서 눌러도 아무 일 없었음)
+            if (my !== bestSeq) return;
+            var p = document.createElement("p");
+            p.className = "dim";
+            p.textContent = T("코스를 받지 못했습니다 - 신호가 잡히면 다시 눌러 주세요.", "Could not load the trail - tap again when you have signal.");
+            $("sheet").insertBefore(p, $("sheet").firstChild);
+            setTimeout(function () { if (p.parentNode) p.parentNode.removeChild(p); }, 5000);
+        });
     }
 
     // 원점회귀 예시를 눌렀을 때 그 들머리 자리 · 이름 · 고리인지 · 왕복의 봉우리(탐방로를 직접 누르면 지움) - 봉우리는 예시 이름으로

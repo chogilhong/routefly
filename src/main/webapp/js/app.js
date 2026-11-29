@@ -721,9 +721,11 @@
         });
     }
 
+    var guideSeq = 0;   // 아래 안내 칸 순번 - 늦게 온 앞 칸(날씨 등) 답이 뒤에 고른 칸을 덮지 않게(점검 16차 J6)
     function openGuide(kind, btn) {
         var c = guide.c;
         if (!c) return;
+        var my = ++guideSeq, live = function () { return my === guideSeq && $("guideSheet").classList.contains("open") && guide.c === c; };
         if (anim.running) stop();
         [].forEach.call($("guideBar").children, function (b) { b.classList.toggle("on", b === btn); });
         var body = $("guideBody"), start = RF.at(c, 0);
@@ -750,7 +752,7 @@
             var pk = el("div");
             body.appendChild(pk);
             getJson("api/parking?lat=" + start.lat.toFixed(4) + "&lon=" + start.lon.toFixed(4)).then(function (w) {
-                if (w.unavailable || !$("guideSheet").classList.contains("open") || guide.c !== c) return;
+                if (w.unavailable || !live()) return;
                 pk.appendChild(el("div", "gDay", T("🅿 들머리 근처 주차장", "🅿 Parking near the trailhead")));
                 var prk = w.radius_km || 3;
                 if (!(w.lots || []).length) { pk.appendChild(el("div", "gNote", EN ? "No registered parking within " + prk + " km of the trailhead." : "들머리 " + prk + "km 안에 등록된 주차장이 없습니다.")); return; }
@@ -842,7 +844,7 @@
             var midP = wxP.then(function (x) { return x.mid || null; }).catch(function () { return null; });
             var region = null;   // 행정동 - 기상청 날씨누리 링크(2026-10-30)
             wxP.then(function (x) { region = x.region || null; return x.weather || { unavailable: true }; }).then(function (w) {
-                if (!$("guideSheet").classList.contains("open") || guide.c !== c) return;
+                if (!live()) return;
                 body.textContent = "";
                 var ab = el("div", "gNote", "");
                 body.appendChild(ab);
@@ -887,13 +889,13 @@
                     if (any) midBox.appendChild(el("div", "gNote", EN ? "Later days: KMA mid-range forecast (" + m.tmFc + ") · " + RF.regionEn(m.region) + " · temperatures for " + NM(m.city) + "."
                         : "그 뒤: 기상청 중기예보(" + m.tmFc + " 발표) · " + m.region + " 권역 · 기온은 " + m.city + " 기준."));
                 });
-            }).catch(function () { body.textContent = ""; body.appendChild(el("div", "gNote", T("날씨를 받지 못했습니다.", "Could not get the weather."))); });
+            }).catch(function () { if (!live()) return; body.textContent = ""; body.appendChild(el("div", "gNote", T("날씨를 받지 못했습니다.", "Could not get the weather."))); });
         } else if (kind === "stay" || kind === "food") {
             var food = kind === "food", what = food ? T("식당", "Restaurants") : T("숙박", "Lodging"), petOnly = !!guide.petOnly;
             title.textContent = food ? T("🍚 들머리 근처 식당", "🍚 Restaurants near the trailhead") : T("🛏 들머리 근처 숙박", "🛏 Lodging near the trailhead");
             body.appendChild(el("div", "gNote", T("불러오는 중…", "Loading…")));
             getJson("api/stays?lat=" + start.lat.toFixed(4) + "&lon=" + start.lon.toFixed(4) + (food ? "&kind=food" : "") + (petOnly ? "&pet=1" : "")).then(function (w) {
-                if (!$("guideSheet").classList.contains("open") || guide.c !== c || title.textContent.indexOf(what) < 0) return;
+                if (!live()) return;   // 🐾 바꾸기도 openGuide 를 다시 불러 순번이 오름 - 앞 답이 뒤 답을 덮지 않음
                 body.textContent = "";
                 // 🐾 반려동물 동반 가능한 곳만(관광공사 반려동물 동반여행 서비스 - 2026-10-14 홍TV님) - 누르면 다시 받음
                 var tg = el("a", "gPetToggle", petOnly ? T("🐾 반려동물 동반 가능한 곳만 보는 중 · 모두 보기", "🐾 Showing pet-friendly places only · show all") : T("🐾 반려동물 동반 가능한 곳만 보기", "🐾 Pet-friendly places only"));
@@ -953,7 +955,7 @@
                 else body.appendChild(el("div", "gNote", "자료: " + (kk ? "카카오 · " : "") + "한국관광공사 " + (petOnly ? "반려동물 동반여행 서비스" : "TourAPI") + (kk ? "" : "(관광공사에 등록된 곳)") + " · 들머리 " + rk + "km 안 · 가까운 순."
                     + (rk > 5 ? " 5km 안에 없어 " + rk + "km 까지 넓혀 찾았습니다." : "")
                     + (food ? " 영업시간 · 휴무는 가게에 확인하세요." : " 예약 · 요금은 숙소에 확인하세요.")));
-            }).catch(function () { body.textContent = ""; body.appendChild(el("div", "gNote", EN ? "Could not get " + what.toLowerCase() + " info." : what + " 정보를 받지 못했습니다.")); });
+            }).catch(function () { if (!live()) return; body.textContent = ""; body.appendChild(el("div", "gNote", EN ? "Could not get " + what.toLowerCase() + " info." : what + " 정보를 받지 못했습니다.")); });
         }
     }
 

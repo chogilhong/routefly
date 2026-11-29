@@ -222,4 +222,163 @@ pending.push(Promise.all([swInstall(["https://x/routefly/anbu.html"]), swInstall
     eq("미리 받기도 브라우저 캐시를 거치지 않음(15차 C10)", r[2].cache.every(function (c) { return c === "no-cache"; }), true);
 }));
 
+// ---- 16차 J6: 3D 아래 안내 - 늦게 온 날씨가 뒤에 고른 칸을 덮지 않음(app.js openGuide)
+(function () {
+    var APP = read("js/app.js"), els = {}, waits = [];
+    function $(id) { return els[id] || (els[id] = El(id)); }
+    $("guideSheet").classList.add("open");
+    $("bottom").getBoundingClientRect = function () { return { top: 500 }; };
+    function el(tag, cls, text) { var e = El(tag); e.className = cls || ""; if (text != null) e.textContent = text; e.remove = function () { }; return e; }
+    var c = { pois: [], spots: [], ele: [100, 300], course: { kind: "hike" } };
+    var ctx = { guide: { c: c }, anim: { running: false }, stop: function () { }, $: $, el: el, T: function (k) { return k; }, NM: String, EN: false, window: { innerHeight: 800 },
+        gRow: function (a) { return el("div", "gRow", a); }, gLink: function (t) { return el("a", "", t); }, encodeURIComponent: encodeURIComponent, Math: Math, String: String,
+        RF: { at: function () { return { lat: 37.5, lon: 127, ele: 100 }; }, courseAccess: function () { return null; }, num: String },
+        getJson: function (u) { return new Promise(function (res, rej) { waits.push({ u: u, res: res, rej: rej }); }); } };
+    vm.runInNewContext("var guideSeq = 0;" + fn(APP, "openGuide") + " this.open = openGuide;", ctx);
+    ctx.open("weather", null);
+    ctx.open("road", null);
+    var road = $("guideBody").children.map(function (x) { return x.textContent; });
+    waits[0].res({ weather: { hours: [{ t: "2026-11-29T09:00", tmp: 3 }] } });
+    pending.push(later(10).then(function () {
+        eq("☁️ 날씨 뒤 🚗 가는 길을 누르면, 늦게 온 날씨가 가는 길 칸을 덮지 않음(16차 J6)", [$("guideTitle").textContent, $("guideBody").children.map(function (x) { return x.textContent; })], ["🚗 가는 길", road]);
+
+    }));
+})();
+
+// ---- 16차 J7: 탐방 안내도 대표 코스 칩 - 늦게 온 앞 칩이 덮지 않음 · 못 받으면 알림(park.js showBest)
+(function () {
+    var PK = read("js/park.js"), waits = [], drawn = [], sheet = El("div");
+    sheet.firstChild;
+    var ctx = { document: { createElement: function (t) { return El(t); } }, $: function () { return sheet; }, T: function (k) { return k; }, encodeURIComponent: encodeURIComponent, Math: Math,
+        setTimeout: function () { }, park: "북한산", noteAll: null, noteNames: null, chosen: ["사용자"], startMk: null, endMk: null, exStart: null, exHead: null, exRound: null, exPeak: null,
+        map: { getSource: function () { return { setData: function (d) { drawn.push(d.features[0].geometry.coordinates.length); } }; }, fitBounds: function () { } },
+        RF: { parseJoinId: function () { return null; }, aliasName: function (n) { return n; }, noteTrailName: function () { return "x"; }, routeEnds: function () { return {}; },
+            nameNodes: function (e, t) { e.textContent = t; }, nameText: function (n) { return n; }, km: String, num: String },
+        flagMarker: function () { }, overview: function () { }, flagPad: function () { return 0; }, viaTag: function () { return ""; }, sessionStorage: {}, BEST_KEY: "k", emptySheet: "",
+        getJson: function () { return new Promise(function (res, rej) { waits.push({ res: res, rej: rej }); }); } };
+    vm.runInNewContext("var bestSeq = 0;" + fn(PK, "showBest") + " this.show = showBest;", ctx);
+    function pts(n) { var P = []; for (var i = 0; i < n; i++) P.push([127 + i / 1000, 37.6, 0, i * 10]); return { points: P, course: { name: "c" } }; }
+    ctx.show({ course: "A", name: "A 코스" });
+    ctx.show({ course: "B", name: "B 코스" });
+    waits[1].res(pts(5));
+    pending.push(later().then(function () { waits[0].res(pts(9)); return later(); }).then(function () {
+        eq("A 칩 → B 칩을 누르고 A 답이 늦게 와도 B 만 그림(16차 J7)", [drawn, sheet.children[0].textContent], [[5], "북한산 · B 코스"]);
+        ctx.show({ course: "C", name: "C 코스" });
+        waits[2].rej(new Error("offline"));
+        return later();
+    }).then(function () {
+        eq("못 받으면 말없이 있지 않음", sheet.children[0].textContent, "코스를 받지 못했습니다 - 신호가 잡히면 다시 눌러 주세요.");
+    }));
+})();
+
+// ---- 16차 J9 · J10: 안부 화면(anbu.js 통째로)
+function anbuPage(saved, LN) {
+    var els = {}, store = { "rf-anbu": JSON.stringify(saved) }, ls = {};
+    function $(id) { if (!els[id]) { els[id] = El(id); els[id].scrollIntoView = function () { }; } return els[id]; }
+    function Sel() { var e = El("select"); e.options = []; e.add = function (o) { e.options.push(o); }; e.value = ""; return e; }
+    var doc = { getElementById: $, documentElement: {}, querySelector: function () { return El("span"); }, createElement: function (t) { return t === "select" ? Sel() : El(t); },
+        createTextNode: function (t) { return { textContent: t }; }, addEventListener: function (k, f) { ls[k] = f; }, visibilityState: "visible" };
+    var kitCtx = { window: {}, navigator: { userAgent: "x" }, document: { addEventListener: function () { } }, console: console };
+    kitCtx.window = kitCtx; vm.runInNewContext(read("js/kit-anbu.js"), kitCtx);
+    var RF = kitCtx.RF || kitCtx.window.RF;
+    RF.themeButton = RF.textButton = function () { return El("button"); };
+    var ctx = { document: doc, RF: RF, location: { search: "" }, navigator: { userAgent: "x" }, Option: function (t, v) { this.text = t; this.value = v; }, console: console,
+        localStorage: { getItem: function (k) { return store[k] || null; }, setItem: function (k, v) { store[k] = v; }, removeItem: function () { } },
+        setTimeout: function () { return 0; }, clearTimeout: function () { }, Date: Date, Promise: Promise, Math: Math, JSON: JSON, String: String, encodeURIComponent: encodeURIComponent, confirm: function () { return false; } };
+    ctx.window = ctx;
+    if (LN) ctx.Capacitor = { isNativePlatform: function () { return true; }, Plugins: { LocalNotifications: LN } };
+    vm.runInNewContext(read("js/anbu.js"), ctx);
+    return { $: $, ls: ls };
+}
+(function () {
+    var pg = anbuPage({ on: true, time: "09:00", gName: "딸", gTel: "01012345678", sms: false, rep5: false, log: [] });
+    eq("처음 열면 저장값을 칸에", [pg.$("gName").value, pg.$("gTel").value], ["딸", "010-1234-5678"]);
+    pg.$("gName").value = "아들"; pg.$("gTel").value = "010-9999";
+    pg.ls.visibilitychange();
+    eq("연락처 앱에 갔다 와도 치던 이름 · 번호는 그대로(16차 J9)", [pg.$("gName").value, pg.$("gTel").value], ["아들", "010-9999"]);
+})();
+(function () {
+    var perm = [], scheduled = [];
+    var LN = { createChannel: function () { return Promise.resolve(); }, cancel: function () { return Promise.resolve(); },
+        requestPermissions: function () { return new Promise(function (r) { perm.push(r); }); },
+        schedule: function (o) { scheduled.push(o.notifications.length); return Promise.resolve(); } };
+    var pg = anbuPage({ on: true, time: "09:00", gName: "", gTel: "", sms: false, rep5: false, log: [] }, LN);
+    pending.push(later(10).then(function () {
+        pg.$("okBtn").listeners.click[0]();   // 첫 맞추기가 권한 창을 기다리는 사이 "😊 오늘도 잘 지내요"
+        return later(10);
+    }).then(function () {
+        perm[1](); return later(10);
+    }).then(function () {
+        perm[0](); return later(10);
+    }).then(function () {
+        eq("권한 창을 기다리던 앞 맞추기는 뒤 것(오늘 확인 뒤)을 덮지 않음(16차 J10)", [perm.length, scheduled.length], [2, 1]);
+    }));
+})();
+
+// ---- 16차 J11: 바다 · 드론 날씨가 처음 받은 것 그대로 남지 않음
+(function () {
+    var TF = read("js/tidefly.js"), now = 1e12, calls = [];
+    var de = fn(TF, "detailEl", "  "), cut = de.indexOf("fetchDetail(name);");
+    assert(cut > 0, "detailEl 에 다시 받기가 없음");
+    var head = de.slice(0, de.indexOf("\n", cut)) + "\n    return box;\n  }\n";
+    var ctx = { el: function (t) { return El(t); }, tr: function (k) { return k; }, Date: fixedDate(now), detail: { 포구: { days: [] } }, detailAt: { 포구: now - 31 * 60000 }, DETAIL_FRESH_MS: 30 * 60000,
+        encodeURIComponent: encodeURIComponent, fetch: function (u) { calls.push(decodeURIComponent(u.split("name=")[1])); return new Promise(function () { }); } };
+    vm.runInNewContext(head + fn(TF, "fetchDetail", "  ") + " this.de = detailEl;", ctx);
+    ctx.de("포구"); ctx.de("포구");
+    eq("출조 자세히는 30분 지나면 다시 받음 · 받는 동안 겹쳐 묻지 않음(16차 J11)", calls, ["포구"]);
+    // 다시 받다 못 받으면 앞 것을 그대로(신호 없는 바닷가)
+    var c2 = { detail: { 포구: { days: [1] } }, detailAt: {}, Date: Date, items: [], draw: function () { }, encodeURIComponent: encodeURIComponent,
+        fetch: function () { return Promise.reject(new Error("offline")); } };
+    vm.runInNewContext(fn(TF, "fetchDetail", "  ") + " this.f = fetchDetail;", c2);
+    c2.f("포구");
+    pending.push(later().then(function () { eq("다시 받기를 못 하면 앞 자세히는 그대로", c2.detail["포구"], { days: [1] }); }));
+
+    var DF = read("js/dronefly.js"), fetched = 0, t = 1e12;
+    var dc = { wxCache: {}, wxWait: {}, WX_FRESH_MS: 30 * 60000, here: null, drawWx: function () { }, wxCell: function () { return [37.5, 127]; },
+        Date: { now: function () { return t; } },
+        fetch: function () { fetched++; return Promise.resolve({ ok: true, json: function () { return Promise.resolve({ hours: [fetched] }); } }); } };
+    vm.runInNewContext(fn(DF, "wxFor", "  ") + " this.wx = wxFor;", dc);
+    eq("드론 날씨 처음은 받는 중", dc.wx(37.5, 127), null);
+    pending.push(later().then(function () {
+        var a = dc.wx(37.5, 127); t += 31 * 60000;
+        var b = dc.wx(37.5, 127);
+        return later().then(function () { eq("드론 날씨도 30분 지나면 다시(받는 동안은 앞 것)(16차 J11)", [a.hours, b.hours, dc.wx(37.5, 127).hours, fetched], [[1], [1], [2], 2]); });
+    }));
+})();
+
+// ---- 16차 J12: 산악회 방 만들기 시각 - "반" 30분 · 오후 · pm +12 · 모르는 글자는 null(party-kit.js parseTime)
+(function () {
+    var K = read("js/party-kit.js"), c = {};
+    vm.runInNewContext(fn(K, "parseTime") + " this.p = parseTime;", c);
+    var ins = ["7시반", "7시 반", "3pm", "3:30 PM", "오후 3시", "오후 3시 30분", "오전 7시", "오후 12시", "오전 12시", "12am", "pm 3"];
+    eq("반 · 오후 · pm(16차 J12)", ins.map(c.p), [[7, 30], [7, 30], [15, 0], [15, 30], [15, 0], [15, 30], [7, 0], [12, 0], [0, 0], [0, 0], [15, 0]]);
+    eq("모르는 글자 · 틀린 꼴은 null", ["7시쯤", "오후 15시", "7시 30분 반", "abc", "", "25:00", "7:60"].map(c.p), [null, null, null, null, null, null, null]);
+    eq("예전 꼴은 그대로", ["0700", "700", "07:00", "7", "15", "15시 30분", "7시", "2320", "7.30", "7 30"].map(c.p), [[7, 0], [7, 0], [7, 0], [7, 0], [15, 0], [15, 30], [7, 0], [23, 20], [7, 30], [7, 30]]);
+})();
+
+// ---- 16차 J15: 별거별거 나침반 - 칸을 접으면 센서 듣기를 멈춤(tools.js cmpStop)
+(function () {
+    var TL = read("js/tools.js"), removed = [], els = {};
+    var ctx = { cmpOn: true, onOri: function () { }, T: function (k) { return k; }, $: function (id) { return els[id] || (els[id] = El(id)); },
+        window: { removeEventListener: function (k, f) { removed.push(k); } } };
+    vm.runInNewContext("var cmpOn = true;" + fn(TL, "cmpStop") + " this.stop = cmpStop; this.on = function () { return cmpOn; };", ctx);
+    ctx.stop(); ctx.stop();
+    eq("나침반을 접으면 두 센서 듣기를 모두 멈추고 단추를 되돌림(16차 J15)", [removed, ctx.on(), els.cmpBtn.textContent], [["deviceorientationabsolute", "deviceorientation"], false, "나침반 켜기"]);
+})();
+
+// ---- 16차 J16: 공개 기록 - 망이 끊기면 "Failed to fetch" 대신 쉬운 말(record.js)
+(function () {
+    var RC = read("js/record.js");
+    function run(en, fetchImpl) {
+        var c = { EN: en, T: function (k, e) { return en ? e : k; }, Error: Error, fetch: fetchImpl };
+        vm.runInNewContext(fn(RC, "getJson") + fn(RC, "failText") + " this.go = function () { return getJson('api/record-share?id=x').then(function () { return 'ok'; }, failText); };", c);
+        return c.go();
+    }
+    var off = function () { return Promise.reject(new TypeError("Failed to fetch")); };
+    var gone = function () { return Promise.resolve({ ok: false, status: 404, json: function () { return Promise.resolve({ success: false, message: "꺼졌거나 없는 기록입니다." }); } }); };
+    pending.push(Promise.all([run(false, off), run(true, off), run(false, gone), run(true, gone)]).then(function (r) {
+        eq("망이 끊기면 한 · 영 쉬운 말, 서버 답은 그대로(16차 J16)", r, ["연결이 안 됩니다 - 잠시 뒤 다시 열어 주세요.", "No connection - please try again in a moment.", "꺼졌거나 없는 기록입니다.", "This record is not available (turned off or the link is wrong)."]);
+    }));
+})();
+
 Promise.all(pending).then(function () { console.log("OK " + n); }, function (e) { console.error(e); process.exit(1); });

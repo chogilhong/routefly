@@ -23,4 +23,20 @@ public class Checkup16ScreenTest {
     public void screenPieces() throws Exception {
         ReviewRound5Test.node("src/test/js/checkup16-screen.test.js");
     }
+
+    /** 3단계 화면 버그 - node 로 못 돌린 조각은 소스 글로. */
+    @Test
+    public void 단계3_화면() throws Exception {
+        String st = read("src/main/webapp/js/studio.js");
+        assertTrue("15차 C5 작업을 화면을 떠날 때 바로 저장", st.contains("window.addEventListener(\"pagehide\", saveWork);")
+                && st.contains("if (document.visibilityState === \"hidden\") saveWork();"));
+        assertTrue("15차 C9 버리기는 서버가 지운 뒤에만 목록에서", st.contains("return subDone(it.id).then(function (gone) { if (gone) dropSub(it.id); });"));
+        assertTrue("16차 J7 직접 고른 탐방로가 늦은 대표 코스 답에 지워지지 않음", read("src/main/webapp/js/park.js").contains("bestSeq++;   // 직접 고른 탐방로"));
+        String tl = read("src/main/webapp/js/tools.js");
+        assertTrue("16차 J15 손전등을 끈 뒤 온 화면 잠금은 바로 놓음", tl.contains("if (wake || $(\"light\").style.display !== \"flex\") { try { w.release(); }"));
+        assertTrue("16차 J15 화면을 떠날 때 나침반도", tl.contains("function stopAll() { whStop(); ltStop(); tgStop(); blStop(); cmpStop(); }"));
+        String en = read("src/main/webapp/js/mountain-en.js"), ko = read("src/main/webapp/js/mountain.js");
+        assertTrue("15차 C6 통제 안내 · 거르기 · rf-fly-back - 한국어 · 영어 같은 일", en.contains("RF.parkClose(d, pkName, Date.now(), true)") && ko.contains("window.RF.parkClose(d, pkName, Date.now(), false)")
+                && en.contains("RF.easyOk(key, \"hike\"") && en.contains("sessionStorage.setItem(\"rf-fly-back\", \"1\")"));
+    }
 }

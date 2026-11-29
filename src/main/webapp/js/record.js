@@ -12,13 +12,20 @@
     if (EN) { document.documentElement.lang = "en"; document.title = "routefly - Shared record"; RF.applyEn(document); }
     var id = new URLSearchParams(location.search).get("id") || "";
 
+    /** 서버 답이 틀리면 Error(서버 글, status), 망이 끊겨 답이 없으면 Error(net) - 한국어 화면에 "Failed to fetch" 가 그대로 나오지 않게(점검 16차 J16). */
     function getJson(url) {
-        return fetch(url, { headers: { "Accept": "application/json" } }).then(function (r) {
+        return fetch(url, { headers: { "Accept": "application/json" } }).catch(function () { var x = new Error("net"); x.net = true; throw x; }).then(function (r) {
             return r.json().catch(function () { return { success: false, message: "HTTP " + r.status }; }).then(function (j) {
-                if (!r.ok || !j || j.success === false) throw new Error((j && j.message) || ("HTTP " + r.status));
+                if (!r.ok || !j || j.success === false) { var x = new Error((j && j.message) || ("HTTP " + r.status)); x.status = r.status; throw x; }
                 return j;
             });
         });
+    }
+    /** 순수 함수 - 못 연 까닭 → 알림 글. */
+    function failText(e) {
+        if (e && e.net) return T("연결이 안 됩니다 - 잠시 뒤 다시 열어 주세요.", "No connection - please try again in a moment.");
+        if (e && e.status) return EN ? "This record is not available (turned off or the link is wrong)." : e.message;
+        return T("기록을 읽지 못했습니다.", "Could not load the record.");
     }
     function hhmm(ms) { var m = Math.round(ms / 60000); return Math.floor(m / 60) + T("시간 ", "h ") + (m % 60) + T("분", "m"); }
 
@@ -53,7 +60,5 @@
                 new maplibregl.Marker({ element: d }).setLngLat([e[0][1], e[0][0]]).addTo(map);
             });
         });
-    }).catch(function (e) {
-        $("msg").textContent = e && e.message ? (EN ? "This record is not available (turned off or the link is wrong)." : e.message) : T("기록을 읽지 못했습니다.", "Could not load the record.");
-    });
+    }).catch(function (e) { $("msg").textContent = failText(e); });
 })();

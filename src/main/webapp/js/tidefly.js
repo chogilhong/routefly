@@ -622,7 +622,7 @@
   var timer = null;
   var kind = 'all';            // 전체 · 갯바위(boat 아님) · 선상
   var nearAt = null, NEAR_N = 10;   // 📍 내 근처 - 폰이 준 위치(이 화면 안에서만, 저장 · 전송 안 함)
-  var open = {}, detail = {};
+  var open = {}, detail = {}, detailAt = {}, DETAIL_FRESH_MS = 30 * 60000;   // detailAt - 자세히를 받은(묻기 시작한) 때
   // 갯바위 · 선상 자리 - 📍 내 근처 · 찾기 때 처음 한 번 받음(data/tidefly-spots.json). 판단(marks)은 목록과 함께 10분마다 새로(점검 10차 A1)
   var spots = null, spotMarks = {}, spotsWait = false, spotsFailAt = 0, SPOTS_RETRY_MS = 60000;
   var stays = {}, STAY_N = 10;   // 근처 숙소 · 식당 {열쇠: 'loading' | 'error' | 응답} - 포인트 좌표로만 물음(내 위치 안 보냄)
@@ -1167,22 +1167,28 @@
     open[key] = !open[key];
     if (open[key] && !detail[name]) {
       detail[name] = 'loading';
-      fetch('api/tidefly?detail=1&name=' + encodeURIComponent(name), { cache: 'no-store' }).then(function (r) {
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        return r.json();
-      }).then(function (d) {
-        detail[name] = d;
-        // 2026-11-15 PC: 자세히 보기는 물때가 나왔는데 같은 카드 본문은 "받는 중" - 받은 것으로 카드도 채움
-        items.forEach(function (it) {
-          if (it.point && it.point.name === name) {
-            if (!it.tides && d.tides) it.tides = d.tides;
-            if (!it.sea && d.sea) it.sea = d.sea;
-          }
-        });
-        draw();
-      }).catch(function () { detail[name] = 'error'; draw(); });
+      fetchDetail(name);
     }
     draw();
+  }
+  /** 자세히(15일 물때 · 3일 예보) 받기 - 받은 시각을 남겨 DETAIL_FRESH_MS 가 지나면 다시(detailEl). 다시 받다 못 받으면 앞 것을 그대로 둠(신호 없는 바닷가). */
+  function fetchDetail(name) {
+    detailAt[name] = Date.now();   // 묻기 시작한 때 - 그리는 사이 겹쳐 묻지 않게
+    fetch('api/tidefly?detail=1&name=' + encodeURIComponent(name), { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (d) {
+      detail[name] = d;
+      detailAt[name] = Date.now();
+      // 2026-11-15 PC: 자세히 보기는 물때가 나왔는데 같은 카드 본문은 "받는 중" - 받은 것으로 카드도 채움
+      items.forEach(function (it) {
+        if (it.point && it.point.name === name) {
+          if (!it.tides && d.tides) it.tides = d.tides;
+          if (!it.sea && d.sea) it.sea = d.sea;
+        }
+      });
+      draw();
+    }).catch(function () { if (!detail[name] || typeof detail[name] !== 'object') detail[name] = 'error'; draw(); });
   }
 
   /** 물때표 - 위에 날짜 띠(옆으로 밀어 봄), 아래 표. */
@@ -1494,6 +1500,7 @@
     var d = detail[name];
     if (d === 'loading' || !d) { box.appendChild(el('p', 'dim', tr('15일 물때표 · 3일 예보를 받는 중…', 'Loading the 15-day tide table and 3-day forecast…'))); return box; }
     if (d === 'error') { box.appendChild(el('p', 'dim', tr('받지 못했습니다. 다시 눌러 보세요.', 'Could not load. Please tap again.'))); delete detail[name]; return box; }
+    if (Date.now() - (detailAt[name] || 0) > DETAIL_FRESH_MS) fetchDetail(name);   // 아침에 열어 둔 화면을 오후에 봐도 몇 시간 전 바람 · 파고가 아니게(점검 16차 J11) - 받는 동안은 앞 것
     box.appendChild(weekEl(d.days, good));
     box.appendChild(tideTableEl(d.days, good));
     box.appendChild(el('h4', null, tr('3일 바다 예측 (3시간 간격)', '3-day sea forecast (every 3 hours, KST)')));

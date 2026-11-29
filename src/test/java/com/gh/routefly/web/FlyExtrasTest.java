@@ -38,7 +38,7 @@ public class FlyExtrasTest {
         String h = read("src/main/webapp/dronefly.html"), js = read("src/main/webapp/js/dronefly.js");
         for (String id : new String[] {"id=\"wx\"", "id=\"sun\"", "id=\"wxHead\"", "id=\"windMax\"", "id=\"check\"", "id=\"checkList\"", "id=\"log\"", "id=\"logForm\"", "id=\"logCsv\""}) assertTrue(id, h.contains(id));
         // 날씨는 내 위치 그대로가 아니라 약 5km 고정 칸 가운데로만 묻음(개인정보처리방침 dronefly 줄과 같음)
-        assertTrue(js.contains("var c = wxCell(lat, lon), key = c.join(',');") && js.contains("fetch('api/weather?lat=' + c[0] + '&lon=' + c[1])"));
+        assertTrue(js.contains("var c = wxCell(lat, lon), key = c.join(','), hit = wxCache[key];") && js.contains("fetch('api/weather?lat=' + c[0] + '&lon=' + c[1])"));
         assertFalse("날씨에 내 위치 그대로를 보내지 않음", js.contains("api/weather?lat=' + lat") || js.contains("api/weather?lat=' + here.lat"));
         assertTrue(read("src/main/webapp/privacy.html").contains("비행 날씨도 내 위치가 아니라 그 자리가 든 약 5km 고정 칸"));
         assertTrue(read("src/main/webapp/privacy-en.html").contains("Flying weather is also looked up by the operator's server"));
