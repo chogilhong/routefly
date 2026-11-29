@@ -13,7 +13,7 @@ import java.time.ZonedDateTime;
  * </ul>
  * AstroTest 가 astral(NOAA) 일출몰 · korean-lunar-calendar(천문연구원 음양력) 2년치와 맞는지 봅니다(src/test/resources/astro).
  */
-final class Astro {
+public final class Astro {
 
     private Astro() {
     }
@@ -21,7 +21,7 @@ final class Astro {
     static final ZoneId KST = ZoneId.of("Asia/Seoul");
 
     /** 순수 함수 - 그날 일출 · 일몰 시각(우리 시간, 하루 안의 초). 해가 뜨거나 지지 않는 날이면 그 칸 -1. */
-    static int[] sun(double lat, double lon, LocalDate day) {
+    public static int[] sun(double lat, double lon, LocalDate day) {
         return new int[] {sunEvent(lat, lon, day, true), sunEvent(lat, lon, day, false)};
     }
 
@@ -46,7 +46,7 @@ final class Astro {
     }
 
     /** 순수 함수 - 음력 날짜의 "일"(1 ~ 30). 우리 시간으로 가장 가까운 앞(그날 포함) 삭이 든 날이 1일. */
-    static int lunarDay(LocalDate day) {
+    public static int lunarDay(LocalDate day) {
         double years = day.getYear() + (day.getDayOfYear() - 1) / 365.25;
         long k = Math.round((years - 2000) * 12.3685);
         for (long kk = k + 1; kk >= k - 2; kk--) {
@@ -96,7 +96,7 @@ final class Astro {
      *       PC 가 본 서해 음력 10.7 13물에 맞춤</li>
      * </ul>
      */
-    static String mulddae(int lunarDay, boolean west) {
+    public static String mulddae(int lunarDay, boolean west) {
         if (west) {
             int n = Math.floorMod(lunarDay - 10, 15) + 1;   // 1 ~ 15
             return n == 14 ? "조금" : n == 15 ? "무시" : n + "물";
@@ -109,12 +109,12 @@ final class Astro {
      * 순수 함수 - 사리 무렵인지: 음력 15 · 16 · 17 · 30 · 1 · 2일(남해 셈 7 ~ 9물). 기상청 기상백과는 7물(15 · 30일)을 사리라 하고,
      * 2026-11-15 홍TV님이 보내 준 글은 7 ~ 9물을 사리 기간이라 함 - 물이 가장 많이 들고 빠져 갯바위 · 방파제 고립을 조심할 때.
      */
-    static boolean sari(int lunarDay) {
+    public static boolean sari(int lunarDay) {
         return lunarDay == 15 || lunarDay == 16 || lunarDay == 17 || lunarDay == 30 || lunarDay == 1 || lunarDay == 2;
     }
 
     /** 순수 함수 - 하루 안의 초 → "HH:mm". -1 이면 "-". */
-    static String hm(int sec) {
+    public static String hm(int sec) {
         if (sec < 0) return "-";
         return String.format("%02d:%02d", sec / 3600, sec % 3600 / 60);
     }

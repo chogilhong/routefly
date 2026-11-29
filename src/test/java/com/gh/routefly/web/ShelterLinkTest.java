@@ -83,7 +83,7 @@ public class ShelterLinkTest {
         JsonObject real = json("src/test/resources/shelters/course-knps-4016-55eabbcc-pois.json");
         JsonObject c = real.getAsJsonObject("course");
         JsonArray pois = real.getAsJsonArray("pois");
-        String cp = CoursePageServlet.page(c, null, null, null, null, pois, true, "https://r.kr", List.of());
+        String cp = CoursePageServlet.page(c, null, null, null, null, pois, true, "https://r.kr", List.of(), null);
         assertTrue(cp.contains("<a href=\"../hike.html?lang=ko&amp;q=" + MountainServlet.enc("수렴동대피소") + "\">수렴동대피소</a>"));
         assertTrue("코스 페이지도 예약은 하나", cp.contains(">소청대피소</a></li>") && cp.contains("?deptId=B03\" target=\"_blank\" rel=\"noopener\">공단 예약시스템 열기 ›</a></p>"));
         assertFalse("이 코스가 안 지나는 대피소는 없음", cp.contains(">희운각대피소</a>"));

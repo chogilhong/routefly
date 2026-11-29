@@ -49,7 +49,7 @@ public class FullReviewStage2Test {
     public void followIsMainButton() {
         JsonObject c = JsonParser.parseString("{\"course_id\":\"frst-1-a\",\"name\":\"설악산 · 오색 → 대청봉\",\"kind\":\"hike\",\"distance_m\":5000,\"ascent_m\":1200,"
                 + "\"start_lat\":38.10,\"start_lon\":128.52,\"end_lat\":38.1192,\"end_lon\":128.4655}").getAsJsonObject();
-        String page = CoursePageServlet.page(c, null, null, null, null, new JsonArray(), true, "https://r.kr", List.of());
+        String page = CoursePageServlet.page(c, null, null, null, null, new JsonArray(), true, "https://r.kr", List.of(), null);
         int follow = page.indexOf("<a class=\"main\" href=\"../hike.html?lang=ko#c=frst-1-a"), fly = page.indexOf("/index.html?lang=ko#c=frst-1-a");
         assertTrue("따라가기가 맨 앞 주 단추", follow > 0 && fly > follow);
     }

@@ -90,7 +90,8 @@ final class Stats {
             return n.isEmpty() ? "/en/m/" : EN_SLUG.matcher(n).matches() ? "/en/m/" + n.toLowerCase() : null;
         }
         if (path.startsWith("/s/")) return "/s/";
-        if (path.startsWith("/c/")) return "/c/";   // 코스 소개 페이지(2026-10-19) - 화면별 표에는 한 줄로, 코스마다는 courseKey 로 따로(10-21)
+        if (path.startsWith("/c/")) return "/c/";
+        if (path.startsWith("/tide/")) return "/tide/";   // 출조 포인트 페이지(15차 E1) - 한 줄로   // 코스 소개 페이지(2026-10-19) - 화면별 표에는 한 줄로, 코스마다는 courseKey 로 따로(10-21)
         if (HTML_PAGE.matcher(path).matches()) return path;
         return null;
     }

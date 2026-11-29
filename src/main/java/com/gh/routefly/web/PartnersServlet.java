@@ -44,7 +44,41 @@ public class PartnersServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        Json.ok(req, resp, body(RouteflyConfig::get));
+        JsonObject b = body(RouteflyConfig::get);
+        // 추천 상품을 화면 · 철에 맞춤(15차 E6) - 화면은 이 요청을 부른 페이지(Referer 경로, 같은 사이트라 경로까지 옴), 브라우저 캐시도 화면마다(Vary)
+        pick(b, where(req.getHeader("Referer")), java.time.LocalDate.now(WeatherServlet.KST).getMonthValue());
+        resp.addHeader("Vary", "Referer");
+        Json.ok(req, resp, b);
+    }
+
+    /** 순수 함수 - 부른 화면: tidefly.html → "tidefly", dronefly.html → "dronefly", 그 밖(산 · 코스 · 따라가기 등) → "hike". */
+    static String where(String referer) {
+        if (referer == null) return "hike";
+        String p = referer.replaceFirst("[?#].*$", "");
+        return p.endsWith("/tidefly.html") ? "tidefly" : p.endsWith("/dronefly.html") ? "dronefly" : "hike";
+    }
+
+    /**
+     * 순수 함수 - featured 를 그 화면 · 그 달에 맞게 거름(15차 E6, 2026-11-29): 꼬리표(넷째 칸 "months=12,1,2,3 where=tidefly")가 있는 줄은
+     * 그 달 · 그 화면에서만. 꼬리표 where 가 없는 줄은 등산 화면용 - 출조 · 드론 화면은 그 화면 꼬리표 줄이 있으면 그것만, 없으면 예전처럼 꼬리표 없는 줄.
+     * 화면으로 나가는 답에서는 꼬리표 칸(months · where)을 뺌.
+     */
+    static void pick(JsonObject body, String where, int month) {
+        if (!body.has("featured")) return;
+        JsonArray mine = new JsonArray(), plain = new JsonArray();
+        for (com.google.gson.JsonElement e : body.getAsJsonArray("featured")) {
+            JsonObject f = e.getAsJsonObject();
+            if (f.has("months") && !("," + f.get("months").getAsString() + ",").contains("," + month + ",")) continue;
+            String w = f.has("where") ? f.get("where").getAsString() : null;
+            f.remove("months");
+            f.remove("where");
+            if (w == null) plain.add(f);
+            else if (("," + w + ",").contains("," + where + ",")) mine.add(f);
+        }
+        if ("hike".equals(where)) { mine.addAll(plain); plain = mine; }   // 등산 화면은 where=hike 줄과 꼬리표 없는 줄 모두
+        JsonArray out = mine.size() > 0 ? mine : plain;
+        if (out.size() > 0) body.add("featured", out);
+        else body.remove("featured");
     }
 
     /** 순수 함수 - 응답 본문. conf 는 설정 읽기(열쇠 → 값, 없으면 null). */
@@ -116,7 +150,9 @@ public class PartnersServlet extends HttpServlet {
     static JsonObject featured(String key, String v) {
         if (v == null || v.isBlank()) return null;
         String[] p = v.split("\\|", -1);
-        if (p.length != 3) { warnOnce(key, "\"이름|그림 주소|링크\" 세 칸이 아님"); return null; }
+        if (p.length != 3 && p.length != 4) { warnOnce(key, "\"이름|그림 주소|링크\" 세 칸(+ 꼬리표)이 아님"); return null; }
+        JsonObject tags = p.length == 4 ? tags(p[3]) : new JsonObject();
+        if (tags == null) { warnOnce(key, "꼬리표가 \"months=12,1,2,3 where=tidefly,dronefly\" 꼴이 아님"); return null; }
         String name = Party.clean(p[0].trim(), 60), img = p[1].trim(), href = p[2].trim();
         if (name == null || name.isEmpty()) { warnOnce(key, "이름이 비었음"); return null; }
         if (!allowed(href, "https://link.coupang.com/", "https://coupa.ng/")) { warnOnce(key, "링크가 쿠팡 파트너스 주소가 아님"); return null; }
@@ -126,6 +162,22 @@ public class PartnersServlet extends HttpServlet {
         o.addProperty("name", name);
         o.addProperty("img", img);
         o.addProperty("href", href);
+        tags.entrySet().forEach(t -> o.add(t.getKey(), t.getValue()));
+        return o;
+    }
+
+    /** 순수 함수 - 꼬리표 "months=12,1,2,3 where=tidefly,dronefly"(둘 다 고르기) → {months, where}. 꼴이 틀리면 null. 비면 빈 것. */
+    static JsonObject tags(String s) {
+        JsonObject o = new JsonObject();
+        for (String t : s.trim().split("\\s+")) {
+            if (t.isEmpty()) continue;
+            if (t.matches("months=(1[0-2]|[1-9])(,(1[0-2]|[1-9]))*") && !o.has("months")) {
+                java.util.List<String> ms = new java.util.ArrayList<>();
+                for (String m : t.substring(7).split(",")) ms.add(m);
+                o.addProperty("months", String.join(",", ms));
+            } else if (t.matches("where=(hike|tidefly|dronefly)(,(hike|tidefly|dronefly))*") && !o.has("where")) o.addProperty("where", t.substring(6));
+            else return null;
+        }
         return o;
     }
 

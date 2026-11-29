@@ -54,7 +54,7 @@ public class SitemapServlet extends HttpServlet {
         String xml;
         if (courses != null && pg != null && cs != null && pg[0] == cs[0] && base.equals(pg[1])) xml = (String) pg[2];
         else {
-            xml = sitemap(base, names, more, courses == null ? List.of() : courses);
+            xml = sitemap(base, names, more, courses == null ? List.of() : courses).replace("</urlset>\n", tideUrls(base, TidePointServlet.names(getServletContext())) + "</urlset>\n");
             if (courses != null && cs != null) page = new Object[] {cs[0], base, xml};
         }
         resp.getWriter().print(xml);
@@ -115,8 +115,10 @@ public class SitemapServlet extends HttpServlet {
     /**
      * 산 · 코스 페이지 모양(서버가 그리는 글)을 마지막으로 바꾼 날 - 사이트맵 lastmod 는 이 날과 코스를 넣은 날 가운데 늦은 날.
      * 페이지 글을 크게 바꾸면 올림(2026-11-04 홍TV님: 예상 시간을 공단 기준으로 · 공식 시간 · 숙소 찾기 칸 - 구글이 10-14 의 옛 "341m · 341m · 약 56분" 을 보여 줬음).
+     * 2026-11-29 점검 15차 E3: 11-04 에 머물렀는데 그 뒤 산 페이지가 철 칸(11-14) · 대표 사진(11-21) · 궁금한 것(11-27) · 가파른 산 순위(11-28) ·
+     * 가까운 이름난 산(11-29)으로, 코스 페이지가 들머리부터 뒤집기 · 공식 높이 · 이 산의 다른 코스 · 코스 모양(11-29)으로 바뀜.
      */
-    static final String PAGE_CHANGED = "2026-11-04";
+    static final String PAGE_CHANGED = "2026-11-29";
 
     /** 순수 함수 - 사이트맵(첫 화면 · 안내 · 도구 · 게임 · 안부(2026-11-01) · 100대 명산 목록 · 산마다, 영어 산 페이지도, 검색에 내는 코스 [ID, 넣은 날]). */
     static String sitemap(String base, List<String> mountains, List<String> more, List<String[]> courses) {
@@ -132,13 +134,22 @@ public class SitemapServlet extends HttpServlet {
             pair(b, ko, ko, en);
             pair(b, en, ko, en);
         }
-        for (String m : more) url(b, base + "/m/" + URLEncoder.encode(m, StandardCharsets.UTF_8).replace("+", "%20"));   // 이름난 산(100대 밖, 2026-11-27) - 영어 페이지 없음
+        for (String m : more)   // 이름난 산(100대 밖, 2026-11-27) - 영어 페이지 없음, lastmod 도(15차 E3 - 없었음)
+            b.append("  <url><loc>").append(ShareServlet.esc(base + "/m/" + URLEncoder.encode(m, StandardCharsets.UTF_8).replace("+", "%20"))).append("</loc><lastmod>").append(PAGE_CHANGED).append("</lastmod></url>\n");
         for (String[] c : courses) {   // 코스 소개 페이지(2026-10-19 CoursePageServlet) - 넣은 날 · 페이지를 바꾼 날 가운데 늦은 날을 lastmod 로
             b.append("  <url><loc>").append(ShareServlet.esc(base + "/c/" + c[0])).append("</loc>");
             b.append("<lastmod>").append(c[1] != null && c[1].compareTo(PAGE_CHANGED) > 0 ? c[1] : PAGE_CHANGED).append("</lastmod>");
             b.append("</url>\n");
         }
         return b.append("</urlset>\n").toString();
+    }
+
+    /** 순수 함수 - 출조 포인트 페이지(/tide/ · /tide/<이름>, 15차 E1) 사이트맵 줄. lastmod 는 페이지를 만든 날(PAGE_CHANGED). */
+    static String tideUrls(String base, List<String> names) {
+        StringBuilder b = new StringBuilder();
+        b.append("  <url><loc>").append(ShareServlet.esc(base + "/tide/")).append("</loc><lastmod>").append(PAGE_CHANGED).append("</lastmod></url>\n");
+        for (String n : names) b.append("  <url><loc>").append(ShareServlet.esc(base + "/tide/" + TidePointServlet.enc(n))).append("</loc><lastmod>").append(PAGE_CHANGED).append("</lastmod></url>\n");
+        return b.toString();
     }
 
     private static void pair(StringBuilder b, String loc, String ko, String en) {

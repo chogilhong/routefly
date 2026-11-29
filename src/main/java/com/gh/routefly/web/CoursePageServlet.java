@@ -77,6 +77,7 @@ public class CoursePageServlet extends HttpServlet {
             return;
         }
         JsonObject course = null, info = null;
+        JsonArray near = null;   // 이 산의 다른 코스 후보(15차 E4) - 산 페이지와 같은 조회(정상 둘레 ±0.05°)
         double[] dist = null, plat = null, plon = null;
         Double[] ele = null;
         JsonArray pois = new JsonArray(), same = new JsonArray();
@@ -86,7 +87,8 @@ public class CoursePageServlet extends HttpServlet {
             // 전에는 검색 로봇이 수천 쪽을 돌 때마다 코스 · 점 · 지점 · 공식 정보를 다시 읽고 HTML 을 새로 만들었음
             JsonArray at = Json.rows(c, "SELECT imported_at FROM route_course WHERE course_id = ?", id);
             if (at.size() > 0) {
-                tag = CourseServlet.versionTag(id, at.get(0).getAsJsonObject().get("imported_at").toString() + "\n" + CourseServlet.sideVersion(c) + "\n" + PAGE_SHAPE + "\n" + base);
+                tag = CourseServlet.versionTag(id, at.get(0).getAsJsonObject().get("imported_at").toString() + "\n" + CourseServlet.sideVersion(c) + "\n" + PAGE_SHAPE + "\n" + base
+                        + "\n" + java.time.LocalDate.now(WeatherServlet.KST));   // 해 지기 전 하산 줄이 날마다 바뀜(15차 E7)
                 if (Json.notModified(req, resp, tag, "public, max-age=600")) return;
                 ResultCache.Entry built = PAGES.get(tag, "-");
                 if (built != null) { resp.getWriter().print(built.body()); return; }
@@ -109,6 +111,12 @@ public class CoursePageServlet extends HttpServlet {
                 }
                 pois = Shelters.fixPois(Shelters.load(getServletContext()),   // 잘못 놓인 대피소 이름은 공단 좌표로(api/course 와 같게, 2026-11-19)
                         Json.rows(c, "SELECT name, ele_m, dist_m, off_route_m, lat, lon FROM route_course_poi WHERE course_id = ? ORDER BY seq", id));   // lat · lon - 주차장 🚗 티맵(2026-11-09)
+                JsonObject pk0 = java.util.Set.of("hike", "trek").contains(str(course, "kind")) ? peakOf(peaks(), course) : null;
+                if (pk0 != null) {   // 이 산의 다른 코스(15차 E4) - 산 페이지와 같은 조회 · 가까운 차례(MountainServlet.near)
+                    double la = pk0.get("lat").getAsDouble(), lo = pk0.get("lon").getAsDouble(), dLat = 0.05, dLon = 0.05 / Math.cos(Math.toRadians(la));
+                    near = new JsonArray();
+                    for (JsonObject o : MountainServlet.near(CourseQueries.list(c, new double[] {lo - dLon, la - dLat, lo + dLon, la + dLat}, "hike", null), pk0, MountainServlet.NEAR_M, OTHERS_MAX + 1)) near.add(o);
+                }
                 if (id.startsWith(CourseQueries.INFO_PREFIX)) {
                     try {
                         JsonArray r = Json.rows(c, "SELECT up_min, down_min, level, notice FROM route_course_info WHERE course_id = ?", id);
@@ -166,7 +174,8 @@ public class CoursePageServlet extends HttpServlet {
         }
         resp.setHeader("Cache-Control", "public, max-age=600");
         Shelters.load(getServletContext());   // 🏠 대피소 칸(page 가 Shelters.current 로) - 코스가 없을 때도
-        String html = page(course, peak, info, dist, ele, pois, index, base, stampsOn(npStamps(), plat, plon, dist));
+        String html = page(course, peak, info, dist, ele, pois, index, base, stampsOn(npStamps(), plat, plon, dist),
+                new Extra(plat, plon, others(near, id, pk), java.time.LocalDate.now(WeatherServlet.KST)));
         if (tag != null) PAGES.put(tag, "-", html, tag);
         resp.getWriter().print(html);
     }
@@ -375,6 +384,85 @@ public class CoursePageServlet extends HttpServlet {
         return ele[i];
     }
 
+    /** 순수 함수 - 이 산의 다른 코스 [course_id, 이름](이 코스는 빼고, 앱과 같은 이름 - ShareServlet.noteName), 많아야 OTHERS_MAX. */
+    static List<String[]> others(JsonArray near, String self, JsonObject parks) {
+        List<String[]> out = new ArrayList<>();
+        if (near == null) return out;
+        for (JsonElement e : near) {
+            JsonObject o = e.getAsJsonObject();
+            String oid = str(o, "course_id"), n = str(o, "name");
+            if (oid == null || n == null || oid.equals(self) || !CourseQueries.validId(oid)) continue;
+            if (out.size() < OTHERS_MAX) out.add(new String[] {oid, ShareServlet.noteName(parks, oid, n)});
+        }
+        return out;
+    }
+
+    /** 이 산의 다른 코스 몇 개까지(15차 E4). */
+    static final int OTHERS_MAX = 5;
+
+    /** 순수 함수 - 예상 시간(분): 공식 시간이 있으면 그것, 없으면 공단 기준 1km 34분(timeText 의 등산 · 장거리와 같은 값). */
+    static int totalMin(int distM, Integer officialMin) {
+        return officialMin != null ? officialMin : (int) Math.round(MountainServlet.hoursOf(distM) * 60);
+    }
+
+    /**
+     * 순수 함수 - "해 지기(17:14) 30분 전까지 내려오려면 늦어도 12:40 출발" 글(15차 E7). 해 지기 30분 전은 따라가기 경고와 같은 선(hike.js - 예상 도착이 해 지기 30분 전보다 늦으면 알림).
+     * 일몰은 들머리 자리 그 날(tidefly Astro - 미 해군 천문대 식, 1 ~ 2분). 해 뜨기 전에 나서야 하면 그렇다고. 해가 지지 않는 날 · 자리면 null.
+     */
+    static String sunsetLine(double lat, double lon, java.time.LocalDate day, int minutes) {
+        int[] s = com.gh.routefly.tidefly.Astro.sun(lat, lon, day);
+        if (s[1] < 0) return null;
+        int latest = s[1] - 30 * 60 - minutes * 60;
+        String set = hm(s[1]);
+        if (s[0] >= 0 && latest < s[0]) return "오늘 해 뜨기(" + hm(s[0]) + ") 전에 나서야 해 지기(" + set + ") 30분 전에 내려오는 긴 코스입니다";
+        return "오늘 해 지기(" + set + ") 30분 전까지 내려오려면 늦어도 " + hm(latest) + " 출발(예상 시간 기준)";
+    }
+
+    private static String hm(int sec) {
+        return sec / 3600 + ":" + String.format(Locale.ROOT, "%02d", sec % 3600 / 60);
+    }
+
+    /** 코스 모양 그림 점 수 상한. */
+    static final int SHAPE_MAX = 200;
+
+    /**
+     * 순수 함수 - 코스 모양 SVG(15차 E5): 위경도를 그 자리 위도의 cos 로 맞춘 평면에 그린 선(지도 타일 · 스크립트 없음), 들머리 ● · 날머리 ■ · 가장 높은 곳 ▲.
+     * 점이 둘보다 적으면 "".
+     */
+    static String shapeSvg(double[] lat, double[] lon, Double[] ele) {
+        if (lat == null || lon == null || lat.length < 2 || lat.length != lon.length) return "";
+        double k = Math.cos(Math.toRadians(lat[0])), minX = Double.MAX_VALUE, maxX = -Double.MAX_VALUE, minY = Double.MAX_VALUE, maxY = -Double.MAX_VALUE;
+        for (int i = 0; i < lat.length; i++) {
+            minX = Math.min(minX, lon[i] * k); maxX = Math.max(maxX, lon[i] * k);
+            minY = Math.min(minY, lat[i]); maxY = Math.max(maxY, lat[i]);
+        }
+        double span = Math.max(Math.max(maxX - minX, maxY - minY), 1e-6);
+        final int S = 300, P = 12;
+        double sc = (S - 2 * P) / span, ox = P + ((S - 2 * P) - (maxX - minX) * sc) / 2, oy = P + ((S - 2 * P) - (maxY - minY) * sc) / 2;
+        int step = Math.max(1, (int) Math.ceil(lat.length / (double) SHAPE_MAX)), top = -1;
+        StringBuilder line = new StringBuilder();
+        final double x0 = minX, y0 = minY;
+        java.util.function.IntFunction<String> pt = i -> String.format(Locale.ROOT, "%.1f,%.1f", ox + (lon[i] * k - x0) * sc, S - (oy + (lat[i] - y0) * sc));
+        for (int i = 0; i < lat.length; i++) {
+            if (i % step == 0 || i == lat.length - 1) line.append(pt.apply(i)).append(' ');
+            if (ele != null && i < ele.length && ele[i] != null && (top < 0 || ele[i] > ele[top])) top = i;
+        }
+        String a = pt.apply(0), z = pt.apply(lat.length - 1);
+        StringBuilder b = new StringBuilder("<svg class=\"prof shape\" viewBox=\"0 0 " + S + " " + S + "\" width=\"100%\" style=\"max-width:" + S + "px\" role=\"img\" aria-label=\"코스 모양: 들머리 ●, 날머리 ■"
+                + (top >= 0 ? ", 가장 높은 곳 ▲" : "") + "\">");
+        b.append("<polyline points=\"").append(line.toString().trim()).append("\" fill=\"none\" stroke=\"#4da3ff\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>");
+        String[] ac = a.split(","), zc = z.split(",");
+        b.append("<circle cx=\"").append(ac[0]).append("\" cy=\"").append(ac[1]).append("\" r=\"6\" fill=\"#51cf66\"/>");
+        b.append("<rect x=\"").append(String.format(Locale.ROOT, "%.1f", Double.parseDouble(zc[0]) - 5)).append("\" y=\"").append(String.format(Locale.ROOT, "%.1f", Double.parseDouble(zc[1]) - 5))
+                .append("\" width=\"10\" height=\"10\" fill=\"#ff8787\"/>");
+        if (top >= 0) {
+            String[] tc = pt.apply(top).split(",");
+            double tx = Double.parseDouble(tc[0]), ty = Double.parseDouble(tc[1]);
+            b.append(String.format(Locale.ROOT, "<polygon points=\"%.1f,%.1f %.1f,%.1f %.1f,%.1f\" fill=\"#ffd43b\"/>", tx, ty - 7, tx - 6, ty + 5, tx + 6, ty + 5));
+        }
+        return b.append("</svg><p class=\"dim profCap\">● 들머리 · ■ 날머리").append(top >= 0 ? " · ▲ 가장 높은 곳" : "").append(" - 위가 북쪽</p>").toString();
+    }
+
     /** 순수 함수 - 거꾸로 걸을 때 누적 거리(끝까지 - 거리, 차례도 거꾸로). */
     static double[] reverseDist(double[] dist) {
         if (dist == null) return null;
@@ -429,7 +517,14 @@ public class CoursePageServlet extends HttpServlet {
         return out;
     }
 
-    static String page(JsonObject c, JsonObject peak, JsonObject info, double[] dist, Double[] ele, JsonArray pois, boolean index, String base, List<Object[]> stamps) {
+    /**
+     * 코스 페이지에 더 넣을 것(15차 E4 · E5 · E7) - lat · lon(코스 점, 모양 그림), others(이 산의 다른 코스 [course_id, name], 많아야 OTHERS_MAX), day(오늘 - 해 지기 전 하산 출발 시각).
+     * 없으면 null(그 칸 없음).
+     */
+    record Extra(double[] lat, double[] lon, List<String[]> others, java.time.LocalDate day) {
+    }
+
+    static String page(JsonObject c, JsonObject peak, JsonObject info, double[] dist, Double[] ele, JsonArray pois, boolean index, String base, List<Object[]> stamps, Extra extra) {
         String id = str(c, "course_id"), name = str(c, "name"), kind = str(c, "kind"), kl = kindLabel(kind);
         String peakId = peak == null ? null : str(peak, "id") != null ? str(peak, "id") : str(peak, "name");
         int d = c.get("distance_m").getAsInt();
@@ -460,6 +555,9 @@ public class CoursePageServlet extends HttpServlet {
         if (asc != null) b.append("<dt>오르막 · 내리막</dt><dd>").append(String.format(Locale.KOREA, "%,dm", asc)).append(desc != null ? String.format(Locale.KOREA, " · %,dm", desc) : "").append("</dd>");
         if (hi != null) b.append("<dt>높이</dt><dd>").append(lo != null ? String.format(Locale.KOREA, "%,dm ~ ", shownEle(lo)) : "").append(String.format(Locale.KOREA, "%,dm", shownEle(hi))).append("</dd>");
         b.append("<dt>예상 시간</dt><dd>").append(timeText(kind, d, asc, desc, officialMin(info, d))).append("</dd>");
+        String sun = hike && extra != null && extra.day() != null && c.has("start_lat") && !c.get("start_lat").isJsonNull()
+                ? sunsetLine(c.get("start_lat").getAsDouble(), c.get("start_lon").getAsDouble(), extra.day(), totalMin(d, officialMin(info, d))) : null;
+        if (sun != null) b.append("<dt>해 지기 전 하산</dt><dd>").append(sun).append("</dd>");   // 15차 E7 - 산행 계획 때 보게(전에는 따라가기를 시작한 뒤에만)
         if (str(c, "summit_miss") != null) b.append("<dt>주의</dt><dd>⚠ ").append(esc(str(c, "summit_miss"))).append(" 정상 미포함 - 이 선은 이름의 정상까지 가지 않습니다</dd>");
         if (hike) {
             String lvOff = info != null ? str(info, "level") : null;   // 공단 난이도가 있으면 그것 하나(2026-11-03 홍TV님 점검: 두 난이도가 엇갈렸음)
@@ -500,6 +598,9 @@ public class CoursePageServlet extends HttpServlet {
         // 고도 그림
         String svg = profileSvg(dist, ele);
         if (!svg.isEmpty()) b.append("<section><h2>고도 그림</h2>").append(svg).append("</section>");
+        // 코스 모양(15차 E5) - 코스 점 위경도로 그린 선(지도 타일 없음), 들머리 · 날머리 · 가장 높은 곳 표시
+        String shape = extra == null ? "" : shapeSvg(extra.lat(), extra.lon(), ele);
+        if (!shape.isEmpty()) b.append("<section><h2>코스 모양</h2>").append(shape).append("</section>");
         // 🏅 국립공원 스탬프투어 인증지(data/np-stamps.json - 국립공원공단 공식 목록, 2026-10-28)
         if (stamps != null && !stamps.isEmpty()) {
             b.append("<section><h2>국립공원 스탬프투어 인증지</h2><ul class=\"tips\">");
@@ -520,6 +621,12 @@ public class CoursePageServlet extends HttpServlet {
                         .append((Integer) p[3] > SIDE_M ? " · 길에서 " + p[3] + "m 옆" : "").append("</span></li>");
             }
             b.append("</ol></section>");
+        }
+        // 이 산의 다른 코스(15차 E4 - 위 ‹ 산 이름 링크 하나뿐이라 코스 쪽이 "발견됨 - 색인 안 됨" 으로 몰릴 위험)
+        if (peakId != null && extra != null && extra.others() != null && !extra.others().isEmpty()) {
+            b.append("<section><h2>").append(esc(peakId)).append("의 다른 코스</h2><ul class=\"tips\">");
+            for (String[] o : extra.others()) b.append("<li><a href=\"").append(REL).append("/c/").append(esc(o[0])).append("\">").append(esc(o[1])).append("</a></li>");
+            b.append("</ul><p class=\"tip\"><a href=\"").append(REL).append("/m/").append(esc(MountainServlet.enc(peakId))).append("#trails\">").append(esc(peakId)).append(" 코스 모두 보기 ›</a></p></section>");
         }
         String day = str(c, "imported_at");
         if (day != null && day.length() >= 10)   // 코스를 넣은 날(검색 사이트가 날짜로 읽음 - 2026-10-19 다음 문서분석 "날짜 -")

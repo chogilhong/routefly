@@ -24,9 +24,9 @@ public class CourseShareImageTest {
         JsonObject jiri = null;   // 정상 자리는 data/mountains100.json 그대로
         for (var e : JsonParser.parseString(read("src/main/webapp/data/mountains100.json")).getAsJsonObject().getAsJsonArray("peaks"))
             if ("지리산".equals(e.getAsJsonObject().get("id").getAsString())) jiri = e.getAsJsonObject();
-        String withPeak = CoursePageServlet.page(c, jiri, null, null, null, new JsonArray(), true, "https://routefly.kr/routefly", List.of());
+        String withPeak = CoursePageServlet.page(c, jiri, null, null, null, new JsonArray(), true, "https://routefly.kr/routefly", List.of(), null);
         assertTrue(withPeak.contains("<meta property=\"og:image\" content=\"https://routefly.kr/routefly/og/m/" + MountainServlet.enc("지리산") + ".png\">"));
-        String noPeak = CoursePageServlet.page(c, null, null, null, null, new JsonArray(), true, "https://routefly.kr/routefly", List.of());
+        String noPeak = CoursePageServlet.page(c, null, null, null, null, new JsonArray(), true, "https://routefly.kr/routefly", List.of(), null);
         assertTrue("정상에 안 닿으면 기본 그림", noPeak.contains("<meta property=\"og:image\" content=\"https://routefly.kr/routefly/img/og.jpg?v=3\""));
         String share = read("src/main/java/com/gh/routefly/web/ShareServlet.java");
         assertTrue("공유 링크(/s/)도 같은 규칙", share.contains("ogPeak != null ? base + \"/og/m/\" + MountainServlet.enc(ogPeak) + \".png\" : base + \"/img/og.jpg?v=3\""));

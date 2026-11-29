@@ -369,7 +369,7 @@ public final class TideflyServlet extends HttpServlet {
     }
 
     /** 순수 함수 - 화면 묶음 이름: 첫 해상 특보구역이 S11 동해 · S12 서해 · S1323 · S1324 · S133 제주 · 그 밖 S13 남해. 짝이 없으면 "그 밖". */
-    static String area(List<String> regIds) {
+    public static String area(List<String> regIds) {
         if (regIds == null || regIds.isEmpty()) return "그 밖";
         String c = regIds.get(0);
         if (c.startsWith("S11")) return "동해";
@@ -380,7 +380,7 @@ public final class TideflyServlet extends HttpServlet {
     }
 
     /** 순수 함수 - 서해 포인트인지: 첫 해상 특보구역 코드가 서해(S12…). 짝이 없으면 남해 · 동해 셈. */
-    static boolean west(List<String> regIds) {
+    public static boolean west(List<String> regIds) {
         return regIds != null && !regIds.isEmpty() && regIds.get(0).startsWith("S12");
     }
 
@@ -710,7 +710,7 @@ public final class TideflyServlet extends HttpServlet {
     }
 
     /** 순수 함수 - 특보구역 짝. 짝이 없거나 비었으면 null. */
-    static List<String> regIds(JsonObject regs, String name) {
+    public static List<String> regIds(JsonObject regs, String name) {
         if (regs == null || !regs.has(name) || !regs.get(name).isJsonArray()) return null;
         List<String> out = new ArrayList<>();
         for (JsonElement e : regs.getAsJsonArray(name)) out.add(e.getAsString());

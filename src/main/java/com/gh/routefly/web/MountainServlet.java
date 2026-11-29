@@ -1553,12 +1553,17 @@ public class MountainServlet extends HttpServlet {
     }
 
     /** 순수 함수 - 검색 엔진용 구조 정보(schema.org Mountain, JSON-LD). Gson 이 &lt; · &gt; 를 \u003c 로 바꿔 &lt;/script&gt; 로 끊기지 않음. */
-    static String jsonLd(JsonObject peak, String name, String url) {
+    /** desc - 페이지 설명(없으면 null), image - 대표 사진(첫 장 hero, 쓸 수 있는 사진일 때만 - 15차 E9: 이미지 검색에도). */
+    static String jsonLd(JsonObject peak, String name, String url, String desc) {
         JsonObject o = new JsonObject(), geo = new JsonObject();
         o.addProperty("@context", "https://schema.org");
         o.addProperty("@type", "Mountain");
         o.addProperty("name", name);
         o.addProperty("url", url);
+        if (desc != null) o.addProperty("description", desc);
+        JsonObject hero = peak.has("hero") ? heroOk(peak.get("hero")) : null;
+        int m = url.indexOf("/en/m/") >= 0 ? url.indexOf("/en/m/") : url.indexOf("/m/");
+        if (hero != null && m >= 0) o.addProperty("image", url.substring(0, m) + "/" + str(hero, "src"));
         geo.addProperty("@type", "GeoCoordinates");
         geo.addProperty("latitude", peak.get("lat").getAsDouble());
         geo.addProperty("longitude", peak.get("lon").getAsDouble());
@@ -1738,7 +1743,7 @@ public class MountainServlet extends HttpServlet {
         b.append("<main><p class=\"crumb\"><a href=\"").append(REL).append("/m/\">‹ 코스 모음</a></p>");   // 펼친 칸은 코스 모음이 기억했다가 그대로(RF.foldMemory, 2026-11-24 홍TV님 - 전에는 ?open=peaks 로 늘 100대 명산을 펼쳤음)
         b.append("<h1").append(peak.has("closePark") ? " data-park=\"" + esc(name) + "\"" : "").append(">").append(esc(name)).append(" 등산코스</h1>");   // data-park - 산불예방 통제 안내를 받을 공원 산만(js/mountain.js, 16차 K5)
         Integer height = MountainServlet.elev(peak);
-        b.append(jsonLd(peak, name, url));
+        b.append(jsonLd(peak, name, url, desc));
         String topNm = topName(peak);   // 정상 자리가 꼭대기가 아니면(점봉산 곰배령 등) 높이와 이름을 붙이지 않음(2026-10-16)
         String climb = climbName(peak);   // 최고봉과 오를 수 있는 정상이 다른 산(도봉산 자운봉 · 신선대 - 2026-11-27 홍TV님 "가 로 해")
         b.append("<p class=\"lead\">").append(isMore(peak) ? "이름난 산(100대 명산 밖)" : "산림청 100대 명산").append(topNm != null ? (climb != null ? " · 최고봉 " : " · 정상 ") + esc(topNm) : height != null ? " · 해발" : "")
@@ -2137,6 +2142,7 @@ public class MountainServlet extends HttpServlet {
                 + "<meta property=\"og:title\" content=\"" + t + "\"><meta property=\"og:description\" content=\"" + d + "\">"
                 + "<meta property=\"og:url\" content=\"" + esc(url) + "\"><meta property=\"og:image\" content=\"" + esc(og != null ? og : base + "/img/og.jpg?v=3") + "\">"
                 + "<meta property=\"og:image:width\" content=\"1200\"><meta property=\"og:image:height\" content=\"630\">"
+                + "<meta name=\"twitter:card\" content=\"summary_large_image\">"   // X · 일부 메신저 미리보기도 큰 그림(15차 E9 - 공유 링크 /s/ 에만 있었음)
                 + icons(REL)
                 + "<script src=\"" + REL + "/" + AssetVersion.of("js/rf-theme.js") + "\"></script>"   // 밝은 · 다크 모드를 그리기 전에(2026-11-21 홍TV님)
                 + "<link rel=\"stylesheet\" href=\"" + REL + "/" + AssetVersion.of("css/course-kit.css") + "\"><link rel=\"stylesheet\" href=\"" + REL + "/" + AssetVersion.of("css/mountain.css") + "\"></head><body>";   // ?v= 판(war 에서만, 2026-11-01)

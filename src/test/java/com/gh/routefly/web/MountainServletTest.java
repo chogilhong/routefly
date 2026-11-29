@@ -49,7 +49,7 @@ public class MountainServletTest {
         assertTrue("정상 높이", html.contains("정상 칠불봉 1,433m"));
         assertTrue("찜 단추용 코스 정보", html.contains("<li data-id=\"knps-7013\" data-name=\"가야산 · 해인사 → 상왕봉(우두봉)\" data-dist=\"3980\" data-asc=\"779\">"));
         assertTrue("구조 정보(JSON-LD)", html.contains("<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"Mountain\",\"name\":\"가야산\""));
-        assertTrue(MountainServlet.jsonLd(JsonParser.parseString("{\"lat\":1,\"lon\":2}").getAsJsonObject(), "</script><x>", "u").contains("\\u003c/script\\u003e"));
+        assertTrue(MountainServlet.jsonLd(JsonParser.parseString("{\"lat\":1,\"lon\":2}").getAsJsonObject(), "</script><x>", "u", null).contains("\\u003c/script\\u003e"));
         assertTrue(html.contains("<title>가야산 등산코스 · 날씨 · 일출 일몰 - routefly</title>"));
         assertTrue(html.contains("rel=\"canonical\" href=\"https://routefly.kr/routefly/m/%EA%B0%80%EC%95%BC%EC%82%B0\""));
         assertTrue(html.contains("\"../index.html?lang=ko#c=knps-7013&amp;m=%EA%B0%80%EC%95%BC%EC%82%B0\">fly(3D)") && html.contains("\"../hike.html?lang=ko#c=knps-7013&amp;m=%EA%B0%80%EC%95%BC%EC%82%B0\">따라가기"));

@@ -138,7 +138,7 @@ final class MountainEn {
         StringBuilder b = new StringBuilder(head(name + " Hiking Trails, Weather & Sunrise", desc, url, koUrl, base, base + "/og/en/" + slug + ".png"));
         b.append("<main><p class=\"crumb\"><a href=\"").append(REL).append("/en/m/\">‹ 100 Famous Mountains</a></p>");
         b.append("<h1>").append(esc(name)).append(" Hiking Trails <small lang=\"ko\">").append(esc(ko)).append("</small></h1>");
-        b.append(MountainServlet.jsonLd(peak, name, url));
+        b.append(MountainServlet.jsonLd(peak, name, url, desc));
         b.append("<p class=\"lead\">One of Korea's 100 Famous Mountains (Korea Forest Service)");
         String topNm = MountainServlet.topName(peak);   // 정상 자리가 꼭대기가 아니면(점봉산 곰배령 등) 높이와 이름을 붙이지 않음
         String climb = MountainServlet.climbName(peak);   // 한국어 "최고봉 · 오를 수 있는 정상" 과 같게(도봉산 - 2026-11-27)
@@ -366,6 +366,7 @@ final class MountainEn {
                 + "<meta property=\"og:title\" content=\"" + t + "\"><meta property=\"og:description\" content=\"" + d + "\">"
                 + "<meta property=\"og:url\" content=\"" + esc(url) + "\"><meta property=\"og:image\" content=\"" + esc(og != null ? og : base + "/img/og.jpg?v=3") + "\">"
                 + "<meta property=\"og:image:width\" content=\"1200\"><meta property=\"og:image:height\" content=\"630\">"
+                + "<meta name=\"twitter:card\" content=\"summary_large_image\">"   // 15차 E9 - 한국어 산 페이지와 같게
                 + MountainServlet.icons(REL)
                 + "<script src=\"" + REL + "/" + AssetVersion.of("js/rf-theme.js") + "\"></script>"   // 밝은 · 다크 모드를 그리기 전에(2026-11-21 홍TV님)
                 + "<link rel=\"stylesheet\" href=\"" + REL + "/" + AssetVersion.of("css/course-kit.css") + "\"><link rel=\"stylesheet\" href=\"" + REL + "/" + AssetVersion.of("css/mountain.css") + "\"></head><body>";   // ?v= 판(war 에서만, 2026-11-01)

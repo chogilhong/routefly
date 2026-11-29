@@ -41,14 +41,14 @@ public class FullReviewStage4Test {
     @Test
     public void coursePageShowsAccessAndBreadcrumb() throws Exception {
         JsonObject j = real(), c = j.getAsJsonObject("course");
-        String page = CoursePageServlet.page(c, null, null, null, null, j.getAsJsonArray("pois"), true, "https://routefly.kr/routefly", List.of());
+        String page = CoursePageServlet.page(c, null, null, null, null, j.getAsJsonArray("pois"), true, "https://routefly.kr/routefly", List.of(), null);
         assertTrue(page.contains("<h2>들머리 가는 길</h2><ul class=\"tips\"><li>🅿️ <b>공영주차장</b> <span>출발점에서 약 255m</span>"
                 + " <a class=\"pk tmap\" hidden data-name=\"공영주차장\" data-lat=\"34.964282\" data-lon=\"127.715249\" target=\"_blank\" rel=\"noopener\">🚗 티맵</a></li><li>🚌 <b>가야초교 정류장</b>"));
         assertTrue("정류장에는 티맵 없음", !page.contains("data-name=\"가야초교 정류장\""));
         assertTrue("출발점 단추 줄에도(휴대폰만 - 처음엔 숨김)", page.contains("🚌 출발점 가는 길</a><a class=\"nav tmap\" hidden data-name=\"광양 가야산 출발점\""));
         assertTrue("경로 표시", page.contains("\"@type\":\"BreadcrumbList\"") && page.contains("\"item\":\"https://routefly.kr/routefly/c/frst-462300101-744138\""));
         JsonObject peak = JsonParser.parseString("{\"id\":\"설악산\",\"name\":\"설악산\",\"lat\":38.1192,\"lon\":128.4655}").getAsJsonObject();
-        String m = MountainServlet.jsonLd(peak, "설악산", "https://routefly.kr/routefly/m/%EC%84%A4%EC%95%85%EC%82%B0");
+        String m = MountainServlet.jsonLd(peak, "설악산", "https://routefly.kr/routefly/m/%EC%84%A4%EC%95%85%EC%82%B0", null);
         assertTrue("산 페이지 경로 표시는 그대로", m.contains("\"@type\":\"Mountain\"") && m.contains("{\"@type\":\"ListItem\",\"position\":1,\"name\":\"100대 명산 코스\",\"item\":\"https://routefly.kr/routefly/m/\"}"));
     }
 

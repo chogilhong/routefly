@@ -35,7 +35,7 @@ public class CourseOfficialTimeTest {
     @Test
     public void pageShowsOfficialTime() {
         JsonObject c = info("{\"course_id\":\"knps-17018-20bc8e55\",\"name\":\"월출산 · 구정봉 → 홍계골\",\"kind\":\"hike\",\"distance_m\":1492,\"ascent_m\":6,\"descent_m\":345,\"ele_min_m\":347.6,\"ele_max_m\":687.2,\"start_lat\":34.760294,\"start_lon\":126.693703,\"end_lat\":34.762772,\"end_lon\":126.68339}");
-        String page = CoursePageServlet.page(c, null, info("{\"up_min\":52,\"down_min\":52}"), null, null, new com.google.gson.JsonArray(), true, "https://r.kr", java.util.List.of());
+        String page = CoursePageServlet.page(c, null, info("{\"up_min\":52,\"down_min\":52}"), null, null, new com.google.gson.JsonArray(), true, "https://r.kr", java.util.List.of(), null);
         assertTrue("검색 설명에 공식 시간", page.contains("오르막 6m · 약 52분. 고도 그림"));
         assertTrue("요약 칸", page.contains("<dt>예상 시간</dt><dd>약 52분(국립공원 공식 안내)</dd>"));
         assertFalse("어림 34분은 없음", page.contains("약 34분"));

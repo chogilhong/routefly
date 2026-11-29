@@ -83,6 +83,8 @@ site.baseUrl=
 #   한국어 산 페이지 · 코스 모음 · 3D 안내의 "🎒 추천 상품". 셋 중 하나라도 맞지 않으면 안 나옴(서버 로그에 까닭)
 #partner.coupang.featured=가민 택틱스 8 세라코트 AMOLED|https://…coupangcdn.com/…|https://link.coupang.com/a/…
 #   여러 개(2026-11-03): .2 ~ .10 을 더 적으면 화면을 열 때마다 그 가운데 하나를 무작위로 보임(틀린 줄은 그 줄만 빠짐, 서버 로그에 그 설정 이름과 까닭)
+#   화면 · 철 꼬리표(고르기, 15차 E6 2026-11-29): 넷째 칸에 "months=12,1,2,3"(그 달에만) · "where=tidefly,dronefly"(출조 · 드론 화면에만 - hike 는 등산 화면).
+#   where 가 없는 줄은 등산 화면용이고, 출조 · 드론 화면은 그 화면 줄이 있으면 그것만(없으면 where 없는 줄). 예: …|https://link.coupang.com/a/…|months=12,1,2,3
 #partner.coupang.featured.2=
 #partner.coupang.featured.3=
 # 아고다 제휴(승인 뒤): 아고다 파트너 누리집에서 만든 링크(https://www.agoda.com/...). 안의 {lat} · {lon} 은 들머리 좌표로 바뀜.

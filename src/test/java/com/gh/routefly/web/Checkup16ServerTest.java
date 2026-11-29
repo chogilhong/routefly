@@ -161,7 +161,7 @@ public class Checkup16ServerTest {
         cpc.addProperty("course_id", "frst-1-a");
         cpc.addProperty("kind", "hike");
         cpc.addProperty("distance_m", 4000);
-        assertTrue("따라가기는 들머리부터", CoursePageServlet.page(cpc, null, null, null, null, new com.google.gson.JsonArray(), true, "", java.util.List.of()).contains("#c=frst-1-a&amp;rev=1\">🥾 따라가기</a>"));
+        assertTrue("따라가기는 들머리부터", CoursePageServlet.page(cpc, null, null, null, null, new com.google.gson.JsonArray(), true, "", java.util.List.of(), null).contains("#c=frst-1-a&amp;rev=1\">🥾 따라가기</a>"));
         // G3 /c/ 최고 높이도 정상을 지나면 공식 높이 - /api/course 와 같은 Peaks.passed
         java.util.List<Peaks.Top> tops = java.util.List.of(new Peaks.Top(37.0, 127.0, 1708, "설악산", null));
         assertEquals(java.util.List.of(1708), Peaks.passed(tops, new double[] {36.999, 37.0001, 37.001}, new double[] {127.0, 127.0, 127.0}));
@@ -313,5 +313,82 @@ public class Checkup16ServerTest {
         assertTrue(MountainServlet.page(gaya, java.util.List.of(), java.util.List.of(), null, "", 11).contains("<h1 data-park=\"가야산\">가야산 등산코스</h1>"));
         assertTrue(MountainServlet.page(dut, java.util.List.of(), java.util.List.of(), null, "", 11).contains("<h1>두타산 등산코스</h1>"));
         assertTrue(read("src/main/webapp/js/mountain.js").contains("var h1 = document.querySelector(\"h1[data-park]\"), pkName = h1 && h1.getAttribute(\"data-park\");"));
+    }
+
+    @Test
+    public void 단계6_기능_수익() throws Exception {
+        // E1 출조 포인트마다 한 쪽(/tide/<이름>) - 확인한 자료(포인트 · 계산한 음력 · 물때 · 해)만, 바깥 자료는 tidefly 로
+        com.google.gson.JsonArray pts = com.google.gson.JsonParser.parseString(read("src/main/webapp/data/tidefly-points.json")).getAsJsonArray();
+        JsonObject regs = com.google.gson.JsonParser.parseString(read("src/main/webapp/data/tidefly-point-wrn.json")).getAsJsonObject();
+        JsonObject port = TidePointServlet.find(pts, "동백항(전남)");
+        java.time.LocalDate day = java.time.LocalDate.of(2026, 11, 29);
+        String tp = TidePointServlet.page(port, com.gh.routefly.tidefly.TideflyServlet.regIds(regs, "동백항(전남)"), day, "https://r.kr/routefly");
+        assertTrue(tp.contains("<h1>동백항(전남) 물때</h1>") && tp.contains("항구 · 방파제(지방어항)") && tp.contains("조석 예보지점 완도(약 26km)"));
+        assertTrue("tidefly 카드로", tp.contains("/tidefly.html?lang=ko&amp;q=%EB%8F%99%EB%B0%B1%ED%95%AD%28%EC%A0%84%EB%82%A8%29\">🎣 tidefly 에서"));
+        assertTrue("7일 표 - 계산값(AstroTest 가 맞춘 식)", tp.contains("<td>11/29(일) 오늘</td><td>" + com.gh.routefly.tidefly.Astro.lunarDay(day) + "일</td>"));
+        assertTrue("PC 양옆 광고 · 출처 줄", tp.contains("adRail") && tp.contains("© OpenStreetMap contributors") && tp.contains("<link rel=\"canonical\" href=\"https://r.kr/routefly/tide/"));
+        assertFalse("만조 · 간조 숫자는 이 쪽에 없음(받은 자료는 tidefly 에서)", tp.contains("만조</th>"));
+        String idx = TidePointServlet.indexPage(pts, regs, "https://r.kr");
+        assertEquals(pts.size(), idx.split("<li><a href=\"\\.\\./tide/", -1).length - 1);
+        String tu = SitemapServlet.tideUrls("https://r.kr", java.util.List.of("가거도"));
+        assertTrue(tu.contains("<loc>https://r.kr/tide/%EA%B0%80%EA%B1%B0%EB%8F%84</loc><lastmod>" + SitemapServlet.PAGE_CHANGED + "</lastmod>"));
+        assertTrue(read(WEB + "SitemapServlet.java").contains("tideUrls(base, TidePointServlet.names(getServletContext()))"));
+        assertTrue(SecurityFilter.limited("/tide/가거도") && SecurityFilter.cspFor("/tide/가거도").equals(SecurityFilter.cspFor("/tidefly.html")));
+        // E3 사이트맵 lastmod - 페이지를 바꾼 날 · 이름난 산에도
+        assertEquals("2026-11-29", SitemapServlet.PAGE_CHANGED);
+        assertTrue(SitemapServlet.sitemap("https://r.kr", java.util.List.of(), java.util.List.of("청계산"), java.util.List.of()).contains("/m/%EC%B2%AD%EA%B3%84%EC%82%B0</loc><lastmod>"));
+        // E4 이 산의 다른 코스 · E5 코스 모양 · E7 해 지기 전 하산
+        JsonObject gaya = MountainServlet.find(peaks100(), "가야산");
+        JsonObject c = j("{\"course_id\":\"frst-1-a\",\"name\":\"가야산 · 해인사 → 정상\",\"kind\":\"hike\",\"distance_m\":5000,\"start_lat\":35.8,\"start_lon\":128.1,\"end_lat\":35.82,\"end_lon\":128.12}");
+        com.google.gson.JsonArray near = com.google.gson.JsonParser.parseString("[{\"course_id\":\"frst-1-a\",\"name\":\"나\"},{\"course_id\":\"frst-1-b\",\"name\":\"가야산 · 백운동 → 정상\"},{\"course_id\":\"../x\",\"name\":\"x\"}]").getAsJsonArray();
+        java.util.List<String[]> others = CoursePageServlet.others(near, "frst-1-a", new JsonObject());
+        assertEquals("이 코스 · 꼴이 틀린 id 는 뺌", 1, others.size());
+        double[] la = {35.8, 35.81, 35.82}, lo = {128.1, 128.11, 128.12};
+        String page = CoursePageServlet.page(c, gaya, null, new double[] {0, 2500, 5000}, new Double[] {300.0, 900.0, 1400.0}, new com.google.gson.JsonArray(), true, "https://r.kr", java.util.List.of(),
+                new CoursePageServlet.Extra(la, lo, others, day));
+        assertTrue(page.contains("<h2>가야산의 다른 코스</h2>") && page.contains("<a href=\"../c/frst-1-b\">가야산 · 백운동 → 정상</a>"));
+        assertTrue(page.contains("<h2>코스 모양</h2>") && page.contains("<svg class=\"prof shape\"") && page.contains("● 들머리 · ■ 날머리 · ▲ 가장 높은 곳"));
+        int[] sun = com.gh.routefly.tidefly.Astro.sun(35.8, 128.1, day);
+        int latest = sun[1] - 1800 - CoursePageServlet.totalMin(5000, null) * 60;
+        assertTrue(page, page.contains("<dt>해 지기 전 하산</dt><dd>오늘 해 지기(" + sun[1] / 3600 + ":" + String.format("%02d", sun[1] % 3600 / 60) + ") 30분 전까지 내려오려면 늦어도 "
+                + latest / 3600 + ":" + String.format("%02d", latest % 3600 / 60) + " 출발"));
+        assertEquals(170, CoursePageServlet.totalMin(5000, null));
+        assertTrue("아주 긴 코스", CoursePageServlet.sunsetLine(35.8, 128.1, day, 14 * 60).contains("해 뜨기("));
+        assertEquals("", CoursePageServlet.shapeSvg(new double[] {1}, new double[] {1}, null));
+        assertTrue("날짜도 ETag 에", read(WEB + "CoursePageServlet.java").contains("+ \"\\n\" + java.time.LocalDate.now(WeatherServlet.KST));"));
+        // E6 쿠팡 추천 상품 - 화면 · 철 꼬리표
+        String img = "https://image1.coupangcdn.com/a.jpg", link = "https://link.coupang.com/a/";
+        java.util.Map<String, String> conf = java.util.Map.of("partner.coupang.featured", "등산 시계|" + img + "|" + link + "1",
+                "partner.coupang.featured.2", "아이젠|" + img + "|" + link + "2|months=12,1,2,3",
+                "partner.coupang.featured.3", "낚시 조끼|" + img + "|" + link + "3|where=tidefly");
+        JsonObject b = PartnersServlet.body(conf::get);
+        PartnersServlet.pick(b, "hike", 1);
+        assertEquals("[\"등산 시계\",\"아이젠\"]", names(b));
+        b = PartnersServlet.body(conf::get);
+        PartnersServlet.pick(b, "hike", 7);
+        assertEquals("여름에는 아이젠 없음", "[\"등산 시계\"]", names(b));
+        b = PartnersServlet.body(conf::get);
+        PartnersServlet.pick(b, "tidefly", 7);
+        assertEquals("출조 화면은 그 화면 줄만", "[\"낚시 조끼\"]", names(b));
+        assertFalse("꼬리표는 화면에 안 나감", b.toString().contains("where") || b.toString().contains("months"));
+        b = PartnersServlet.body(conf::get);
+        PartnersServlet.pick(b, "dronefly", 7);
+        assertEquals("그 화면 줄이 없으면 예전처럼", "[\"등산 시계\"]", names(b));
+        assertEquals("tidefly", PartnersServlet.where("https://routefly.kr/routefly/tidefly.html?lang=en"));
+        assertEquals("hike", PartnersServlet.where("https://routefly.kr/routefly/m/%EA%B0%80%EC%95%BC%EC%82%B0"));
+        assertNull("꼬리표 꼴이 틀리면 그 줄은 뺌", PartnersServlet.featured("k", "x|" + img + "|" + link + "1|month=13"));
+        // E9 공유 · 구조 정보 - twitter:card · Mountain JSON-LD image · description
+        String ko = MountainServlet.page(gaya, java.util.List.of(), java.util.List.of(), null, "https://r.kr", 11);
+        assertTrue(ko.contains("<meta name=\"twitter:card\" content=\"summary_large_image\">") && ko.contains("\"@type\":\"Mountain\"") && ko.contains("\"description\":\"가야산"));
+        assertTrue(MountainEn.page(gaya, java.util.List.of(), java.util.List.of(), null, "https://r.kr").contains("<meta name=\"twitter:card\" content=\"summary_large_image\">"));
+        JsonObject h = gaya.deepCopy();
+        h.add("hero", j("{\"src\":\"img/hero/gayasan.jpg\",\"w\":1600,\"h\":1000,\"credit\":\"x\",\"license\":\"kogl1\"}"));
+        assertTrue(MountainServlet.jsonLd(h, "가야산", "https://r.kr/routefly/m/%EA%B0%80%EC%95%BC%EC%82%B0", "d").contains("\"image\":\"https://r.kr/routefly/img/hero/gayasan.jpg\""));
+    }
+
+    private static String names(JsonObject b) {
+        com.google.gson.JsonArray out = new com.google.gson.JsonArray();
+        if (b.has("featured")) for (com.google.gson.JsonElement e : b.getAsJsonArray("featured")) out.add(e.getAsJsonObject().get("name").getAsString());
+        return out.toString();
     }
 }

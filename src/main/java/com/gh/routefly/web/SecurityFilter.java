@@ -76,7 +76,7 @@ public class SecurityFilter extends HttpFilter {
         // 기록 보기(trip.html - 이 기기의 기록 · 사진을 읽음)도 오른쪽 칸 광고 카드에 좁은 곳만(2026-11-24 홍TV님 "trip 에 넣어줘")
         if ("/trip.html".equals(path)) return CSP_ADS_HIKE;
         return path != null && (path.startsWith("/m/") || path.startsWith("/en/m/") || path.startsWith("/c/") || "/m".equals(path) || "/series.html".equals(path)
-                || "/tidefly.html".equals(path) || "/dronefly.html".equals(path)
+                || "/tidefly.html".equals(path) || "/dronefly.html".equals(path) || path.startsWith("/tide/")   // 출조 포인트 페이지(15차 E1)도 출조 화면처럼
                 || "/party-guide.html".equals(path) || "/party-guide-en.html".equals(path)
                 || "/games.html".equals(path)) ? CSP_ADS : CSP;   // 산악회 안내 · 게임도(2026-11-24 홍TV님 "넓이를 통일 시키고 광고" · "게임 옆에도 광고")   // 산악회 화면도(2026-11-24 홍TV님 "넓이를 통일 시키고 광고")   // 출조 · 드론도 PC 양옆 광고(2026-11-24 홍TV님 "넣을 만한 곳에는 전부")
     }
@@ -114,7 +114,7 @@ public class SecurityFilter extends HttpFilter {
      */
     static boolean limited(String path) {
         return path.startsWith("/api/") || path.startsWith("/s/") || path.startsWith("/m/") || path.startsWith("/en/m/") || path.startsWith("/og/")
-                || path.startsWith("/c/") || path.equals("/stats") || path.startsWith("/check/")
+                || path.startsWith("/c/") || path.startsWith("/tide/") || path.equals("/stats") || path.startsWith("/check/")
                 || path.equals("/sitemap.xml");   // 점검 11차 B6 - 코스 2만여 줄을 읽어 만드는 큰 글
     }
 
