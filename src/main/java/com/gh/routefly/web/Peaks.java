@@ -202,7 +202,21 @@ final class Peaks {
         return false;
     }
 
-    private static volatile List<Top> named;
+    private static volatile List<Top> named, passTops;
+
+    /**
+     * 선이 지나는 산(passes - 산 페이지 "정상에 안 감")을 볼 정상 자리 - named(100대 명산) + 이름난 산(mountains-more.json) 정상(점검 16차 G4, 2026-11-29:
+     * 이름난 산은 passes 에 들 수 없어 15차 A1 에서 표시를 아예 껐더니 옆 봉우리 코스도 "정상까지" 로 섞였음). "정상 미포함"(이름 판정)은 그대로 named 만.
+     */
+    static List<Top> passTops(ServletContext ctx) {
+        List<Top> t = passTops;
+        if (t != null) return t;
+        List<Top> all = new ArrayList<>(named(ctx));
+        all.addAll(named(MountainServlet.readMore(ctx)));
+        t = Collections.unmodifiableList(all);
+        passTops = t;
+        return t;
+    }
 
     /** "정상 미포함" 을 볼 정상 자리 - 공식 높이가 없어도 모든 100대 명산 정상 + 두 번째 정상(alt - 명성산 지도 표시 자리 · 삼각봉). */
     static List<Top> named(ServletContext ctx) {

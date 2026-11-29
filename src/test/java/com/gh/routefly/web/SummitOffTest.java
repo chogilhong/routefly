@@ -109,7 +109,7 @@ public class SummitOffTest {
         // 2 ~ 5km 후보도 Steep.fill(passes) 에 넣고, 정상을 지나는 것만 더함 - markOff 앞(2026-11-21)
         int far = m.indexOf("far.forEach(picked::add);"), fill = m.indexOf("Steep.fill(c, picked,"), add = m.indexOf("courses.addAll(through(far, peak));"), off = m.indexOf("courses = markOff(courses, peak);");
         assertTrue(far > 0 && far < fill && fill < add && add < off);
-        assertTrue(s.contains("PASSED.put(id, Peaks.passed(pa, pb, named));") && s.contains("o.add(\"passes\", pa);"));
+        assertTrue(s.contains("PASSED.put(id, Peaks.passed(pa, pb, pass != null ? pass : named));") && s.contains("o.add(\"passes\", pa);"));
     }
 
     /** 페이지가 그리는 데 필요한 칸 - 운영 응답의 course 그대로에 summit_off 만 더함. */

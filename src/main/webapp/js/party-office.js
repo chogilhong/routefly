@@ -251,7 +251,8 @@
     }
 
     // SOS 알림(2026-10-29 점검 - 사무실 PC 는 탭이 많아 다른 탭을 보는 동안 SOS 를 늦게 봄): 탭 제목 "🆘(n)", 삑 소리, PC 알림(허락했을 때)
-    var seenSos = null, seenPend = null, audio = null, baseTitle = document.title;
+    // 점검 16차 J8(2026-11-29): SOS 는 삑 · 알림 한 번뿐이었음 - 방 화면처럼 확인할 때까지 1분마다 다시(이 화면을 누르면 지금 켜진 SOS 는 확인한 것으로)
+    var seenSos = null, seenPend = null, audio = null, baseTitle = document.title, ackSos = {}, lastRing = 0, SOS_RING_MS = 60000;
     function beep() {
         try {
             audio = audio || new (window.AudioContext || window.webkitAudioContext)();
@@ -269,11 +270,14 @@
         rooms.forEach(function (r) { if (r.sos > 0) { sos[r.code] = r.sos; total += r.sos; if (seenSos && !(seenSos[r.code] >= r.sos)) fresh.push(r.name); } });
         var newPend = seenPend != null && pend.length > seenPend;
         document.title = (total ? "🆘(" + total + ") " : "") + (pend.length ? "🕓(" + pend.length + ") " : "") + baseTitle;
-        if (fresh.length || newPend) {
+        var open = rooms.filter(function (r) { return r.sos > 0 && !(ackSos[r.code] >= r.sos); }).map(function (r) { return r.name; });   // 아직 확인 안 한 SOS
+        var again = !fresh.length && open.length && Date.now() - lastRing >= SOS_RING_MS;
+        if (fresh.length || newPend || again) {
             beep();
-            var text = fresh.length ? T("🆘 SOS - ", "🆘 SOS - ") + fresh.join(", ") : T("🕓 승인 기다리는 방이 새로 올라왔습니다.", "🕓 A new room is waiting for approval.");
-            if (document.hidden && window.Notification && Notification.permission === "granted") {
-                try { new Notification(T("routefly 회사 사무실", "routefly Company office"), { body: text, tag: "rf-office-" + Date.now() }); } catch (e) { /* 소리 · 제목으로 갈음 */ }
+            lastRing = Date.now();
+            var text = fresh.length || again ? T("🆘 SOS - ", "🆘 SOS - ") + (fresh.length ? fresh : open).join(", ") : T("🕓 승인 기다리는 방이 새로 올라왔습니다.", "🕓 A new room is waiting for approval.");
+            if (document.hidden && window.Notification && Notification.permission === "granted" && window.RFParty && RFParty.phoneNote) {
+                RFParty.phoneNote(T("routefly 회사 사무실", "routefly Company office"), { body: text, tag: "rf-office-" + Date.now(), requireInteraction: text.indexOf("🆘") === 0 });
             }
         }
         seenSos = sos; seenPend = pend.length;
@@ -542,6 +546,7 @@
             alertBtn();
         }).catch(function () { alertBtn(); });
     });
+    document.addEventListener("click", function () { if (seenSos) ackSos = JSON.parse(JSON.stringify(seenSos)); });   // 화면을 누르면 지금 켜진 SOS 는 본 것(새 SOS · 늘어난 수는 다시 울림)
     document.addEventListener("click", function () { if (!audio) { try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { /* 없음 */ } } }, { once: true });   // 첫 누름에 소리 준비
     alertBtn();
     // 내 사무실 고르기 · 하나 더 만들기(2026-10-29)

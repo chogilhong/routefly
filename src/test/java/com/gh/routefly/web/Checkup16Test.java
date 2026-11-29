@@ -1,0 +1,62 @@
+package com.gh.routefly.web;
+
+import static org.junit.Assert.*;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+
+import org.junit.Test;
+
+/** 점검 16차(2026-11-29 홍TV님 "자세하게 정밀하게 해" · "1단계부터 해") - 단계마다 메서드 하나. 지우기 ✕ 는 review11.test.js(CheckupRound11Test). */
+public class Checkup16Test {
+
+    private static String read(String p) throws Exception {
+        return new String(Files.readAllBytes(Paths.get(p)), StandardCharsets.UTF_8).replace("\r\n", "\n");
+    }
+
+    @Test
+    public void 단계1_산행_안전_요금() throws Exception {
+        String h = read("src/main/webapp/js/hike.js");
+        // J1 인솔자에게 회원 SOS - 띠 · 확인 때까지 45초마다 · 소리를 꺼 두었어도
+        assertTrue(h.contains("if (partyUrgent(text)) { partyAlarm(text); return; }"));
+        assertTrue(h.contains("say(partyAl.text.replace(/[🆘🚨📵]/g, \" \"), { urgent: true, force: true });"));
+        assertTrue(h.contains("if (/🆘|🚨/.test(text)) partyAl.timer = setInterval(partyRing, PARTY_REPEAT_MS);"));
+        // J2 귀가 알림 몰아 울리지 않음
+        assertTrue(h.contains("hike.lateNext = Math.max(hike.lateNext + 3600000, nowMs + 3600000);"));
+        assertFalse(h.contains("hike.lateNext += 3600000;"));
+        // J3 권한을 켜고 돌아오면 감시를 다시 · 첫 위치 1분
+        assertTrue(h.contains("$(\"gpsLost\").className === \"perm\") { gpsBanner(\"\"); bgWatchStart(); }"));
+        assertTrue(h.contains("if (!hike.gpsT && !hike.noFixWarned && hike.runAt && Date.now() - hike.runAt >= NO_FIX_MS) {"));
+        // J5 받는 사이 산행을 시작했으면 코스를 바꾸지 않음
+        int lc = h.indexOf("    function loadCourse(id) {");
+        assertTrue(h.indexOf("if (hike.running) { toast(", lc) > lc && h.indexOf("if (hike.running) { toast(", lc) < h.indexOf("c = nc;", lc));
+        // J14 사진 메모가 있으면 짧아도 남김
+        assertTrue(h.contains("if (!sim && !keepNotes && RF.recordSkip(hike.walked, hike.track, c)) return;"));
+        // G13 창이 떠 있는 사이 코스가 바뀌면 시작하지 않음
+        assertTrue(h.contains("preCheck(same(function () { start(false, true); }))") && h.contains("askSafety(same(function () { start(false); }))"));
+        // J4 · J13 · J8 산악회 · 사무실 · 출조 알림
+        String pk = read("src/main/webapp/js/party-kit.js");
+        assertFalse("알림 번호를 7400 부터 다시 매기지 않음", pk.contains("alId++"));
+        assertTrue(pk.contains("u.lang = alEn() ? \"en-US\" : \"ko-KR\""));
+        assertTrue(pk.contains("phoneNote: phoneNote"));
+        String po = read("src/main/webapp/js/party-office.js"), tf = read("src/main/webapp/js/tidefly.js");
+        assertFalse("사무실도 서비스워커 알림", po.contains("new Notification("));
+        assertTrue(po.contains("RFParty.phoneNote(") && po.contains("Date.now() - lastRing >= SOS_RING_MS"));
+        assertTrue("출조도 같은 순서", tf.contains("reg.showNotification(title, opt)") && tf.contains("phoneNote(tr('타이드플라이', 'Tidefly')"));
+        assertTrue("사무실 화면이 party-kit 을 받음", read("src/main/webapp/party-office.html").contains("js/party-kit.js"));
+        // G4 이름난 산도 passes 판정(Checkup15Test A1 이 셈) - 목록에도
+        assertTrue(read("src/main/java/com/gh/routefly/web/CoursesServlet.java").contains("Peaks.passTops(getServletContext())"));
+        assertTrue("passTops = 100대 + 이름난 산", read("src/main/java/com/gh/routefly/web/Peaks.java").contains("List<Top> all = new ArrayList<>(named(ctx));\n        all.addAll(named(MountainServlet.readMore(ctx)));"));
+        // G5 /48 하루 몫 1/2
+        assertEquals(2, OutQuota.NET_DAY_SHARE);
+        // H3 Azure 가 세는 대로 - <speak> · <voice> 빼고 태그 · 공백 포함, 한자 2자, 한글 1자
+        String s = VoiceServlet.ssml("산 山", "ko-KR-SunHiNeural", 0);
+        assertEquals("<prosody rate=\"+0%\">산 山</prosody>".length() + 1, VoiceServlet.billed(s));
+        String multi = VoiceServlet.ssml("가나", "en-US-AvaMultilingualNeural", -10);
+        assertEquals("<lang xml:lang=\"ko-KR\"><prosody rate=\"-10%\">가나</prosody></lang>".length(), VoiceServlet.billed(multi));
+        String v = read("src/main/java/com/gh/routefly/web/VoiceServlet.java");
+        assertTrue(v.contains("int n = billed(body);") && v.indexOf("int n = billed(body);") < v.indexOf("if (!reserve(n, monthMax()))"));
+        assertTrue("화면도 서버 셈", read("src/main/webapp/js/voice.js").contains("billed = +r.headers.get('X-Billed-Chars') || x.length;"));
+    }
+}

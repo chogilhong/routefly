@@ -288,17 +288,18 @@
 
   /** 한 줄을 서버에서 받아 cache 에 넣음(promise). */
   function fetchLine(x, voice, rate) {
-    var k = cacheKey(voice, rate, x);
+    var k = cacheKey(voice, rate, x), billed = x.length;
     return fetch('voice', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: x, voice: voice, rate: rate }) })
       .then(function (r) {
         if (!r.ok) return r.json().then(function (j) { throw new Error(j.error || 'HTTP ' + r.status); }, function () { throw new Error('HTTP ' + r.status); });
+        billed = +r.headers.get('X-Billed-Chars') || x.length;   // Azure 가 세는 글자(SSML 태그 · 한자 2자 포함 - 서버 셈과 같게, 점검 16차 H3)
         return r.arrayBuffer();
       })
       .then(function (buf) {
         var w = parseWav(buf);
         if (!w) throw new Error('wav 모양이 아닙니다');
         cache[k] = { wav: w };
-        sent += x.length; jobSent += x.length;
+        sent += billed; jobSent += billed;
         return w;
       });
   }

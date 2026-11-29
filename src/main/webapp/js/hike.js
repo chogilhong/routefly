@@ -1131,6 +1131,8 @@
         var notesP = jsonOnce("data/park-notes.json").then(function (d) { return d && d.parks; }).catch(function () { return null; });
         return Promise.all([got, mapReady, notesP]).then(function (r) {
             if (my !== loadSeq) return;   // 그 사이 다른 코스를 골랐음
+            // 받는 사이 지금 코스로 산행 · 시험 걷기를 시작했으면 걷는 코스를 바꾸지 않음(점검 16차 J5 - 걸은 길이 다른 코스 열쇠 rf-hike-<새 코스> 에 쓰였음)
+            if (hike.running) { toast(T("산행 중이라 다른 코스를 열지 않았습니다. 끝낸 뒤 다시 골라 주세요.", "A hike is in progress, so the other trail was not opened. Pick it again after you finish."), 5000); return; }
             // 산 안내로 이름 · 들머리 · 날머리 이름표 다듬기(바로잡은 탐방로 이름, 산마다 지명 - RF.fixPart, 3D 와 같게)
             var fix = function (cid, j) { return RF.fixPart(r[2], cid, j); };
             if (parts) r[0] = r[0].map(function (j, i) { return fix(parts[i].base, j); }); else if (!isGpxId(id)) fix(id, r[0]);
@@ -1795,8 +1797,15 @@
     function finishRecord(sim) {
         var stored = null;
         if (!sim) markDone();
-        if (hike.track.length < 2) return;
-        if (!sim && RF.recordSkip(hike.walked, hike.track, c)) return;   // 알림 없이(2026-10-09 홍TV님)
+        // 점검 16차 J14(2026-11-29): 짧거나 코스와 먼 기록은 알림 없이 버리는데(2026-10-09 홍TV님), 사진 메모를 남긴 날은 그 사진까지 말없이 사라졌음 -
+        // 메모가 있으면 짧아도 기록으로 남김(걸은 길 점이 2개 안 되면 남길 수 없어 알림)
+        var keepNotes = !sim && hike.notes.length > 0;
+        if (hike.track.length < 2) {
+            if (keepNotes) toast(T("걸은 길이 거의 없어 기록을 남기지 못했습니다 - 사진 메모 " + hike.notes.length + "개도 함께 지워졌습니다.",
+                "Too little track to save a record - " + hike.notes.length + " photo note(s) were not kept."), 8000);
+            return;
+        }
+        if (!sim && !keepNotes && RF.recordSkip(hike.walked, hike.track, c)) return;   // 알림 없이(2026-10-09 홍TV님)
         var rec = { courseId: c.id, name: c.course.name, kind: c.course.kind, start: hike.start, end: now(),
                     walked: Math.round(hike.walked), done: Math.round(hike.d), track: hike.track };
         if (hike.notes.length) rec.notes = hike.notes.slice();
@@ -2121,8 +2130,11 @@
     function delRecord(r) {
         hAsk(T("이 기록을 지울까요?\n산행 결산에서도 빠집니다.", "Delete this record?\nIt is also removed from the hiking summary."), { ok: T("지우기", "Delete"), danger: true }).then(function (ok) {
             if (!ok) return;
-            var l = records(), at = l.indexOf(r);   // 창이 떠 있는 사이 목록이 바뀌었을 수 있어 그 기록을 다시 찾음
-            if (at < 0) return;
+            // 창이 떠 있는 사이 목록이 바뀌었을 수 있어 그 기록을 다시 찾음 - 같은 물건(indexOf)이 아니라 기록 열쇠로(2026-11-29 홍TV님 "✕ 를 눌렀는데 삭제가 안 돼":
+            // 기록을 저장 · 다시 읽으면 목록의 기록이 새 물건으로 바뀌어, 그 전에 그린 ✕ 는 못 찾고 말없이 끝났음 - 막 끝낸 산행 기록에서 잘 생김)
+            var l = records(), k = recKey(r), at = -1;
+            l.forEach(function (x, i) { if (at < 0 && recKey(x) === k) at = i; });
+            if (at < 0) { toast(T("그 기록을 찾지 못했습니다 - 내 기록을 다시 열어 주세요.", "Could not find that record - reopen My records."), 5000); drawRecords(); return; }
             l.splice(at, 1);
             // 직접 지운 기록은 결산에서도 뺌(2026-10-28 홍TV님) - 30개가 넘어 저절로 밀려난 기록은 결산에 남음
             try { localStorage.setItem(LOG_KEY, JSON.stringify(RF.dropLog(readLog(), r))); } catch (e) { /* 저장 공간 */ }
@@ -2806,12 +2818,44 @@
         return p;
     }
 
+    /**
+     * 앱 위치 감시 켜기(start 에서, 그리고 위치 권한을 켜고 돌아왔을 때 - 점검 16차 J3, 2026-11-29: "설정 열기" 로 권한을 켜고 돌아와도
+     * 감시를 다시 켜는 곳이 없어 그 산행 내내 기록이 안 남았음). 앞 감시는 bgStopAll 로 치우고 이번 번호(bgGen)로만.
+     */
+    function bgWatchStart() {
+        // 2026-10-11 점검: 시작 → 끝 → 다시 시작이 첫 addWatcher 답보다 빠르면 첫 감시가 남아 위치가 두 번씩 · 알림이 안 사라졌음 - 이번 시작 번호로만
+        var bgGen = hike.bgGen = (hike.bgGen || 0) + 1;
+        bgStopAll();   // 전에 남은 감시(화면을 벗어났다 온 산행) - 알림이 둘 남지 않게
+        // 2026-10-17 PC: Capacitor.Plugins 로 받은 BG 의 addWatcher(콜백 방식)는 Promise 가 아니라 감시 번호를 바로 돌려줌 -
+        // .then 에서 TypeError 로 bgWatch 가 저장되지 않아 끝내도 "산행 중" 알림 · 감시가 남았음. 둘 다 받게 Promise.resolve 로 감쌈
+        Promise.resolve(BG.addWatcher({ backgroundTitle: T("routefly - " + K().act + " 중", "routefly - " + K().act.toLowerCase() + " in progress"),
+                        backgroundMessage: T("화면을 꺼도 위치를 기록하고 갈림길 · 코스 이탈을 알려 줍니다." + (window.RFParty && RFParty.get() ? " 산악회 인솔자에게도 위치를 제공합니다(목적: 산행 안전 확인)." : ""),
+                            "Keeps recording and warns at junctions or off-trail even with the screen off." + (window.RFParty && RFParty.get() ? " Also shares your location with the club leader (purpose: hiking safety)." : "")),
+                        requestPermissions: true, stale: false, distanceFilter: 0 },   // 0: 멈춰 있어도 위치가 와야 움직임 없음 알림이 화면이 꺼진 채로도 돎(2026-10-16 홍TV님 폰: 20분인데 30분째에 뜸) - 작은 움직임은 onFix 가 일찍 끝냄
+            function (loc, err) {
+                if (err) {
+                    if (err.code === "NOT_AUTHORIZED") hAsk(T("위치 권한이 꺼져 있습니다. 설정을 열어 routefly 의 위치를 '앱 사용 중에만 허용' 으로 바꿀까요?", "Location permission is off. Open settings and allow location for routefly (\"While using the app\")?"), { ok: T("설정 열기", "Open settings") })
+                        .then(function (ok) { if (ok) BG.openSettings(); });
+                    onGpsError({ code: err.code === "NOT_AUTHORIZED" ? 1 : 2 });
+                    return;
+                }
+                if (loc) onFix({ timestamp: loc.time, coords: { latitude: loc.latitude, longitude: loc.longitude, accuracy: loc.accuracy,
+                                                            altitude: loc.altitude, speed: loc.speed, heading: loc.bearing } });
+            })).then(function (id) {
+                if (hike.running && !hike.sim && bgGen === hike.bgGen) { hike.bgWatch = id; bgSave([id]); }
+                else Promise.resolve(BG.removeWatcher({ id: id })).catch(function () { /* 이미 멈춤 */ });   // 그 사이 끝냈거나 다시 시작했으면
+            }).catch(function () { onGpsError({ code: 2 }); });
+    }
+
     /** checked - 출발 전 점검을 마침(preCheck 의 "출발"). */
     var appAsked = false;   // 안드로이드 브라우저 - 앱 설치를 이 화면에서 이미 물었음
     function start(sim, checked) {
         // 점검 15차 C2(2026-11-29): 위치 확인 중 "시험 걷기" 를 누르면 산행 중에 start 가 한 번 더 돌아 앞 타이머(hike.timer · simTimer)가 지워지지 않고 남았음
         if (!c || hike.running) return;
-        if (!sim && !safetyOk()) { askSafety(function () { start(false); }); return; }
+        // 창(안전 안내 · 앱 권유 · 출발 전 점검)이 떠 있는 사이 주소 · 뒤로 가기로 코스가 바뀌면, 앞 코스의 답으로 새 코스를 점검 없이 시작하지 않게(점검 16차 G13 - nearCheck 와 같게)
+        var askedId = c.id;
+        function same(f) { return function () { if (c && c.id === askedId && !hike.running) f(); }; }
+        if (!sim && !safetyOk()) { askSafety(same(function () { start(false); })); return; }
         if (!sim && !BG && !navigator.geolocation) { toast(T("이 기기는 위치(GPS)를 쓸 수 없습니다.", "This device cannot use location (GPS).")); return; }
         if (!sim && !BG && !window.isSecureContext) {
             toast(T("GPS 는 https 주소에서만 켜집니다. 지금은 \"시험 걷기\" 로 화면을 시험해 보세요.", "GPS only works on an https address. Try \"Simulate\" for now."), 6000);
@@ -2825,12 +2869,12 @@
             appAsked = true;
             hAsk("⚠ 산에서는 routefly 앱으로 하세요\n\n브라우저는 화면이 꺼지면 위치 · 길 안내 음성 · 코스 이탈 알림 · SOS 위치가 멈춥니다. "
                 + "앱은 화면을 꺼도 이어지고 배터리도 덜 씁니다.\n\n원스토어에서 '루트플라이' 를 설치한 뒤 앱에서 이 코스를 여세요.",
-                { ok: "원스토어에서 설치", cancel: "그래도 브라우저로" }).then(function (ok) { if (ok) location.href = RFAppStore.url; else start(sim, checked); });
+                { ok: "원스토어에서 설치", cancel: "그래도 브라우저로" }).then(function (ok) { if (ok) location.href = RFAppStore.url; else same(function () { start(sim, checked); })(); });
             return;
         }
         if (!sim && !saved && !checked && !nearChecked) { nearCheck(function () { nearChecked = true; start(false); }); return; }
         nearChecked = false;
-        if (!sim && !saved && !checked) { preCheck(function () { start(false, true); }); return; }   // 이어 하는 산행(새로 고침 · 이어서)은 묻지 않음
+        if (!sim && !saved && !checked) { preCheck(same(function () { start(false, true); })); return; }   // 이어 하는 산행(새로 고침 · 이어서)은 묻지 않음
         if (!land()) setCompact(false);   // 시작할 때는 기록 칸을 펼쳐서(아래로 밀면 접힘) - 낮은 가로 화면은 접은 그대로(단추가 가려짐)
         if (!sim) hike.fix = null;   // 앞 시험 걷기 위치(앞당긴 시계)가 실제 산행에 남지 않게(2026-11-02 홍TV님 점검)
         hikeFlag(!sim);
@@ -2839,6 +2883,8 @@
         hike.arrived = false;
         hike.bat20 = hike.bat10 = false;
         hike.gpsT = 0;   // GPS 끊김 알림 - 첫 위치를 받은 뒤부터 셈(2026-11-01 홍TV님)
+        hike.runAt = Date.now();   // 첫 위치를 1분 넘게 못 받으면 알림(점검 16차 J3)
+        hike.noFixWarned = false;
         hike.gpsLost = false;
         clearTimeout(hike.gpsBackTimer);
         gpsBanner("");   // 배터리 알림은 산행마다 다시(2026-11-01 점검: 두 번째 산행부터 안 울렸음)
@@ -2912,28 +2958,7 @@
             // 앱 - 화면을 끄거나 다른 앱으로 가도 위치를 받습니다(알림창에 "따라가는 중"이 떠 있는 동안)
             $("gps").textContent = T("GPS 찾는 중…", "Finding GPS…");
             $("gps").className = "";
-            // 2026-10-11 점검: 시작 → 끝 → 다시 시작이 첫 addWatcher 답보다 빠르면 첫 감시가 남아 위치가 두 번씩 · 알림이 안 사라졌음 - 이번 시작 번호로만
-            var bgGen = hike.bgGen = (hike.bgGen || 0) + 1;
-            bgStopAll();   // 전에 남은 감시(화면을 벗어났다 온 산행) - 알림이 둘 남지 않게
-            // 2026-10-17 PC: Capacitor.Plugins 로 받은 BG 의 addWatcher(콜백 방식)는 Promise 가 아니라 감시 번호를 바로 돌려줌 -
-            // .then 에서 TypeError 로 bgWatch 가 저장되지 않아 끝내도 "산행 중" 알림 · 감시가 남았음. 둘 다 받게 Promise.resolve 로 감쌈
-            Promise.resolve(BG.addWatcher({ backgroundTitle: T("routefly - " + K().act + " 중", "routefly - " + K().act.toLowerCase() + " in progress"),
-                            backgroundMessage: T("화면을 꺼도 위치를 기록하고 갈림길 · 코스 이탈을 알려 줍니다." + (window.RFParty && RFParty.get() ? " 산악회 인솔자에게도 위치를 제공합니다(목적: 산행 안전 확인)." : ""),
-                                "Keeps recording and warns at junctions or off-trail even with the screen off." + (window.RFParty && RFParty.get() ? " Also shares your location with the club leader (purpose: hiking safety)." : "")),
-                            requestPermissions: true, stale: false, distanceFilter: 0 },   // 0: 멈춰 있어도 위치가 와야 움직임 없음 알림이 화면이 꺼진 채로도 돎(2026-10-16 홍TV님 폰: 20분인데 30분째에 뜸) - 작은 움직임은 onFix 가 일찍 끝냄
-                function (loc, err) {
-                    if (err) {
-                        if (err.code === "NOT_AUTHORIZED") hAsk(T("위치 권한이 꺼져 있습니다. 설정을 열어 routefly 의 위치를 '앱 사용 중에만 허용' 으로 바꿀까요?", "Location permission is off. Open settings and allow location for routefly (\"While using the app\")?"), { ok: T("설정 열기", "Open settings") })
-                            .then(function (ok) { if (ok) BG.openSettings(); });
-                        onGpsError({ code: err.code === "NOT_AUTHORIZED" ? 1 : 2 });
-                        return;
-                    }
-                    if (loc) onFix({ timestamp: loc.time, coords: { latitude: loc.latitude, longitude: loc.longitude, accuracy: loc.accuracy,
-                                                                altitude: loc.altitude, speed: loc.speed, heading: loc.bearing } });
-                })).then(function (id) {
-                    if (hike.running && !hike.sim && bgGen === hike.bgGen) { hike.bgWatch = id; bgSave([id]); }
-                    else Promise.resolve(BG.removeWatcher({ id: id })).catch(function () { /* 이미 멈춤 */ });   // 그 사이 끝냈거나 다시 시작했으면
-                }).catch(function () { onGpsError({ code: 2 }); });
+            bgWatchStart();
             // 2026-10-08 (홍TV님 - 배터리): 앱은 화면을 꺼도 위치 · 음성 안내가 이어지므로 화면을 켜 두지 않습니다(Wake Lock 안 함).
             // 화면이 가장 큰 배터리 소비라, 주머니에 넣고 다니라고 한 번 알립니다. 브라우저는 화면이 꺼지면 멈추므로 아래처럼 켜 둡니다.
             batteryGuide();
@@ -3104,6 +3129,8 @@
         if (document.visibilityState === "hidden" && hike.running) { flushTrack(); save(); }   // 앱이 닫히기 전에 걸은 길 · 자리를 남김(save 는 10초마다라 - 점검 11차 C11)
         if (compass.on) compassListen(document.visibilityState === "visible");   // 안 보이는 동안 나침반 센서를 놓음
         if (document.visibilityState === "visible" && hike.running && !hike.sim && !BG) keepAwake();   // 앱은 화면을 켜 두지 않음(위 start)
+        // 앱 - 위치 권한 띠가 떠 있는 채 돌아왔으면(설정에서 켰을 수 있음) 감시를 다시 켬(점검 16차 J3). 아직 꺼져 있으면 다시 권한 띠
+        if (document.visibilityState === "visible" && hike.running && !hike.sim && BG && $("gpsLost").className === "perm") { gpsBanner(""); bgWatchStart(); }
         if (document.visibilityState === "visible" && hike.running && hike.follow && hike.fix && map) map.jumpTo({ center: [hike.fix.lon, hike.fix.lat], zoom: Math.max(map.getZoom(), 15) });   // 꺼진 동안 안 따라간 것(followMe)
         // 브라우저는 화면이 꺼진 동안 위치도 안 옴 - 다시 켰을 때 바로 "끊김" 이 뜨지 않게 그때부터 다시 셈(이미 끊김이면 그대로)
         if (document.visibilityState === "visible" && hike.running && !BG && hike.gpsT && !hike.gpsLost) hike.gpsT = Date.now();
@@ -3132,9 +3159,18 @@
      * GPS 끊김 알림(2026-11-01 홍TV님) - 산행 중(시험 걷기 빼고) 첫 위치를 받은 뒤 GPS_LOST_MS 동안 쓸 만한 위치가 없으면
      * 띠(role=alert) + 진동 한 번(끊길 때마다 한 번), 다시 잡히면 띠를 "다시 잡힘" 으로 잠깐 보이고 치움. render 가 1초마다 부름.
      */
-    var GPS_LOST_MS = 30000;
+    var GPS_LOST_MS = 30000, NO_FIX_MS = 60000;
     function gpsTick() {
         if (!hike.running || hike.sim) return;
+        // 처음부터 위치를 한 번도 못 받으면(골짜기 · 권한 · 플러그인 오류) 끊김 셈이 시작되지 않아 띠 · 진동이 없었음(점검 16차 J3) - 시작 1분 뒤 한 번 알림
+        if (!hike.gpsT && !hike.noFixWarned && hike.runAt && Date.now() - hike.runAt >= NO_FIX_MS) {
+            hike.noFixWarned = true;
+            if ($("gpsLost").className !== "perm") {
+                gpsBanner(T("아직 위치를 못 잡았습니다 - 기록 · SOS 위치가 비어 있습니다. 하늘이 보이는 곳으로 가 주세요", "No location yet - the record and SOS position are empty. Move to where you can see the sky"), "");
+                if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+            }
+        }
+        if (hike.gpsT && hike.noFixWarned === true) { hike.noFixWarned = "done"; if ($("gpsLost").className === "") gpsBanner(""); }   // 첫 위치가 오면 그 띠를 치움
         var ev = RF.gpsGap(hike.gpsLost, Date.now(), hike.gpsT, GPS_LOST_MS);
         if (ev === "lost") {
             hike.gpsLost = true;
@@ -3780,7 +3816,8 @@
             if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
         }
         if (hike.running && hike.lateNext && nowMs > hike.lateNext) {
-            hike.lateNext += 3600000;
+            // 늦은 만큼 1초마다 몰아 울리지 않게 - 다음은 지금부터 1시간 뒤(점검 16차 J2: 이어 걷기 · 화면이 꺼졌다 켜지면 3시간 늦은 날 3초에 세 번)
+            hike.lateNext = Math.max(hike.lateNext + 3600000, nowMs + 3600000);
             toast(EN ? "⏰ You are past your planned return time (" + clock(hike.lateAt) + "). If you are fine, let your family know - SOS at the top can text your location."
                 : "⏰ 귀가 예정(" + clock(hike.lateAt) + ")보다 늦어지고 있습니다. 괜찮다면 가족에게 알려 주세요 - 위쪽 SOS 에서 위치 문자를 보낼 수 있습니다.", 12000);
             say(T("귀가 예정 시각이 지났습니다. 괜찮다면 가족에게 알려 주세요.", "You are past your planned return time. If you are fine, let your family know."), { urgent: true });
@@ -5313,10 +5350,41 @@
         }).catch(function () { /* 다음 위치 · ping 에 - SOS 는 party-kit 이 10초 뒤 다시 */ });
     }
     if (window.RFParty) RFParty.onNotice = function (text) {   // 인솔자 공지 - 걷는 중에도 보이고 들리게
+        if (partyUrgent(text)) { partyAlarm(text); return; }
         toast("📢 " + text, 12000);
         say(text);
         if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
     };
+    /** 회원 SOS · 소식 없음 같은 급한 산악회 알림인가(RF.partyAlerts 의 🆘 · 🚨 · 📵 줄). */
+    function partyUrgent(text) {
+        return /(^|\n)(🆘|🚨|📵)/.test(String(text || ""));
+    }
+    /**
+     * 급한 산악회 알림(점검 16차 J1, 2026-11-29): 따라가기로 함께 걷는 인솔자에게 회원 SOS 가 12초 알림 한 번 · 짧은 진동 · 음성(소리를 꺼 두면 없음)뿐이라
+     * 주머니에 폰을 넣고 걸으면 놓쳤음. 방 화면(party.js sosAlert)과 같게 - 위쪽에 남는 빨간 띠, "✓ 확인" 을 누를 때까지 45초마다 다시 떨고 읽음(소리를 꺼 두었어도).
+     */
+    var PARTY_REPEAT_MS = 45000, partyAl = { text: "", timer: null };
+    function partyAlarm(text) {
+        var bar = $("partyAlarm");
+        if (!bar) { toast("📢 " + text, 12000); say(text, { urgent: true, force: true }); return; }   // 옛 hike.html 이 캐시에 남았을 때
+        $("partyAlarmOk").textContent = T("✓ 확인(알림 멈춤)", "✓ Got it (stop alert)");
+        $("partyAlarmOk").onclick = partyAlarmOff;
+        partyAl.text = text;
+        $("partyAlarmMsg").textContent = text;
+        bar.hidden = false;
+        clearInterval(partyAl.timer);
+        partyRing();
+        if (/🆘|🚨/.test(text)) partyAl.timer = setInterval(partyRing, PARTY_REPEAT_MS);   // 📵 소식 없음(10 · 30분)은 띠 · 한 번만, SOS · 1시간 🚨 은 확인할 때까지
+    }
+    function partyRing() {
+        if (navigator.vibrate) navigator.vibrate([400, 150, 400, 150, 400]);
+        say(partyAl.text.replace(/[🆘🚨📵]/g, " "), { urgent: true, force: true });
+    }
+    function partyAlarmOff() {
+        clearInterval(partyAl.timer);
+        partyAl.timer = null;
+        if ($("partyAlarm")) $("partyAlarm").hidden = true;
+    }
     $("stillOk").addEventListener("click", function () {
         if (hike.sosAuto) { sosHide(); partySosOff(); }   // 저절로 열린 SOS 도 닫음 - 괜찮다고 했으니
         stillReset(); toast(EN ? "👍 OK, still watching. If you stop for over " + STILL_MS / 60000 + " minutes I will ask again." : "👍 계속 지켜볼게요. " + STILL_MS / 60000 + "분 넘게 멈추면 다시 묻습니다.", 4000); });

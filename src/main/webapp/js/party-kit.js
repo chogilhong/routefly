@@ -48,7 +48,12 @@
      * 화면이 보이면 진동 · 소리(따라가기는 onNotice - 알림 띠 · 읽어 주기), 화면이 꺼졌거나 앱이면 폰 알림(앱 LocalNotifications · 브라우저 Notification).
      * 이미 울린 것은 이 기기 "rf-party-al" 에(방이 바뀌면 처음부터).
      */
-    var AL_KEY = "rf-party-al", alId = 7400;
+    // 폰 알림 번호(점검 16차 J4, 2026-11-29): 화면을 열 때마다 7400 부터 다시 매겨, 따라가기 ↔ 방 화면을 오가면 앞 "🆘 SOS" 알림이 뒤 알림으로 바뀌어 사라졌음 -
+    // 7400 ~ 8399 안에서 시각을 바탕으로 시작해 돌림(안부 7100 ~ 7231 과 안 겹침)
+    var AL_KEY = "rf-party-al", AL_BASE = 7400, AL_SPAN = 1000, alSeq = Math.floor(Date.now() / 1000) % AL_SPAN;
+    function nextAlId() { alSeq = (alSeq + 1) % AL_SPAN; return AL_BASE + alSeq; }
+    /** 영어 화면인가 - 알림 목소리 · 제목(점검 16차 J13: 영어 인솔자도 한국어 목소리 · 한국어 제목이었음). */
+    function alEn() { return document.documentElement.lang === "en"; }
     function alerts(s) {
         if (!g.RF || !g.RF.partyAlerts) return;
         var st = null;
@@ -63,24 +68,31 @@
         if (g.RFParty && g.RFParty.onNotice && !document.hidden) { g.RFParty.onNotice(text); return; }   // 따라가기 - 띠 · 읽어 주기 · 진동(그쪽이 울림 - 두 번 울리지 않게, 10-28 PC)
         try { if (navigator.vibrate) navigator.vibrate([400, 150, 400, 150, 400]); } catch (e) { /* 없음 */ }
         if (!document.hidden && g.speechSynthesis && g.SpeechSynthesisUtterance) {
-            try { var u = new SpeechSynthesisUtterance(text.replace(/[^\uAC00-\uD7A3\w\s:·,.-]/g, " ")); u.lang = "ko-KR"; speechSynthesis.speak(u); } catch (e) { /* 없음 */ }
+            try { var u = new SpeechSynthesisUtterance(text.replace(/[^\uAC00-\uD7A3\w\s:·,.-]/g, " ")); u.lang = alEn() ? "en-US" : "ko-KR"; speechSynthesis.speak(u); } catch (e) { /* 없음 */ }
         }
         var CAP = g.Capacitor, LN = CAP && CAP.isNativePlatform && CAP.isNativePlatform() && CAP.Plugins && CAP.Plugins.LocalNotifications;
+        var title = alEn() ? "routefly hiking club room" : "routefly 산악회 방";
         if (LN) {   // 앱 - 화면이 꺼져 있어도
-            Promise.resolve(LN.schedule({ notifications: [{ id: alId++, title: "routefly 산악회 방", body: text }] })).catch(function () { /* 권한 없음 */ });
+            Promise.resolve(LN.schedule({ notifications: [{ id: nextAlId(), title: title, body: text }] })).catch(function () { /* 권한 없음 */ });
         } else if (document.hidden && g.Notification && Notification.permission === "granted") {
             // 안드로이드 크롬은 new Notification 이 막혀(예외) 서비스워커 showNotification 으로만 뜸 - 2026-11-22 산악회 점검: 웹 인솔자에게 "폰 알림을 켰습니다" 라고
             // 알려 놓고 화면을 끄면 SOS · 소식 없음 · 하산 마감이 아무것도 안 왔음. 서비스워커(sw-reg.js)가 있으면 그것으로, 없으면 예전처럼
-            var opt = { body: text, tag: "rf-party-" + (alId++), renotify: true, requireInteraction: text.indexOf("🆘") >= 0, vibrate: [400, 150, 400, 150, 400] };
-            var sw = navigator.serviceWorker;
-            if (sw && sw.getRegistration) {
-                Promise.resolve(sw.getRegistration()).then(function (reg) {
-                    if (reg && reg.showNotification) return reg.showNotification("routefly 산악회 방", opt);
-                    new Notification("routefly 산악회 방", opt);
-                }).catch(function () { /* 알림을 못 띄움 - 화면을 켜면 띠 · 소리 */ });
-            } else {
-                try { new Notification("routefly 산악회 방", opt); } catch (e) { /* 없음 */ }
-            }
+            phoneNote(title, { body: text, tag: "rf-party-" + nextAlId(), renotify: true, requireInteraction: text.indexOf("🆘") >= 0, vibrate: [400, 150, 400, 150, 400] });
+        }
+    }
+    /**
+     * 브라우저 폰 · PC 알림 한 벌(점검 16차 J8, 2026-11-29 - 회사 사무실 화면은 아직 new Notification 이라 안드로이드 크롬에서 SOS 알림이 안 떴음).
+     * 서비스워커(sw-reg.js)가 있으면 showNotification, 없으면 new Notification. 권한은 부르는 쪽이 확인. tidefly.js 의 출조 알림도 같은 순서(그 화면은 이 파일을 안 받음).
+     */
+    function phoneNote(title, opt) {
+        var sw = navigator.serviceWorker;
+        if (sw && sw.getRegistration) {
+            Promise.resolve(sw.getRegistration()).then(function (reg) {
+                if (reg && reg.showNotification) return reg.showNotification(title, opt);
+                new Notification(title, opt);
+            }).catch(function () { /* 알림을 못 띄움 - 화면을 켜면 띠 · 소리 */ });
+        } else {
+            try { new Notification(title, opt); } catch (e) { /* 없음 */ }
         }
     }
     /** 알림 켜기(인솔자 화면 단추 - 사용자가 눌러야 권한 창을 띄울 수 있음). */
@@ -346,5 +358,5 @@
         bgSave([]);
     }
 
-    g.RFParty = { bgIds: bgIds, bgSave: bgSave, bgStopAll: bgStopAll, qrLib: qrLib, officeNav: officeNav, roomFrom: roomFrom, roomBackOk: roomBackOk, alertsOn: alertsOn, isApp: isApp, dashes: dashes, KEY: KEY, get: get, set: set, clear: clear, post: post, fix: fix, ping: ping, sos: sos, onNotice: null, parseDay: parseDay, parseTime: parseTime };
+    g.RFParty = { bgIds: bgIds, bgSave: bgSave, bgStopAll: bgStopAll, qrLib: qrLib, officeNav: officeNav, roomFrom: roomFrom, roomBackOk: roomBackOk, alertsOn: alertsOn, isApp: isApp, dashes: dashes, KEY: KEY, get: get, set: set, clear: clear, post: post, fix: fix, ping: ping, sos: sos, phoneNote: phoneNote, onNotice: null, parseDay: parseDay, parseTime: parseTime };
 })(window);

@@ -45,6 +45,24 @@ pending.push(Promise.all([saveRun(null), saveRun("net"), saveRun("quota"), saveR
     eq("저장 공간이 차도(cache.put 실패) 일부만", [r[2].text, r[2].saved], ["⚠️ 일부만", []]);
 }));
 
+// ---- 2026-11-29 홍TV님 "✕ 를 눌렀는데 삭제가 안 돼": 그린 뒤 목록이 새 물건으로 바뀌어도(다시 읽음) 기록 열쇠로 찾아 지움
+(function () {
+    var store = [{ start: 1, courseId: "a", name: "송산" }, { start: 2, courseId: "b", name: "다른" }], written = null, toasts = [];
+    var ctx = {
+        hAsk: function () { return Promise.resolve(true); }, T: function (k) { return k; }, toast: function (t) { toasts.push(t); },
+        records: function () { return JSON.parse(JSON.stringify(store)); },   // 늘 새 물건(IndexedDB 를 다시 읽은 것과 같음)
+        recKey: function (r) { return r ? r.start + "|" + (r.courseId || "") : ""; },
+        localStorage: { setItem: function () { } }, LOG_KEY: "x", RF: { dropLog: function (l) { return l; } }, readLog: function () { return []; },
+        writeRecords: function (l) { written = l; return Promise.resolve(true); }, gcPhotos: function () { }, drawRecords: function () { }, JSON: JSON
+    };
+    vm.runInNewContext(fn(HIKE, "delRecord") + " this.del = delRecord;", ctx);
+    ctx.del(JSON.parse(JSON.stringify(store[0])));
+    pending.push(new Promise(function (r) { setTimeout(r, 20); }).then(function () {
+        eq("다른 물건이어도 열쇠가 같으면 지움", written && written.map(function (r) { return r.name; }), ["다른"]);
+        eq("찾았으니 알림 없음", toasts, []);
+    }));
+})();
+
 // ---- E2: 산행 중 90분마다 특보 · 산불 다시 보기 - 약 5km 칸 가운데만, 새 경고만 알림
 (function () {
     var asked = [], toasts = [], said = [], t = 1000000;

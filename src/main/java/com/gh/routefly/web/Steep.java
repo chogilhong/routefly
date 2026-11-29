@@ -102,7 +102,8 @@ final class Steep {
     private static final Map<String, java.util.Set<String>> PASSED = new ConcurrentHashMap<>();   // 선이 지나는 100대 명산 id(Peaks.passed) - 산 페이지 "정상에 안 감"
 
     /** named - "정상 미포함" 을 볼 정상 자리(Peaks.named), 비면 보지 않음. */
-    static void fill(Connection c, JsonArray rows, List<Peaks.Top> tops, List<Peaks.Top> named) {
+    /** pass - 선이 지나는 산(passes)을 볼 정상(Peaks.passTops - 100대 + 이름난 산), named - 이름의 정상 미포함(summit_miss)을 볼 정상(100대만). */
+    static void fill(Connection c, JsonArray rows, List<Peaks.Top> tops, List<Peaks.Top> named, List<Peaks.Top> pass) {
         if (rows == null || rows.size() == 0) return;
         long now = System.currentTimeMillis();
         List<String> need = new ArrayList<>();
@@ -118,7 +119,7 @@ final class Steep {
             JsonObject o = e.getAsJsonObject();
             if (str(o, "course_id") != null && str(o, "name") != null) names.put(str(o, "course_id"), str(o, "name"));
         }
-        if (!need.isEmpty()) load(c, need, now, tops, named, names);
+        if (!need.isEmpty()) load(c, need, now, tops, named, pass, names);
         for (JsonElement e : rows) {
             JsonObject o = e.getAsJsonObject();
             double[] hit = str(o, "course_id") == null ? null : CACHE.get(str(o, "course_id"));
@@ -148,7 +149,7 @@ final class Steep {
         }
     }
 
-    private static void load(Connection c, List<String> ids, long now, List<Peaks.Top> tops, List<Peaks.Top> named, Map<String, String> names) {
+    private static void load(Connection c, List<String> ids, long now, List<Peaks.Top> tops, List<Peaks.Top> named, List<Peaks.Top> pass, Map<String, String> names) {
         if (CACHE.size() > MAX_ENTRIES) {
             CACHE.clear();
             MISS.clear();
@@ -168,7 +169,7 @@ final class Steep {
                         String id = rs.getString(1);
                         if (cur != null && !cur.equals(id)) {
                             put(cur, ds, es, now, top);
-                            miss(cur, names.get(cur), las, los, named);
+                            miss(cur, names.get(cur), las, los, named, pass);
                             ds.clear();
                             es.clear();
                             las.clear();
@@ -190,7 +191,7 @@ final class Steep {
                     }
                     if (cur != null) {
                         put(cur, ds, es, now, top);
-                        miss(cur, names.get(cur), las, los, named);
+                        miss(cur, names.get(cur), las, los, named, pass);
                     }
                 }
                 for (String id : part) {   // 점이 없는 코스 - 다시 묻지 않게(시각도 새로 - 점검 11차 C8: putIfAbsent 라 하루 지난 뒤로는 요청마다 다시 물었음)
@@ -203,14 +204,14 @@ final class Steep {
         }
     }
 
-    private static void miss(String id, String name, List<Double> las, List<Double> los, List<Peaks.Top> named) {
+    private static void miss(String id, String name, List<Double> las, List<Double> los, List<Peaks.Top> named, List<Peaks.Top> pass) {
         if (named == null || named.isEmpty()) return;
         double[] pa = new double[las.size()], pb = new double[los.size()];
         for (int i = 0; i < pa.length; i++) {
             pa[i] = las.get(i);
             pb[i] = los.get(i);
         }
-        PASSED.put(id, Peaks.passed(pa, pb, named));
+        PASSED.put(id, Peaks.passed(pa, pb, pass != null ? pass : named));
         if (name == null) {   // 이름 없음 - 다시 묻지 않게(2026-10-30 점검)
             MISS.put(id, NONE);
             return;

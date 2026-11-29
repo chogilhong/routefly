@@ -974,9 +974,22 @@
         bar.querySelector('.msg').textContent = '🔔 ' + text;
         bar.hidden = false;
         if (navigator.vibrate) { try { navigator.vibrate([300, 150, 300]); } catch (e) { /* 없어도 됨 */ } }
-        if (window.Notification && Notification.permission === 'granted') { try { new Notification(tr('타이드플라이', 'Tidefly'), { body: text }); } catch (e) { /* 화면 띠는 보임 */ } }
+        if (window.Notification && Notification.permission === 'granted') phoneNote(tr('타이드플라이', 'Tidefly'), { body: text, tag: 'rf-tide-' + id });
       });
     });
+  }
+
+  /** 폰 · PC 알림 - 안드로이드 크롬은 new Notification 이 막혀 서비스워커로(점검 16차 J8, party-kit.js phoneNote 와 같은 순서 - 이 화면은 그 파일을 안 받음). */
+  function phoneNote(title, opt) {
+    var sw = navigator.serviceWorker;
+    if (sw && sw.getRegistration) {
+      Promise.resolve(sw.getRegistration()).then(function (reg) {
+        if (reg && reg.showNotification) return reg.showNotification(title, opt);
+        new Notification(title, opt);
+      }).catch(function () { /* 화면 띠는 보임 */ });
+    } else {
+      try { new Notification(title, opt); } catch (e) { /* 화면 띠는 보임 */ }
+    }
   }
 
   function loadSpots() {

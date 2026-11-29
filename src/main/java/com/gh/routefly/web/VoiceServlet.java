@@ -121,7 +121,8 @@ public class VoiceServlet extends HttpServlet {
         }
         String bad = check(text, voice, rate);
         if (bad != null) { json(resp, 400, err(bad)); return; }
-        int n = text.trim().length();
+        String body = ssml(text.trim(), voice, rate);
+        int n = billed(body);   // Azure 가 세는 대로(점검 16차 H3 - 글 길이만 세어 SSML 태그 몫이 빠졌음)
         // 보내기 전에 이번 달 몫을 잡아 둠(동시에 여러 줄을 보내도 상한을 못 넘게) - 못 만들면 돌려놓음
         if (!reserve(n, monthMax())) { json(resp, 429, err("이번 달 글자 상한(" + monthMax() + "자)에 이르렀습니다 - 설정 voice.monthMax")); return; }
         boolean ok = false;
@@ -129,13 +130,14 @@ public class VoiceServlet extends HttpServlet {
             HttpResponse<byte[]> r = HTTP.send(HttpRequest.newBuilder(URI.create("https://" + region + ".tts.speech.microsoft.com/cognitiveservices/v1"))
                     .timeout(Duration.ofSeconds(30)).header("Ocp-Apim-Subscription-Key", key).header("Content-Type", "application/ssml+xml")
                     .header("X-Microsoft-OutputFormat", FORMAT).header("User-Agent", "routefly-voice")
-                    .POST(HttpRequest.BodyPublishers.ofString(ssml(text.trim(), voice, rate), StandardCharsets.UTF_8)).build(), HttpResponse.BodyHandlers.ofByteArray());
+                    .POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8)).build(), HttpResponse.BodyHandlers.ofByteArray());
             if (r.statusCode() != 200) {
                 // 429 - 무료 등급 한도 · 너무 잦음, 401 · 403 - 키 · 지역이 틀림
                 json(resp, r.statusCode() == 429 ? 429 : 502, err(r.statusCode() == 429 ? "Azure 한도에 걸렸습니다(잠시 뒤 · 이번 달 무료 양 확인)" : "목소리를 만들지 못했습니다(HTTP " + r.statusCode() + ")"));
                 return;
             }
             ok = true;
+            resp.setHeader("X-Billed-Chars", String.valueOf(n));   // 화면의 "이번 작업 · 남은 것" 도 같은 셈으로
             resp.setContentType("audio/wav");
             resp.setContentLength(r.body().length);
             resp.getOutputStream().write(r.body());
@@ -147,6 +149,18 @@ public class VoiceServlet extends HttpServlet {
         } finally {
             if (!ok) used(-n);   // Azure 가 만들지 않은 줄은 셈에서 뺌
         }
+    }
+
+    /**
+     * 순수 함수 - Azure 가 요금으로 세는 글자 수(점검 16차 H3, 2026-11-29 - Microsoft Learn "Text to speech" Pricing note 확인):
+     * SSML 안의 모든 글자 · 공백 · 문장부호 · 태그를 세되 &lt;speak&gt; · &lt;voice&gt; 태그는 빼고, 한자(Chinese character - 한국어 hanja 포함)는 2자.
+     * 한글은 1자(문서의 2자 목록에 없음). 줄마다 붙는 &lt;prosody rate="+0%"&gt; 같은 태그도 세므로 글 길이보다 큼.
+     */
+    static int billed(String ssml) {
+        String b = ssml.replaceAll("</?speak[^>]*>|</?voice[^>]*>", "");
+        int n = b.codePointCount(0, b.length());
+        n += (int) b.codePoints().filter(cp -> Character.UnicodeScript.of(cp) == Character.UnicodeScript.HAN).count();
+        return n;
     }
 
     /** 설정 voice.monthMax(양수) 또는 {@link #MONTH_MAX}. */

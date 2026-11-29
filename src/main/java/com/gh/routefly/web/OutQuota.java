@@ -31,8 +31,12 @@ final class OutQuota {
             return size() > MAX_KEYS;
         }
     };
-    /** /48 하나가 하루에 쓸 수 있는 몫 - 서버 전체 하루 상한의 1/5(적어도 한 주소 한 시간 상한). */
-    static final int NET_DAY_SHARE = 5;
+    /**
+     * /48 하나가 하루에 쓸 수 있는 몫 - 서버 전체 하루 상한의 1/2(적어도 한 주소 한 시간 상한).
+     * 점검 16차 G5(2026-11-29): 처음 1/5 은 한 집(/48)을 생각한 값이라, 통신사가 같은 /48 을 여러 폰에 나눠 주면 그 통신사 사용자 모두가 하루 600번을 나눠 썼음 -
+     * 운영 접속 기록으로 /48 하나에 /64 가 몇 개 오는지 본 뒤 다시 정함(그때까지 1/2: 한 곳이 하루 몫을 다 쓰지는 못하게만).
+     */
+    static final int NET_DAY_SHARE = 2;
     private long day = Long.MIN_VALUE;
     private int dayCount;
     private boolean dayWarned;

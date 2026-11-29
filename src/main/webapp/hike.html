@@ -82,6 +82,10 @@ html.picking.partyOn #pick { padding-bottom:calc(var(--pbH, 120px) + 4px); box-s
 #gpsLost { position:absolute; left:66px; right:52px; top:64px; z-index:4; display:none; padding:9px 12px; border-radius:10px;
            background:rgba(217,119,6,0.95); color:#fff; font-size:14px; font-weight:bold; box-shadow:0 2px 8px rgba(0,0,0,0.5); }
 #gpsLost.back { background:rgba(22,163,74,0.95); }
+#partyAlarm { position:fixed; left:8px; right:8px; top:calc(8px + env(safe-area-inset-top)); z-index:60; background:#c0262d; color:#fff; border-radius:12px;
+  padding:10px 12px; font-size:15px; line-height:1.45; box-shadow:0 6px 18px rgba(0,0,0,.35); white-space:pre-line; }
+#partyAlarm[hidden] { display:none; }
+#partyAlarmOk { margin-top:8px; font:inherit; font-weight:700; padding:8px 14px; border-radius:9px; border:0; background:#fff; color:#c0262d; }
 #gpsLost.perm { background:rgba(220,38,38,0.95); font-weight:normal; line-height:1.4; }   /* 위치 권한 없음(2026-11-02) - 고치는 법 + 다시 시도 */
 #gpsLost .retry { margin-left:4px; min-height:36px; padding:0 12px; border-radius:8px; border:0; background:#fff; color:#b91c1c; font-weight:bold; font-size:14px; }
 
@@ -457,6 +461,7 @@ html.picking #pick { display:flex; }
     <button type="button" id="compass" data-en-title="Compass - each tap: on → turn map with you → north up" data-en-aria-label="Compass" aria-label="나침반" title="나침반 - 누를 때마다: 켜기 → 내 방향으로 지도 돌리기 → 북쪽 위로"><span class="needle"><svg viewBox="0 0 16 30" width="13" height="25"><path d="M8 1 L13 15 L3 15 Z" fill="#e03131"/><path d="M3 15 L13 15 L8 29 Z" fill="#9aa3ad"/></svg></span><span class="hd" id="compassText">N</span></button>
     <div id="arrived" role="status" aria-live="assertive"></div>
     <div id="gpsLost" role="alert"></div>
+    <div id="partyAlarm" role="alert" hidden><div id="partyAlarmMsg"></div><button type="button" id="partyAlarmOk">✓ 확인(알림 멈춤)</button></div><!-- 회원 SOS · 소식 없음(산악회 인솔자, 점검 16차 J1) - 확인할 때까지 남음 -->
     <button type="button" id="recClear" data-en="Clear record line ✕" data-en-title="Remove the record line from the map" title="지도에서 기록 선 지우기">기록 선 지우기 ✕</button>
     <button type="button" id="voice" data-en-title="Voice guide detailed · short · off (junctions, points, every 1 km, off-trail, arrival)" data-en-aria-label="Change voice guide" class="on" aria-label="음성 안내 바꾸기" title="음성 안내 자세히 · 짧게 · 끄기(갈림길 · 지점 · 1km 마다 · 코스 이탈 · 도착)">🔊</button>
     <button type="button" id="layerBtn" data-en-title="Light map (easier to see in sunlight)" data-en-aria-label="Switch light map · satellite" aria-label="밝은 지도 · 위성사진 바꾸기" title="밝은 지도로(햇빛 아래에서 잘 보임)">🗺️</button>

@@ -27,7 +27,7 @@ public class Checkup15Test {
     @After
     public void clean() { VoiceServlet.resetUsage(null); }
 
-    /** A1 - 이름난 산(100대 밖)은 passes 에 들 수 없어 모든 코스에 "정상에 안 감" 이 붙었음. */
+    /** A1 - 이름난 산(100대 밖)도 "정상에 안 감" 을 제대로(16차 G4 에서 다시 고침: 이름난 산 정상도 passes 판정에 - Peaks.passTops). */
     @Test
     public void A1_이름난_산은_정상에_안_감을_안_붙임() throws Exception {
         JsonArray hundred = JsonParser.parseString(read("src/main/webapp/data/mountains100.json")).getAsJsonObject().getAsJsonArray("peaks");
@@ -36,19 +36,25 @@ public class Checkup15Test {
         for (JsonElement e : MountainServlet.plusMore(hundred, more)) if ("사패산".equals(e.getAsJsonObject().get("id").getAsString())) sapae = e.getAsJsonObject();
         assertNotNull(sapae);
         assertTrue(MountainServlet.isMore(sapae));
-        // Peaks.named 는 100대 명산만 - 사패산 id 는 passes 에 들 수 없음
-        for (Peaks.Top t : Peaks.named(hundred)) assertNotEquals("사패산", t.name());
+        boolean inPass = false;
+        for (Peaks.Top t : Peaks.named(more)) if ("사패산".equals(t.name())) inPass = true;
+        assertTrue("이름난 산 정상도 passes 판정 자리에", inPass);
         JsonObject a = new JsonObject(), b = new JsonObject();
         a.addProperty("name", "송추 → 사패산");
-        a.add("passes", new JsonArray());
-        b.addProperty("name", "회룡 → 사패산");
+        JsonArray pa = new JsonArray();
+        pa.add("사패산");
+        a.add("passes", pa);
+        b.addProperty("name", "회룡 → 포대능선");
         JsonArray pb = new JsonArray();
         pb.add("도봉산");
         b.add("passes", pb);
-        List<JsonObject> got = MountainServlet.markOff(new ArrayList<>(List.of(a, b)), sapae);
-        assertFalse("이름난 산은 표시하지 않음", a.has("summit_off") || b.has("summit_off"));
-        assertEquals("차례 그대로", List.of(a, b), got);
-        assertEquals("문답의 정상까지 가는 코스에 남음", 2, MountainServlet.toSummit(got).size());
+        List<JsonObject> got = MountainServlet.markOff(new ArrayList<>(List.of(b, a)), sapae);
+        assertFalse("정상을 지나면 표시 없음", a.has("summit_off"));
+        assertEquals("옆 봉우리 코스는 정상에 안 감 · 뒤로", "사패산", b.get("summit_off").getAsString());
+        assertEquals(List.of(a, b), got);
+        assertEquals("문답의 정상까지 가는 코스에는 a 만", 1, MountainServlet.toSummit(got).size());
+        String m = read("src/main/java/com/gh/routefly/web/MountainServlet.java");
+        assertTrue(m.contains("Steep.fill(c, picked, Peaks.tops(getServletContext()), Peaks.named(getServletContext()), Peaks.passTops(getServletContext()));"));
     }
 
     /** A2 · B1 - 한 달 글자 상한을 넘으면 Azure 를 부르기 전에 막음(보내기 전에 몫을 잡고, 못 만들면 돌려놓음). */
@@ -70,15 +76,15 @@ public class Checkup15Test {
         assertTrue("화면 상한도 서버 값", read("src/main/webapp/js/voice.js").contains("if (j.monthMax > 0) LIMIT = j.monthMax;"));
     }
 
-    /** B3 - IPv6 는 /48 마다 하루 몫(서버 전체 하루의 1/5)도 셈. */
+    /** B3 - IPv6 는 /48 마다 하루 몫(서버 전체 하루의 1/2 - 16차 G5 에서 1/5 → 1/2)도 셈. */
     @Test
     public void B3_IPv6_48_하루_몫() {
         long t = java.time.ZonedDateTime.of(2026, 11, 29, 10, 0, 0, 0, WeatherServlet.KST).toInstant().toEpochMilli();
         OutQuota q = new OutQuota("시험", 2, 50);
-        assertEquals(10, q.netDay());
+        assertEquals(25, q.netDay());
         int ok = 0;
-        for (int i = 0; i < 40; i++) if (q.allow("2001:db8:1:" + Integer.toHexString(i) + "::1", t)) ok++;
-        assertEquals("/64 를 바꿔 가도 /48 하나는 하루 10번", 10, ok);
+        for (int i = 0; i < 60; i++) if (q.allow("2001:db8:1:" + Integer.toHexString(i) + "::1", t)) ok++;
+        assertEquals("/64 를 바꿔 가도 /48 하나는 하루 25번", 25, ok);
         assertTrue("다른 /48 은 따로", q.allow("2001:db8:2:1::1", t));
         for (int i = 0; i < 20; i++) assertTrue("IPv4 는 주소마다(통신사 NAT)", q.allow("10.0.0." + i, t));
         long nextDay = java.time.ZonedDateTime.of(2026, 11, 30, 0, 0, 1, 0, WeatherServlet.KST).toInstant().toEpochMilli();

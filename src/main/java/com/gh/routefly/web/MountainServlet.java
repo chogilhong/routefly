@@ -265,7 +265,7 @@ public class MountainServlet extends HttpServlet {
             courses.forEach(picked::add);
             far.forEach(picked::add);
             mine.forEach(picked::add);
-            Steep.fill(c, picked, Peaks.tops(getServletContext()), Peaks.named(getServletContext()));   // 가장 가파른 1km(난이도) · 정상을 지나면 최고 높이는 공식 값(2026-10-16)
+            Steep.fill(c, picked, Peaks.tops(getServletContext()), Peaks.named(getServletContext()), Peaks.passTops(getServletContext()));   // passes 는 이름난 산 정상도(점검 16차 G4)   // 가장 가파른 1km(난이도) · 정상을 지나면 최고 높이는 공식 값(2026-10-16)
             courses.addAll(through(far, peak));
             courses.removeIf(o -> o.has("summit_miss_m") && o.get("summit_miss_m").getAsDouble() > Peaks.HIDE_MISS_M);   // 이름만 이 산 정상인 다른 산길(2026-10-30)
             courses = markOff(courses, peak);   // 이 산 정상에 안 가는 코스는 표시 · 뒤로(2026-11-20)
@@ -288,8 +288,7 @@ public class MountainServlet extends HttpServlet {
     static List<JsonObject> markOff(List<JsonObject> courses, JsonObject peak) {
         // 점검 14차 F1(2026-11-24): 정상 통제(대암산)는 Peaks.named 에서 빠져 passes 에 들 수 없음 - 모든 코스에 "정상에 안 감" 이 붙던 것을 건너뜀(⛔ 안내가 따로 있음)
         if (closed(peak) != null) return courses;
-        // 점검 15차 A1(2026-11-29): 이름난 산(100대 밖)은 Peaks.named(mountains100.json)에 없어 passes 에 들 수 없음 - /m/사패산 의 모든 코스에 "정상에 안 감" 이 붙고 문답이 "정상까지 가는 코스 없음" 이 됐음
-        if (isMore(peak)) return courses;
+        // 점검 15차 A1 → 16차 G4(2026-11-29): 이름난 산도 Peaks.passTops 로 passes 에 들어 다른 산과 같게 봄(15차에 이름난 산을 건너뛰게 했더니 옆 봉우리 코스가 "정상까지" 로 섞였음)
         String id = MountainEn.id(peak), name = str(peak, "name");
         List<JsonObject> on = new ArrayList<>(), off = new ArrayList<>();
         for (JsonObject o : courses) {
