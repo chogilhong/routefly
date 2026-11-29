@@ -138,6 +138,7 @@ DB 는 routefly-batch 가 채우고, 웹은 읽기만 합니다 - 산악회 방 
 - JDK `C:\GH\java\jdk-21\bin`, Node `C:\Program Files\nodejs` (PATH 에 없으면 `$env:Path` 를 Machine + User 로 다시 읽음).
 - 톰캣(이클립스 WTP) 배포 폴더: `C:\GH\workspace\.metadata\.plugins\org.eclipse.wst.server.core\tmp0\wtpwebapps\<앱>`, 로그: `tmp0\logs\`. nginx: `D:\nginx-1.30.5\conf\nginx.conf`.
 - 주소: routefly http://localhost:8080/routefly/.
+- 영상 작업 자리(2026-11-29 홍TV님): tools 저장소는 `E:\GH\workspace\tools`(사진 · 녹음 · 만든 영상 · 프레임도 거기). routefly · 이클립스는 C:\GH\workspace 에 그대로. clipfly 영상 자료는 clipfly 세션이 정함.
 - GitHub: Git Credential Manager 에 저장, `GCM_INTERACTIVE=never`.
 - 셸은 Bash 대신 PowerShell(승인 줄이기), 파일 읽기 · 검색은 Read · Grep · Glob, 브라우저는 browser_batch 로 묶습니다.
 
