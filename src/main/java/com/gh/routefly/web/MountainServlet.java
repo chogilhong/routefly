@@ -288,6 +288,8 @@ public class MountainServlet extends HttpServlet {
     static List<JsonObject> markOff(List<JsonObject> courses, JsonObject peak) {
         // 점검 14차 F1(2026-11-24): 정상 통제(대암산)는 Peaks.named 에서 빠져 passes 에 들 수 없음 - 모든 코스에 "정상에 안 감" 이 붙던 것을 건너뜀(⛔ 안내가 따로 있음)
         if (closed(peak) != null) return courses;
+        // 점검 15차 A1(2026-11-29): 이름난 산(100대 밖)은 Peaks.named(mountains100.json)에 없어 passes 에 들 수 없음 - /m/사패산 의 모든 코스에 "정상에 안 감" 이 붙고 문답이 "정상까지 가는 코스 없음" 이 됐음
+        if (isMore(peak)) return courses;
         String id = MountainEn.id(peak), name = str(peak, "name");
         List<JsonObject> on = new ArrayList<>(), off = new ArrayList<>();
         for (JsonObject o : courses) {

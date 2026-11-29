@@ -44,6 +44,12 @@ public class VoiceServlet extends HttpServlet {
     /** Azure 목소리 이름 모양(예 ko-KR-…Neural) - SSML 에 그대로 넣으므로 이 모양만 받음. */
     static final Pattern VOICE = Pattern.compile("^[a-z]{2,3}-[A-Z]{2}-[A-Za-z0-9]+Neural$");
     static final String FORMAT = "riff-24khz-16bit-mono-pcm";
+    /**
+     * 한 달에 Azure 로 보낼 글자 상한(점검 15차 A2 · B1, 2026-11-29) - 넘으면 서버가 Azure 를 부르지 않고 429.
+     * S0 유료라 전에는 화면 표시만 하고 막는 곳이 없었음(열쇠가 새면 스크립트로 1분에 50만 자). 홍TV님 Azure 예산 10달러(Korea Central 신경망 100만 자 15달러 → 약 66만 자)에 여유를 둔 60만 자.
+     * Azure 예산은 알림만 보내고 멈추지 않으므로 이 선이 실제로 멈추는 곳. 설정 voice.monthMax 로 바꿈.
+     */
+    static final long MONTH_MAX = 600_000;
 
     private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
     private static volatile String voicesJson;
@@ -82,6 +88,7 @@ public class VoiceServlet extends HttpServlet {
             JsonObject out = new JsonObject();
             out.add("voices", JsonParser.parseString(list));
             out.addProperty("monthChars", used(0));
+            out.addProperty("monthMax", monthMax());   // 화면의 "이번 달 ○만 자 중" 이 서버 상한과 같게
             json(resp, 200, out);
             return;
         }
@@ -114,6 +121,10 @@ public class VoiceServlet extends HttpServlet {
         }
         String bad = check(text, voice, rate);
         if (bad != null) { json(resp, 400, err(bad)); return; }
+        int n = text.trim().length();
+        // 보내기 전에 이번 달 몫을 잡아 둠(동시에 여러 줄을 보내도 상한을 못 넘게) - 못 만들면 돌려놓음
+        if (!reserve(n, monthMax())) { json(resp, 429, err("이번 달 글자 상한(" + monthMax() + "자)에 이르렀습니다 - 설정 voice.monthMax")); return; }
+        boolean ok = false;
         try {
             HttpResponse<byte[]> r = HTTP.send(HttpRequest.newBuilder(URI.create("https://" + region + ".tts.speech.microsoft.com/cognitiveservices/v1"))
                     .timeout(Duration.ofSeconds(30)).header("Ocp-Apim-Subscription-Key", key).header("Content-Type", "application/ssml+xml")
@@ -124,7 +135,7 @@ public class VoiceServlet extends HttpServlet {
                 json(resp, r.statusCode() == 429 ? 429 : 502, err(r.statusCode() == 429 ? "Azure 한도에 걸렸습니다(잠시 뒤 · 이번 달 무료 양 확인)" : "목소리를 만들지 못했습니다(HTTP " + r.statusCode() + ")"));
                 return;
             }
-            used(text.trim().length());
+            ok = true;
             resp.setContentType("audio/wav");
             resp.setContentLength(r.body().length);
             resp.getOutputStream().write(r.body());
@@ -133,7 +144,27 @@ public class VoiceServlet extends HttpServlet {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             json(resp, 502, err("목소리를 만들지 못했습니다"));
+        } finally {
+            if (!ok) used(-n);   // Azure 가 만들지 않은 줄은 셈에서 뺌
         }
+    }
+
+    /** 설정 voice.monthMax(양수) 또는 {@link #MONTH_MAX}. */
+    static long monthMax() {
+        String v = RouteflyConfig.get("voice.monthMax");
+        try {
+            long m = v == null ? 0 : Long.parseLong(v.trim());
+            return m > 0 ? m : MONTH_MAX;
+        } catch (NumberFormatException e) {
+            return MONTH_MAX;
+        }
+    }
+
+    /** 이번 달 셈에 n 을 더해도 max 를 넘지 않으면 더하고 true, 넘으면 그대로 false(점검 15차 A2 · B1). */
+    static synchronized boolean reserve(int n, long max) {
+        if (used(0) + n > max) return false;
+        used(n);
+        return true;
     }
 
     /** 순수 함수 - 보낼 수 없는 요청이면 까닭, 되면 null. */
@@ -201,8 +232,8 @@ public class VoiceServlet extends HttpServlet {
             readUsage();
         }
         if (!m.equals(month)) { month = m; monthChars = 0; }
-        monthChars += n;
-        if (n > 0) {
+        monthChars = Math.max(0, monthChars + n);
+        if (n != 0) {
             try {
                 java.nio.file.Files.createDirectories(usageFile.getParent());
                 java.nio.file.Files.writeString(usageFile, month + " " + monthChars + "\n", StandardCharsets.UTF_8);

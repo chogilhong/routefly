@@ -233,7 +233,7 @@
     });
     return { name: String(j.name || ''), text: j.text, voice: String(j.voice || ''), rate: +j.rate || 0, gap: +j.gap || 0, t: +j.t || 0, snd: snd };
   }
-  var LIMIT = 500000;
+  var LIMIT = 600000;   // 서버 상한(voice.monthMax, 점검 15차 A2) - 목록을 받으면 서버 값으로
   var api = { usageText: usageText, lineNumbers: lineNumbers, lines: lines, spoken: spoken, shown: shown, playSig: playSig, clock: clock, cacheKey: cacheKey, parseWav: parseWav, joinWav: joinWav, srtTime: srtTime, srt: srt, enSrt: enSrt, lineAt: lineAt, lineStart: lineStart, voiceLabel: voiceLabel, resumeFrom: resumeFrom, fromFile: fromFile, savedNames: savedNames, projKeys: projKeys, projFile: projFile, readProj: readProj };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   root.RFV = api;
@@ -658,6 +658,7 @@
       var tw = load('vcTry');
       if (tw && [].some.call(tsel.options, function (op) { return op.value === tw; })) tsel.value = tw;
       monthChars = j.monthChars;
+      if (j.monthMax > 0) LIMIT = j.monthMax;
       render();
       info('');
     }).catch(function () { info('목소리 목록을 받지 못했습니다'); });

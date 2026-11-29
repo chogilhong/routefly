@@ -1254,6 +1254,7 @@
             prof = RF.profile($("profile"), c, { gaps: RF.shownGaps(c) });
             boardBtn();
             $("save").textContent = offlineIds().indexOf(id) >= 0 ? T("✅ 저장됨", "✅ Saved") : T("📥 저장", "📥 Save");
+            $("save").disabled = !!(savingNow && savingNow[id]);   // 다른 코스를 받는 중이었으면 그 코스 단추만 막힘(점검 15차 C1) - 이 코스를 받는 중이면 % 가 이어서 뜸
             // 이름 없이 저장된 예전 코스 - 열 때 이름을 채움(첫 화면 저장 목록)
             if (offlineIds().indexOf(id) >= 0 && !offlineNames()[id]) setOfflineName(id, { name: String(c.course.name || ""), dist: Math.round(c.total || 0) });
             // 이 기기에 남은 산행 기록(새로 고침 · 화면 꺼짐 뒤에도 이어서)
@@ -2808,7 +2809,8 @@
     /** checked - 출발 전 점검을 마침(preCheck 의 "출발"). */
     var appAsked = false;   // 안드로이드 브라우저 - 앱 설치를 이 화면에서 이미 물었음
     function start(sim, checked) {
-        if (!c) return;
+        // 점검 15차 C2(2026-11-29): 위치 확인 중 "시험 걷기" 를 누르면 산행 중에 start 가 한 번 더 돌아 앞 타이머(hike.timer · simTimer)가 지워지지 않고 남았음
+        if (!c || hike.running) return;
         if (!sim && !safetyOk()) { askSafety(function () { start(false); }); return; }
         if (!sim && !BG && !navigator.geolocation) { toast(T("이 기기는 위치(GPS)를 쓸 수 없습니다.", "This device cannot use location (GPS).")); return; }
         if (!sim && !BG && !window.isSecureContext) {
@@ -2997,14 +2999,19 @@
         for (var i = 0; i < n; i += step) best = Math.min(best, distM(lat, lon, c.lat[i], c.lon[i]));
         return Math.min(best, distM(lat, lon, c.lat[n - 1], c.lon[n - 1]));
     }
-    function nearCheck(go) {
-        if (!navigator.geolocation) { go(); return; }
+    function nearCheck(goOn) {
+        if (!navigator.geolocation) { goOn(); return; }
+        // 위치 확인(최대 8초) 사이에 다른 코스를 열었거나 산행 · 시험 걷기를 시작했으면 그만둠(점검 15차 C2 - 8초 뒤 다른 코스의 점검 창 · 길찾기가 저절로 떴음)
+        var id = c.id;
+        function still() { return c && c.id === id && !hike.running; }
+        function go() { if (still()) goOn(); }
         toast(T("지금 위치를 확인하는 중…", "Checking your location…"), 3000);
         var done = false, timer = setTimeout(function () { if (!done) { done = true; go(); } }, 8000);
         navigator.geolocation.getCurrentPosition(function (pos) {
             if (done) return;
             done = true; clearTimeout(timer);
             var k = pos.coords, away = k.accuracy != null && k.accuracy <= 150 ? courseDistM(k.latitude, k.longitude) : 0;
+            if (!still()) return;
             if (!(away > START_FAR_M)) { go(); return; }
             navFrom = { lat: k.latitude, lon: k.longitude, acc: k.accuracy };
             navPre = true;
@@ -5509,11 +5516,17 @@
         });
     });
 
+    /** 지금 받는 중인 코스 id(점검 15차 C1, 2026-11-29) - 받는 중에 다른 코스를 열어도 그 코스 단추가 막히거나 남의 "✅ 저장됨" 이 뜨지 않게. */
+    var savingNow = {};
     function saveOffline(plan, onPct) {
         // 주변 길은 화면이 부르는 그 주소(loadTrails 의 courseBbox(0.01))로 받아야 오프라인에서 서비스 워커가 내줍니다.
         var head = courseUrls(c.id).concat(["api/trails?bbox=" + courseBbox(0.01), "api/map-config"]);
         var urls = head.concat(plan.urls), id = c.id, meta = { name: String(c.course.name || ""), dist: Math.round(c.total || 0) };
         var btn = $("save"), done = 0, failed = 0, i = 0, headFail = false;
+        // 단추는 지금 연 코스가 받는 코스일 때만 씀(점검 15차 C1: A 를 받는 중 B 를 열면 B 단추에 A 의 % · "✅ 저장됨" 이 떠 B 를 저장한 줄 알았음)
+        function mine() { return c && c.id === id; }
+        function setBtn(t) { if (mine()) { btn.textContent = t; btn.disabled = !!savingNow[id]; } }
+        savingNow[id] = true;
         btn.disabled = true;
         return caches.open(OFFLINE_CACHE).then(function (cache) {
             function next() {
@@ -5526,7 +5539,7 @@
                     miss();
                 }).catch(miss).then(function () {
                     done++;
-                    btn.textContent = Math.round(done / urls.length * 100) + "%";
+                    setBtn(Math.round(done / urls.length * 100) + "%");
                     if (onPct) onPct(Math.round(done / urls.length * 100));
                     return next();
                 });
@@ -5540,15 +5553,16 @@
                 });
             });
         }).then(function () {
-            btn.disabled = false;
+            delete savingNow[id];
+            var who = mine() ? "" : (meta.name || T("다른 코스", "Another trail")) + " - ";   // 다른 코스를 보는 중이면 알림에 어느 코스인지
             // 점검 11차 A2(2026-11-16): 망이 끊기거나 저장 공간이 차도 "✅ 저장됨" 이었음 - 코스 자료를 못 받았거나 지도 10% 넘게 못 받으면 저장 안 된 것으로
             if (headFail || failed > Math.max(1, plan.urls.length * 0.1)) {
-                btn.textContent = T("⚠️ 일부만", "⚠️ Partial");
-                toast(EN ? "Offline save incomplete - " + failed + " of " + num(urls.length) + " failed" + (headFail ? " (trail data missing)" : "") + ". Try again on Wi-Fi; this trail is not marked as saved."
-                    : "오프라인 저장이 덜 됐습니다 - " + num(urls.length) + "개 중 " + failed + "개 못 받음" + (headFail ? "(코스 자료 없음)" : "") + ". 와이파이에서 다시 저장해 주세요(저장된 코스로 치지 않음).", 8000);
+                setBtn(T("⚠️ 일부만", "⚠️ Partial"));
+                toast(who + (EN ? "Offline save incomplete - " + failed + " of " + num(urls.length) + " failed" + (headFail ? " (trail data missing)" : "") + ". Try again on Wi-Fi; this trail is not marked as saved."
+                    : "오프라인 저장이 덜 됐습니다 - " + num(urls.length) + "개 중 " + failed + "개 못 받음" + (headFail ? "(코스 자료 없음)" : "") + ". 와이파이에서 다시 저장해 주세요(저장된 코스로 치지 않음)."), 8000);
                 return;
             }
-            btn.textContent = T("✅ 저장됨", "✅ Saved");
+            setBtn(T("✅ 저장됨", "✅ Saved"));
             // 브라우저가 저장 공간이 모자랄 때 지우지 않게 부탁(점검 11차 E1) - 안 들어주면 아이폰 사파리는 7일 넘게 안 열면 지울 수 있어 한 번 알림
             if (navigator.storage && navigator.storage.persist) navigator.storage.persist().then(function (kept) {
                 if (kept || !/iPhone|iPad/.test(navigator.userAgent) || lsGet("rf-ios-keep")) return;
@@ -5559,12 +5573,12 @@
             var saved = offlineIds();
             if (saved.indexOf(id) < 0) { saved.push(id); setOfflineIds(saved); }
             setOfflineName(id, meta);
-            toast(EN ? "Offline save done - " + num(plan.urls.length) + " map tiles" + (failed ? " (" + failed + " failed)" : "") + ". This area shows even without signal."
-                : "오프라인 저장 끝 - 지도 " + num(plan.urls.length) + "장" + (failed ? " (못 받은 " + failed + "장)" : "") + ". 통신이 끊겨도 이 범위는 보입니다.", 6000);
+            toast(who + (EN ? "Offline save done - " + num(plan.urls.length) + " map tiles" + (failed ? " (" + failed + " failed)" : "") + ". This area shows even without signal."
+                : "오프라인 저장 끝 - 지도 " + num(plan.urls.length) + "장" + (failed ? " (못 받은 " + failed + "장)" : "") + ". 통신이 끊겨도 이 범위는 보입니다."), 6000);
         }).catch(function (e) {
-            btn.disabled = false;
-            btn.textContent = T("📥 저장", "📥 Save");
-            toast(T("저장하지 못했습니다: ", "Could not save: ") + e.message, 5000);
+            delete savingNow[id];
+            setBtn(T("📥 저장", "📥 Save"));
+            toast((mine() ? "" : (meta.name || T("다른 코스", "Another trail")) + " - ") + T("저장하지 못했습니다: ", "Could not save: ") + e.message, 5000);
         });
     }
 

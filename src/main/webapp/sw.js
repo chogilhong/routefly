@@ -7,7 +7,7 @@
  *   - MapLibre(vendor): 바뀌지 않으므로 받아 둔 것 먼저
  *   - 판 붙은 js · css(js/x.js?v=내용 해시 - war 만들 때 tools/minify/version.js 가 붙임, 2026-11-01): 내용이 바뀌면 주소가 바뀌므로 받아 둔 것 먼저
  */
-var SHELL = "rf-shell-v433", API = "rf-api-v1", TILES = "rf-tiles-rt-v1", OFFLINE = "rf-offline-v1";
+var SHELL = "rf-shell-v434", API = "rf-api-v1", TILES = "rf-tiles-rt-v1", OFFLINE = "rf-offline-v1";
 var TILE_KEEP = 1500;   // 지나가며 본 타일은 이만큼만 남깁니다(저장 공간)
 // 2026-10-09 점검: API 캐시도 한도 - 지도를 움직일 때마다 목록 주소(bbox)가 하나씩 늘어 끝없이 커졌습니다.
 // 오프라인 저장한 코스는 OFFLINE 캐시에 따로 있어 지워지지 않습니다.
@@ -55,6 +55,11 @@ self.addEventListener("activate", function (e) {
             .map(function (n) { return caches.delete(n); }));
     }).then(function () { return self.clients.claim(); }));
 });
+
+/** 운영자 통계 화면(/stats) - 받아 두지 않음(점검 15차 B4, 2026-11-29: Cache API 는 no-store 를 따르지 않아 networkFirst 가 통계 화면을 담았음). */
+function isStats(url) {
+    return /\/stats(?:[?#]|$)/.test(url);
+}
 
 function isTile(url) {
     return url.indexOf("api.vworld.kr/req/wmts") >= 0 || url.indexOf("elevation-tiles-prod") >= 0;
@@ -253,6 +258,7 @@ self.addEventListener("fetch", function (e) {
     if (url.indexOf("/vendor/") >= 0) { e.respondWith(cacheFirst(req, SHELL)); return; }
     if (/\/(?:js|css)\/[^/?#]+\.(?:js|css)\?v=/.test(url)) { e.respondWith(versioned(e)); return; }
     if (url.indexOf("/s/") >= 0) return;   // 공유 링크는 서버로
+    if (isStats(url)) return;   // 통계(운영자만)도 서버로 - 점검 15차 B4
     if (url.indexOf("/check/") >= 0) return;   // 점검 화면(관리자 - 높이 점검 등)도 받아 두지 않고 서버로(2026-11-01 점검)
     e.respondWith(networkFirst(e, SHELL));
 });

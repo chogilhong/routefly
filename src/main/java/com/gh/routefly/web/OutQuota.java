@@ -22,6 +22,17 @@ final class OutQuota {
             return size() > MAX_KEYS;
         }
     };
+    /** IPv6 /48 → {날 번호, 횟수}(점검 15차 B3) - 한 곳이 /64 를 바꿔 가며 서버 전체 하루 상한을 다 쓰지 못하게. */
+    private final Map<String, long[]> nets = new LinkedHashMap<>(64, 0.75f, true) {
+        private static final long serialVersionUID = 1L;
+
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, long[]> e) {
+            return size() > MAX_KEYS;
+        }
+    };
+    /** /48 하나가 하루에 쓸 수 있는 몫 - 서버 전체 하루 상한의 1/5(적어도 한 주소 한 시간 상한). */
+    static final int NET_DAY_SHARE = 5;
     private long day = Long.MIN_VALUE;
     private int dayCount;
     private boolean dayWarned;
@@ -46,6 +57,11 @@ final class OutQuota {
         }
     }
 
+    /** /48 하나의 하루 몫. */
+    int netDay() {
+        return Math.max(perIpHour, perDay / NET_DAY_SHARE);
+    }
+
     /** 이 주소(ip)가 지금 바깥에 새로 물어도 되는가 - 되면 한 번 셈. now 는 ms(시험에서 시간을 정해 넣으려고). */
     synchronized boolean allow(String ip, long now) {
         long d = Math.floorDiv(now + 9 * 3_600_000L, 86_400_000L), h = now / 3_600_000L;
@@ -59,12 +75,25 @@ final class OutQuota {
             dayWarned = true;
             return false;
         }
-        long[] c = ips.computeIfAbsent(RateLimiter.group(ip), k -> new long[] {h, 0});
+        String g = RateLimiter.group(ip);
+        long[] c = ips.computeIfAbsent(g, k -> new long[] {h, 0});
         if (c[0] != h) {
             c[0] = h;
             c[1] = 0;
         }
         if (c[1] >= perIpHour) return false;
+        // 점검 15차 B3(2026-11-29): 집 하나가 받는 /56 · /48 안에서 /64 를 바꿔 가며 부르면 /64 마다 따로 세어, 한 시간 안에 서버 전체 하루 상한을 다 쓰고
+        // 자정까지 모든 사용자의 장소 · 맛집 · 날씨가 "지금 못 받음" 이었음. IPv6 는 /48(PartyServlet.missKey) 마다 하루 몫도 셈. IPv4 는 바꿔 가기 어렵고 통신사 NAT 로 여럿이 같은 주소라 그대로
+        long[] n = null;
+        if (g.endsWith(":/64")) {
+            n = nets.computeIfAbsent(PartyServlet.missKey(g), k -> new long[] {d, 0});
+            if (n[0] != d) {
+                n[0] = d;
+                n[1] = 0;
+            }
+            if (n[1] >= netDay()) return false;
+        }
+        if (n != null) n[1]++;
         c[1]++;
         dayCount++;
         return true;

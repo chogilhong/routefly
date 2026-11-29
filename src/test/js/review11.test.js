@@ -29,13 +29,17 @@ function saveRun(fail) {
         offlineIndex: function () { return Promise.resolve([]); }, offlineIndexKey: function () { return "offline-index?c1"; },
         offlineIds: function () { return saved.slice(); }, setOfflineIds: function (l) { saved = l; }, setOfflineName: function () { },
         OFFLINE_CACHE: "rf-offline-v1", caches: { open: function () { return Promise.resolve(cache); } },
-        fetch: function (u) { return fail === "net" ? Promise.reject(new Error("offline")) : Promise.resolve({ ok: true }); }, navigator: {}, lsGet: function () { return null; },
-        Promise: Promise
+        fetch: function (u) {
+            if (fail === "switch") ctx.c = { id: "c2", course: { name: "다른 산" }, total: 500 };   // 받는 중에 다른 코스를 엶(점검 15차 C1)
+            return fail === "net" ? Promise.reject(new Error("offline")) : Promise.resolve({ ok: true });
+        }, navigator: {}, lsGet: function () { return null; },
+        Promise: Promise, savingNow: {}
     };
     vm.runInNewContext(fn(HIKE, "saveOffline") + " this.p = saveOffline({ urls: ['https://t/1', 'https://t/2', 'https://t/3'] });", ctx);
     return ctx.p.then(function () { return { text: btn.textContent, saved: saved, toast: toasts[0] || "" }; });
 }
-pending.push(Promise.all([saveRun(null), saveRun("net"), saveRun("quota")]).then(function (r) {
+pending.push(Promise.all([saveRun(null), saveRun("net"), saveRun("quota"), saveRun("switch")]).then(function (r) {
+    eq("받는 중 다른 코스를 열면 그 코스 단추에 % · 저장됨을 쓰지 않음 · 받던 코스는 저장됨 · 알림에 코스 이름(점검 15차 C1)", [r[3].text, r[3].saved, /^산 - 오프라인 저장 끝/.test(r[3].toast)], ["", ["c1"], true]);
     eq("다 받으면 저장됨", [r[0].text, r[0].saved], ["✅ 저장됨", ["c1"]]);
     eq("망이 끊기면 일부만 · 저장 코스로 안 침", [r[1].text, r[1].saved, /와이파이에서 다시/.test(r[1].toast)], ["⚠️ 일부만", [], true]);
     eq("저장 공간이 차도(cache.put 실패) 일부만", [r[2].text, r[2].saved], ["⚠️ 일부만", []]);
