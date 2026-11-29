@@ -32,3 +32,12 @@ ${sys:catalina.base}/
 # 아고다 숙소 데이터 파일 원본(크고 홍TV님 계정에서 받은 것) - 저장소에 넣지 않음. 뽑은 도시표만 src/main/webapp/data/agoda-cities.json
 agoda-raw/
 *.agoda.csv
+
+# 유튜브 영상 · 썸네일 · 소리는 저장소에 넣지 않음 - PC 미디어 자리 E:\GH\workspace\media\routefly\…(2026-11-29 홍TV님 "B. 저장소는 C, 미디어만 E")
+docs/youtube/**/*.mp4
+docs/youtube/**/*.webm
+docs/youtube/**/*.wav
+docs/youtube/**/*.mp3
+docs/youtube/**/*.jpg
+docs/youtube/**/*.jpeg
+docs/youtube/**/*.png
