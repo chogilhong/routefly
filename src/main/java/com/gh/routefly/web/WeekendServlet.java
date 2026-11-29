@@ -92,6 +92,7 @@ public class WeekendServlet extends HttpServlet {
         long first = age < 0 ? 60 : Math.max(60, REFRESH_S - age / 1000);
         warm.scheduleWithFixedDelay(() -> {
             try {
+                if (idle(lastAsk, System.currentTimeMillis())) return;   // 손님이 없으면 쉼(15차 D10 - 밤에도 50분마다 권역 단기 · 중기예보를 다시 물었음)
                 current(true);
             } catch (Exception e) {
                 // 다음 차례에 다시
@@ -128,8 +129,18 @@ public class WeekendServlet extends HttpServlet {
         return out;
     }
 
+    /** 마지막 /api/weekend 요청 시각 - 이만큼(IDLE_MS) 없으면 미리 만들기를 쉼(Radar.idle 과 같은 방식). 처음은 켠 때(뜬 뒤 첫 50분은 만듦). */
+    private static volatile long lastAsk = System.currentTimeMillis();
+    static final long IDLE_MS = 30 * 60_000L;
+
+    /** 순수 함수 - 마지막 요청에서 IDLE_MS 가 지났나. */
+    static boolean idle(long lastAskMs, long nowMs) {
+        return nowMs - lastAskMs > IDLE_MS;
+    }
+
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        lastAsk = System.currentTimeMillis();
         JsonObject out = current(false);
         if (out == null || out.getAsJsonArray("regions").size() == 0) {
             JsonObject u = new JsonObject();

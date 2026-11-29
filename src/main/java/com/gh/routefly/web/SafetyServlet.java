@@ -102,7 +102,8 @@ public class SafetyServlet extends HttpServlet {
         });
         if (warn != null) out.add("warn", mark(warn, sido));
         out.addProperty("source", "국립중앙의료원 · 산림청 · 기상청");
-        Json.write(resp, HttpServletResponse.SC_OK, out, false);   // 내 자리 · 10분 비구름 · 특보 - 남기지 않음(점검 11차 B4)
+        // 내 자리 답 - 이 기기 브라우저에만 1분(15차 D9: 다시 열거나 뒤로 가도 서버에 다시 물었음, 비구름 10분 단위보다 짧게). 남의 캐시 · 공용 캐시에는 안 남음(private)
+        Json.okPrivate(req, resp, out);
     }
 
     interface Fetch { Object get(); }

@@ -70,12 +70,21 @@ public class AirServlet extends HttpServlet {
     private static volatile boolean fileTried;
     /** 측정소 목록을 새로 받았을 때 부를 것 - 주말 추천(WeekendServlet)이 다시 만들게(2026-10-22 PC: 한도로 막힌 동안 대체 구역으로 만든 weekend.json 이 남았음). */
     static volatile Runnable onStations;
-    private static final OpenApi.Cache<JsonObject> MEASURE = new OpenApi.Cache<>(800, 30L * 60 * 1000);
+    /**
+     * 측정소 → 지금 값. 에어코리아 값은 한 시간에 한 번(정시 측정, 15분쯤 올라옴)이라 다음 hh:15 까지 담음(15차 D11 - 30분이라 한 시간에 두 번 물었음).
+     */
+    private static final OpenApi.Cache<JsonObject> MEASURE = new OpenApi.Cache<>(800, 60L * 60 * 1000);
     /**
      * 시도 → 측정소별 지금 값(30분). 측정소마다 묻던 것을 시도마다 한 번으로(2026-11-07 전체 점검 3단계 - 산 페이지 · 주말 추천이 여러 산을 볼 때 측정소 수만큼 물었음).
      * 표에 없는 측정소(값 "-" · 이름이 다른 시도)는 예전처럼 그 측정소만 따로 물음. 시도 이름이 틀려 빈 답이어도 빈 표로 30분 기억(그동안은 따로 물음).
      */
-    private static final OpenApi.Cache<Map<String, JsonObject>> SIDO = new OpenApi.Cache<>(20, 30L * 60 * 1000);
+    private static final OpenApi.Cache<Map<String, JsonObject>> SIDO = new OpenApi.Cache<>(20, 60L * 60 * 1000);
+
+    /** 순수 함수 - now 뒤 처음 오는 hh:15(분 단위 - 우리 시간과 UTC 는 시가 같음). 측정값을 담아 두는 끝. */
+    static long nextRefresh(long now) {
+        long hour = Math.floorDiv(now, 3_600_000L) * 3_600_000L, at = hour + 15 * 60_000L;
+        return at > now ? at : at + 3_600_000L;
+    }
     /** 측정값을 바깥에 새로 묻는 횟수 상한 - 주소마다 한 시간 90번(한 번에 측정소 셋까지 물음), 하루 3,000번(설정 quota.air.ip · .day, 2026-11-01 점검: 좌표를 바꿔 가며 부르면 측정소마다 새로 물었음). */
     private static final OutQuota QUOTA = OutQuota.of("air", 90, 3000);
 
@@ -253,7 +262,7 @@ public class AirServlet extends HttpServlet {
                 Map<String, JsonObject> t = sidoTable(key, sido(addrs.get(i)), ip, now);
                 if (t != null && t.containsKey(station)) {
                     m = t.get(station);
-                    MEASURE.put(station, m, now);
+                    MEASURE.putUntil(station, m, nextRefresh(now));
                 }
             }
             if (m == null) {
@@ -267,7 +276,7 @@ public class AirServlet extends HttpServlet {
                     if (text == null) return null;   // 시간 초과 · 실패 - 담아 두지 않음
                     JsonObject got = measure(text);
                     if (got == null) got = new JsonObject();   // 값 없음(통신장애 · 0줄)도 30분 담아 둠 - 매번 묻지 않게
-                    MEASURE.put(station, got, now);
+                    MEASURE.putUntil(station, got, nextRefresh(now));
                     return got;
                 });
                 if (m == null) continue;   // 못 받음 - 다음 측정소
@@ -308,7 +317,7 @@ public class AirServlet extends HttpServlet {
                 OpenApi.warn("AIR", text);
                 t = new HashMap<>();
             }
-            SIDO.put(sido, t, now);
+            SIDO.putUntil(sido, t, nextRefresh(now));
             return t;
         });
     }

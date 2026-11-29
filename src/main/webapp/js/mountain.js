@@ -86,8 +86,9 @@
     var fireP = document.querySelector(".fire");
     if (fireP && window.RF && !fire) fireP.parentNode.removeChild(fireP);   // 받아 둔 옛 화면(신호 없을 때 보기)이 기간이 지났으면 뺌
     if (lead && fire && !fireP) { var fp = document.createElement("p"); fp.className = "fire"; fp.textContent = fire; lead.parentNode.insertBefore(fp, lead.nextSibling); }
-    // 국립공원 산이면 그 계절 산불예방 통제 구간 + 공단 통제정보 링크(data/knps-close.json - 2026-11-10 홍TV님 "작업해"). 산 이름은 제목 "○○산 등산코스"
-    var h1 = document.querySelector("h1"), pkName = h1 && h1.textContent.replace(/\s*등산코스\s*$/, "").trim();
+    // 국립공원 산이면 그 계절 산불예방 통제 구간 + 공단 통제정보 링크(data/knps-close.json - 2026-11-10 홍TV님 "작업해").
+    // 공원 산만 서버가 제목에 data-park 를 넣음(점검 16차 K5 - 전에는 공원 아닌 산 · 코스 모음도 이 파일을 받은 뒤에야 공원인지 봤음)
+    var h1 = document.querySelector("h1[data-park]"), pkName = h1 && h1.getAttribute("data-park");
     if (lead && pkName && window.RF && window.RF.parkClose) fetch("../data/knps-close.json").then(function (r) { return r.json(); }).then(function (d) {
         var pc = window.RF.parkClose(d, pkName, Date.now(), false);
         if (!pc) return;

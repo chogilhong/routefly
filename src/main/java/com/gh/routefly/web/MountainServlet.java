@@ -79,30 +79,30 @@ public class MountainServlet extends HttpServlet {
             resp.setHeader("Location", fixed);
             return;
         }
-        String name = decode(path.replaceFirst("^/", ""));
-        if (name == null) { resp.sendError(HttpServletResponse.SC_NOT_FOUND); return; }   // 잘못된 % 꼴(2026-11-01 점검: 500 이었음)
-        name = name.trim();
+        String raw = decode(path.replaceFirst("^/", ""));
+        if (raw == null) { resp.sendError(HttpServletResponse.SC_NOT_FOUND); return; }   // 잘못된 % 꼴(2026-11-01 점검: 500 이었음)
+        String name = raw.trim();
         String base = ShareServlet.baseUrl(RouteflyConfig.get("site.baseUrl"), req.getScheme(), req.getServerName(), req.getServerPort(),
                 req.getContextPath(), req.getHeader("X-Forwarded-Proto"));
         resp.setContentType("text/html");
         resp.setCharacterEncoding(StandardCharsets.UTF_8.name());
         JsonArray all = peaks();
+        String day = java.time.LocalDate.now(WeatherServlet.KST).toString();   // 산불조심기간 · 철 칸이 날짜로 바뀜 - 담는 열쇠에 날짜
         if (en) {
-            english(name, hundred(all), base, resp, req.getParameter("open"));   // 이름난 산은 한국어 페이지만
+            english(name, hundred(all), base, req, resp, req.getParameter("open"), day);   // 이름난 산은 한국어 페이지만
             return;
         }
         if (name.isEmpty()) {
-            resp.setHeader("Cache-Control", "public, max-age=600");   // 10분 - 1시간이면 배포한 문구가 늦게 보였음(2026-10-17 PC)
             // ?open=peaks - 예전 산 페이지 "‹ 코스 모음" 링크(2026-10-15, 검색 · 북마크에 남은 주소)는 100대 명산을 펼친 채. 지금 링크는 /m/ - 펼친 칸은 RF.foldMemory 가 되살림(2026-11-24)
-            resp.getWriter().print(withFire(indexPage(all, seriesGroups(), base, "peaks".equals(req.getParameter("open")), SteepRank.html(steepRank(hundred(all)), false, SteepRank.openOf(req.getParameter("open"))),
-                    seasonFold(hundred(all), season, java.time.LocalDate.now(WeatherServlet.KST)), curious), System.currentTimeMillis()));
+            String open = req.getParameter("open"), ok = "peaks".equals(open) ? "peaks" : String.valueOf(SteepRank.openOf(open));
+            sendHtml(req, resp, cached("ko-idx|" + ok + "|" + day + "|" + base, () -> withFire(indexPage(all, seriesGroups(), base, "peaks".equals(open), SteepRank.html(steepRank(hundred(all)), false, SteepRank.openOf(open)),
+                    seasonFold(hundred(all), season, java.time.LocalDate.now(WeatherServlet.KST)), curious), System.currentTimeMillis())));
             return;
         }
         List<JsonObject> same = byName(all, name);
         JsonObject peak = find(all, name);
         if (peak == null && same.size() > 1) {   // 같은 이름 산이 여럿(백운산 광양 · 정선 · 포천) - 고르게
-            resp.setHeader("Cache-Control", "public, max-age=600");   // 10분 - 1시간이면 배포한 문구가 늦게 보였음(2026-10-17 PC)
-            resp.getWriter().print(withFire(choosePage(name, same, base), System.currentTimeMillis()));
+            sendHtml(req, resp, cached("ko-pick|" + name + "|" + day + "|" + base, () -> withFire(choosePage(name, same, base), System.currentTimeMillis())));
             return;
         }
         if (peak == null) {
@@ -110,13 +110,46 @@ public class MountainServlet extends HttpServlet {
             resp.getWriter().print(notFoundPage(name, all, base));
             return;
         }
-        List<JsonObject> courses = courses(peak);
-        boolean failed = courses == null;
-        if (failed) courses = new ArrayList<>();
         Shelters.load(getServletContext());   // 🏠 대피소 칸(page 가 Shelters.current 로)
-        resp.setHeader("Cache-Control", failed ? "no-store" : "public, max-age=600");
-        resp.getWriter().print(withFire(page(peak, courses, nearbyBoth(all, peak), parking(courses), base,
+        String html = cached("ko|" + name + "|" + day + "|" + base, () -> {
+            List<JsonObject> courses = courses(peak);
+            return courses == null ? null : withFire(page(peak, courses, nearbyBoth(all, peak), parking(courses), base,
+                    seasonMonth(all, season, java.time.LocalDate.now(WeatherServlet.KST))), System.currentTimeMillis());
+        });
+        if (html != null) { sendHtml(req, resp, html); return; }
+        resp.setHeader("Cache-Control", "no-store");   // 코스를 못 읽음 - 담지 않음
+        resp.getWriter().print(withFire(page(peak, new ArrayList<>(), nearbyBoth(all, peak), null, base,
                 seasonMonth(all, season, java.time.LocalDate.now(WeatherServlet.KST))), System.currentTimeMillis()));
+    }
+
+    /**
+     * 만든 산 페이지 HTML(15차 D4, 2026-11-29) - 열쇠(화면 · 산 · 날짜 · 주소 뿌리) → {만든 때, html}, PAGE_MS 동안. 전에는 코스는 10분 담아도
+     * 페이지 글(목록 · 순위 · 철 칸 · 대표 사진)은 요청마다 새로 만들었고 ETag 가 없어 max-age 가 지나면 늘 전체를 다시 보냈음.
+     * 찾은 산 · 코스 모음만 담음(없는 산 이름은 담지 않음 - 칸이 끝없이 늘지 않게), 대표 사진 무작위도 10분마다.
+     */
+    private static final java.util.Map<String, Object[]> PAGES = new java.util.concurrent.ConcurrentHashMap<>();
+    static final long PAGE_MS = 10 * 60_000L;
+    static final int PAGES_MAX = 2000;
+
+    /** 담아 둔 것이 있으면 그것, 없으면 make 로 만들어 담음. make 가 null(못 만듦)이면 담지 않고 null. */
+    static String cached(String key, java.util.function.Supplier<String> make) {
+        long now = System.currentTimeMillis();
+        Object[] hit = PAGES.get(key);
+        if (hit != null && now - (Long) hit[0] < PAGE_MS) return (String) hit[1];
+        String html = make.get();
+        if (html == null) return null;
+        if (PAGES.size() >= PAGES_MAX) PAGES.entrySet().removeIf(e -> now - (Long) e.getValue()[0] >= PAGE_MS);
+        if (PAGES.size() < PAGES_MAX) PAGES.put(key, new Object[] {now, html});
+        return html;
+    }
+
+    /** HTML 을 ETag 와 함께(10분 public) - 같은 ETag 로 다시 물으면 304(본문 없음). */
+    static void sendHtml(HttpServletRequest req, HttpServletResponse resp, String html) throws IOException {
+        String tag = Json.etag(html);
+        resp.setHeader("ETag", tag);
+        resp.setHeader("Cache-Control", "public, max-age=600");   // 10분 - 1시간이면 배포한 문구가 늦게 보였음(2026-10-17 PC)
+        if (Json.matches(req.getHeader("If-None-Match"), tag)) { resp.setStatus(HttpServletResponse.SC_NOT_MODIFIED); return; }
+        resp.getWriter().print(html);
     }
 
     /**
@@ -133,10 +166,10 @@ public class MountainServlet extends HttpServlet {
     }
 
     /** 영어 페이지(/en/m/ · /en/m/seoraksan). */
-    private void english(String key, JsonArray all, String base, HttpServletResponse resp, String open) throws IOException {
+    private void english(String key, JsonArray all, String base, HttpServletRequest req, HttpServletResponse resp, String open, String day) throws IOException {
         if (key.isEmpty()) {
-            resp.setHeader("Cache-Control", "public, max-age=600");   // 10분 - 1시간이면 배포한 문구가 늦게 보였음(2026-10-17 PC)
-            resp.getWriter().print(withFire(MountainEn.indexPage(all, seriesGroups(), base, SteepRank.html(steepRank(all), true, SteepRank.openOf(open))), System.currentTimeMillis(), true));
+            sendHtml(req, resp, cached("en-idx|" + SteepRank.openOf(open) + "|" + day + "|" + base,
+                    () -> withFire(MountainEn.indexPage(all, seriesGroups(), base, SteepRank.html(steepRank(all), true, SteepRank.openOf(open))), System.currentTimeMillis(), true)));
             return;
         }
         JsonObject peak = MountainEn.find(all, key);
@@ -145,12 +178,14 @@ public class MountainServlet extends HttpServlet {
             resp.getWriter().print(MountainEn.notFoundPage(key, base));
             return;
         }
-        List<JsonObject> courses = courses(peak);
-        boolean failed = courses == null;
-        if (failed) courses = new ArrayList<>();
         Shelters.load(getServletContext());   // 🏠 Shelters 칸(MountainEn.page 가 Shelters.current 로)
-        resp.setHeader("Cache-Control", failed ? "no-store" : "public, max-age=600");
-        resp.getWriter().print(withFire(MountainEn.page(peak, courses, nearby(all, peak, NEARBY_MAX, NEARBY_M), parking(courses), base), System.currentTimeMillis(), true));
+        String html = cached("en|" + MountainEn.id(peak) + "|" + day + "|" + base, () -> {
+            List<JsonObject> courses = courses(peak);
+            return courses == null ? null : withFire(MountainEn.page(peak, courses, nearby(all, peak, NEARBY_MAX, NEARBY_M), parking(courses), base), System.currentTimeMillis(), true);
+        });
+        if (html != null) { sendHtml(req, resp, html); return; }
+        resp.setHeader("Cache-Control", "no-store");   // 코스를 못 읽음 - 담지 않음
+        resp.getWriter().print(withFire(MountainEn.page(peak, new ArrayList<>(), nearby(all, peak, NEARBY_MAX, NEARBY_M), null, base), System.currentTimeMillis(), true));
     }
 
     /**
@@ -412,6 +447,30 @@ public class MountainServlet extends HttpServlet {
         return out;
     }
 
+    /** data/knps-close.json 의 공원 이름들(산 이름 · 공원 이름 - "가야산" 등). 못 읽으면 빈 것. */
+    static java.util.Set<String> readCloseParks(jakarta.servlet.ServletContext ctx) {
+        java.util.Set<String> out = new java.util.HashSet<>();
+        try (InputStream in = ctx.getResourceAsStream("/data/knps-close.json")) {
+            JsonElement e = in == null ? null : JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8));
+            if (e != null && e.isJsonObject() && e.getAsJsonObject().has("parks") && e.getAsJsonObject().get("parks").isJsonObject())
+                out.addAll(e.getAsJsonObject().getAsJsonObject("parks").keySet());
+        } catch (Exception e) {
+            // 안내 없이
+        }
+        return out;
+    }
+
+    /**
+     * 순수 함수 - 산불예방 통제 안내 공원 이름(knps-close.json parks)과 산 id 가 같으면 "closePark"(16차 K5 - 화면이 공원 아닌 산 · 코스 모음에서도
+     * 22KB 를 받고 나서야 공원인지 봤음, 100대 18곳만 맞음). 산 페이지 h1 의 data-park 로 나감.
+     */
+    static void withClosePark(JsonArray peaks, java.util.Set<String> parks) {
+        for (JsonElement e : peaks) {
+            JsonObject o = e.getAsJsonObject();
+            if (str(o, "id") != null && parks.contains(str(o, "id"))) o.addProperty("closePark", true);
+        }
+    }
+
     private JsonArray peaks() {
         JsonArray p = peaks;
         if (p != null) return p;
@@ -434,6 +493,7 @@ public class MountainServlet extends HttpServlet {
         JsonObject sea = readSeason(getServletContext());
         withSeason(p, sea);
         withFishing(p, readArray(getServletContext(), "/data/tidefly-points.json"));
+        withClosePark(p, readCloseParks(getServletContext()));   // 산불예방 통제 안내가 있는 국립공원 산(16차 K5)
         season = sea;
         peaks = p;
         return p;
@@ -861,13 +921,24 @@ public class MountainServlet extends HttpServlet {
         return heroBlock(peak, rel, en, n > 1 ? java.util.concurrent.ThreadLocalRandom.current().nextInt(n) : 0);
     }
 
+    /** 대표 사진 작은 판 가로(px) - img/hero/800/ 에 같은 이름(가로가 이보다 큰 사진만, MountainHeroTest 가 파일을 봄). */
+    static final int HERO_SMALL_W = 800;
+
+    /** 순수 함수 - 대표 사진의 작은 판 주소(img/hero/x.jpg → img/hero/800/x.jpg). */
+    static String smallHero(String src) {
+        return src.replaceFirst("^img/hero/", "img/hero/" + HERO_SMALL_W + "/");
+    }
+
     /** 순수 함수 - 대표 사진 칸(사진이 없으면 ""). pick - heroes 의 몇 번째(없으면 hero). rel - 앱 뿌리 상대 주소. 출처는 그 사진의 것. */
     static String heroBlock(JsonObject peak, String rel, boolean en, int pick) {
         JsonArray all = peak.has("heroes") && peak.get("heroes").isJsonArray() ? peak.getAsJsonArray("heroes") : null;
         JsonObject h = all != null && pick >= 0 && pick < all.size() ? heroOk(all.get(pick)) : peak.has("hero") ? heroOk(peak.get("hero")) : null;
         if (h == null) return "";
         String alt = str(h, "alt") != null ? str(h, "alt") : (en ? MountainEn.name(peak) + " view" : MountainEn.id(peak) + " 풍경");
-        return "<figure class=\"hero\"><img src=\"" + rel + "/" + str(h, "src") + "\" width=\"" + h.get("w").getAsInt() + "\" height=\"" + h.get("h").getAsInt()
+        int w = h.get("w").getAsInt();
+        // 800px 판(img/hero/800/ - 크기만 줄인 것, 15차 D3): 화면에는 760px 까지라 폰은 작은 판을 받음(1600px 약 250KB → 약 100KB). 공유 그림은 원본
+        String set = w > HERO_SMALL_W ? "\" srcset=\"" + rel + "/" + smallHero(str(h, "src")) + " " + HERO_SMALL_W + "w, " + rel + "/" + str(h, "src") + " " + w + "w\" sizes=\"(max-width: 760px) 100vw, 760px" : "";
+        return "<figure class=\"hero\"><img src=\"" + rel + "/" + str(h, "src") + set + "\" width=\"" + w + "\" height=\"" + h.get("h").getAsInt()
                 + "\" alt=\"" + esc(alt) + "\" fetchpriority=\"high\" decoding=\"async\"><figcaption>" + (en ? "Photo: " : "사진: ") + esc(str(h, "credit")) + "</figcaption></figure>";
     }
 
@@ -1665,7 +1736,7 @@ public class MountainServlet extends HttpServlet {
         String enPath = isMore(peak) ? null : "/en/m/" + Roman.slug(name);
         StringBuilder b = new StringBuilder(head(title, desc, url, base, enPath == null ? null : base + enPath, base + "/og/m/" + enc(name) + ".png"));   // 산마다 공유 그림(2026-10-15)
         b.append("<main><p class=\"crumb\"><a href=\"").append(REL).append("/m/\">‹ 코스 모음</a></p>");   // 펼친 칸은 코스 모음이 기억했다가 그대로(RF.foldMemory, 2026-11-24 홍TV님 - 전에는 ?open=peaks 로 늘 100대 명산을 펼쳤음)
-        b.append("<h1>").append(esc(name)).append(" 등산코스</h1>");
+        b.append("<h1").append(peak.has("closePark") ? " data-park=\"" + esc(name) + "\"" : "").append(">").append(esc(name)).append(" 등산코스</h1>");   // data-park - 산불예방 통제 안내를 받을 공원 산만(js/mountain.js, 16차 K5)
         Integer height = MountainServlet.elev(peak);
         b.append(jsonLd(peak, name, url));
         String topNm = topName(peak);   // 정상 자리가 꼭대기가 아니면(점봉산 곰배령 등) 높이와 이름을 붙이지 않음(2026-10-16)

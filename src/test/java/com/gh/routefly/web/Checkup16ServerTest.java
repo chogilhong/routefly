@@ -237,4 +237,81 @@ public class Checkup16ServerTest {
         assertFalse(read(WEB + "MountainServlet.java").contains("static List<JsonObject> near(JsonArray rows, JsonObject peak, double nearM) {"));
         assertFalse(cp.contains("JsonArray pois, boolean index, String base) {\n        return page("));
     }
+
+    @Test
+    public void 단계5_서버_속도() throws Exception {
+        // D1 · D12 방 · 사무실 판번호 - 흘러가는 초만 바뀌면 같음, 다른 것이 바뀌면 다름 · 같으면 짧은 답
+        JsonObject a = j("{\"now\":1000,\"code\":\"AB\",\"members\":[{\"id\":1,\"ago\":5,\"seen\":3,\"sos\":false}],\"rooms\":[{\"lastAgo\":9}]}");
+        JsonObject b = j("{\"now\":9000,\"code\":\"AB\",\"members\":[{\"id\":1,\"ago\":13,\"seen\":11,\"sos\":false}],\"rooms\":[{\"lastAgo\":17}]}");
+        assertEquals(PartyServlet.rev(a), PartyServlet.rev(b));
+        b.getAsJsonArray("members").get(0).getAsJsonObject().addProperty("sos", true);
+        assertNotEquals("SOS 가 켜지면 다름", PartyServlet.rev(a), PartyServlet.rev(b));
+        JsonObject same = PartyServlet.sameOr(a.deepCopy(), PartyServlet.rev(a), 2000);
+        assertTrue(same.get("same").getAsBoolean() && !same.has("members") && same.get("now").getAsLong() == 2000);
+        JsonObject full = PartyServlet.sameOr(a.deepCopy(), "W/\"old\"", 2000);
+        assertTrue(full.has("members") && full.get("rev").getAsString().equals(PartyServlet.rev(a)));
+        Party p = new Party();
+        JsonObject room = PartyTest.j(PartyTest.create(p, T0));
+        String lead = room.get("token").getAsString();
+        JsonObject v1 = PartyTest.call(p, "/view", PartyTest.tok(lead), T0 + 1000);
+        JsonObject v2 = PartyTest.call(p, "/view", "{\"token\":\"" + lead + "\",\"rev\":" + new com.google.gson.Gson().toJson(v1.get("rev").getAsString()) + "}", T0 + 16_000);
+        assertTrue("바뀐 것이 없으면 짧게", v2.has("same") && !v2.has("members"));
+        PartyTest.call(p, "/join", "{\"code\":\"" + room.get("code").getAsString() + "\",\"nick\":\"철수\",\"agree\":true}", T0 + 20_000);
+        JsonObject v3 = PartyTest.call(p, "/view", "{\"token\":\"" + lead + "\",\"rev\":" + new com.google.gson.Gson().toJson(v1.get("rev").getAsString()) + "}", T0 + 31_000);
+        assertTrue("회원이 들면 통째로", !v3.has("same") && v3.getAsJsonArray("members").size() == 2);
+        assertTrue(read("src/main/webapp/js/party.js").contains("render(j && j.same ? (state && state.rev === j.rev ? ticked(state, j.now) : null) : j);"));
+        assertTrue(read("src/main/webapp/js/party-office.js").contains("if (j.same) { if (!(have && have.rev === j.rev)) { last = null; return load(); } j = ticked(have, j.now); }"));
+        ReviewRound5Test.node("src/test/js/checkup16-server.test.js");   // 화면 ticked 셈
+        // D2 /c/ 넣은 시각 ETag + 만든 HTML 담기, D4 /m/ 만든 HTML 담기 + ETag
+        String cp = read(WEB + "CoursePageServlet.java");
+        assertTrue(cp.indexOf("if (Json.notModified(req, resp, tag, \"public, max-age=600\")) return;") < cp.indexOf("SELECT dist_m, ele_m, lat, lon FROM route_course_point"));
+        assertTrue(cp.contains("if (tag != null) PAGES.put(tag, \"-\", html, tag);"));
+        String ms = read(WEB + "MountainServlet.java");
+        assertTrue(ms.contains("String html = cached(\"ko|\" + name + \"|\" + day + \"|\" + base, () -> {") && ms.contains("String html = cached(\"en|\" + MountainEn.id(peak)"));
+        int[] made = {0};
+        String k = "시험|" + System.nanoTime();
+        assertEquals("x", MountainServlet.cached(k, () -> { made[0]++; return "x"; }));
+        assertEquals("x", MountainServlet.cached(k, () -> { made[0]++; return "y"; }));
+        assertEquals("10분 안에는 한 번만 만듦", 1, made[0]);
+        assertNull("못 만들면 담지 않음", MountainServlet.cached(k + "-", () -> null));
+        assertEquals("z", MountainServlet.cached(k + "-", () -> "z"));
+        // D3 대표 사진 800px 판 · srcset
+        JsonObject heroes = com.google.gson.JsonParser.parseString(read("src/main/webapp/data/hero.json")).getAsJsonObject().getAsJsonObject("heroes");
+        int small = 0;
+        for (String id : heroes.keySet()) for (com.google.gson.JsonElement e : heroes.get(id).isJsonArray() ? heroes.getAsJsonArray(id) : java.util.List.of(heroes.get(id))) {
+            JsonObject h = e.getAsJsonObject();
+            if (h.get("w").getAsInt() <= MountainServlet.HERO_SMALL_W) continue;
+            Path f = Paths.get("src/main/webapp/" + MountainServlet.smallHero(h.get("src").getAsString()));
+            assertTrue(f.toString(), Files.exists(f));
+            java.awt.image.BufferedImage im = javax.imageio.ImageIO.read(f.toFile());
+            assertEquals("가로 800 · 자르지 않음(비율 그대로)", 800, im.getWidth());
+            assertEquals(f.toString(), Math.round(h.get("h").getAsDouble() * 800 / h.get("w").getAsDouble()), im.getHeight(), 1);
+            small++;
+        }
+        assertTrue(small > 0);
+        // D9 안전 private 1분, D10 주말 미리 만들기 쉼, D11 대기 다음 hh:15 까지
+        assertTrue(read(WEB + "SafetyServlet.java").contains("        Json.okPrivate(req, resp, out);"));
+        assertTrue(WeekendServlet.idle(0, WeekendServlet.IDLE_MS + 1) && !WeekendServlet.idle(0, WeekendServlet.IDLE_MS));
+        assertTrue(read(WEB + "WeekendServlet.java").contains("if (idle(lastAsk, System.currentTimeMillis())) return;"));
+        long h10 = java.time.ZonedDateTime.of(2026, 11, 29, 10, 5, 0, 0, WeatherServlet.KST).toInstant().toEpochMilli();
+        assertEquals(h10 + 10 * 60_000L, AirServlet.nextRefresh(h10));
+        assertEquals(h10 + 70 * 60_000L, AirServlet.nextRefresh(h10 + 10 * 60_000L));
+        OpenApi.Cache<String> c = new OpenApi.Cache<>(10, 60 * 60_000L);
+        c.putUntil("a", "v", 5000);
+        assertEquals("v", c.get("a", 4999));
+        assertNull(c.get("a", 5000));
+        // K16 공역 ETag · gzip 은 바뀔 때 한 번
+        String as = read(WEB + "AirspaceServlet.java");
+        assertTrue(as.contains("ready = new Object[] {s, Json.etag(s), GzipFilter.gzip(s.getBytes(StandardCharsets.UTF_8))};") && !as.contains("Json.notModified(req, resp, Json.etag(s)"));
+        assertTrue(read(WEB + "GzipFilter.java").contains("!\"gzip\".equalsIgnoreCase(res.getHeader(\"Content-Encoding\"))"));
+        // K5 공원 산만 data-park
+        JsonObject gaya = MountainServlet.find(peaks100(), "가야산"), dut = MountainServlet.find(peaks100(), "두타산");
+        com.google.gson.JsonArray two = new com.google.gson.JsonArray();
+        two.add(gaya);
+        two.add(dut);
+        MountainServlet.withClosePark(two, java.util.Set.of("가야산", "지리산"));
+        assertTrue(MountainServlet.page(gaya, java.util.List.of(), java.util.List.of(), null, "", 11).contains("<h1 data-park=\"가야산\">가야산 등산코스</h1>"));
+        assertTrue(MountainServlet.page(dut, java.util.List.of(), java.util.List.of(), null, "", 11).contains("<h1>두타산 등산코스</h1>"));
+        assertTrue(read("src/main/webapp/js/mountain.js").contains("var h1 = document.querySelector(\"h1[data-park]\"), pkName = h1 && h1.getAttribute(\"data-park\");"));
+    }
 }

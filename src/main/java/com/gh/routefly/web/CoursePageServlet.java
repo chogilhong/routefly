@@ -53,6 +53,10 @@ public class CoursePageServlet extends HttpServlet {
 
     private volatile JsonArray peaks;
     private volatile JsonObject parks;
+    /** 만든 코스 페이지 HTML(15차 D2) - ETag(넣은 시각 · 곁 표 회차 · PAGE_SHAPE · 주소 뿌리)마다 10분. */
+    static final ResultCache PAGES = new ResultCache(400, 16L * 1024 * 1024, ResultCache.TTL_MS, () -> "-", System::currentTimeMillis);
+    /** 페이지 모양 판 - 화면 글을 바꾸면 올림(받아 둔 304 · 담아 둔 HTML 을 쓰지 않게). 재시작(배포)도 versionTag 의 STARTED 로 바뀜. */
+    static final String PAGE_SHAPE = "page1";
     private volatile JsonArray npStamps;
 
     @Override
@@ -76,7 +80,17 @@ public class CoursePageServlet extends HttpServlet {
         double[] dist = null, plat = null, plon = null;
         Double[] ele = null;
         JsonArray pois = new JsonArray(), same = new JsonArray();
+        String tag = null;
         try (Connection c = Db.open()) {
+            // 15차 D2(2026-11-29): 넣은 시각(배치가 코스를 다시 만들 때만 바뀜)으로 먼저 ETag - 같으면 점 수천 개를 읽기 전에 304, 만든 HTML 이 있으면 그것(CourseServlet 과 같은 방식).
+            // 전에는 검색 로봇이 수천 쪽을 돌 때마다 코스 · 점 · 지점 · 공식 정보를 다시 읽고 HTML 을 새로 만들었음
+            JsonArray at = Json.rows(c, "SELECT imported_at FROM route_course WHERE course_id = ?", id);
+            if (at.size() > 0) {
+                tag = CourseServlet.versionTag(id, at.get(0).getAsJsonObject().get("imported_at").toString() + "\n" + CourseServlet.sideVersion(c) + "\n" + PAGE_SHAPE + "\n" + base);
+                if (Json.notModified(req, resp, tag, "public, max-age=600")) return;
+                ResultCache.Entry built = PAGES.get(tag, "-");
+                if (built != null) { resp.getWriter().print(built.body()); return; }
+            }
             JsonArray rows = Json.rows(c, "SELECT " + CourseQueries.COURSE_COLUMNS + ", imported_at FROM route_course WHERE course_id = ?", id);
             if (rows.size() == 0) same = CourseQueries.sameGroup(c, id);   // 없어진 코스 - 같은 산 코스로 산 페이지를 찾음(아래)
             if (rows.size() > 0) {
@@ -152,7 +166,9 @@ public class CoursePageServlet extends HttpServlet {
         }
         resp.setHeader("Cache-Control", "public, max-age=600");
         Shelters.load(getServletContext());   // 🏠 대피소 칸(page 가 Shelters.current 로) - 코스가 없을 때도
-        resp.getWriter().print(page(course, peak, info, dist, ele, pois, index, base, stampsOn(npStamps(), plat, plon, dist)));
+        String html = page(course, peak, info, dist, ele, pois, index, base, stampsOn(npStamps(), plat, plon, dist));
+        if (tag != null) PAGES.put(tag, "-", html, tag);
+        resp.getWriter().print(html);
     }
 
     /**

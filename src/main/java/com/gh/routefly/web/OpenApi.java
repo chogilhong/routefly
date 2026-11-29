@@ -208,5 +208,10 @@ public final class OpenApi {
         synchronized void put(String key, V value, long now) {
             map.put(key, new Object[] {now, value});
         }
+
+        /** until(ms)까지만 담음(ttl 보다 길게는 못 함) - 정해진 때 새로 나오는 자료(에어코리아 매시 측정값, 15차 D11). */
+        synchronized void putUntil(String key, V value, long until) {
+            map.put(key, new Object[] {until - ttlMs, value});
+        }
     }
 }

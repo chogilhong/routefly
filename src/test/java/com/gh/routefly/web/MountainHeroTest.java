@@ -47,7 +47,7 @@ public class MountainHeroTest {
         MountainServlet.withHero(peaks, heroes);
         JsonObject p = peaks.get(0).getAsJsonObject();
         String ko = MountainServlet.page(p, new ArrayList<>(), new ArrayList<>(), null, "", 11);
-        String fig = "<figure class=\"hero\"><img src=\"../img/hero/dutasan.jpg\" width=\"1600\" height=\"1067\" alt=\"두타산 풍경\" fetchpriority=\"high\" decoding=\"async\">"
+        String fig = "<figure class=\"hero\"><img src=\"../img/hero/dutasan.jpg\" srcset=\"../img/hero/800/dutasan.jpg 800w, ../img/hero/dutasan.jpg 1600w\" sizes=\"(max-width: 760px) 100vw, 760px\" width=\"1600\" height=\"1067\" alt=\"두타산 풍경\" fetchpriority=\"high\" decoding=\"async\">"
                 + "<figcaption>사진: ⓒ한국관광콘텐츠랩 - 손명권 (공공누리 제1유형)</figcaption></figure>";
         assertTrue(ko, ko.contains(fig));
         assertTrue("설명 줄 아래", ko.indexOf(fig) > ko.indexOf("<p class=\"lead\">"));

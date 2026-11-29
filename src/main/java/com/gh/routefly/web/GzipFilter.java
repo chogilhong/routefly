@@ -129,7 +129,8 @@ public class GzipFilter extends HttpFilter {
                 res.flushBuffer();
                 return;
             }
-            if (body.length >= MIN_BYTES) {
+            // 서블릿이 미리 줄여 보낸 것(AirspaceServlet - 16차 K16)은 다시 줄이지 않음
+            if (body.length >= MIN_BYTES && !"gzip".equalsIgnoreCase(res.getHeader("Content-Encoding"))) {
                 body = gzip(body);
                 res.setHeader("Content-Encoding", "gzip");
             }

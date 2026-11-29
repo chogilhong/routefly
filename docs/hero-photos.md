@@ -13,6 +13,8 @@
 1. 바탕 사진은 `docs/youtube/v2/썸네일.md` 표의 사진에서 고릅니다(이미 영상에 쓰고 출처를 적은 사진). 가로 사진이 좋습니다(세로 사진은 가운데만 보임).
 2. 쓸 수 있는 사진: 공공누리 제1유형(`kogl1`) · CC0(`cc0`)만. 페이지와 공유 그림이 사진을 자르므로 CC BY-SA(그대로만)는 넣지 않습니다(코드가 막음). "AI 사용 금지" 사진도 넣지 않습니다.
 3. 가로 1600px 안팎 jpg(품질 80 · 200KB 안팎)로 줄여 `src/main/webapp/img/hero/<영문 소문자 · 숫자 · ->.jpg` 로 저장(예: `dutasan.jpg`). 색은 바꾸지 않습니다.
+   가로가 800px 넘으면 같은 이름으로 가로 800px 판도 `src/main/webapp/img/hero/800/` 에(크기만 줄임 · 자르지 않음, jpg 품질 80 - 15차 D3 2026-11-29: 폰은 이 판을 받음, srcset).
+   예: 파이썬 PIL `ImageOps.exif_transpose(im).convert("RGB").resize((800, round(h * 800 / w)), Image.LANCZOS).save(…, quality=80, optimize=True, progressive=True)`. Checkup16ServerTest 가 파일이 있는지 봄.
 4. `src/main/webapp/data/hero.json` 의 heroes 에 한 줄:
    ```
    "두타산": {"src": "img/hero/dutasan.jpg", "w": 1600, "h": 1067, "credit": "ⓒ한국관광콘텐츠랩 - 손명권 (공공누리 제1유형)", "license": "kogl1", "alt": "두타산 능선"}

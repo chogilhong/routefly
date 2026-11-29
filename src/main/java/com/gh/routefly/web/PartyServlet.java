@@ -261,7 +261,7 @@ public class PartyServlet extends HttpServlet {
             out.addProperty("code", o[0]); out.addProperty("key", o[1]); out.addProperty("name", o[2]);
             return out;
         }
-        if ("/office/rooms".equals(path)) return p.officeRooms(str(in, "key"), now, str(in, "endedSig"));
+        if ("/office/rooms".equals(path)) return sameOr(p.officeRooms(str(in, "key"), now, str(in, "endedSig")), str(in, "rev"), now);   // 판번호가 같으면 짧게(15차 D12)
         if ("/office/enter".equals(path)) { Party.Member om = p.officeEnter(str(in, "key"), str(in, "code"), now); return withToken(p.view(om, now), om); }
         if ("/office/detach".equals(path)) { p.officeDetach(str(in, "key"), str(in, "code"), now); return ok(); }
         if ("/office/approve".equals(path)) { p.officeApprove(str(in, "key"), str(in, "code")); return ok(); }   // 승인 기다리는 방 승인(2026-10-28)
@@ -316,7 +316,7 @@ public class PartyServlet extends HttpServlet {
                 out.addProperty("sosKept", !bool(in, "sos") || m.sos);   // false - 보낸 SOS 를 받지 않음(사무실 자리) - 화면이 알림(2026-11-02)
                 return out;
             }
-            case "/view" -> { }
+            case "/view" -> { return sameOr(p.view(m, now), str(in, "rev"), now); }   // 판번호가 같으면 짧게(15차 D1)
             case "/trail" -> { return p.trail(m, (int) lng(in, "id"), now); }
             case "/ping" -> { p.via(m, bool(in, "app") || !in.has("sos")); boolean sosKept = p.ping(m, num(in, "batt") == null ? null : num(in, "batt").intValue(), in.has("sos") ? bool(in, "sos") : null, now);
                 if (!in.has("sos")) return ok();
@@ -374,6 +374,43 @@ public class PartyServlet extends HttpServlet {
             default -> throw new IllegalArgumentException("없는 주소입니다.");
         }
         return p.view(m, now);
+    }
+
+    /** 흘러가는 시각 칸 - 판번호에서 뺌(화면이 지난 답에 지난 초를 더해 씀). */
+    static final java.util.Set<String> TICKING = java.util.Set.of("now", "ago", "seen", "lastAgo");
+
+    /**
+     * 순수 함수 - 방 · 사무실 화면 판번호(15차 D1 · D12): 답에서 흘러가는 시각(now · 회원 ago · seen · 방 lastAgo)을 뺀 글의 해시.
+     * 사람 · 위치 · SOS · 공지 등 다른 것이 바뀌면 달라짐(분 단위 stillMin 도 그대로 넣어 1분마다는 새로 받음).
+     */
+    static String rev(JsonObject out) {
+        return Json.etag(untick(out).toString());
+    }
+
+    private static com.google.gson.JsonElement untick(com.google.gson.JsonElement e) {
+        if (e.isJsonArray()) {
+            com.google.gson.JsonArray a = new com.google.gson.JsonArray();
+            for (com.google.gson.JsonElement x : e.getAsJsonArray()) a.add(untick(x));
+            return a;
+        }
+        if (!e.isJsonObject()) return e;
+        JsonObject o = new JsonObject();
+        for (var x : e.getAsJsonObject().entrySet()) if (!TICKING.contains(x.getKey())) o.add(x.getKey(), untick(x.getValue()));
+        return o;
+    }
+
+    /** 화면이 보낸 판번호(had)가 지금과 같으면 {success, same, now, rev} 만(방 45명 약 14KB → 수십 바이트), 아니면 답에 rev 를 붙여 그대로. */
+    static JsonObject sameOr(JsonObject out, String had, long now) {
+        String rev = rev(out);
+        if (rev.equals(had)) {
+            JsonObject s = ok();
+            s.addProperty("same", true);
+            s.addProperty("now", now);
+            s.addProperty("rev", rev);
+            return s;
+        }
+        out.addProperty("rev", rev);
+        return out;
     }
 
     /** 사무실 자리가 고치기를 켜야 하는 주소(2026-11-02 홍TV님) - 방을 바꾸는 것. 보기(/view · /trail · /ping)는 그대로, 주 인솔자만 쓰는 것 · /arrive 는 원래 막힘. */

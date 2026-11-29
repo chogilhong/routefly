@@ -150,7 +150,7 @@ public class CheckupRound11Test {
         assertTrue("B4", json.contains("static final String PRIVATE_CACHE = \"private, max-age=60\";"));
         for (String f : new String[] {"WxServlet", "AirServlet", "StaysServlet", "ParkingServlet", "MidServlet", "WeatherServlet"})
             assertTrue(f, read("src/main/java/com/gh/routefly/web/" + f + ".java").contains("Json.okPrivate(req, resp, "));
-        assertTrue("안전은 남기지 않음", read("src/main/java/com/gh/routefly/web/SafetyServlet.java").contains("Json.write(resp, HttpServletResponse.SC_OK, out, false);   // 내 자리"));
+        assertTrue("안전도 이 기기에만 1분(15차 D9 - 전에는 남기지 않음)", read("src/main/java/com/gh/routefly/web/SafetyServlet.java").contains("        Json.okPrivate(req, resp, out);"));
         assertTrue("B6", SecurityFilter.limited("/sitemap.xml"));
         String sm = read("src/main/java/com/gh/routefly/web/SitemapServlet.java");
         assertTrue(sm.contains("private synchronized List<String[]> courses(") && sm.contains("if (System.currentTimeMillis() - failedAt < 60_000L) return null;"));

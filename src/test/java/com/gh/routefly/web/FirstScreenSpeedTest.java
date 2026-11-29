@@ -115,10 +115,10 @@ public class FirstScreenSpeedTest {
     public void fireNoteWiredForKoreanPages() throws Exception {
         String src = Files.readString(Path.of("src/main/java/com/gh/routefly/web/MountainServlet.java"), StandardCharsets.UTF_8);
         for (String page : new String[] {"withFire(indexPage(", "withFire(choosePage(", "withFire(page(peak, "})
-            assertTrue("코스 모음 · 같은 이름 고르기 · 산 페이지 - " + page, src.contains("resp.getWriter().print(" + page));
+            assertTrue("코스 모음 · 같은 이름 고르기 · 산 페이지 - " + page, src.contains("-> withFire(" + page.substring("withFire(".length())) || src.contains("resp.getWriter().print(" + page));   // 15차 D4 - 만든 HTML 을 담음(cached)
         // 영어 화면도 서버가 넣음(2026-11-02 홍TV님 점검 - 예전엔 영어 화면에 산불 안내가 없었음)
-        assertTrue("영어 코스 모음", src.contains("resp.getWriter().print(withFire(MountainEn.indexPage("));
-        assertTrue("영어 산 페이지", src.contains("resp.getWriter().print(withFire(MountainEn.page(peak, "));
+        assertTrue("영어 코스 모음", src.contains("() -> withFire(MountainEn.indexPage("));
+        assertTrue("영어 산 페이지", src.contains("withFire(MountainEn.page(peak, courses, "));
         long autumn = java.time.Instant.parse("2026-11-02T03:00:00Z").toEpochMilli();
         String en = MountainServlet.withFire("<p class=\"lead\">One</p>", autumn, true);
         assertTrue(en, en.contains("<p class=\"fire\">🔥 Autumn wildfire season - some trails are closed") && !en.contains("산불"));

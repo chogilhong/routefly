@@ -551,7 +551,19 @@
         if (Date.now() - lastOk < (isStaff() ? 14000 : 10000)) return;   // 방금 위치 · 켜짐의 답으로 받았음 - 같은 것을 또 받지 않음(2026-10-22 점검: 회원 1분에 4번)
         if (p.office && Date.now() - lastOk < (document.hidden ? 60000 : 28000)) return;   // 사무실 자리 - 위치를 보내지 않고 사무실 화면이 SOS 를 모아 봄: 보일 때 30초 · 숨었을 때 1분(2026-10-29 점검: 숨은 탭마다 15초)
         if (document.hidden && !isStaff()) return;   // 회원 - 화면을 안 볼 때는 방 새로 받기를 쉼(위치 · 켜짐을 보낼 때 답으로 공지가 옴). 인솔자는 SOS 를 놓치지 않게 그대로
-        RFParty.post("view", { token: p.token }).then(render).catch(fail);
+        // 판번호(rev)가 같으면 서버가 {same} 만 보냄(15차 D1 - 바뀐 것이 없어도 방 전체 약 14KB 를 15 · 30초마다 받았음) - 지난 답에 흐른 초만 더해 다시 그림
+        var had = state && state.code === p.code && state.rev;
+        RFParty.post("view", had ? { token: p.token, rev: state.rev } : { token: p.token }).then(function (j) {
+            render(j && j.same ? (state && state.rev === j.rev ? ticked(state, j.now) : null) : j);
+            if (j && j.same && !(state && state.rev === j.rev)) { state.rev = null; refresh(); }   // 그사이 다른 답이 왔으면 다시 통째로
+        }).catch(fail);
+    }
+    /** 지난 방 답(s)을 지금(now, 서버 ms)으로 - 회원 ago · seen(초)에 흐른 초를 더함(서버 rev 가 빼는 칸 - PartyServlet.TICKING). 순수 함수. */
+    function ticked(s, now) {
+        var c = JSON.parse(JSON.stringify(s)), d = Math.round((now - s.now) / 1000);
+        c.now = now;
+        (c.members || []).forEach(function (m) { if (m.ago != null) m.ago += d; if (m.seen != null) m.seen += d; });
+        return c;
     }
     document.addEventListener("visibilitychange", function () { if (!document.hidden && state && !leaving) refresh(); });   // 다시 보면 바로 새로
 

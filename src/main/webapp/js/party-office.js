@@ -343,12 +343,24 @@
         }).join("") || "<tr><td colspan=\"7\">" + T("아직 끝난 산행이 없습니다.", "No finished hikes yet.") + "</td></tr>";
     }
 
+    /** 지난 사무실 답(s)을 지금(now, 서버 ms)으로 - 방 lastAgo(초)에 흐른 초를 더함(서버 rev 가 빼는 칸 - PartyServlet.TICKING). 순수 함수. */
+    function ticked(s, now) {
+        var c = JSON.parse(JSON.stringify(s)), d = Math.round((now - s.now) / 1000);
+        c.now = now;
+        (c.rooms || []).forEach(function (r) { if (r.lastAgo != null) r.lastAgo += d; });
+        return c;
+    }
+
     function load() {
         var k = key;   // 보낸 사무실 - 답이 오기 전에 사무실 · 링크를 바꿨으면 그 답은 버림(2026-10-29 점검: 다른 사무실 이름으로 덮거나 새 링크를 지웠음)
         // 끝난 산행은 바뀌었을 때만 받음 - 같으면 서버가 빼고 보내고, 가진 것을 그대로 씀(2026-10-29 점검)
         var have = last && last.endedSig && last.key === k ? last : null;
-        return RFParty.post("office/rooms", have ? { key: k, endedSig: have.endedSig } : { key: k }).then(function (j) {
+        // 판번호(rev)가 같으면 서버가 {same} 만 보냄(15차 D12 - 1분마다 방 목록 전체를 받았음) - 지난 답에 흐른 초만 더해 다시 그림
+        var q = have ? { key: k, endedSig: have.endedSig } : { key: k };
+        if (have && have.rev) q.rev = have.rev;
+        return RFParty.post("office/rooms", q).then(function (j) {
             if (k !== key) return;
+            if (j.same) { if (!(have && have.rev === j.rev)) { last = null; return load(); } j = ticked(have, j.now); }
             if (!j.ended && have) j.ended = have.ended;
             j.key = k;
             if (netErr) msg(""); showOnly("officeSec"); render(j);

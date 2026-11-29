@@ -60,7 +60,15 @@ public class AirspaceServlet extends HttpServlet {
         {"port", "lt_c_aisport", "cont", "ula", "ma", "port_opr", "info_tel", "sup_org", "mgr_tel"},
         {"tmp", "lt_c_aistemp", "prh_lbl_1", "prh_lbl_2", "prh_lbl_3", "notam"}};
 
-    private static volatile String current;   // 마지막으로 잘 받은 공역 글
+    /**
+     * 마지막으로 잘 받은 공역 글과 그 ETag · gzip 바이트를 바뀔 때 한 번만(점검 16차 K16 - 하루 한 번 바뀌는 600KB 를 요청마다 SHA-256 · gzip 했음). {글, ETag, gzip}.
+     */
+    private static volatile Object[] ready;
+
+    /** 공역 글을 바꾸고 ETag · gzip 을 미리 만듦. */
+    static void setCurrent(String s) throws IOException {
+        ready = new Object[] {s, Json.etag(s), GzipFilter.gzip(s.getBytes(StandardCharsets.UTF_8))};
+    }
     private transient ScheduledExecutorService pump;
 
     @Override
@@ -69,7 +77,7 @@ public class AirspaceServlet extends HttpServlet {
             Path f = file();
             if (Files.exists(f)) {
                 String s = Files.readString(f, StandardCharsets.UTF_8);
-                if (sane(s, baseline())) current = s;
+                if (sane(s, baseline())) setCurrent(s);
             }
         } catch (Exception e) {
             log.info("[AIRSPACE] 남긴 파일을 읽지 못함 - {}", e.getClass().getSimpleName());
@@ -85,10 +93,16 @@ public class AirspaceServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        String s = current;
-        if (s == null) { Json.fail(resp, HttpServletResponse.SC_SERVICE_UNAVAILABLE, "아직 새로 받은 공역이 없습니다."); return; }
-        if (Json.notModified(req, resp, Json.etag(s), "public, max-age=3600")) return;
-        Json.send(resp, s);
+        Object[] r = ready;
+        if (r == null) { Json.fail(resp, HttpServletResponse.SC_SERVICE_UNAVAILABLE, "아직 새로 받은 공역이 없습니다."); return; }
+        if (Json.notModified(req, resp, (String) r[1], "public, max-age=3600")) return;
+        if (!GzipFilter.acceptsGzip(req.getHeader("Accept-Encoding"))) { Json.send(resp, (String) r[0]); return; }
+        byte[] gz = (byte[]) r[2];
+        resp.setStatus(HttpServletResponse.SC_OK);
+        resp.setContentType("application/json;charset=UTF-8");
+        resp.setHeader("Content-Encoding", "gzip");   // GzipFilter 는 다시 줄이지 않음
+        resp.setContentLength(gz.length);
+        resp.getOutputStream().write(gz);
     }
 
     /** 브이월드에서 받아 검사하고 바꿈(못 받거나 이상하면 앞의 것 그대로). */
@@ -110,7 +124,7 @@ public class AirspaceServlet extends HttpServlet {
             }
             String s = build(data, wfs, LocalDate.now(KST).toString());
             if (!sane(s, baseline())) { log.info("[AIRSPACE] 받은 공역 수가 고정 파일의 절반 아래 - 앞의 것 그대로"); return; }
-            current = s;
+            setCurrent(s);
             PrivateFile.write(file(), s);   // 서버 파일 쓰기 도우미 하나로(점검 16차 G9)
             log.info("[AIRSPACE] 새로 받음 {}", counts(s));
         } catch (Exception e) {
