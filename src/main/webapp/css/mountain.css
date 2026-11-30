@@ -312,6 +312,7 @@ ol.ms { margin:0; padding:0; list-style:none; }
 .story p { margin:0 0 10px; font-size:15px; line-height:1.7; word-break:keep-all; }
 .story .hook { margin:0 0 6px; font-size:17px; font-weight:bold; color:#ffd54f; }
 .story .watch { display:inline-flex; align-items:center; min-height:44px; padding:0 16px; border-radius:22px; border:1px solid var(--sky); color:var(--tx); text-decoration:none; font-weight:bold; font-size:14.5px; margin:4px 0 8px; }
+.story .watch.long { border-color:#ffd54f; }   /* 긴 가로 영상(2026-12-01) - 쇼츠 단추와 나란히, 노란 테 */
 .story .src { margin:0; font-size:12px; color:var(--dim); }
 /* 코스 줄 정리(2026-11-21 홍TV님 "고급지게" 2번) - 따라가기 하나를 크게, 나머지(fly(3D) · 가는 길 · 티맵 · 로드뷰 · 📈 고도 · ⚖️ 견주기)는 "더 보기" 안 */
 .cs .go a.main { background:var(--sky); border-color:var(--sky); color:#062b30; font-weight:bold; }

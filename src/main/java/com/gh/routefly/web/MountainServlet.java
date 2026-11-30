@@ -1109,6 +1109,14 @@ public class MountainServlet extends HttpServlet {
                 .append(String.join(" · ", sights)).append(" - 그 이야기를 ").append(len != null ? len + " " : "짧은 ").append("영상에 담았습니다.</p>")
                 .append("<a class=\"watch\" href=\"https://www.youtube.com/shorts/").append(vid).append("\" target=\"_blank\" rel=\"noopener\" title=\"").append(esc(title))
                 .append("\">▶ 영상으로 보기").append(len != null ? " (" + len + ")" : "").append("</a>");
+        // 긴 가로 영상(2026-12-01 홍TV님 - 서울 근교 산 1편 북한산 8분 20초): shorts.json 첫 영상의 long {id, title, sec} - 쇼츠 단추 옆에 하나 더, 처음부터 열림
+        JsonObject lg = v.has("long") && v.get("long").isJsonObject() ? v.getAsJsonObject("long") : null;
+        String lid = lg == null ? null : str(lg, "id");
+        if (lid != null && lid.matches("[A-Za-z0-9_-]{6,20}")) {
+            String llen = lg.has("sec") && lg.get("sec").isJsonPrimitive() ? clock(lg.get("sec").getAsDouble()) : null;
+            b.append(" <a class=\"watch long\" href=\"https://www.youtube.com/watch?v=").append(lid).append("\" target=\"_blank\" rel=\"noopener\"")
+                    .append(str(lg, "title") != null ? " title=\"" + esc(str(lg, "title")) + "\"" : "").append(">▶ 긴 영상으로 보기").append(llen != null ? " (" + llen + ")" : "").append("</a>");
+        }
         if (v.has("src") && v.get("src").isJsonArray()) {
             List<String> src = new ArrayList<>();
             for (JsonElement e : v.getAsJsonArray("src")) if (e.isJsonPrimitive()) src.add(esc(e.getAsString()));
