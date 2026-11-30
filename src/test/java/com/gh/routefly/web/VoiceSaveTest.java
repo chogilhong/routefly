@@ -24,7 +24,12 @@ public class VoiceSaveTest {
         assertTrue("💾 저장 단추", vs.contains("<button id=\\\"vcSave\\\""));
         assertTrue("지금 글의 만든 소리만 산 이름으로 저장",
             js.contains("projKeys(t, o.voice, o.rate).forEach(function (key) { var c = cache[key]; if (c && !c.err) { snd[key] = c.wav; k++; } });")
-            && js.contains("var p = { name: n, text: t, voice: o.voice, try: $('vcTry').value, rate: o.rate, gap: o.gap, t: Date.now(), snd: snd };") && js.contains("return st.put(p, n);"));
+            && js.contains("return { p: { name: n, text: t, voice: o.voice, try: $('vcTry').value, rate: o.rate, gap: o.gap, t: Date.now(), snd: snd }, k: k };")
+            && js.contains("var q = projNow(), p = q.p, k = q.k;") && js.contains("return st.put(p, n);"));
+        // 2026-12-01 홍TV님 "다 만들고 새로고침 했더니 목소리가 없어지네" - 만들기 끝 · 멈춤 · 10줄마다 저절로 남기고, 열 때 지금 산 이름의 소리를 되살림
+        assertTrue("만든 소리를 저절로 남김", js.contains("autoKeep(); info('다 만들었습니다');") && js.contains("if (i && i % 10 === 0) autoKeep();")
+            && js.contains("idbDo('readwrite', function (st) { return st.put(q.p, q.p.name); })"));
+        assertTrue("새로고침하면 지금 산 이름의 소리를 되살림", js.contains("if (n0) getProj(n0).then(function (p) { var k = p ? applyProj(p) : 0;"));
         assertTrue("열면 목소리 · 빠르기 · 줄 사이를 맞추고 소리를 cache 에",
             js.contains("$('vcRate').value = p.rate;") && js.contains("cache[k] = { wav: w }; n++;"));
         assertTrue("📚 저장한 산 · 📂 열기 둘 다 소리를 넣음",

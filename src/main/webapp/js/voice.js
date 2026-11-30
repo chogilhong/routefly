@@ -353,12 +353,13 @@
     jobSent = 0; jobTotal = todo.reduce(function (s, x) { return s + billedGuess(x, o.voice, o.rate); }, 0);   // 서버 셈과 같게(점검 16차 H3 뒤)
     var i = 0;
     (function next() {
-      if (i >= todo.length) { busy = false; render(); info('다 만들었습니다'); return; }
+      if (i >= todo.length) { busy = false; render(); autoKeep(); info('다 만들었습니다'); return; }
+      if (i && i % 10 === 0) autoKeep();   // 만드는 중에도 10줄마다(새로고침 · 창 닫힘에 대비)
       var x = todo[i++], k = cacheKey(o.voice, o.rate, x);
       info(i + ' / ' + todo.length + ' 줄 만드는 중');
       fetchLine(x, o.voice, o.rate)
         .then(function () { render(); next(); })
-        .catch(function (e) { cache[k] = { err: true }; busy = false; render(); info('멈춤: ' + e.message); });
+        .catch(function (e) { cache[k] = { err: true }; busy = false; render(); autoKeep(); info('멈춤: ' + e.message); });
     })();
   }
 
@@ -528,6 +529,24 @@
       };
     });
   }
+  /** 지금 글 · 설정 · 만든 소리(지금 글의 줄만) → 저장할 p, 이름 · 글이 없으면 null. */
+  function projNow() {
+    var n = $('vcName').value.trim(), t = $('vcText').value, o = opts();
+    if (!n || !t.trim()) return null;
+    var snd = {}, k = 0;
+    projKeys(t, o.voice, o.rate).forEach(function (key) { var c = cache[key]; if (c && !c.err) { snd[key] = c.wav; k++; } });
+    return { p: { name: n, text: t, voice: o.voice, try: $('vcTry').value, rate: o.rate, gap: o.gap, t: Date.now(), snd: snd }, k: k };
+  }
+  /**
+   * 만든 소리를 이 브라우저 저장소(📚 저장한 작업)에 저절로 남김(2026-12-01 홍TV님 "다 만들고 새로고침 했더니 목소리가 없어지네" - 소리는 💾 를 눌러야만 남았음).
+   * 만들기가 끝날 때 · 멈출 때 · 10줄마다. 파일(.rfvoice)은 💾 로만.
+   */
+  function autoKeep() {
+    var q = projNow();
+    if (!q || !q.k) return;
+    keepText();
+    idbDo('readwrite', function (st) { return st.put(q.p, q.p.name); }).catch(function () { /* 저장소가 없는 브라우저 - 💾 파일로 */ });
+  }
   function getProj(n) { return idbDo('readonly', function (st) { return st.get(n); }).catch(function () { return null; }); }
   /** 저장한 목소리 · 빠르기 · 줄 사이로 맞추고 소리를 cache 에 넣음(이미 만든 줄은 그대로) - 넣은 줄 수. */
   function applyProj(p) {
@@ -575,6 +594,9 @@
     });
     $('vcName').addEventListener('change', keepText);   // 이름을 다 친 뒤(칸을 떠날 때)
     fillSaved(savedList());
+    // 새로고침 · 다시 열기: 지금 산 이름으로 저장한 소리를 되살림(같은 줄만 쓰임 - 2026-12-01 홍TV님 "새로고침 했더니 목소리가 없어지네")
+    var n0 = $('vcName').value.trim();
+    if (n0) getProj(n0).then(function (p) { var k = p ? applyProj(p) : 0; if (k) info(n0 + ' - 만들어 둔 소리 ' + k + '줄을 되살렸습니다'); });
     $('vcSaved').addEventListener('change', function () {
       var n = $('vcSaved').value;
       if (!n) return;
@@ -590,12 +612,10 @@
       });
     });
     $('vcSave').onclick = function () {
-      var n = $('vcName').value.trim(), t = $('vcText').value, o = opts();
+      var n = $('vcName').value.trim(), t = $('vcText').value;
       if (!n) { info('산 이름을 먼저 적으세요(저장 이름)'); return; }
       if (!t.trim()) { info('해설이 비었습니다'); return; }
-      var snd = {}, k = 0;
-      projKeys(t, o.voice, o.rate).forEach(function (key) { var c = cache[key]; if (c && !c.err) { snd[key] = c.wav; k++; } });
-      var p = { name: n, text: t, voice: o.voice, try: $('vcTry').value, rate: o.rate, gap: o.gap, t: Date.now(), snd: snd };
+      var q = projNow(), p = q.p, k = q.k;
       keepText();
       idbDo('readwrite', function (st) { return st.put(p, n); }).catch(function () { /* 파일 저장이 먼저 - 📚 목록에만 못 남음 */ });
       // 저장할 곳을 고르는 창(크롬 showSaveFilePicker - 단추를 누른 그 자리에서 불러야 열림), 없는 브라우저는 내려받기
