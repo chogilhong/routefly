@@ -27,7 +27,7 @@ function later(ms) { return new Promise(function (r) { setTimeout(r, ms || 5); }
     function el(id) { return els[id] || (els[id] = { value: "", scrollTop: 5, setSelectionRange: function () { } }); }
     var ctx = { $: el, save: function (k, v) { store[k] = v; }, load: function (k) { return store[k]; },
         stop: function () { }, keepText: function () { }, render: function () { }, gutter: function () { }, info: function () { } };
-    vm.runInNewContext(fn(V, "setText", "  ") + fn(V, "fileName", "  ") + fn(V, "enKey", "  ") + " this.setText = setText;", ctx);
+    vm.runInNewContext(fn(V, "newText", "  ") + fn(V, "setText", "  ") + fn(V, "fileName", "  ") + fn(V, "enKey", "  ") + " this.setText = setText;", ctx);
     el("vcName").value = "가야산"; el("vcEn").value = "Gayasan EN";
     ctx.setText("북한산", "첫 줄", "");
     eq("다른 산을 열면 영어 칸도 그 산 글(15차 C3)", el("vcEn").value, "Bukhansan EN");

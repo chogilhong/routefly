@@ -218,7 +218,10 @@
   function projFile(p) {
     var snd = {};
     Object.keys(p.snd || {}).forEach(function (k) { var w = p.snd[k]; snd[k] = { rate: w.rate, channels: w.channels, bits: w.bits, pcm: b64(w.pcm) }; });
-    return JSON.stringify({ kind: 'rf-voice', v: 1, name: p.name, text: p.text, voice: p.voice, rate: p.rate, gap: p.gap, t: p.t || 0, snd: snd });
+    var o = { kind: 'rf-voice', v: 1, name: p.name, text: p.text, voice: p.voice, rate: p.rate, gap: p.gap };
+    if (p.try) o.try = p.try;   // 견줘 듣기 목소리(clipfly 004128b 와 같게, 2026-11-30) - 없으면 안 적음(예전 파일 그대로)
+    o.t = p.t || 0; o.snd = snd;
+    return JSON.stringify(o);
   }
   /** 순수 함수 - 목소리 작업 파일 글 → p(소리는 Uint8Array), 이 모양이 아니면 null. */
   function readProj(str) {
@@ -231,7 +234,7 @@
       if (!w || typeof w.pcm !== 'string' || !(w.rate > 0) || !(w.channels > 0) || !(w.bits > 0)) return;
       try { snd[k] = { rate: w.rate, channels: w.channels, bits: w.bits, pcm: unb64(w.pcm) }; } catch (e) { /* 그 줄만 뺌 */ }
     });
-    return { name: String(j.name || ''), text: j.text, voice: String(j.voice || ''), rate: +j.rate || 0, gap: +j.gap || 0, t: +j.t || 0, snd: snd };
+    return { name: String(j.name || ''), text: j.text, voice: String(j.voice || ''), try: String(j.try || ''), rate: +j.rate || 0, gap: +j.gap || 0, t: +j.t || 0, snd: snd };
   }
   /**
    * 순수 함수 - 이 줄을 만들 때 Azure 가 세는 글자 수 어림(서버 VoiceServlet.billed 와 같은 셈 - 점검 16차 H3 뒤 2026-11-29 PC: "이번 작업 48 / 18자" 처럼
@@ -244,8 +247,21 @@
     var n = Array.from(body).length, han = body.match(/\p{Script=Han}/gu);
     return n + (han ? han.length : 0);
   }
+  /**
+   * 순수 함수 - 새 글인가(clipfly d967dba · 14a5fb9 와 같게, 2026-11-30): 예전 글이 비었거나 새 글 줄의 절반 넘게가 예전에 없으면 새 글 -
+   * 다른 산 대본을 통째로 붙이면 이어 듣기를 처음으로. 한두 줄 고치기 · 끼우기는 아님.
+   */
+  function isNewText(oldText, newText) {
+    var a = lines(oldText), b = lines(newText);
+    if (!b.length) return false;
+    if (!a.length) return true;
+    var had = {}, same = 0;
+    a.forEach(function (x) { had[x] = 1; });
+    b.forEach(function (x) { if (had[x]) same++; });
+    return same * 2 < b.length;
+  }
   var LIMIT = 600000;   // 서버 상한(voice.monthMax, 점검 15차 A2) - 목록을 받으면 서버 값으로
-  var api = { usageText: usageText, billedGuess: billedGuess, lineNumbers: lineNumbers, lines: lines, spoken: spoken, shown: shown, playSig: playSig, clock: clock, cacheKey: cacheKey, parseWav: parseWav, joinWav: joinWav, srtTime: srtTime, srt: srt, enSrt: enSrt, lineAt: lineAt, lineStart: lineStart, voiceLabel: voiceLabel, resumeFrom: resumeFrom, fromFile: fromFile, savedNames: savedNames, projKeys: projKeys, projFile: projFile, readProj: readProj };
+  var api = { usageText: usageText, billedGuess: billedGuess, lineNumbers: lineNumbers, lines: lines, spoken: spoken, shown: shown, playSig: playSig, clock: clock, cacheKey: cacheKey, parseWav: parseWav, joinWav: joinWav, srtTime: srtTime, srt: srt, enSrt: enSrt, lineAt: lineAt, lineStart: lineStart, voiceLabel: voiceLabel, resumeFrom: resumeFrom, fromFile: fromFile, savedNames: savedNames, projKeys: projKeys, projFile: projFile, readProj: readProj, isNewText: isNewText };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   root.RFV = api;
 
@@ -520,14 +536,17 @@
     $('vcGap').value = p.gap; save('vcGap', String(p.gap));
     save('vcVoice', p.voice);   // 목록이 아직이면 받은 뒤 이 목소리로
     if ([].some.call($('vcVoice').options, function (op) { return op.value === p.voice; })) $('vcVoice').value = p.voice;
+    if (p.try) { save('vcTry', p.try); if ([].some.call($('vcTry').options, function (op) { return op.value === p.try; })) $('vcTry').value = p.try; }
     var n = 0;
     Object.keys(p.snd || {}).forEach(function (k) { var w = p.snd[k]; if (w && w.pcm) { cache[k] = { wav: w }; n++; } });
     render();
     return n;
   }
   /** 해설 칸 · 산 이름을 바꿈(📂 열기 · 저장한 산 고르기) - 듣던 것은 멈춤. */
+  /** 새 글 - 듣던 것을 멈추고 이어 듣기 번호를 비움(clipfly 와 같게). */
+  function newText() { stop(); $('vcFromNo').value = ''; }
   function setText(name, text, msg) {
-    stop();
+    newText();
     $('vcName').value = name; save('vcName', name);
     $('vcText').value = text; save('vcText', text);
     $('vcEn').value = load(enKey()) || '';   // 영어 칸도 새 산 것으로(값만 바꾸면 change 가 안 일어나 앞 산 글이 남았음 - 점검 15차 C3)
@@ -547,7 +566,12 @@
     ['vcName', 'vcRate', 'vcGap', 'vcText'].forEach(function (id) {
       var v = load(id);
       if (v != null) $(id).value = v;
-      $(id).addEventListener('input', function () { save(id, $(id).value); render(); if (id === 'vcText') { gutter(); keepText(); } });
+      var was = $(id).value;
+      $(id).addEventListener('input', function () {
+        if (id === 'vcText' && isNewText(was, $(id).value)) newText();   // 다른 글을 통째로 붙이면 이어 듣기를 처음으로
+        if (id === 'vcText') was = $(id).value;
+        save(id, $(id).value); render(); if (id === 'vcText') { gutter(); keepText(); }
+      });
     });
     $('vcName').addEventListener('change', keepText);   // 이름을 다 친 뒤(칸을 떠날 때)
     fillSaved(savedList());
@@ -571,7 +595,7 @@
       if (!t.trim()) { info('해설이 비었습니다'); return; }
       var snd = {}, k = 0;
       projKeys(t, o.voice, o.rate).forEach(function (key) { var c = cache[key]; if (c && !c.err) { snd[key] = c.wav; k++; } });
-      var p = { name: n, text: t, voice: o.voice, rate: o.rate, gap: o.gap, t: Date.now(), snd: snd };
+      var p = { name: n, text: t, voice: o.voice, try: $('vcTry').value, rate: o.rate, gap: o.gap, t: Date.now(), snd: snd };
       keepText();
       idbDo('readwrite', function (st) { return st.put(p, n); }).catch(function () { /* 파일 저장이 먼저 - 📚 목록에만 못 남음 */ });
       // 저장할 곳을 고르는 창(크롬 showSaveFilePicker - 단추를 누른 그 자리에서 불러야 열림), 없는 브라우저는 내려받기

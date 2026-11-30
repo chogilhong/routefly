@@ -167,4 +167,18 @@ assert.deepStrictEqual(V.projKeys('', 'v', 0), []);
   assert.strictEqual(V.readProj('그냥 글'), null);
   assert.strictEqual(V.readProj('\uFEFF' + f).name, p.name);
 })();
+// 💾 .rfvoice 에 견줘 듣기 목소리(clipfly 004128b 와 같게, 2026-11-30) - 없으면 JSON 에 try 를 안 적고 읽으면 '', 있으면 그대로
+(function () {
+  var p = { name: 'a', text: '가', voice: 'v1', rate: 5, gap: 300, t: 1, snd: {} };
+  var f = V.projFile(p);
+  assert.ok(f.indexOf('"try"') < 0); assert.strictEqual(V.readProj(f).try, '');
+  p.try = 'ko-KR-HyunsuNeural';
+  assert.strictEqual(V.readProj(V.projFile(p)).try, 'ko-KR-HyunsuNeural');
+})();
+// 새 글인가(clipfly d967dba · 14a5fb9 와 같게) - 다른 글을 통째로 붙이면 이어 듣기를 처음으로, 한두 줄 고치기 · 끼우기는 아님
+assert.strictEqual(V.isNewText('', '가\n나'), true);
+assert.strictEqual(V.isNewText('가\n나\n다\n라', '가\n나\n고친 줄\n라'), false);
+assert.strictEqual(V.isNewText('가\n나\n다', '가\n새 줄\n나\n다'), false);
+assert.strictEqual(V.isNewText('가\n나\n다', '북한산\n도봉산\n가'), true);
+assert.strictEqual(V.isNewText('가', ''), false);
 console.log('voice ok');
