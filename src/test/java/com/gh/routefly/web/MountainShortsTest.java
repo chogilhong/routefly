@@ -25,12 +25,18 @@ public class MountainShortsTest {
     public void 산_페이지에_쇼츠() throws Exception {
         JsonObject videos = json("src/main/webapp/data/shorts.json").getAsJsonObject("videos");
         JsonArray peaks = json("src/main/webapp/data/mountains100.json").getAsJsonArray("peaks");
-        // shorts.json 의 산 이름은 모두 mountains100.json 의 id(틀리면 칸이 안 붙음)
+        JsonElement more = JsonParser.parseString(new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("src/main/webapp/data/mountains-more.json")), java.nio.charset.StandardCharsets.UTF_8));
+        // shorts.json 의 산 이름은 모두 mountains100.json 이나 이름난 산 mountains-more.json 의 id(틀리면 칸이 안 붙음 - 2026-11-30 인왕 · 청계 · 수락)
         for (String id : videos.keySet()) {
             boolean found = false;
             for (JsonElement e : peaks) found |= id.equals(e.getAsJsonObject().get("id").getAsString());
+            for (JsonElement e : more.isJsonArray() ? more.getAsJsonArray() : more.getAsJsonObject().getAsJsonArray("peaks")) found |= id.equals(e.getAsJsonObject().get("id").getAsString());
             assertTrue(id, found);
         }
+        // 2026-11-30 10편(금정 · 관악 · 두륜 · 인왕 · 청계 · 수락 · 팔공 · 금오 · 천관 · 모악)
+        assertEquals("xPzgsVl2mdg", videos.getAsJsonArray("금정산").get(0).getAsJsonObject().get("id").getAsString());
+        assertEquals("QoX77eJczTw", videos.getAsJsonArray("인왕산").get(0).getAsJsonObject().get("id").getAsString());
+        assertEquals("3GAepa_ufi4", videos.getAsJsonArray("모악산").get(0).getAsJsonObject().get("id").getAsString());
         // 2판(Vrew · 밝은 판)으로 다시 올린 영상(2026-11-20 - docs/youtube/v2/): 계룡산 Elzwl8pQ8vQ(아래) · 공작산 dHGzzqRUsCE · 금산 eWfqp97Uwco · 가리왕산 bFC_tTjoaFA · 명성산 Vq2UPp31dtM · 용문산 wyo-8TdOXsQ · 강천산 icz6CCy-hBE · 오봉산 VwPdgUtgg0g · 칠갑산 cAi60TLaI_w · 오대산 DbQOtOK3rnk · 적상산 GKlusMikJvI · 지리산 s9D8pcz0RvY
         assertEquals("dHGzzqRUsCE", videos.getAsJsonArray("공작산").get(0).getAsJsonObject().get("id").getAsString());
         assertEquals("eWfqp97Uwco", videos.getAsJsonArray("금산").get(0).getAsJsonObject().get("id").getAsString());
