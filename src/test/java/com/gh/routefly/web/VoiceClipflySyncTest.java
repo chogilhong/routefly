@@ -16,7 +16,7 @@ public class VoiceClipflySyncTest {
 
     @Test
     public void 화면이_두_가지를_씀() throws Exception {
-        String js = new String(Files.readAllBytes(Paths.get("src/main/webapp/js/voice.js")), StandardCharsets.UTF_8);
+        String js = new String(Files.readAllBytes(Paths.get("src/main/webapp/js/voice.js")), StandardCharsets.UTF_8).replace("\r\n", "\n");   // PC 윈도 체크아웃은 CRLF(core.autocrlf)
         assertTrue("💾 저장에 견줘 듣기 목소리", js.contains("try: $('vcTry').value"));
         assertTrue("열 때 견줘 듣기 목소리를 되돌림", js.contains("if (p.try) { save('vcTry', p.try);"));
         assertTrue("새 글이면 멈추고 이어 듣기 번호를 비움", js.contains("function newText() { stop(); $('vcFromNo').value = ''; }"));
