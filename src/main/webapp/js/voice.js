@@ -353,7 +353,7 @@
     jobSent = 0; jobTotal = todo.reduce(function (s, x) { return s + billedGuess(x, o.voice, o.rate); }, 0);   // 서버 셈과 같게(점검 16차 H3 뒤)
     var i = 0;
     (function next() {
-      if (i >= todo.length) { busy = false; render(); autoKeep(); info('다 만들었습니다'); return; }
+      if (i >= todo.length) { busy = false; render(); autoKeep(); info('다 만들었습니다 - 이 브라우저에 저절로 남김(새로고침해도 소리가 그대로)'); return; }
       if (i && i % 10 === 0) autoKeep();   // 만드는 중에도 10줄마다(새로고침 · 창 닫힘에 대비)
       var x = todo[i++], k = cacheKey(o.voice, o.rate, x);
       info(i + ' / ' + todo.length + ' 줄 만드는 중');
@@ -581,6 +581,7 @@
   /** 영어 자막 글을 남기는 열쇠 - 산 이름마다. */
   function enKey() { return 'en:' + fileName(); }
 
+  var restored = '';   // 새로고침 때 되살린 소리 안내(목소리 목록을 받은 뒤에도 남김)
   function start() {
     ['vcName', 'vcRate', 'vcGap', 'vcText'].forEach(function (id) {
       var v = load(id);
@@ -596,7 +597,7 @@
     fillSaved(savedList());
     // 새로고침 · 다시 열기: 지금 산 이름으로 저장한 소리를 되살림(같은 줄만 쓰임 - 2026-12-01 홍TV님 "새로고침 했더니 목소리가 없어지네")
     var n0 = $('vcName').value.trim();
-    if (n0) getProj(n0).then(function (p) { var k = p ? applyProj(p) : 0; if (k) info(n0 + ' - 만들어 둔 소리 ' + k + '줄을 되살렸습니다'); });
+    if (n0) getProj(n0).then(function (p) { var k = p ? applyProj(p) : 0; if (k) info(restored = n0 + ' - 만들어 둔 소리 ' + k + '줄을 되살렸습니다'); });
     $('vcSaved').addEventListener('change', function () {
       var n = $('vcSaved').value;
       if (!n) return;
@@ -733,7 +734,7 @@
       monthChars = j.monthChars;
       if (j.monthMax > 0) LIMIT = j.monthMax;
       render();
-      info('');
+      info(restored);   // 되살렸다는 안내를 지우지 않음(clipfly 2026-12-01 알림)
     }).catch(function () { info('목소리 목록을 받지 못했습니다'); });
     render();
   }
