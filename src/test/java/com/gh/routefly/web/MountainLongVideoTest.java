@@ -24,7 +24,10 @@ public class MountainLongVideoTest {
         assertTrue(html, html.contains("<a class=\"watch long\" href=\"https://www.youtube.com/watch?v=fnjXrPvyKAg\""));
         assertTrue(html, html.contains(">▶ 긴 영상으로 보기 (8분 20초)</a>"));
         assertTrue("쇼츠 단추는 그대로", html.contains("https://www.youtube.com/shorts/rFFbcMN-rTA"));
+        // 2편 도봉산(2026-12-01 XrUcJwtDGU0, 8분 22초)
+        String db = MountainServlet.storyBlock(videos.getAsJsonArray("도봉산"));
+        assertTrue(db, db.contains("watch?v=XrUcJwtDGU0") && db.contains(">▶ 긴 영상으로 보기 (8분 22초)</a>"));
         // long 이 없는 산은 단추 하나
-        assertFalse(MountainServlet.storyBlock(videos.getAsJsonArray("도봉산")).contains("watch long"));
+        assertFalse(MountainServlet.storyBlock(videos.getAsJsonArray("관악산")).contains("watch long"));
     }
 }
