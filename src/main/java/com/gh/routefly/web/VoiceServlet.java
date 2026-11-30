@@ -376,7 +376,7 @@ public class VoiceServlet extends HttpServlet {
                 + "<p class=\"dim\">글은 Microsoft Azure 음성 서비스로 보내 목소리를 만듭니다(운영자만). 같은 줄 · 같은 목소리 · 같은 빠르기는 다시 보내지 않습니다(이 창을 닫으면 처음부터 - 💾 저장하면 만든 소리까지 파일(.rfvoice)로 남아 📂 열기로 다시 넣음 - 이 브라우저의 📚 저장한 산에도).</p>"
                 + "<div class=\"vc-bar\"><div class=\"vc-btns\"><button id=\"vcMake\" class=\"pri\">▶ 바뀐 줄만 만들기</button><button id=\"vcPlay\">🔊 전체 듣기</button>"
                 + "<button id=\"vcRestart\" hidden title=\"처음부터 듣기\">⏮ 처음부터</button>"
-                + "<span class=\"vc-from\"><button id=\"vcFrom\" title=\"적은 번호 줄부터 듣기\">▶ 이어 듣기</button><input id=\"vcFromNo\" type=\"number\" min=\"1\" step=\"1\" inputmode=\"numeric\" aria-label=\"몇 번 줄부터\" placeholder=\"17\">번</span><span class=\"sp\"></span><button id=\"vcWav\">⬇ wav</button><button id=\"vcSrt\">⬇ srt</button><button id=\"vcSrtEn\" title=\"지금 만든 소리의 줄 시각 그대로 영어 글로 - 🌐 영어 자막 글 칸\">⬇ 영어 srt</button></div>"
+                + "<span class=\"vc-from\"><button id=\"vcFrom\" title=\"적은 번호 줄부터 듣기\">▶ 이어 듣기</button><input id=\"vcFromNo\" type=\"number\" min=\"1\" step=\"1\" inputmode=\"numeric\" aria-label=\"몇 번 줄부터\" placeholder=\"17\">번</span><button id=\"vcToText\" title=\"위 해설 칸으로 올라가 고치기\">✎ 해설로</button><span class=\"sp\"></span><button id=\"vcWav\">⬇ wav</button><button id=\"vcSrt\">⬇ srt</button><button id=\"vcSrtEn\" title=\"지금 만든 소리의 줄 시각 그대로 영어 글로 - 🌐 영어 자막 글 칸\">⬇ 영어 srt</button></div>"
                 + "<div class=\"vc-prog\"><i id=\"vcProg\"></i></div><span id=\"vcInfo\" class=\"dim\"></span></div>"
                 + "</main><script src=\"../" + AssetVersion.of("js/voice.js") + "\"></script></body></html>";
     }

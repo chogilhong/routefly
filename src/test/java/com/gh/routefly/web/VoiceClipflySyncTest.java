@@ -22,5 +22,9 @@ public class VoiceClipflySyncTest {
         assertTrue("새 글이면 멈추고 이어 듣기 번호를 비움", js.contains("function newText() { stop(); $('vcFromNo').value = ''; }"));
         assertTrue("해설 칸에 다른 글을 붙이면 새 글", js.contains("if (id === 'vcText' && isNewText(was, $(id).value)) newText();"));
         assertTrue("📂 열기 · 저장한 산도 새 글", js.contains("function setText(name, text, msg) {\n    newText();"));
+        // ✎ 해설로(2026-12-01 홍TV님 "넣어" - clipfly d445394): 아래 단추 줄 이어 듣기 옆 단추 → 위 해설 칸 가운데 · 바로 고치기
+        String vs = new String(Files.readAllBytes(Paths.get("src/main/java/com/gh/routefly/web/VoiceServlet.java")), StandardCharsets.UTF_8);
+        assertTrue("이어 듣기 번호 칸 바로 뒤 단추", vs.contains("placeholder=\\\"17\\\">번</span><button id=\\\"vcToText\\\""));
+        assertTrue("해설 칸을 가운데로 · 커서", js.contains("ta.scrollIntoView({ block: 'center', behavior: 'smooth' });") && js.contains("ta.focus({ preventScroll: true });"));
     }
 }

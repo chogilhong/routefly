@@ -678,6 +678,12 @@
       if (same) { audio.currentTime = from; resume(); } else playAll(j.wav, sig, j.times, from);
       info(n + '번 줄부터 들음');
     };
+    // ✎ 해설로 - 아래 단추 줄에서 위 해설 칸으로(2026-12-01 홍TV님 "넣어" - clipfly d445394 와 같게): 칸을 화면 가운데에 두고 바로 고칠 수 있게
+    $('vcToText').onclick = function () {
+      var ta = $('vcText');
+      ta.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      ta.focus({ preventScroll: true });
+    };
     $('vcFromNo').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('vcFrom').onclick(); } });
     $('vcWav').onclick = function () { var j = joined(); if (j) download(j.wav, 'audio/wav', fileName() + '.wav'); };
     $('vcSrt').onclick = function () { var j = joined(); if (j) download(srt(j.texts, j.times), 'application/x-subrip', fileName() + '.srt'); };
