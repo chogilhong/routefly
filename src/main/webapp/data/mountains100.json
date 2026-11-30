@@ -79,7 +79,7 @@
     {"id": "주흘산", "name": "주흘산", "region": null, "summit": "주흘영봉", "height": 1133, "lat": 36.788521, "lon": 128.101364},
     {"id": "지리산", "name": "지리산", "region": null, "summit": "천왕봉", "height": 1950, "lat": 35.336895, "lon": 127.730614},
     {"id": "지리산(통영)", "name": "지리산", "region": "통영", "summit": "지리산", "height": 424, "lat": 34.845890, "lon": 128.182281},
-    {"id": "천관산", "name": "천관산", "region": null, "summit": "천관산", "height": 756, "lat": 34.535402, "lon": 126.911238},
+    {"id": "천관산", "name": "천관산", "region": null, "summit": "천관산", "height": 756, "lat": 34.531940, "lon": 126.919170},
     {"id": "천마산", "name": "천마산", "region": null, "summit": "천마산", "height": 835, "lat": 37.680229, "lon": 127.273285},
     {"id": "천성산", "name": "천성산", "region": null, "summit": "천성산", "height": null, "lat": 35.401601, "lon": 129.106280, "alt": [{"name": "천성산 정상", "lat": 35.402028, "lon": 129.110569}]},
     {"id": "천태산", "name": "천태산", "region": null, "summit": "천태산", "height": 746, "lat": 36.159138, "lon": 127.600037},
