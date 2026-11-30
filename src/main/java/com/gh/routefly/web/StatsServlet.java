@@ -81,7 +81,10 @@ public class StatsServlet extends HttpServlet {
         resp.setHeader("Cache-Control", "no-store");
         resp.setHeader("X-Robots-Tag", "noindex");
         Map<String, JsonObject> days = Stats.days();
-        resp.getWriter().print(page(days, 30, courseNames(topCourses(days, 30, 20))));
+        // 이름은 두 순위(화면 수 · 사람 확인) 코스 모두(2026-11-30 홍TV님 "코스가 대부분 코드네" - 사람 확인 순위의 코스는 이름을 안 읽어 번호만 보였음)
+        java.util.Set<String> ids = new java.util.LinkedHashSet<>(topCourses(days, 30, 20, "courses"));
+        ids.addAll(topCourses(days, 30, 20, "jsCourses"));
+        resp.getWriter().print(page(days, 30, courseNames(new ArrayList<>(ids))));
     }
 
     /** 틀린 열쇠 · 쿠키: IP 마다 10분에 20번, 넘으면 429(2026-11-02 홍TV님 점검 - 산악회 방 코드의 PartyServlet.MISSES 처럼 하나씩 쳐 보기 막기). */
@@ -126,13 +129,13 @@ public class StatsServlet extends HttpServlet {
         return out;
     }
 
-    /** 순수 함수 - 최근 n 일 코스 소개 페이지 많이 본 코스 번호 위에서 k 개. */
-    static List<String> topCourses(Map<String, JsonObject> days, int n, int k) {
+    /** 순수 함수 - 최근 n 일 코스 소개 페이지 많이 본 코스 번호 위에서 k 개. field - "courses"(화면 수) · "jsCourses"(사람 확인). */
+    static List<String> topCourses(Map<String, JsonObject> days, int n, int k, String field) {
         Map<String, Integer> m = new HashMap<>();
         List<String> keys = new ArrayList<>(days.keySet());
         for (String d : keys.subList(Math.max(0, keys.size() - n), keys.size())) {
             JsonObject o = days.get(d);
-            if (o.has("courses")) for (var e : o.getAsJsonObject("courses").entrySet()) m.merge(e.getKey(), e.getValue().getAsInt(), Integer::sum);
+            if (o.has(field)) for (var e : o.getAsJsonObject(field).entrySet()) m.merge(e.getKey(), e.getValue().getAsInt(), Integer::sum);
         }
         List<String> out = new ArrayList<>();
         m.entrySet().stream().sorted((x, y) -> y.getValue() - x.getValue()).limit(k).forEach(e -> out.add(e.getKey()));
@@ -208,7 +211,7 @@ public class StatsServlet extends HttpServlet {
                 int v = e.getValue().getAsInt();
                 if (k.startsWith("/m/") && k.length() > 3) jsMountains.merge(k.substring(3), v, Integer::sum);
                 else if (k.startsWith("/en/m/") && k.length() > 6) jsEn.merge(k.substring(6), v, Integer::sum);
-                else jsPages.merge(pageName(k), v, Integer::sum);
+                else jsPages.merge(pageName(k).isEmpty() ? k : pageName(k), v, Integer::sum);   // 이름을 모르는 화면은 주소로(2026-11-30 홍TV님 "탐방 안내도 밑 빈 칸" - 이름 없이 빈 줄이었음)
             }
             if (d.has("jsCourses")) for (var e : d.getAsJsonObject("jsCourses").entrySet()) jsCourses.merge(e.getKey(), e.getValue().getAsInt(), Integer::sum);
             if (d.has("refs")) for (Map.Entry<String, com.google.gson.JsonElement> e : d.getAsJsonObject("refs").entrySet()) refs.merge(e.getKey(), e.getValue().getAsInt(), Integer::sum);
@@ -270,7 +273,8 @@ public class StatsServlet extends HttpServlet {
     }
 
     /** 늘 펼친 칸(제목 앞글자) - 접지 않음(2026-10-21 홍TV님). */
-    static final List<String> ALWAYS = List.of("방문 추세", "사람 확인", "오늘 접속 분석", "날마다", "광고 카드 누름", "모바일 · PC 방문자");
+    // "사람 확인 <small" - 사람 확인 표만(2026-11-30 홍TV님 "접고 펴고 할 수 있게 해줘. 다른 것처럼": "사람 확인" 으로 시작하는 인기 산 · 코스 · 화면별 순위까지 늘 펼쳐져 있었음)
+    static final List<String> ALWAYS = List.of("방문 추세", "사람 확인 <small", "오늘 접속 분석", "날마다", "광고 카드 누름", "모바일 · PC 방문자");
 
     /**
      * 순수 함수 - 칸(section 의 h2 제목)마다 누르면 접고 펴는 details 로 감쌈(처음엔 접힘). {@link #ALWAYS} 칸은 그대로 늘 보임.
@@ -639,7 +643,14 @@ public class StatsServlet extends HttpServlet {
             case "/privacy-en.html" -> "개인정보처리방침(영어)";
             case "/lbs-terms-en.html" -> "위치기반서비스 이용약관(영어)";
             case "/feedback.html" -> "의견 보내기";
-            case "/studio.html" -> "GPX 편집";   // 2026-11-02 홍TV님 - 누구나 쓰게 됨
+            case "/studio.html" -> "GPX 편집";
+            case "/trip.html" -> "기록 보기 · 코스 보기";   // 2026-11-30 - 이름이 없어 빈 줄이었던 화면들
+            case "/tidefly.html" -> "출조(tidefly)";
+            case "/dronefly.html" -> "드론(dronefly)";
+            case "/record.html" -> "공개 기록";
+            case "/party-office.html" -> "산악회 회사 사무실";
+            case "/root.html" -> "첫 화면(넘김)";
+            case "/tide/" -> "출조 포인트 모음";   // 2026-11-02 홍TV님 - 누구나 쓰게 됨
             case "/c/" -> "코스 소개 페이지(검색 손님)";
             case "/s/" -> "공유 링크";
             case "/m/" -> "산 모음";

@@ -231,7 +231,7 @@ public class StatsTest {
         TreeMap<String, JsonObject> days = new TreeMap<>();
         days.put("2026-10-21", JsonParser.parseString("{\"pages\":{\"/c/\":5,\"/m/가야산\":2,\"/en/m/daeamsan\":3},\"uniq\":3,\"bots\":0,"
                 + "\"courses\":{\"frst-1\":4,\"kmp-9\":1}}").getAsJsonObject());
-        assertEquals(java.util.List.of("frst-1", "kmp-9"), StatsServlet.topCourses(days, 30, 20));
+        assertEquals(java.util.List.of("frst-1", "kmp-9"), StatsServlet.topCourses(days, 30, 20, "courses"));
         String h = StatsServlet.page(days, 30, java.util.Map.of("frst-1", "가야산 <해인사>"));
         assertTrue(h.contains("인기 코스 상위 20") && h.contains("<a href=\"c/frst-1\">가야산 &lt;해인사&gt;</a>") && h.contains(">kmp-9</a>"));
         int en = h.indexOf("인기 산 페이지 - 영어"), pagesAt = h.indexOf("화면별(");
@@ -303,7 +303,7 @@ public class StatsTest {
                 && pa.contains("<tr><td>2026-11-11</td><td class=\"num\">40</td><td class=\"num\">25</td><td class=\"num\">30</td><td class=\"num\">10</td><td class=\"num\">4</td>"));
         String pg = StatsServlet.page(days, 30, null);
         assertTrue("날마다 위", pg.indexOf("사람 확인") > 0 && pg.indexOf("사람 확인") < pg.indexOf("<h2>날마다"));
-        assertFalse("늘 펼침", pg.contains("<summary><h2>사람 확인"));
+        assertFalse("사람 확인 표는 늘 펼침(사람 확인 순위 칸들은 2026-11-30 부터 접힘 - StatsHumanFoldTest)", pg.contains("<summary><h2>사람 확인 <small"));
         assertTrue("접는 칸은 하나만 펴지게", pg.contains("<details class=\"fold\" name=\"st\">") && pg.contains("<details name=\"st\">"));
     }
 
