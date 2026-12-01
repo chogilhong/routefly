@@ -34,6 +34,20 @@ final class Ads {
     }
 
     /**
+     * 애드센스 사이트 확인 meta(2026-12-02 PC - 운영 <head> 에 확인 코드가 없었음, ads.txt 만 있음). 설정 adsense.client 가 ca-pub-… 꼴일 때만.
+     * 산 페이지 · 코스 모음 · 코스 페이지의 <head> 에(MountainServlet.head · MountainEn.head). 광고를 부르지 않는 표시일 뿐이라 자동 광고와 상관없음.
+     */
+    static String accountMeta() {
+        return accountMeta(RouteflyConfig.get("adsense.client"));
+    }
+
+    /** 순수 함수 - 꼴이 틀리거나 비면 "". */
+    static String accountMeta(String client) {
+        if (client == null || !CLIENT.matcher(client.trim()).matches()) return "";
+        return "<meta name=\"google-adsense-account\" content=\"" + client.trim() + "\">";
+    }
+
+    /**
      * PC 넓은 화면의 양옆 광고 자리(2026-11-24 홍TV님 "pc 에서만 사이드에 광고 - 공간이 충분하잖아. 앱(폰)에서는 광고를 붙히지 않고") - 코스 모음(/m/ · /en/m/) 첫 화면.
      * 빈 자리 둘만 두고 js/ads.js 가 화면이 1200px 넘을 때만 api/ad?where=side 로 설정을 받아 칸을 만듦(폰 · 태블릿 · 앱은 지움). 설정 adsense.slot.side(없으면 adsense.slot.m).
      */

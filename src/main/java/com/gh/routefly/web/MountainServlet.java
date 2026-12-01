@@ -2141,6 +2141,7 @@ public class MountainServlet extends HttpServlet {
         return "<!DOCTYPE html><html lang=\"ko\"><head><meta charset=\"UTF-8\">"
                 + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">"
                 + (index ? "" : "<meta name=\"robots\" content=\"noindex, follow\">")
+                + Ads.accountMeta()   // 애드센스 사이트 확인(2026-12-02, 설정 adsense.client 가 있을 때만)
                 + "<title>" + t + "</title><meta name=\"description\" content=\"" + d + "\">"
                 + "<link rel=\"canonical\" href=\"" + esc(url) + "\">"
                 + (enUrl == null ? "" : "<link rel=\"alternate\" hreflang=\"ko\" href=\"" + esc(url) + "\"><link rel=\"alternate\" hreflang=\"en\" href=\""
