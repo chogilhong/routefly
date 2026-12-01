@@ -76,12 +76,15 @@
     }
     /** 자리가 보일 때 한 번 f - 숨은 동안 시계로 계속 확인하지 않음(점검 14차 D6: 따라가기 지도를 쓰는 내내 2초마다 돌았음). IntersectionObserver 가 없으면 보일 때만. */
     /**
-     * 양옆 자리에 쿠팡 파트너스 추천 상품(api/partners featured - 서버가 쿠팡 주소인지 봄)을 세로 카드로(점검 14차 E2, 2026-11-24 홍TV님 "우리가 필요한 위치에 넣을거야").
+     * 왼쪽 자리에 쿠팡 파트너스 추천 상품(오른쪽은 2026-12-02 부터 비움)(api/partners featured - 서버가 쿠팡 주소인지 봄)을 세로 카드로(점검 14차 E2, 2026-11-24 홍TV님 "우리가 필요한 위치에 넣을거야").
      * 자리마다 다른 상품, "광고 · 쿠팡 파트너스" 표시와 공정위 문구를 카드 안에. 상품이 없으면 자리를 지움. 애드센스 설정이 생기면 그쪽이 먼저(위).
      */
     var LAW_KO = "이 안내는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";   // course-kit COUPANG_NOTE 와 같은 글(공정위 추천 · 보증 심사지침)
     var LAW_EN = "As part of Coupang Partners, routefly receives a commission from this.";
     function coupangRails(spots) {
+        // 오른쪽 자리는 쿠팡을 넣지 않고 빈 채로 둠(2026-12-02 홍TV님 "왼쪽은 놔 두고 오른쪽만" 쿠팡 사진을 뺌) - 자리는 지우지 않아 애드센스 설정이 생기면 fill 이 채움
+        spots = spots.filter(function (s) { return !(s.classList.contains("adRail") && s.classList.contains("right")); });
+        if (!spots.length) return;
         // 산 · 코스 페이지가 이미 받은 것이 있으면 그것(window.rfPartnersP - 같은 화면에서 두 번 나가던 것, 점검 15차 D8)
         (window.rfPartnersP || (window.rfPartnersP = fetch(root + "api/partners").then(function (r) { return r.ok ? r.json() : {}; }))).then(function (p) {
             var list = (Array.isArray(p && p.featured) ? p.featured : p && p.featured ? [p.featured] : []).filter(function (f) {

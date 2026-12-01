@@ -199,6 +199,24 @@ pending.push(Promise.all([adsRun("ko"), adsRun("en")]).then(function (r) {
     eq("그림 설명은 비우고 링크 이름에 새 창(16차 K15)", [r[0].alt, r[0].label, r[1].label, r[0].cap], ["", "등산 스틱 (새 창)", "등산 스틱 (opens in a new tab)", "등산 스틱"]);
 }));
 
+// ---- 2026-12-02 홍TV님 "모든 화면에서 쿠팡 광고 사진을 빼줘. 왼쪽은 놔 두고 오른쪽만" - 오른쪽 자리는 비우되 지우지 않음(애드센스 자리)
+(function () {
+    var body = El("body"), left = El("div", { "data-where": "side" }), right = El("div", { "data-where": "side" });
+    left.classList.add("adRail"); left.classList.add("left"); right.classList.add("adRail"); right.classList.add("right");
+    left.offsetWidth = right.offsetWidth = 160; body.appendChild(left); body.appendChild(right);
+    var doc = { currentScript: { src: "https://x/routefly/js/ads.js" }, documentElement: { lang: "ko" }, head: El("head"),
+        querySelectorAll: function (q) { return q === ".adSpot[data-where]" ? [left, right] : []; }, createElement: function (t) { return El(t); } };
+    var ctx = { document: doc, navigator: {}, Math: Math, encodeURIComponent: encodeURIComponent, Array: Array,
+        matchMedia: function () { return { matches: true }; },
+        fetch: function (u) { var a = /api\/partners/.test(u) ? { featured: [{ name: "등산 스틱", href: "https://link.coupang.com/a/T", img: "https://thumbnail.coupangcdn.com/t.jpg" }] } : {};
+            return Promise.resolve({ ok: true, json: function () { return Promise.resolve(a); } }); } };
+    ctx.window = ctx;
+    vm.runInNewContext(read("js/ads.js"), ctx);
+    pending.push(later(10).then(function () {
+        eq("왼쪽만 쿠팡 카드 · 오른쪽은 빈 자리로 남음", [left.children.length, right.children.length, right.parentNode === body], [1, 0, true]);
+    }));
+})();
+
 // ---- 15차 C10 · D5: 서비스워커 설치 - 깐 화면의 묶음만 · 예전 판에 있던 화면은 다시 · 미리 받기도 no-cache
 function swInstall(pages, oldKeys) {
     var got = [], reqs = [], ls = {}, store = { "rf-shell-v435": oldKeys || [] };
