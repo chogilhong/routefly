@@ -16,9 +16,15 @@ public class AdsenseAccountMetaTest {
         assertEquals("<meta name=\"google-adsense-account\" content=\"ca-pub-1234567890123456\">", Ads.accountMeta(" ca-pub-1234567890123456 "));
         assertEquals("비면 없음", "", Ads.accountMeta(null));
         assertEquals("꼴이 틀리면 없음(따옴표로 머리를 깨지 않게)", "", Ads.accountMeta("ca-pub-123\"><script>"));
-        // 설정이 없는 테스트에서는 <head> 에 meta 가 없음 - 붙는 자리는 viewport 바로 뒤
+        // 설정이 없으면 <head> 에 meta 가 없고, 있으면(PC 는 실제 설정을 읽음 - 2026-12-02) 그 meta 가 viewport 바로 뒤
         String ko = MountainServlet.head("t", "d", "https://x/m/", "..", null, null, true);
-        assertFalse(ko.contains("google-adsense-account"));
+        String meta = Ads.accountMeta();
+        if (meta.isEmpty()) {
+            assertFalse(ko.contains("google-adsense-account"));
+        } else {
+            assertTrue(ko.contains("initial-scale=1.0\">" + meta + "<title>"));
+            ko = ko.replace(meta, "");
+        }
         assertTrue(ko.contains("initial-scale=1.0\"><title>"));
         // 한국어 · 영어 머리 둘 다 <title> 앞에 붙임(두 벌 - 코스 모음 /m/ 이 nginx 첫 화면)
         for (String f : new String[] { "MountainServlet", "MountainEn" }) {
