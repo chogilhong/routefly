@@ -85,6 +85,7 @@ final class MountainEn {
     static List<String[]> faq(JsonObject peak, String name, List<JsonObject> all, Integer parking) {
         List<String[]> out = new ArrayList<>();
         List<JsonObject> courses = MountainServlet.toSummit(all);   // 정상에 안 가는 코스는 빼고(한국어 문답과 같게, 2026-11-21)
+        String goal = MountainServlet.closed(peak) != null ? "the end point below the closed summit" : "the summit";   // 정상 통제 산(점봉산 · 대암산) - 한국어 goal 과 같은 뜻(2026-12-02)
         if (courses.isEmpty() && !all.isEmpty())
             out.add(new String[] {"How many hiking trails go up " + name + "?", "No trail to the summit has been found yet. The " + all.size() + " nearby trail" + (all.size() > 1 ? "s do" : " does")
                     + " not reach the summit - see the ⚠ marks in the trail list."});
@@ -97,10 +98,10 @@ final class MountainEn {
                 if (h > hiH) { hiH = h; hi = c; }
             }
             out.add(new String[] {"How many hiking trails go up " + name + "?", "This page lists " + courses.size() + " trail" + (courses.size() > 1 ? "s" : "")
-                    + " to the summit. The shortest is " + courseText(lo) + (courses.size() > 1 ? " and the longest is " + courseText(hi) : "") + "."});
+                    + " to " + goal + ". The shortest is " + courseText(lo) + (courses.size() > 1 ? " and the longest is " + courseText(hi) : "") + "."});
             out.add(new String[] {"How long does it take to hike " + name + "?", "About " + MountainServlet.timeOf(lo, true)
                     + (courses.size() > 1 ? " to " + MountainServlet.timeOf(hi, true) : "")
-                    + " one way to the summit, or about " + MountainServlet.roundTrip(lo, true) + (courses.size() > 1 ? " to " + MountainServlet.roundTrip(hi, true) : "")
+                    + " one way to " + goal + ", or about " + MountainServlet.roundTrip(lo, true) + (courses.size() > 1 ? " to " + MountainServlet.roundTrip(hi, true) : "")
                     + " there and back on the same trail (" + RULE_EN + ")."});
         }
         if (MountainServlet.elev(peak) != null)

@@ -1634,6 +1634,7 @@ public class MountainServlet extends HttpServlet {
         List<String[]> out = new ArrayList<>();
         String summit = str(peak, "summit");
         List<JsonObject> courses = toSummit(all);   // 정상에 안 가는 옆 봉우리 코스는 빼고 셈(2026-11-21 PC: /m/백운산(정선) 문답이 푯대봉 코스를 "정상까지" 로 적었음)
+        String goal = goal(peak);   // 정상 통제 산은 도장 자리 이름(점봉산 "곰배령" · 대암산 "대암산 정상") - 2026-12-02 홍TV님 "추천대로 진행해"
         if (courses.isEmpty() && !all.isEmpty())
             out.add(new String[] {name + " 등산코스는 몇 개인가요?", "정상까지 가는 코스는 아직 찾지 못했습니다. 둘레 코스 " + all.size() + "개는 정상에 가지 않으니 코스 칸의 ⚠ 표시를 보세요."});
         if (!courses.isEmpty()) {
@@ -1644,10 +1645,10 @@ public class MountainServlet extends HttpServlet {
                 if (h < loH) { loH = h; lo = c; }
                 if (h > hiH) { hiH = h; hi = c; }
             }
-            out.add(new String[] {name + " 등산코스는 몇 개인가요?", "정상까지 가는 코스 " + courses.size() + "개를 소개합니다. 가장 짧은 코스는 " + courseText(lo)
+            out.add(new String[] {name + " 등산코스는 몇 개인가요?", goal + "까지 가는 코스 " + courses.size() + "개를 소개합니다. 가장 짧은 코스는 " + courseText(lo)
                     + (courses.size() > 1 ? ", 가장 긴 코스는 " + courseText(hi) : "") + "입니다."});
             // 내려오는 시간도 넣음(2026-11-03 홍TV님 - 안전): 코스는 정상에서 시작하거나 끝나는 편도라 같은 길로 되돌아오면 오르막 · 내리막이 서로 바뀜
-            out.add(new String[] {name + " 등산은 몇 시간 걸리나요?", "정상까지 편도 약 " + timeOf(lo, false)
+            out.add(new String[] {name + " 등산은 몇 시간 걸리나요?", goal + "까지 편도 약 " + timeOf(lo, false)
                     + (courses.size() > 1 ? " ~ " + timeOf(hi, false) : "") + ", 같은 길로 내려오면 왕복 약 " + roundTrip(lo, false)
                     + (courses.size() > 1 ? " ~ " + roundTrip(hi, false) : "") + "입니다(" + RULE_KO + ")."});
             out.addAll(curiousQa(peak, name, "time"));   // ▶ 산에서 궁금한 것 - 등산 시간 아래 자리(data/curious.json at: time)
@@ -1665,6 +1666,11 @@ public class MountainServlet extends HttpServlet {
         }
         out.add(new String[] {name + " 날씨와 일출 시간은?", "이 페이지의 '날씨 · 미세먼지 · 일출 · 일몰' 칸에서 오늘부터 10일 뒤까지의 날씨와 그 날 일출 · 일몰 시각을 볼 수 있습니다(기상청 · 에어코리아)."});
         return out;
+    }
+
+    /** 순수 함수 - 문답의 "○○까지" 자리: 정상 통제(closed) 산은 도장 자리 이름(summit - 점봉산 곰배령 · 대암산 "대암산 정상"), 아니면 "정상". */
+    static String goal(JsonObject peak) {
+        return closed(peak) != null && str(peak, "summit") != null ? str(peak, "summit") : "정상";
     }
 
     /** 순수 함수 - 이 산 정상까지 가는 코스만(옆 봉우리 summit_off · 이름의 정상을 안 가는 summit_miss 는 뺌). 문답(한국어 · 영어)이 씀. */

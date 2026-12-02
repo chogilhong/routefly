@@ -28,6 +28,10 @@ public class JeombongClosedTest {
         throw new AssertionError(id);
     }
 
+    private static JsonObject seorakPeak() throws Exception {
+        return peak("설악산");
+    }
+
     private static JsonObject course(String id) {
         JsonObject o = new JsonObject();
         o.addProperty("course_id", id);
@@ -57,6 +61,15 @@ public class JeombongClosedTest {
         List<JsonObject> marked = MountainServlet.markOff(new ArrayList<>(List.of(side, reach)), j);
         assertEquals(List.of(reach, side), marked);
         assertTrue(side.has("summit_off"));
+
+        // 문답은 "정상까지" 가 아니라 도장 자리 "곰배령까지"(2026-12-02 홍TV님 "추천대로 진행해") - 영어도 정상까지라고 하지 않음
+        JsonObject gc = JsonParser.parseString("{\"course_id\":\"kmp-2322010555-1\",\"name\":\"작은점봉산 자락 1코스 · 곰배령예약센터 → 곰배령\",\"distance_m\":5110,\"ascent_m\":389,\"descent_m\":60}").getAsJsonObject();
+        List<String[]> qa = MountainServlet.faq(j, "점봉산", List.of(gc), null);
+        assertTrue(qa.get(0)[1], qa.get(0)[1].startsWith("곰배령까지 가는 코스 1개를 소개합니다."));
+        assertTrue(qa.get(1)[1], qa.get(1)[1].startsWith("곰배령까지 편도 약 "));
+        List<String[]> en = MountainEn.faq(j, "Jeombongsan", List.of(gc), null);
+        assertTrue(en.get(0)[1], en.get(0)[1].contains("1 trail to the end point below the closed summit.") && !en.get(1)[1].contains("to the summit"));
+        assertTrue("다른 산은 그대로", MountainServlet.faq(seorakPeak(), "설악산", List.of(gc), null).get(0)[1].startsWith("정상까지 가는 코스 1개"));
 
         // hide 가 없는 산은 그대로
         JsonObject seorak = peak("설악산");
