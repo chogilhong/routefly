@@ -311,6 +311,7 @@ public class VoiceServlet extends HttpServlet {
         // 2026-11-25 홍TV님 "나만 사용해도 화면 디자인이 영 없어. 잘 만들어 줘" - 설정 · 해설 · 줄 카드, 아래 고정 단추 줄, 진행 막대
         return "<!DOCTYPE html><html lang=\"ko\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">"
                 + "<meta name=\"robots\" content=\"noindex\"><title>목소리 만들기 - routefly</title>" + MountainServlet.icons("..")
+                + "<script src=\"../" + AssetVersion.of("js/rf-theme.js") + "\"></script>"   // 그리기 전에 밝은 · 어두운 화면(2026-12-02)
                 + "<link rel=\"stylesheet\" href=\"../" + AssetVersion.of("css/mountain.css") + "\">"
                 + "<style>"
                 + "main.vc{max-width:880px;margin:0 auto;padding:18px 16px 120px;font-size:14px}"
@@ -348,6 +349,7 @@ public class VoiceServlet extends HttpServlet {
                 + "#vcLines .tx{line-height:1.6}#vcLines .rd{display:block;font-size:12.5px;color:#ffb84d;margin-top:2px}#vcLines .rd::before{content:'🔈 읽기 {';}#vcLines .rd::after{content:'}';}"   // 읽는 말은 주황 · { } (2026-11-26 홍TV님 "{읽기} 이렇게 하든가 색을 넣든가")
                 + "#vcLines .st{grid-column:2;font-size:12px;color:var(--dim)}#vcLines li.bad .st{color:#ff8787}"
                 + "#vcLines .bt{grid-row:1 / span 2;grid-column:3;display:flex;gap:6px}#vcLines .bt button{padding:6px 9px;min-height:34px}"
+                + ":root[data-theme=\"light\"] .vc button.pri{color:#fff}:root[data-theme=\"light\"] #vcLines .rd{color:#a15c00}:root[data-theme=\"light\"] .vc-bar{box-shadow:0 -6px 18px rgba(0,0,0,.08)}"   // 밝은 화면(2026-12-02) - 하늘색 단추 글 · 주황 읽는 말이 흰 바탕에서 잘 보이게
                 + "@media(max-width:560px){.vc-f.wide{grid-column:auto}#vcLines li{grid-template-columns:26px 1fr}#vcLines .bt{grid-row:auto;grid-column:2}.vc-btns .sp{display:none}.vc-btns{gap:6px}.vc button{padding:7px 9px;font-size:13px}}"
                 + "</style></head><body><main class=\"vc\">"
                 + "<div class=\"vc-hd\"><div class=\"ic\">🎙</div><div><h1>목소리 만들기</h1><p>해설 한 줄 = 한 장면 · 줄마다 만들어 이어 붙여 &lt;산&gt;.wav · &lt;산&gt;.srt(make_v2 --voice --srt 에 그대로)</p></div></div>"
@@ -378,7 +380,7 @@ public class VoiceServlet extends HttpServlet {
                 + "<button id=\"vcRestart\" hidden title=\"처음부터 듣기\">⏮ 처음부터</button>"
                 + "<span class=\"vc-from\"><button id=\"vcFrom\" title=\"적은 번호 줄부터 듣기\">▶ 이어 듣기</button><input id=\"vcFromNo\" type=\"number\" min=\"1\" step=\"1\" inputmode=\"numeric\" aria-label=\"몇 번 줄부터\" placeholder=\"17\">번</span><button id=\"vcToText\" title=\"위 해설 칸으로 올라가 고치기\">✎ 해설로</button><span class=\"sp\"></span><button id=\"vcWav\">⬇ wav</button><button id=\"vcSrt\">⬇ srt</button><button id=\"vcSrtEn\" title=\"지금 만든 소리의 줄 시각 그대로 영어 글로 - 🌐 영어 자막 글 칸\">⬇ 영어 srt</button></div>"
                 + "<div class=\"vc-prog\"><i id=\"vcProg\"></i></div><span id=\"vcInfo\" class=\"dim\"></span></div>"
-                + "</main><script src=\"../" + AssetVersion.of("js/voice.js") + "\"></script></body></html>";
+                + "</main><script src=\"../" + AssetVersion.of("js/kit-voice.js") + "\"></script><script src=\"../" + AssetVersion.of("js/voice.js") + "\"></script></body></html>";
     }
 
     private static boolean blank(String s) {

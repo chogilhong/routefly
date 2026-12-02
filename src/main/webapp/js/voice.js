@@ -583,6 +583,9 @@
 
   var restored = '';   // 새로고침 때 되살린 소리 안내(목소리 목록을 받은 뒤에도 남김)
   function start() {
+    // ☀ / 🌙 밝은 · 어두운 화면(2026-12-02 홍TV님 "넣어" - clipfly 목소리 화면과 같게, 다른 routefly 화면과 같은 rf-theme · RF.themeButton)
+    var hd = document.querySelector('.vc-hd');
+    if (hd && root.RF && root.RF.themeButton) { var tb = root.RF.themeButton(); tb.style.marginLeft = 'auto'; hd.appendChild(tb); }
     ['vcName', 'vcRate', 'vcGap', 'vcText'].forEach(function (id) {
       var v = load(id);
       if (v != null) $(id).value = v;
