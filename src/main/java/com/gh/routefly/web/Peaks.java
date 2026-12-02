@@ -234,12 +234,12 @@ final class Peaks {
         return t;
     }
 
-    /** 순수 함수 - 정상(통제 정상 · 좌표 없는 것 빼고) + alt 자리, 이름 · 정상 이름은 그 산 것. */
+    /** 순수 함수 - 정상(통제 정상 · 좌표 없는 것 빼고 - 도장 자리가 갈 수 있는 곳인 pin_open 은 넣음) + alt 자리, 이름 · 정상 이름은 그 산 것. */
     static List<Top> named(JsonArray peaks) {
         List<Top> out = new ArrayList<>();
         for (JsonElement e : peaks) {
             JsonObject o = e.getAsJsonObject();
-            if (MountainServlet.closed(o) != null || !o.has("lat") || !o.has("lon") || o.get("lat").isJsonNull()) continue;
+            if (MountainServlet.closedPin(o) || !o.has("lat") || !o.has("lon") || o.get("lat").isJsonNull()) continue;
             String sm = o.has("summit") && !o.get("summit").isJsonNull() ? o.get("summit").getAsString() : null;
             out.add(new Top(o.get("lat").getAsDouble(), o.get("lon").getAsDouble(), 0, MountainEn.id(o), sm));
             if (o.has("alt") && o.get("alt").isJsonArray())

@@ -330,7 +330,7 @@ public class MountainServlet extends HttpServlet {
      */
     static List<JsonObject> markOff(List<JsonObject> courses, JsonObject peak) {
         // 점검 14차 F1(2026-11-24): 정상 통제(대암산)는 Peaks.named 에서 빠져 passes 에 들 수 없음 - 모든 코스에 "정상에 안 감" 이 붙던 것을 건너뜀(⛔ 안내가 따로 있음)
-        if (closed(peak) != null) return courses;
+        if (closedPin(peak)) return courses;
         // 점검 15차 A1 → 16차 G4(2026-11-29): 이름난 산도 Peaks.passTops 로 passes 에 들어 다른 산과 같게 봄(15차에 이름난 산을 건너뛰게 했더니 옆 봉우리 코스가 "정상까지" 로 섞였음)
         String id = MountainEn.id(peak), name = str(peak, "name");
         List<JsonObject> on = new ArrayList<>(), off = new ArrayList<>();
@@ -1457,6 +1457,15 @@ public class MountainServlet extends HttpServlet {
             if (id == null || pre.stream().noneMatch(id::startsWith)) out.add(c);
         }
         return out;
+    }
+
+    /**
+     * 정상이 통제이고 도장 자리(lat · lon)도 정상 판정에 쓰지 않는 산 - Peaks.named 에서 빼고 "정상에 안 감" 을 붙이지 않음(대암산).
+     * pin_open(점봉산 2026-12-02): 정상은 통제지만 도장 자리 곰배령은 갈 수 있는 곳이라 passes · "정상에 안 감" 은 그 자리로 그대로 봄
+     * (closed 만 두었더니 들머리가 먼 공단 곰배령 코스가 빠지고 · 옆 봉우리 코스가 "정상까지" 로 섞였음 - PC 운영 확인).
+     */
+    static boolean closedPin(JsonObject peak) {
+        return closed(peak) != null && !(peak.has("pin_open") && peak.get("pin_open").isJsonPrimitive() && peak.get("pin_open").getAsBoolean());
     }
 
     /** mountains100.json 의 closed - 정상까지 못 가는 까닭(대암산 통제구역 - 2026-10-18), 없으면 null. */

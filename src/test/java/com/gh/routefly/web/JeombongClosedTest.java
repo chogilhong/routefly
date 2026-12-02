@@ -44,6 +44,20 @@ public class JeombongClosedTest {
         List<JsonObject> got = MountainServlet.unhidden(new ArrayList<>(List.of(summit, gom, noId)), j);
         assertEquals(List.of(gom, noId), got);
 
+        // 도장 자리 곰배령은 갈 수 있는 곳(pin_open) - 대암산과 달리 Peaks.named 에 남고 "정상에 안 감" 도 그대로 붙음(2026-12-02 PC 운영 확인 뒤)
+        JsonArray peaks = JsonParser.parseString(new String(Files.readAllBytes(Paths.get("src/main/webapp/data/mountains100.json")), StandardCharsets.UTF_8))
+                .getAsJsonObject().getAsJsonArray("peaks");
+        assertTrue(Peaks.named(peaks).stream().anyMatch(t -> "점봉산".equals(t.name()) || "jeombongsan".equals(t.name())));
+        assertFalse("대암산은 그대로 빠짐", Peaks.named(peaks).stream().anyMatch(t -> "대암산".equals(t.name()) || "daeamsan".equals(t.name())));
+        JsonObject side = course("frst-428105201-4ee7a2"), reach = course("kmp-2322010555-1");
+        JsonArray none = new JsonArray(), both = new JsonArray();
+        both.add(MountainEn.id(j));
+        side.add("passes", none);
+        reach.add("passes", both);
+        List<JsonObject> marked = MountainServlet.markOff(new ArrayList<>(List.of(side, reach)), j);
+        assertEquals(List.of(reach, side), marked);
+        assertTrue(side.has("summit_off"));
+
         // hide 가 없는 산은 그대로
         JsonObject seorak = peak("설악산");
         List<JsonObject> all = new ArrayList<>(List.of(course("frst-428104601-b012de"), gom));
