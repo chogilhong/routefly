@@ -311,6 +311,7 @@ public class MountainServlet extends HttpServlet {
             courses.addAll(through(far, peak));
             courses.removeIf(o -> o.has("summit_miss_m") && o.get("summit_miss_m").getAsDouble() > Peaks.HIDE_MISS_M);   // 이름만 이 산 정상인 다른 산길(2026-10-30)
             courses = markOff(courses, peak);   // 이 산 정상에 안 가는 코스는 표시 · 뒤로(2026-11-20)
+            courses = unhidden(courses, peak);   // 들어가면 안 되는 곳(정상 통제)으로 가는 코스는 뺌 - mountains100.json hide(점봉산, 2026-12-02)
             if (courses.size() > MAX_COURSES) courses = new ArrayList<>(courses.subList(0, MAX_COURSES));
             for (JsonObject o : through(mine, peak)) if (!(o.has("summit_miss_m") && o.get("summit_miss_m").getAsDouble() > Peaks.HIDE_MISS_M)) courses.add(o);   // 30개에 밀려 잘리지 않게 자른 뒤 맨 끝에
             names(courses, parks());   // 앱과 같은 이름(공단 공식 이름 · 산마다 지명) · 지금은 없는 탐방로는 뺌
@@ -1440,6 +1441,22 @@ public class MountainServlet extends HttpServlet {
         Integer official = elev(peak);
         if (official == null || !peak.has("height") || peak.get("height").isJsonNull()) return true;
         return Math.abs(peak.get("height").getAsDouble() - GPS_BIAS_M - official) <= SUMMIT_TOL_M;
+    }
+
+    /**
+     * 순수 함수 - mountains100.json 의 hide(코스 ID 앞부분 목록)로 시작하는 코스를 뺀 목록. hide 가 없으면 그대로.
+     * 점봉산(2026-12-02 홍TV님 "1 · 2번 모두 해 줘"): 정상 일대 특별보호구(산림청 "출입할 수 없다")로 가는 산림청 코스 frst-428104601-* 를 산 페이지에서 뺌.
+     */
+    static List<JsonObject> unhidden(List<JsonObject> courses, JsonObject peak) {
+        if (peak == null || !peak.has("hide") || !peak.get("hide").isJsonArray()) return courses;
+        List<String> pre = new ArrayList<>();
+        for (JsonElement e : peak.getAsJsonArray("hide")) if (e.isJsonPrimitive() && !e.getAsString().isEmpty()) pre.add(e.getAsString());
+        List<JsonObject> out = new ArrayList<>();
+        for (JsonObject c : courses) {
+            String id = str(c, "course_id");
+            if (id == null || pre.stream().noneMatch(id::startsWith)) out.add(c);
+        }
+        return out;
     }
 
     /** mountains100.json 의 closed - 정상까지 못 가는 까닭(대암산 통제구역 - 2026-10-18), 없으면 null. */
