@@ -232,12 +232,12 @@
      */
     // 앱을 플레이스토어에 올리기 전에는 크롬, 올린 뒤에는 앱으로(2026-10-24 홍TV님) - 서버 설정 app.released=true 일 때만 "앱으로" 단추
     var appReleased = false;
-    // 앱 받는 곳 - js/app-store.js 한 곳(2026-11-10 원스토어 출시, 플레이스토어에 올리면 거기만 바꿈)
+    // 앱 받는 곳 - js/app-store.js 한 곳(2026-11-10 원스토어 → 2026-12-03 구글 플레이)
     var STORE_URL = window.RFAppStore.url;
     function canAppOpen() { return appReleased && /Android/i.test(navigator.userAgent) && !window.Capacitor && q.get("web") !== "1" && location.hostname === "routefly.kr"; }
     /** intent: 주소 - token 이 있으면 앱에 넘겨(S.rf_token → MainActivity 가 #t= 로) 같은 사람으로 이어 감(다시 참가하면 명단에 두 번). */
     function appIntent(code, token) {
-        var back = STORE_URL;   // 앱이 없으면 설치 화면으로(원스토어)
+        var back = STORE_URL;   // 앱이 없으면 설치 화면으로(구글 플레이)
         return "intent://" + location.host + location.pathname + "?c=" + encodeURIComponent(code) + "#Intent;scheme=https;package=kr.routefly.app;"
             + (token ? "S.rf_token=" + encodeURIComponent(token) + ";" : "") + "S.browser_fallback_url=" + encodeURIComponent(back) + ";end";
     }

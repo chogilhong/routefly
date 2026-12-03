@@ -2899,8 +2899,8 @@
         if (!sim && !NATIVE && !saved && !appAsked && !EN && window.RFAppStore && RFAppStore.android()) {
             appAsked = true;
             hAsk("⚠ 산에서는 routefly 앱으로 하세요\n\n브라우저는 화면이 꺼지면 위치 · 길 안내 음성 · 코스 이탈 알림 · SOS 위치가 멈춥니다. "
-                + "앱은 화면을 꺼도 이어지고 배터리도 덜 씁니다.\n\n원스토어에서 '루트플라이' 를 설치한 뒤 앱에서 이 코스를 여세요.",
-                { ok: "원스토어에서 설치", cancel: "그래도 브라우저로" }).then(function (ok) { if (ok) location.href = RFAppStore.url; else same(function () { start(sim, checked); })(); });
+                + "앱은 화면을 꺼도 이어지고 배터리도 덜 씁니다.\n\n구글 플레이에서 '루트플라이' 를 설치한 뒤 앱에서 이 코스를 여세요.",
+                { ok: "구글 플레이에서 설치", cancel: "그래도 브라우저로" }).then(function (ok) { if (ok) location.href = RFAppStore.url; else same(function () { start(sim, checked); })(); });
             return;
         }
         if (!sim && !saved && !checked && !nearChecked) { nearCheck(function () { nearChecked = true; start(false); }); return; }

@@ -15,7 +15,7 @@ ok(W(WV, false, "ko", null, now) === true, "카톡 안 브라우저(웹뷰)도 �
 ok(W(WV, true, "ko", null, now) === false, "routefly 앱 안");
 ok(W(IOS, false, "ko", null, now) === false, "아이폰");
 ok(W(PC, false, "ko", null, now) === false, "PC");
-ok(W(AND, false, "en", null, now) === false, "영어 화면(원스토어는 한국만)");
+ok(W(AND, false, "en", null, now) === false, "영어 화면(스토어는 대한민국에만 게시 - 원스토어 · 구글 플레이)");
 ok(W(AND, false, "ko", now - 23 * 3600000, now) === false, "닫은 지 23시간");
 ok(W(AND, false, "ko", now - 25 * 3600000, now) === true, "닫은 지 25시간 - 다시");
 console.log(bad ? "app-store: " + bad + " FAIL / " + n : "app-store OK " + n);
