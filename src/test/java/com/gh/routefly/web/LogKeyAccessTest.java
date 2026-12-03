@@ -90,6 +90,14 @@ public class LogKeyAccessTest {
             assertTrue("xfer 번호는 가림", java.util.regex.Pattern.compile(" +1 +1 +0 +0 +/api/xfer/…\\n").matcher(out).find() && !out.contains("AB12CD"));
             assertFalse("seen 은 /api 칸에 안 셈 · 주소 안 나옴", out.contains("/api/seen") || out.contains("203.0.113"));
             assertTrue("화면 수는 그대로(/api 빼고)", out.contains("화면 합계 1"));
+            assertTrue("로봇 글 칸은 있고 비었음", out.contains("[로봇 브라우저 글 상위 12 - AI 수집 · 그 밖의 로봇, 화면 · 곳]\n  없음\n"));
+            // meta-externalagent(2026-12-03 /stats 의 실제 글 꼴) 가 AI 수집 안에서 글별로 따로 보임 - robots.txt 효과 보기
+            String meta = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36 (compatible; meta-externalagent/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler))";
+            Files.writeString(log, "203.0.113.8 [03/Dec/2026:05:00:01 +0900] \"GET /routefly/c/frst-2\" 200 9000 \"" + meta + "\"\n203.0.113.9 [03/Dec/2026:05:00:02 +0900] \"GET /routefly/m/\" 200 9000 \"" + meta + "\"\n", StandardCharsets.UTF_8);
+            Process p2 = new ProcessBuilder("python3", "-I", py.toString(), log.toString(), "00:00", "24:00").redirectErrorStream(true).start();
+            String out2 = new String(p2.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+            assertEquals(out2, 0, p2.waitFor());
+            assertTrue(out2, java.util.regex.Pattern.compile(" +2 +2 +AI 수집 +Mozilla/5\\.0 \\(Windows NT 10\\.0.*meta-externalagent/1\\.1").matcher(out2).find());
         } finally {
             new File(py.toString()).delete();
             new File(log.toString()).delete();
@@ -167,7 +175,11 @@ public class LogKeyAccessTest {
             assertEquals(out, 0, p.waitFor());
             assertTrue(out, java.util.regex.Pattern.compile(" +1 +0 +미리보기\\n").matcher(out).find());
             assertTrue(out, java.util.regex.Pattern.compile(" +1 +0 +그 밖의 로봇\\n").matcher(out).find());
-            assertFalse("사람 쪽 목록에 안 나옴", out.contains("사람 브라우저") || out.contains("Infrawatch") || out.contains("kakaotalk"));
+            // 2026-12-03: 로봇 브라우저 글 칸(그 밖의 로봇 글은 거기 나옴)이 생겨, 사람 쪽 칸 · 종류 칸만 봄
+            String human = out.substring(out.indexOf("[js 를 안 낸 사람 쪽"), out.indexOf("[경로 묶음"));
+            assertFalse("사람 쪽 목록에 안 나옴", human.contains("사람 브라우저") || human.contains("Infrawatch") || human.contains("kakaotalk"));
+            String bots = out.substring(out.indexOf("[로봇 브라우저 글"), out.indexOf("[/api 이름별"));
+            assertTrue("Infrawatch 는 로봇 글 칸에", bots.contains("그 밖의 로봇") && bots.contains("Infrawatch") && !bots.contains("kakaotalk"));
         } finally {
             new File(py.toString()).delete();
             new File(log.toString()).delete();

@@ -10,7 +10,8 @@
 #                      부터 · 까지(HH:MM, 까지는 빼고)를 주면 그 시각만(2026-11-06 PC: 날마다 같은 시각끼리 견주려는데 log 이름 N 은 끝 3000줄까지라 앞 시각을 못 봄).
 #                      종류마다 곳 수 · 그중 화면 js 가 돈 곳(/api/seen 을 낸 곳), js 를 안 낸 사람 쪽 곳의 브라우저 글 상위 10(곳 수)도.
 #                      주소는 내보내지 않음 - 이번 한 번만 쓰는 무작위 값과 섞은 해시 8글자(다시 돌리면 달라져 이어 볼 수 없음)
-#                      2026-12-03: /api 이름별 요청 · 곳 · 그중 js 없는 사람 쪽 요청 · 429 수(/seen 빼고, 이름은 wv 와 같은 꼴만 - 꾸민 수집기가 /api 를 긁는지)
+#                      2026-12-03: 로봇 브라우저 글 상위 12(AI 수집 · 그 밖의 로봇 - 화면 · 곳, robots.txt 로 막은 수집기가 줄었는지),
+#                      /api 이름별 요청 · 곳 · 그중 js 없는 사람 쪽 요청 · 429 수(/seen 빼고, 이름은 wv 와 같은 꼴만 - 꾸민 수집기가 /api 를 긁는지)
 #   wv 날짜 [부터 까지] - 안드로이드 앱 웹뷰(UA 에 "; wv)")가 낸 요청만 시각 순으로(2026-11-10 원스토어 검증 "안내도 빈 화면" 을 찾으려고 PC 부탁):
 #                      시각(분) · 곳 해시(이번 한 번만) · 방법 · 경로 · 상태 · Android 판 · Chrome 판. IP · 쿼리는 없음(접속 기록은 ? 뒤를 남기지 않음),
 #                      경로는 남의 글이 섞이지 않게 정해진 꼴만 - 화면 · 파일 이름, /m/ · /c/ 그대로, /api/이름(/짧은 영문 낱말), /s/ · /og/ · /api/xfer 뒤는 "…"(공유 · 옮기기 번호). 많아야 3000줄
@@ -80,6 +81,7 @@ def kind(ua):
     return "사람 브라우저"
 tot = 0; paths = collections.Counter(); q = collections.Counter(); kinds = collections.Counter(); who = collections.Counter(); whoKind = {}; whoPath = collections.defaultdict(collections.Counter); qk = collections.defaultdict(collections.Counter)
 seen = set(); whoUa = {}; errs = collections.Counter(); errBot = collections.Counter(); errG = collections.Counter()
+botUa = collections.Counter(); botWho = collections.defaultdict(set)   # 로봇 브라우저 글별 화면 · 곳(2026-12-03 PC: meta-externalagent 를 AI 수집 묶음 안에서 따로 보려고)
 api = collections.Counter(); api429 = collections.Counter(); apiWho = collections.defaultdict(collections.Counter); apiKind = {}
 def apiName(p):   # /api/이름(/짧은 영문 낱말) 꼴만 - wv 의 path 와 같은 규칙, /api/xfer 뒤 번호는 가림(2026-12-03 PC: 꾸민 수집기가 /api 를 긁는지 보려고)
     q = p[len("/routefly"):]
@@ -114,6 +116,7 @@ with open(sys.argv[1], encoding="utf-8", errors="replace") as fh:
         k = kind(m.group(7)); kinds[k] += 1; qk[slot][k] += 1
         h = hashlib.sha256(salt + m.group(1).split(",")[-1].strip().encode()).hexdigest()[:8]
         who[h] += 1; whoKind[h] = k; whoPath[h][pk] += 1; whoUa[h] = safe(m.group(7))
+        if k in ("AI 수집", "그 밖의 로봇"): botUa[(k, safe(m.group(7)))] += 1; botWho[(k, safe(m.group(7)))].add(h)
 print("범위 %s ~ %s · 화면 합계 %d · 서로 다른 곳 %d" % (T0, T1, tot, len(who)))
 print("\n[종류별 곳 수 · 그중 js 가 돈 곳]")
 byKind = collections.Counter(whoKind.values())
@@ -127,6 +130,9 @@ for s, n in q.most_common(12): print(" %s %5d  %s" % (s, n, qk[s].most_common(1)
 print("\n[넘김 · 오류 응답 - 상태 · 경로 묶음 · 합계 · 검색 로봇 · 구글봇]")
 if not errs: print("  없음")
 for (s, k), n in sorted(errs.items(), key=lambda x: (-x[1], x[0][0])): print(" %3d  %-14s %6d  %5d  %5d" % (s, k, n, errBot[(s, k)], errG[(s, k)]))
+print("\n[로봇 브라우저 글 상위 12 - AI 수집 · 그 밖의 로봇, 화면 · 곳]")
+if not botUa: print("  없음")
+for (k, u), n in botUa.most_common(12): print(" %6d  %5d  %s  %s" % (n, len(botWho[(k, u)]), k, u))
 print("\n[/api 이름별 - 요청 · 곳 · 그중 js 없는 사람 쪽 요청 · 429]")
 if not api: print("  없음")
 for an, n in api.most_common(20):
