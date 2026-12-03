@@ -1338,11 +1338,14 @@ public class MountainServlet extends HttpServlet {
      * 순수 함수 - 산 페이지 첫 줄 "코스 최고점": 코스 ele_max_m 가운데 가장 높은 것. 이 산 정상 높이(height)보다 {@link #TOP_OVER_M} 넘게 높은 코스는 뺌 -
      * 다른 산 정상을 지나는 종주라 이 산의 최고점이 아님(2026-11-27 PC: /m/도봉산 740m 인데 불수사도북 종주 u-20261115-225753 이 북한산 백운대 836m 를 지나 "코스 최고점 약 836m").
      * height 를 모르면 모두 봄. 남는 코스가 없으면 null(첫 줄에 안 씀).
+     * "정상에 안 감"(summit_off · summit_miss) 코스도 뺌(2026-12-03 홍TV님 "추천대로 해" - /m/백운산(포천) 904m 인데 정상까지 가는 코스는 모두 도마치봉 937m 를 지나 빠지고
+     * 무학봉 코스(정상에 안 감) 848m 가 "코스 최고점 약 848m" 로 남았음).
      */
     static Integer courseTop(List<JsonObject> courses, Integer height) {
         Integer top = null;
         for (JsonObject c : courses) {
             if (!c.has("ele_max_m") || c.get("ele_max_m").isJsonNull()) continue;
+            if (str(c, "summit_off") != null || str(c, "summit_miss") != null) continue;
             int e = (int) Math.round(c.get("ele_max_m").getAsDouble());
             if (height != null && e > height + TOP_OVER_M) continue;
             top = top == null ? e : Math.max(top, e);
