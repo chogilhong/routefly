@@ -61,6 +61,41 @@ public class LogKeyAccessTest {
         }
     }
 
+    /**
+     * /api 이름별 요청 · 곳 · 그중 js 없는 사람 쪽 · 429(2026-12-03 PC 요청 - 새벽에 Mac 크롬 149 · 파이어폭스 151 · 엣지 148 인 척 js 없이 /c/ 를 긁는 수집기가 /api 도 긁는지).
+     * 브라우저 글은 PC 보고의 꼴(Mac Chrome/149), 주소는 문서용 예시. /api/seen 은 js 신호라 세지 않고, /api/xfer 뒤 번호는 가림.
+     */
+    @Test
+    public void countsApiByNameWithoutAddresses() throws Exception {
+        String sh = new String(Files.readAllBytes(Path.of("tools/log-key/routefly-logs-read")), StandardCharsets.UTF_8).replace("\r\n", "\n");
+        int a = sh.indexOf("<<'PY'\n") + 7, b = sh.indexOf("\nPY\n", a);
+        Path py = Files.createTempFile("access", ".py"), log = Files.createTempFile("access", ".txt");
+        try {
+            Files.writeString(py, sh.substring(a, b + 1), StandardCharsets.UTF_8);
+            String mac = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36",
+                    phone = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/141.0 Mobile Safari/537.36";
+            Files.writeString(log, String.join("\n",
+                    "203.0.113.5 [02/Dec/2026:03:00:01 +0900] \"GET /routefly/c/frst-1\" 200 9000 \"" + mac + "\"",
+                    "203.0.113.5 [02/Dec/2026:03:00:02 +0900] \"GET /routefly/api/course\" 200 9000 \"" + mac + "\"",
+                    "203.0.113.5 [02/Dec/2026:03:00:03 +0900] \"GET /routefly/api/course\" 429 10 \"" + mac + "\"",
+                    "203.0.113.7 [02/Dec/2026:03:00:04 +0900] \"GET /routefly/api/seen\" 204 0 \"" + phone + "\"",
+                    "203.0.113.7 [02/Dec/2026:03:00:05 +0900] \"GET /routefly/api/course\" 200 9000 \"" + phone + "\"",
+                    "203.0.113.7 [02/Dec/2026:03:00:06 +0900] \"POST /routefly/api/xfer/AB12CD\" 200 10 \"" + phone + "\"") + "\n", StandardCharsets.UTF_8);
+            Assume.assumeTrue("python3 없음 - 건너뜀", pythonOk());
+            Process p = new ProcessBuilder("python3", "-I", py.toString(), log.toString(), "00:00", "24:00").redirectErrorStream(true).start();
+            String out = new String(p.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+            assertEquals(out, 0, p.waitFor());
+            assertTrue(out, out.contains("[/api 이름별 - 요청 · 곳 · 그중 js 없는 사람 쪽 요청 · 429]"));
+            assertTrue("course 3번 · 2곳 · js 없는 Mac 쪽 2번 · 429 하나", java.util.regex.Pattern.compile(" +3 +2 +2 +1 +/api/course\\n").matcher(out).find());
+            assertTrue("xfer 번호는 가림", java.util.regex.Pattern.compile(" +1 +1 +0 +0 +/api/xfer/…\\n").matcher(out).find() && !out.contains("AB12CD"));
+            assertFalse("seen 은 /api 칸에 안 셈 · 주소 안 나옴", out.contains("/api/seen") || out.contains("203.0.113"));
+            assertTrue("화면 수는 그대로(/api 빼고)", out.contains("화면 합계 1"));
+        } finally {
+            new File(py.toString()).delete();
+            new File(log.toString()).delete();
+        }
+    }
+
     /** 옛 아이폰 흉내(iOS 13.2.3 · Safari 13.0.3 - UA 는 StatsTest 와 같은 실제 접속 기록 글)는 앱 통계(Stats.UA_FIXED_CHROME)처럼 사람으로 세지 않음(2026-11-10 PC 보고). */
     @Test
     public void oldIphoneLookalikeIsNotHuman() throws Exception {
