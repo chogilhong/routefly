@@ -159,7 +159,9 @@ public class CoursePageTest {
         // SERankingBacklinksBot 도(2026-11-21 23시 /m/ 119번 - 홍TV님 "막아"), GPTBot(AI 학습용, 2026-11-22 309화면) - ChatGPT 검색 수집기는 막지 않음
         assertFalse(SitemapServlet.robots("https://r.kr/routefly").contains("OAI-SearchBot") || SitemapServlet.robots("https://r.kr/routefly").contains("ChatGPT-User"));
         assertTrue("AhrefsBot · SERankingBacklinksBot 막기 · 나머지는 그대로", SitemapServlet.robots("https://r.kr/routefly")
-                .startsWith("User-agent: AhrefsBot\nDisallow: /\n\nUser-agent: SERankingBacklinksBot\nDisallow: /\n\nUser-agent: GPTBot\nDisallow: /\n\nUser-agent: *\nDisallow: /routefly/api/\nAllow: /\nSitemap: https://r.kr/routefly/sitemap.xml\n"));
+                .startsWith("User-agent: AhrefsBot\nDisallow: /\n\nUser-agent: SERankingBacklinksBot\nDisallow: /\n\nUser-agent: GPTBot\nDisallow: /\n\nUser-agent: meta-externalagent\nDisallow: /\n\nUser-agent: *\nDisallow: /routefly/api/\nAllow: /\nSitemap: https://r.kr/routefly/sitemap.xml\n"));
+        // meta-externalagent(Meta AI 수집기, 2026-12-03 하루 약 1만 화면 - 홍TV님 "막아") - Meta AI 검색 색인 · 페이스북 링크 미리보기는 막지 않음
+        assertFalse(SitemapServlet.robots("https://r.kr/routefly").contains("meta-webindexer") || SitemapServlet.robots("https://r.kr/routefly").contains("facebookexternalhit"));
         assertTrue("다음 웹마스터도구 확인 줄은 robots.txt 맨 아래", SitemapServlet.robots("https://r.kr/routefly")
                 .endsWith("\n#DaumWebMasterTool:e657a6d3b5a3bc76c259c18ecd78af8ae7d569dcaca333f0644af9989bc4ec56:1T0ZRs6bn/unEVfM5aXupg==\n"));
         JsonObject gaya = JsonParser.parseString("{\"id\":\"가야산\",\"name\":\"가야산\",\"lat\":35.822544,\"lon\":128.122849}").getAsJsonObject();

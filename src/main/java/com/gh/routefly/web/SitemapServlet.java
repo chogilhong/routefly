@@ -101,8 +101,10 @@ public class SitemapServlet extends HttpServlet {
      * 1,800곳에 1 ~ 2화면씩 나눠 하루 3천 번 가까이 긁음(/stats 로봇 브라우저 글로 이름 확인) - 검색 노출과 상관없고 DB 만 읽음 → 홍TV님 "막아".
      * SERankingBacklinksBot - SE Ranking(SEO 업체) 백링크 수집기, 2026-11-21 23:04 ~ 23:20 코스 모음(/m/)만 119번(한 곳) → 홍TV님 "막아".
      * GPTBot - OpenAI 의 AI 학습용 수집기, 2026-11-22 05:15 한 곳에서 309화면(영어 산 페이지 · 노선) → 홍TV님 "작업해". ChatGPT 검색(OAI-SearchBot · ChatGPT-User)은 손님을 데려오니 그대로.
+     * meta-externalagent - Meta 의 AI 수집기(AI 학습 등), 2026-12-03 하루 약 1만 화면(/stats 로봇 브라우저 글, 여러 곳) → 홍TV님 "막아".
+     * Meta AI 검색 색인(meta-webindexer) · 페이스북 링크 미리보기(facebookexternalhit - 릴스 · 페이스북 글 링크)는 그대로.
      */
-    static final List<String> BLOCKED_BOTS = List.of("AhrefsBot", "SERankingBacklinksBot", "GPTBot");
+    static final List<String> BLOCKED_BOTS = List.of("AhrefsBot", "SERankingBacklinksBot", "GPTBot", "meta-externalagent");
 
     /** 순수 함수 - robots.txt(막는 로봇은 전부, 그 밖은 API 만 빼고, 사이트맵 주소, 다음 확인 줄). */
     static String robots(String base) {
