@@ -73,8 +73,8 @@ public class CourseSourceTest {
         Path f = tmp.getRoot().toPath().resolve("data/course-makers.json");
         CourseMakers a = new CourseMakers(f);
         assertNull("파일이 없으면 빈 것", a.get("u-1"));
-        a.put("u-20261101-120000", "시험대장", 1000L);
-        a.put("u-20261101-130000", "", 2000L);
+        a.put("u-20261101-120000", "시험대장", "", 1000L);
+        a.put("u-20261101-130000", "", "", 2000L);
         assertTrue(Files.isRegularFile(f));
         assertFalse("임시 파일은 옮겨짐", Files.exists(f.resolveSibling("course-makers.json.tmp")));
         try { assertEquals("rw-------", java.nio.file.attribute.PosixFilePermissions.toString(Files.getPosixFilePermissions(f))); }
@@ -96,12 +96,12 @@ public class CourseSourceTest {
         List<double[]> pts = new ArrayList<>();
         for (int i = 0; i < 20; i++) pts.add(new double[] {37.5 + i * 0.0005, 127.0, 100 + i});
         long now = java.time.ZonedDateTime.of(2026, 11, 1, 12, 0, 0, 0, java.time.ZoneId.of("Asia/Seoul")).toInstant().toEpochMilli();
-        String id = CourseUploadServlet.save(dir, "북한산 숨은벽 · 밤골 → 백운대 → 우이동", "hike", pts, "시험대장", makers, now);
+        String id = CourseUploadServlet.save(dir, "북한산 숨은벽 · 밤골 → 백운대 → 우이동", "hike", pts, "시험대장", "", makers, now);
         assertEquals("u-20261101-120000", id);
         String gpx = Files.readString(new File(dir, "hike/" + id + ".gpx").toPath(), StandardCharsets.UTF_8);
         assertTrue("이름은 깨끗하게(만든 이 없음)", gpx.contains("<name>북한산 숨은벽 · 밤골 → 백운대 → 우이동</name>") && !gpx.contains("시험대장"));
         assertEquals("만든 이: 시험대장 (routefly 점검)", CourseSource.line(CourseSource.of(id, makers.get(id)), false));
-        assertNull("같은 번호면 null", CourseUploadServlet.save(dir, "북한산 숨은벽", "hike", pts, "", makers, now));
+        assertNull("같은 번호면 null", CourseUploadServlet.save(dir, "북한산 숨은벽", "hike", pts, "", "", makers, now));
         assertEquals("다듬기 - 꺾쇠 · 따옴표는 빈칸으로", "a b", CourseSubmitServlet.clean("a<\"b"));
     }
 

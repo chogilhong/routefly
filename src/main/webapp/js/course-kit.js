@@ -5201,7 +5201,7 @@
     }
     /** 순수 함수 - 💾 코스 GPX 에 넣는 출처 한 줄(코스 출처 + 지명 · 이름의 OpenStreetMap ODbL). */
     function courseGpxCredit(id, src, en) {
-        var s = src || courseSource(id), who = s ? (en ? s.en || s.text : s.text) : "";
+        var s = src || courseSource(id), who = s ? (s.kind === "maker" && s.from ? s.from : en ? s.en || s.text : s.text) : "";   // 올린 코스에 길 출처가 있으면 그것(2026-12-04)
         var osm = "© OpenStreetMap contributors (ODbL)";
         if (!who || /^OpenStreetMap$/.test(who)) return (en ? "Source: " : "출처: ") + osm + " · routefly";
         return (en ? "Source: " : "출처: ") + who + (s.kind === "maker" ? "" : en ? " (public data)" : " (공공데이터)") + (en ? " · names: " : " · 지명: ") + osm + (who === "routefly" ? "" : " · routefly");
@@ -5212,7 +5212,29 @@
         if (!s || !s.text) return "";
         var t = (en && s.en) || s.text;
         if (s.kind !== "maker") return (en ? "Source: " : "출처: ") + t;
-        return (en ? "Made by: " : "만든 이: ") + t + (s.partner ? (en ? " [Partner]" : " [제휴]") : s.checked ? (en ? " (checked by routefly)" : " (routefly 점검)") : "");
+        return (en ? "Made by: " : "만든 이: ") + t + (s.partner ? (en ? " [Partner]" : " [제휴]") : s.checked ? (en ? " (checked by routefly)" : " (routefly 점검)") : "")
+            + (s.from ? (en ? " · Route data: " : " · 길: ") + s.from : "");   // 길 출처(2026-12-04 홍TV님 - 공공 코스를 이어 올린 코스, CourseSource.line 과 같음)
+    }
+
+    /**
+     * 순수 함수 - GPX 파일의 길 출처(2026-12-04 홍TV님 "어느 코스의 GPX 를 열어 이었는지 기억했다가 올릴 때") - 💾 코스 GPX 머리 <metadata><desc> 의 courseGpxCredit 글에서
+     * "출처: 한국등산·트레킹지원센터 (공공데이터) · 지명: …" → "한국등산·트레킹지원센터", OpenStreetMap 글은 "OpenStreetMap". routefly 만 · 내 GPX · 출처 없는 파일은 "".
+     */
+    function gpxSource(text) {
+        var m = /<metadata>[\s\S]*?<desc>([\s\S]*?)<\/desc>[\s\S]*?<\/metadata>/.exec(String(text || ""));
+        if (!m) return "";
+        var d = m[1].replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&amp;/g, "&").trim();
+        var w = /^(?:출처|Source):\s*(.+?)(?:\s*\((?:공공데이터|public data)\))?(?: · |$)/.exec(d);
+        if (!w) return "";
+        var who = w[1].trim();
+        if (/OpenStreetMap/.test(who)) return "OpenStreetMap";
+        return who === "routefly" || who === "내 GPX" || who === "My GPX" ? "" : who.slice(0, 40);
+    }
+    /** 순수 함수 - 길 출처 둘을 합침(🔗 잇기 - 같은 이름은 한 번, " · " 로 이음, 40자까지). */
+    function mergeSource(a, b) {
+        var out = [];
+        [a, b].forEach(function (x) { String(x || "").split(" · ").forEach(function (y) { y = y.trim(); if (y && out.indexOf(y) < 0) out.push(y); }); });
+        return out.join(" · ").slice(0, 40);
     }
 
     function trackGpx(name, kind, track, opt) {
@@ -7758,7 +7780,7 @@
 
     global.RF = {
         LINE_COLOR: LINE_COLOR, num: num, km: km, hm: hm, notifyDeploy: notifyDeploy, searchPlaceholder: searchPlaceholder, fromApi: fromApi, gpxToApi: gpxToApi, recordCourse: recordCourse, trimEnds: trimEnds, trailEnds: trailEnds, recordGpx: recordGpx, flyTrack: flyTrack, flyStart: flyStart, FLY_TRIM_M: FLY_TRIM_M, vidBackUrl: vidBackUrl, videoReady: videoReady, videoProfile: videoProfile, terrainEles: terrainEles, withEles: withEles, gpxRecord: gpxRecord, attrShort: attrShort, isGpxId: isGpxId, gpxId: gpxId, storeGpx: storeGpx, storedGpx: storedGpx, isAccess: isAccess, isTopName: isTopName, endsHigh: endsHigh, videoOpts: videoOpts, reverseCourse: reverseCourse, reverseName: reverseName, cleanName: cleanName, nameParts: nameParts, infoText: infoText, nearSign: nearSign, signText: signText, spotIcon: spotIcon, PARKS: PARKS, parkOf: parkOf, mountainOf: mountainOf, regionNames: regionNames, stampKey: stampKey, summitName: summitName, shelterOf: shelterOf, guideMaps: guideMaps, routeGuides: routeGuides, baseStyle: baseStyle, stampOf: stampOf, safeDecode: safeDecode, urlQuery: urlQuery, peakHref: peakHref, mountainQuery: mountainQuery, whenSeen: whenSeen, nearName: nearName, keyTap: keyTap, canonicalHref: canonicalHref, tmapHref: tmapHref, csvRows: csvRows, mergeRows: mergeRows, backupDue: backupDue, saveCsvFile: saveCsvFile, readCsvFile: readCsvFile, tmapLinks: tmapLinks, setCanonical: setCanonical, snapOut: snapOut, gridCells: gridCells, GRID_DEG: GRID_DEG, stampsDue: stampsDue, peakKey: peakKey, peaksDue: peaksDue, peakGapM: peakGapM, peakCourses: peakCourses, isClosedTrail: isClosedTrail, isHiddenCourse: isHiddenCourse, centerCourses: centerCourses, isComplete: isComplete, seriesProgress: seriesProgress, trailCourses: trailCourses, chainOrder: chainOrder, geoOrder: geoOrder, azWord: azWord, spotText: spotText, dangerAhead: dangerAhead, viewAt: viewAt, spotKey: spotKey, spotSummary: spotSummary, nearSpot: nearSpot, nearestExit: nearestExit, gpsGap: gpsGap, flightMs: flightMs, videoRelief: videoRelief, summitIndex: summitIndex, showName: showName, nameText: nameText, dedupePois: dedupePois, at: at, grade: grade, ascentLeft: ascentLeft,
-        nextPoi: nextPoi, snap: snap, indexAt: indexAt, fillTrackEle: fillTrackEle, trimTrack: trimTrack, gpxTracks: gpxTracks, trackStats: trackStats, splitTrack: splitTrack, joinTracks: joinTracks, joinPlan: joinPlan, trackGpx: trackGpx, courseFetch: courseFetch, recKey: recKey, myRecords: myRecords, ownerDevice: ownerDevice, courseGpxFree: courseGpxFree, courseGpxCredit: courseGpxCredit, submitAgree: submitAgree, submitBody: submitBody, submitProblem: submitProblem, submitFail: submitFail, submitSheet: submitSheet, courseName: courseName, courseSource: courseSource, sourceText: sourceText, cutMiddle: cutMiddle, osmRoute: osmRoute, WALK_WAYS: WALK_WAYS, trailsToElements: trailsToElements, overlapShare: overlapShare, gpxCheck: gpxCheck, turnWord: turnWord, bearingOf: bearingOf, utmk: utmk, nationalPoint: nationalPoint,
+        nextPoi: nextPoi, snap: snap, indexAt: indexAt, fillTrackEle: fillTrackEle, trimTrack: trimTrack, gpxTracks: gpxTracks, trackStats: trackStats, splitTrack: splitTrack, joinTracks: joinTracks, joinPlan: joinPlan, trackGpx: trackGpx, courseFetch: courseFetch, recKey: recKey, myRecords: myRecords, ownerDevice: ownerDevice, courseGpxFree: courseGpxFree, courseGpxCredit: courseGpxCredit, gpxSource: gpxSource, mergeSource: mergeSource, submitAgree: submitAgree, submitBody: submitBody, submitProblem: submitProblem, submitFail: submitFail, submitSheet: submitSheet, courseName: courseName, courseSource: courseSource, sourceText: sourceText, cutMiddle: cutMiddle, osmRoute: osmRoute, WALK_WAYS: WALK_WAYS, trailsToElements: trailsToElements, overlapShare: overlapShare, gpxCheck: gpxCheck, turnWord: turnWord, bearingOf: bearingOf, utmk: utmk, nationalPoint: nationalPoint,
         sunset: sunset, sunrise: sunrise, KINDS: KINDS, kindOf: kindOf, personSvg: personSvg, groupPois: groupPois, declutter: declutter, courseNo: courseNo, cumAscent: cumAscent, moveStats: moveStats, speedProfile: speedProfile, speedBuckets: speedBuckets, famousMarks: famousMarks, famousFetch: famousFetch, trackSegments: trackSegments, stopsAlong: stopsAlong, recordPark: recordPark, segText: segText, SEG_COLORS: SEG_COLORS, measureSamples: measureSamples, measureZoom: measureZoom, courseBetween: courseBetween, measureSum: measureSum, routeEnds: routeEnds, routeFlips: routeFlips, joinId: joinId, parseJoinId: parseJoinId, splitTrails: splitTrails, sliceCourse: sliceCourse, titledName: titledName, endsText: endsText, dedupeSegs: dedupeSegs, mergeBare: mergeBare, gapFill: gapFill, flattenSel: flattenSel, chainShape: chainShape, planWalk: planWalk, trailHeads: trailHeads, viaTrim: viaTrim, noteTrailName: noteTrailName, officialName: officialName, courseAccess: courseAccess, officialMatches: officialMatches, dedupePlaceNames: dedupePlaceNames, SPOT_ZOOM: SPOT_ZOOM, spotsByZoom: spotsByZoom, headLoopName: headLoopName, loopExamples: loopExamples, aliasName: aliasName, nameNodes: nameNodes, headAlias: headAlias, parkRules: parkRules, rulesText: rulesText, gateAlerts: gateAlerts, chainPick: chainPick, tapPick: tapPick, closeLoop: closeLoop, loopTrack: loopTrack, reverseTrack: reverseTrack, longestJump: longestJump, densify: densify, simplifyTrack: simplifyTrack, JOIN_GAP_M: JOIN_GAP_M, pxToLine: pxToLine, reverseSel: reverseSel, joinCourses: joinCourses, routePlaces: routePlaces, placeName: placeName, peakNearM: peakNearM, climbBetween: climbBetween, kcal: kcal, steps: steps, standardMs: standardMs, legMs: legMs, lateAt: lateAt, joinDraw: joinDraw, textScale: textScale, nextTextScale: nextTextScale, textLabel: textLabel, textButton: textButton, nextTheme: nextTheme, themeButton: themeButton, fitPath: fitPath, scheduleRows: scheduleRows, weatherWord: weatherWord, wxCols: wxCols, wxTable: wxTable, kmaLink: kmaLink, pcpText: pcpText, summitTemp: summitTemp, distM: distM, recordSkip: recordSkip, JUNCTION: JUNCTION, kmStep: kmStep, poiIcon: poiIcon, profile: profile, miniMap: miniMap,
         nameIn: function (s) { return LANG === "en" && s != null ? enName(s) : s; },
         cellCenter: cellCenter, warnName: warnName, safetyRows: safetyRows, safetyAlert: safetyAlert, safetyRender: safetyRender, rainNews: rainNews,

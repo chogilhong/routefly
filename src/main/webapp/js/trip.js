@@ -924,9 +924,9 @@
             keepOpen(text, f.name);
             location.href = (EN ? "hike.html?lang=en" : "hike.html") + "#c=" + encodeURIComponent(id) + "&from=trip";
         };
-        // 보고 있던 길을 이 탭의 sessionStorage 로 GPX 편집에 넘김(이 기기 안에서만, 서버로 안 감 - 사진은 빼고 선 · 시각 · 높이만). 너무 커서 못 담으면 알림
+        // 보고 있던 길을 이 탭의 sessionStorage 로 GPX 편집에 넘김(이 기기 안에서만, 서버로 안 감 - 사진은 빼고 선 · 시각 · 높이만 + 💾 코스 GPX 의 길 출처, 2026-12-04). 너무 커서 못 담으면 알림
         $("rec-edit").onclick = function () {
-            try { sessionStorage.setItem("rf-studio-in", JSON.stringify({ name: got.rec.name || f.name, track: got.rec.track })); }
+            try { sessionStorage.setItem("rf-studio-in", JSON.stringify({ name: got.rec.name || f.name, track: got.rec.track, src: RF.gpxSource(text) })); }
             catch (e) { RFDialog.alert(T("길이 너무 커서 넘기지 못했습니다. GPX 편집에서 📂 열기로 이 파일을 여세요.", "The track is too big to pass on. Open this file with 📂 Open in the GPX editor.")); return; }
             location.href = "studio.html#file";
         };

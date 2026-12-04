@@ -1831,12 +1831,26 @@
     }
     /** 순수 함수 - 💾 코스 GPX 에 넣는 출처 한 줄(코스 출처 + 지명 · 이름의 OpenStreetMap ODbL). */
     function courseGpxCredit(id, src, en) {
-        var s = src || courseSource(id), who = s ? (en ? s.en || s.text : s.text) : "";
+        var s = src || courseSource(id), who = s ? (s.kind === "maker" && s.from ? s.from : en ? s.en || s.text : s.text) : "";   // 올린 코스에 길 출처가 있으면 그것(2026-12-04)
         var osm = "© OpenStreetMap contributors (ODbL)";
         if (!who || /^OpenStreetMap$/.test(who)) return (en ? "Source: " : "출처: ") + osm + " · routefly";
         return (en ? "Source: " : "출처: ") + who + (s.kind === "maker" ? "" : en ? " (public data)" : " (공공데이터)") + (en ? " · names: " : " · 지명: ") + osm + (who === "routefly" ? "" : " · routefly");
     }
 
+    /**
+     * 순수 함수 - GPX 파일의 길 출처(2026-12-04 홍TV님 "어느 코스의 GPX 를 열어 이었는지 기억했다가 올릴 때") - 💾 코스 GPX 머리 <metadata><desc> 의 courseGpxCredit 글에서
+     * "출처: 한국등산·트레킹지원센터 (공공데이터) · 지명: …" → "한국등산·트레킹지원센터", OpenStreetMap 글은 "OpenStreetMap". routefly 만 · 내 GPX · 출처 없는 파일은 "".
+     */
+    function gpxSource(text) {
+        var m = /<metadata>[\s\S]*?<desc>([\s\S]*?)<\/desc>[\s\S]*?<\/metadata>/.exec(String(text || ""));
+        if (!m) return "";
+        var d = m[1].replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&amp;/g, "&").trim();
+        var w = /^(?:출처|Source):\s*(.+?)(?:\s*\((?:공공데이터|public data)\))?(?: · |$)/.exec(d);
+        if (!w) return "";
+        var who = w[1].trim();
+        if (/OpenStreetMap/.test(who)) return "OpenStreetMap";
+        return who === "routefly" || who === "내 GPX" || who === "My GPX" ? "" : who.slice(0, 40);
+    }
     function trackGpx(name, kind, track, opt) {
         var esc = function (x) { return String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); };
         var t = track || [], first = t[0] && t[0][2], wpts = "", meta = "";
@@ -2476,6 +2490,7 @@
         ownerDevice: ownerDevice,
         courseGpxFree: courseGpxFree,
         courseGpxCredit: courseGpxCredit,
+        gpxSource: gpxSource,
         sunset: sunset,
         sunrise: sunrise,
         speedProfile: speedProfile,

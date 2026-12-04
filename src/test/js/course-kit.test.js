@@ -2533,3 +2533,17 @@ eq("이은 코스는 조각이 모두 되어야", [RF.courseGpxFree("frst-1-a,os
 eq("출처 한 줄", [RF.courseGpxCredit("frst-1-a", null, false), RF.courseGpxCredit("osmh-2-b", null, true), RF.courseGpxCredit("u-1", { kind: "maker", text: "routefly", en: "routefly" }, false)],
     ["출처: 산림청 (공공데이터) · 지명: © OpenStreetMap contributors (ODbL) · routefly", "Source: © OpenStreetMap contributors (ODbL) · routefly", "출처: routefly · 지명: © OpenStreetMap contributors (ODbL)"]);
 eq("GPX 머리에 출처", /<metadata><name>송산<\/name><desc>출처: 산림청 \(공공데이터\)/.test(RF.trackGpx("송산", "hike", [[37.1, 126.7, null, 10], [37.2, 126.8, null, 20]], { wpt: true, credit: RF.courseGpxCredit("frst-1", null, false) })), true);
+// 길 출처(2026-12-04 홍TV님 - 선자령 kmf 코스 둘을 💾 받아 GPX 편집에서 이어 올림): 💾 파일 머리 글 → 출처 이름, 잇기는 합침, 올린 코스 화면 · 💾 글에 "길: …"
+var kmfGpx = RF.trackGpx("대관령숲길 선자령순환등산로", "hike", [[37.72, 128.74, null, 1150], [37.69, 128.75, null, 840]], { wpt: true, credit: RF.courseGpxCredit("kmf-9900000003-14", null, false) });
+eq("gpxSource", [RF.gpxSource(kmfGpx),
+    RF.gpxSource(RF.trackGpx("a", "hike", [[37.1, 126.7, null, 1], [37.2, 126.8, null, 2]], { wpt: true, credit: RF.courseGpxCredit("osmh-2-b", null, false) })),
+    RF.gpxSource(RF.trackGpx("a", "hike", [[37.1, 126.7, null, 1], [37.2, 126.8, null, 2]], { wpt: true, credit: RF.courseGpxCredit("knps-7", null, true) })),
+    RF.gpxSource(RF.trackGpx("a", "hike", [[37.1, 126.7, null, 1], [37.2, 126.8, null, 2]], { wpt: true, credit: RF.courseGpxCredit("u-1", { kind: "maker", text: "routefly", en: "routefly" }, false) })),
+    RF.gpxSource(RF.trackGpx("a", "hike", [[37.1, 126.7, null, 1], [37.2, 126.8, null, 2]])), RF.gpxSource(null)],
+    ["한국등산·트레킹지원센터", "OpenStreetMap", "Korea National Park Service", "", "", ""]);
+eq("mergeSource", [RF.mergeSource("한국등산·트레킹지원센터", "한국등산·트레킹지원센터"), RF.mergeSource("산림청", "OpenStreetMap"), RF.mergeSource("", "산림청"), RF.mergeSource(null, undefined), RF.mergeSource("산림청 · OpenStreetMap", "산림청")],
+    ["한국등산·트레킹지원센터", "산림청 · OpenStreetMap", "산림청", "", "산림청 · OpenStreetMap"]);
+eq("올린 코스 길 출처", [RF.sourceText({ kind: "maker", text: "routefly", checked: false, from: "한국등산·트레킹지원센터" }), RF.sourceText({ kind: "maker", text: "routefly", from: "산림청" }, true),
+    RF.courseGpxCredit("u-1", { kind: "maker", text: "routefly", en: "routefly", from: "한국등산·트레킹지원센터" }, false), RF.courseGpxCredit("u-1", { kind: "maker", text: "routefly", en: "routefly", from: "OpenStreetMap" }, false)],
+    ["만든 이: routefly · 길: 한국등산·트레킹지원센터", "Made by: routefly · Route data: 산림청",
+     "출처: 한국등산·트레킹지원센터 · 지명: © OpenStreetMap contributors (ODbL) · routefly", "출처: © OpenStreetMap contributors (ODbL) · routefly"]);

@@ -35,13 +35,13 @@ public class CourseUploadPermTest {
         if (sh("chgrp", "daemon", dir.toString()) != null) sh("chgrp", "daemon", hike.toString());
         List<double[]> pts = new ArrayList<>();
         for (int i = 0; i < 12; i++) pts.add(new double[] {37.65 + i * 0.001, 126.98 + i * 0.001, 500 + i});
-        String id = CourseUploadServlet.save(dir.toFile(), "불수사도북 종주 · 화랑대역 → 불광역", "hike", pts, "", new CourseMakers(dir.resolve("makers.json")), 1_763_200_000_000L);
+        String id = CourseUploadServlet.save(dir.toFile(), "불수사도북 종주 · 화랑대역 → 불광역", "hike", pts, "", "", new CourseMakers(dir.resolve("makers.json")), 1_763_200_000_000L);
         assertEquals("kind 폴더의 setgid 를 지우지 않음", "2750", sh("stat", "-c", "%a", hike.toString()));
         Path f = hike.resolve(id + ".gpx");
         assertEquals("파일 묶음 = 폴더 묶음", Files.getAttribute(hike, "posix:group"), Files.getAttribute(f, "posix:group"));
         assertEquals("rw-r-----", java.nio.file.attribute.PosixFilePermissions.toString(Files.getPosixFilePermissions(f)));
         // 새 kind 폴더(walk)도 부모 setgid 를 이어받고 그대로
-        String id2 = CourseUploadServlet.save(dir.toFile(), "둘레길 · 가 → 나", "walk", pts, "", new CourseMakers(dir.resolve("makers.json")), 1_763_200_001_000L);
+        String id2 = CourseUploadServlet.save(dir.toFile(), "둘레길 · 가 → 나", "walk", pts, "", "", new CourseMakers(dir.resolve("makers.json")), 1_763_200_001_000L);
         assertEquals(true, sh("stat", "-c", "%a", dir.resolve("walk").toString()).startsWith("2"));
         for (File x : new File[] {hike.resolve(id + ".gpx").toFile(), dir.resolve("walk").resolve(id2 + ".gpx").toFile()}) x.delete();
     }

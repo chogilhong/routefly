@@ -2801,7 +2801,7 @@
     }
     /** 순수 함수 - 💾 코스 GPX 에 넣는 출처 한 줄(코스 출처 + 지명 · 이름의 OpenStreetMap ODbL). */
     function courseGpxCredit(id, src, en) {
-        var s = src || courseSource(id), who = s ? (en ? s.en || s.text : s.text) : "";
+        var s = src || courseSource(id), who = s ? (s.kind === "maker" && s.from ? s.from : en ? s.en || s.text : s.text) : "";   // 올린 코스에 길 출처가 있으면 그것(2026-12-04)
         var osm = "© OpenStreetMap contributors (ODbL)";
         if (!who || /^OpenStreetMap$/.test(who)) return (en ? "Source: " : "출처: ") + osm + " · routefly";
         return (en ? "Source: " : "출처: ") + who + (s.kind === "maker" ? "" : en ? " (public data)" : " (공공데이터)") + (en ? " · names: " : " · 지명: ") + osm + (who === "routefly" ? "" : " · routefly");
@@ -2812,7 +2812,8 @@
         if (!s || !s.text) return "";
         var t = (en && s.en) || s.text;
         if (s.kind !== "maker") return (en ? "Source: " : "출처: ") + t;
-        return (en ? "Made by: " : "만든 이: ") + t + (s.partner ? (en ? " [Partner]" : " [제휴]") : s.checked ? (en ? " (checked by routefly)" : " (routefly 점검)") : "");
+        return (en ? "Made by: " : "만든 이: ") + t + (s.partner ? (en ? " [Partner]" : " [제휴]") : s.checked ? (en ? " (checked by routefly)" : " (routefly 점검)") : "")
+            + (s.from ? (en ? " · Route data: " : " · 길: ") + s.from : "");   // 길 출처(2026-12-04 홍TV님 - 공공 코스를 이어 올린 코스, CourseSource.line 과 같음)
     }
 
     function trackGpx(name, kind, track, opt) {

@@ -39,6 +39,8 @@ final class CourseSource {
             o.addProperty("en", m.isEmpty() ? "routefly" : m);
             o.addProperty("checked", !m.isEmpty() && !partner);
             if (partner) o.addProperty("partner", true);   // 나중에 제휴 산악회 - 파일에 손으로 표시(결제는 아직 없음)
+            String from = made != null && made.has("from") && made.get("from").isJsonPrimitive() ? made.get("from").getAsString().trim() : "";
+            if (!from.isEmpty()) o.addProperty("from", from);   // 길 출처(2026-12-04 홍TV님 - 공공 코스를 이어 올린 코스)
             return o;
         }
         for (String[] p : PREFIX) {
@@ -59,6 +61,8 @@ final class CourseSource {
         if (text == null) text = MountainServlet.str(s, "text");
         if (!"maker".equals(MountainServlet.str(s, "kind"))) return (en ? "Source: " : "출처: ") + text;
         boolean partner = s.has("partner") && s.get("partner").getAsBoolean(), checked = s.has("checked") && s.get("checked").getAsBoolean();
-        return (en ? "Made by: " : "만든 이: ") + text + (partner ? (en ? " [Partner]" : " [제휴]") : checked ? (en ? " (checked by routefly)" : " (routefly 점검)") : "");
+        String from = MountainServlet.str(s, "from");
+        return (en ? "Made by: " : "만든 이: ") + text + (partner ? (en ? " [Partner]" : " [제휴]") : checked ? (en ? " (checked by routefly)" : " (routefly 점검)") : "")
+            + (from == null || from.isBlank() ? "" : (en ? " · Route data: " : " · 길: ") + from);
     }
 }

@@ -21,6 +21,7 @@ import com.google.gson.JsonParser;
  *   <li>파일: party.json 과 같은 폴더(설정 party.dir, 없으면 stats.dir, 그것도 없으면 톰캣 폴더/routefly-party)의 course-makers.json - 따로 만들 것 없음(처음 올릴 때 생김)</li>
  *   <li>모양: {"u-20261101-120000": {"maker":"시험대장", "at":1761966000000}, …} - maker 가 "" 이면 홍TV님이 직접 만든 코스(화면 "만든 이: routefly")</li>
  *   <li>나중에 제휴 산악회(유료)는 손으로 "partner": true 를 더하면 화면에 "[제휴]"(결제는 아직 없음)</li>
+ *   <li>"from": 길 출처(예: "한국등산·트레킹지원센터") - 화면 "만든 이: routefly · 길: …"(2026-12-04, 올리기 창 "길 출처" 칸 · 손으로 더해도 됨)</li>
  * </ul>
  * 처음 찾을 때 한 번 읽고 기억(이 웹앱만 씀). 쓰기는 임시 파일(600)에 쓴 뒤 옮김(office.json 과 같은 방식).
  */
@@ -44,10 +45,14 @@ final class CourseMakers {
         return o == null ? null : o.deepCopy();
     }
 
-    /** 만든 이를 남기고 파일에 씀. maker 는 다듬은 이름("" = routefly). */
-    synchronized void put(String id, String maker, long now) throws IOException {
+    /**
+     * 만든 이를 남기고 파일에 씀. maker 는 다듬은 이름("" = routefly).
+     * from 은 길 출처(2026-12-04 홍TV님 - 공공 코스 둘을 GPX 편집으로 이어 올린 선자령 한 바퀴, 올리기 창 "길 출처" 칸) - 비면 남기지 않음.
+     */
+    synchronized void put(String id, String maker, String from, long now) throws IOException {
         JsonObject o = new JsonObject();
         o.addProperty("maker", maker == null ? "" : maker);
+        if (from != null && !from.isBlank()) o.addProperty("from", from.trim());
         o.addProperty("at", now);
         map().put(id, o);
         JsonObject all = new JsonObject();

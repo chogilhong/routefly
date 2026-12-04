@@ -67,14 +67,15 @@ public class CourseUploadServlet extends HttpServlet {
         File dir = new File(dirName == null || dirName.isBlank() ? DEFAULT_DIR : dirName.trim());
         if (!dir.isDirectory()) { Json.fail(resp, 503, "서버에 올림 폴더가 없습니다(설정 필요)."); return; }
         try {
-            String name = str(in, "name"), kind = str(in, "kind"), maker = CourseSubmitServlet.clean(str(in, "maker"));
+            String name = str(in, "name"), kind = str(in, "kind"), maker = CourseSubmitServlet.clean(str(in, "maker")), from = CourseSubmitServlet.clean(str(in, "from")).trim();
             List<double[]> pts = points(str(in, "gpx"));
             String why = check(name, kind, pts);
             if (why == null && maker.codePointCount(0, maker.length()) > CourseSubmitServlet.SENDER_MAX) why = "만든 이는 20자 안으로 적어 주세요.";
             // "routefly" 는 비워 둘 때(운영자가 만든 코스)의 이름 - 보낸 사람 이름으로 넣으면 남의 코스가 우리 코스처럼 💾 받기가 열림(점검 14차 B4)
             if (why == null && "routefly".equalsIgnoreCase(maker.trim())) why = "만든 이가 routefly 이면 비워 두세요(비우면 routefly 로 나옵니다).";
+            if (why == null && from.codePointCount(0, from.length()) > FROM_MAX) why = "길 출처는 " + FROM_MAX + "자 안으로 적어 주세요.";
             if (why != null) { Json.fail(resp, 400, why); return; }
-            String id = save(dir, name.trim(), kind, pts, maker, CourseMakers.STORE, System.currentTimeMillis());
+            String id = save(dir, name.trim(), kind, pts, maker, from, CourseMakers.STORE, System.currentTimeMillis());
             if (id == null) { Json.fail(resp, 409, "잠시 뒤 다시 올려 주세요."); return; }
             JsonObject o = new JsonObject();
             o.addProperty("success", true);
@@ -86,11 +87,14 @@ public class CourseUploadServlet extends HttpServlet {
         }
     }
 
+    /** 길 출처 글자 수 한도(studio.js nameForm 의 maxlength 와 같음). */
+    static final int FROM_MAX = 40;
+
     /**
      * 올림 폴더의 kind/u-날짜-시각.gpx 로 쓰고(임시 파일 → 옮김) 만든 이를 남김(CourseMakers - "" 이면 routefly, 2026-11-01 홍TV님 "만든 이는 이름에서 빼고 따로").
-     * 같은 번호가 있으면 null.
+     * from 은 길 출처("" 이면 없음 - 2026-12-04 홍TV님, 공공 코스를 이어 올린 코스). 같은 번호가 있으면 null.
      */
-    static String save(File dir, String name, String kind, List<double[]> pts, String maker, CourseMakers makers, long now) throws IOException {
+    static String save(File dir, String name, String kind, List<double[]> pts, String maker, String from, CourseMakers makers, long now) throws IOException {
         String id = "u-" + ZonedDateTime.ofInstant(java.time.Instant.ofEpochMilli(now), ZoneId.of("Asia/Seoul")).format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"));
         File kd = new File(dir, kind);
         // kind 폴더는 만들기만 하고 권한은 손대지 않음 - setPosixFilePermissions 가 setgid(2750)를 지워, 새 파일 묶음이 tomcat 이 되어
@@ -101,7 +105,7 @@ public class CourseUploadServlet extends HttpServlet {
         // 처음부터 640 으로 만들어 한 번 쓰고 옮김(점검 16차 G12: 기본 권한으로 만든 뒤 chmod 하던 사이 · 남은 .tmp 바로 가기 · 실패하면 .tmp 가 남던 것) -
         // setgid 가 없어도 파일 묶음을 폴더 묶음으로(톰캣이 그 묶음 소속일 때만 됨)
         PrivateFile.write(out.toPath(), gpx(name, kind, pts).getBytes(StandardCharsets.UTF_8), "rw-r-----", tmp -> sameGroup(tmp, kd.toPath()));
-        makers.put(id, maker, now);
+        makers.put(id, maker, from, now);
         return id;
     }
 

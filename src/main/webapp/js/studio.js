@@ -25,7 +25,7 @@
     }
     function cur() { return tracks[sel] || null; }
     /** 되돌리기 - 고치기 전 목록 전체(나누기 · 잇기로 늘거나 준 길도 함께, 점 배열은 고칠 때 새로 만들어 그대로 둬도 됨). */
-    function push() { undo.push({ sel: sel, list: tracks.map(function (x) { return { name: x.name, track: x.track, color: x.color, sub: x.sub, meta: x.meta }; }) }); if (undo.length > 30) undo.shift(); $("undoBtn").disabled = false; markWork(); }
+    function push() { undo.push({ sel: sel, list: tracks.map(function (x) { return { name: x.name, track: x.track, color: x.color, sub: x.sub, meta: x.meta, src: x.src }; }) }); if (undo.length > 30) undo.shift(); $("undoBtn").disabled = false; markWork(); }
 
     // ---- 작업 목록 저절로 저장(이 기기 IndexedDB rf-studio, 점검 11차 A11 - 2026-11-16): "🗺 안내도에서 고르기" 로 갔다 오거나 탭이 닫혀도
     // 열어 둔 길 · 고친 것이 남음. 고칠 때(push) · 열 때(add) · 이름 · 되돌리기 뒤 1.5초에 한 번. 목록을 다 빼면 지움.
@@ -44,7 +44,7 @@
         clearTimeout(workTimer);
         if (!workDirty) return;
         workDirty = false;
-        var list = tracks.map(function (x) { return { name: x.name, track: x.track, color: x.color, sub: x.sub || null, meta: x.meta || null }; });
+        var list = tracks.map(function (x) { return { name: x.name, track: x.track, color: x.color, sub: x.sub || null, meta: x.meta || null, src: x.src || "" }; });
         workDb().then(function (db) {
             var tx = db.transaction("work", "readwrite"), st = tx.objectStore("work");
             tx.oncomplete = tx.onerror = tx.onabort = function () { db.close(); };   // 저장마다 연 연결을 닫음(점검 15차 C5)
@@ -491,8 +491,9 @@
         hoverAt = null;
         draw(refit);
     }
-    function add(name, track) {
-        tracks.push({ name: String(name || "GPX").slice(0, 60), track: track, color: COLORS[tracks.length % COLORS.length] });
+    /** src - 길 출처(💾 코스 GPX 머리 · 안내도 코스 번호 - 2026-12-04 홍TV님, 올리기 창 "길 출처" 칸에 미리). 나누기는 그대로, 잇기는 합침(RF.mergeSource). */
+    function add(name, track, src) {
+        tracks.push({ name: String(name || "GPX").slice(0, 60), track: track, color: COLORS[tracks.length % COLORS.length], src: src || "" });
         sel = tracks.length - 1;
         markWork();
     }
@@ -505,9 +506,9 @@
      * 같은 길이 이미 목록에 있으면 그것을 고르기만(점검 14차 C7 - 되살린 작업에 기록 · 안내도 · 넘겨받은 GPX 가 한 번 더 들어갔음), 없으면 넣음.
      * 이미 있었으면 true.
      */
-    function addOnce(name, track) {
+    function addOnce(name, track, src) {
         for (var i = 0; i < tracks.length; i++) if (sameTrack(tracks[i].track, track)) { sel = i; return true; }
-        add(name, track);
+        add(name, track, src);
         return false;
     }
 
@@ -519,7 +520,7 @@
         Promise.all(list.map(function (f) { return f.text().then(function (txt) { return { f: f, txt: txt }; }); })).then(function (rs) {
             rs.forEach(function (r) {   // 고른 차례대로(먼저 읽힌 차례 아님)
                 // 이름이 비었거나 "GPX" 뿐이면(두루누비 - 2026-10-31 PC) 파일 이름으로
-                try { RF.gpxTracks(r.txt).forEach(function (x, k, all) { var base = r.f.name.replace(/\.gpx$/i, ""); add(!x.name || /^gpx(\s*\d+)?$/i.test(x.name.trim()) ? base + (all.length > 1 ? " " + (k + 1) : "") : x.name, x.track); }); }
+                try { var gs = RF.gpxSource(r.txt); RF.gpxTracks(r.txt).forEach(function (x, k, all) { var base = r.f.name.replace(/\.gpx$/i, ""); add(!x.name || /^gpx(\s*\d+)?$/i.test(x.name.trim()) ? base + (all.length > 1 ? " " + (k + 1) : "") : x.name, x.track, gs); }); }
                 catch (e) { msg(r.f.name + ": " + e.message, 6000); }
             });
             if (tracks.length > n0) { msg("길 " + (tracks.length - n0) + "개를 열었습니다."); draw(true); }
@@ -652,7 +653,7 @@
                 if (!r) return;
                 push();
                 if (r.join) c.track = r.a.concat(r.b);
-                else { c.track = r.a; tracks.splice(sel + 1, 0, { name: (c.name + " (뒤)").slice(0, 60), track: r.b, color: COLORS[tracks.length % COLORS.length] }); }
+                else { c.track = r.a; tracks.splice(sel + 1, 0, { name: (c.name + " (뒤)").slice(0, 60), track: r.b, color: COLORS[tracks.length % COLORS.length], src: c.src || "" }); }
                 closeTool();
                 msg(r.join ? "가운데를 빼고 이었습니다." : "가운데를 빼고 둘로 나눴습니다.");
                 draw(true);
@@ -691,7 +692,7 @@
                 push();
                 var r = preview.res, at = sel;
                 c.track = r[0];
-                tracks.splice(at + 1, 0, { name: (c.name + " (뒤)").slice(0, 60), track: r[1], color: COLORS[(tracks.length) % COLORS.length] });
+                tracks.splice(at + 1, 0, { name: (c.name + " (뒤)").slice(0, 60), track: r[1], color: COLORS[(tracks.length) % COLORS.length], src: c.src || "" });
                 sel = at;
                 closeTool();
                 msg("둘로 나눴습니다(뒤쪽은 목록 바로 아래).");
@@ -730,6 +731,7 @@
                 push();
                 var oi = +jw.value;
                 c.track = preview.keep;
+                c.src = RF.mergeSource(c.src, tracks[oi].src);   // 이은 길의 출처도 함께(2026-12-04 선자령 kmf 둘)
                 tracks.splice(oi, 1);
                 if (oi < sel) sel--;
                 closeTool();
@@ -1154,7 +1156,8 @@
     /**
      * 올릴 코스 이름 칸(2026-11-01 홍TV님 "[산 · 코스 이름] 들머리 - 정상 - 날머리") - 칸마다 넣으면 RF.courseName 꼴로 합침.
      * 만든 이는 이름에 넣지 않고 따로(2026-11-01 홍TV님 "코스 이름은 깨끗하게") - 코스 화면에 "만든 이: …" 한 줄, 비우면 routefly.
-     * 받은 GPX 는 코스 이름 · 만든 이(보낸 사람)가 미리 들어감. 그 밖은 지금 이름을 들머리 · 날머리로 나눠 미리 넣음. 결과 {name, maker}, 취소면 null.
+     * 받은 GPX 는 코스 이름 · 만든 이(보낸 사람)가 미리 들어감. 그 밖은 지금 이름을 들머리 · 날머리로 나눠 미리 넣음. 결과 {name, maker, from}, 취소면 null.
+ * 길 출처(from, 2026-12-04 홍TV님)는 연 코스(💾 코스 GPX 머리 · 안내도 코스 번호)에서 미리 넣고 손으로 고칠 수 있음 - 코스 화면 "만든 이: routefly · 길: …".
      */
     function nameForm(c) {
         return new Promise(function (done) {
@@ -1166,12 +1169,13 @@
             box.style.cssText = "background:#141b24;color:#e8edf3;border:1px solid #2a3442;border-radius:14px;padding:18px;width:min(460px,100%);max-height:90vh;overflow:auto";
             var F = [["mountain", "산", "예: 북한산"], ["title", "코스 이름(없으면 비움)", "예: 숨은벽"],
                      ["start", "들머리", "예: 밤골"], ["top", "정상 · 거치는 곳(없으면 비움)", "예: 백운대"], ["end", "날머리", "예: 우이동"],
-                     ["maker", "만든 이(코스 화면에 따로 보임 · 비우면 routefly)", "예: 보낸 사람 이름"]];
+                     ["maker", "만든 이(코스 화면에 따로 보임 · 비우면 routefly)", "예: 보낸 사람 이름"],
+                     ["from", "길 출처(연 코스에서 저절로 · 고쳐도 됨 · 비우면 없음)", "예: 한국등산·트레킹지원센터"]];
             var h = '<h3 style="margin:0 0 10px;font-size:17px">코스로 올릴 이름</h3>';
             // 거치는 곳은 60자까지(2026-11-26 홍TV님 설악산 공룡능선 "… 양폭대피소 비선대" 가 30자에서 "비선" 으로 잘렸음) - 다 합친 이름은 아래에서 60자로 자름
             F.forEach(function (f) {
                 h += '<label style="display:block;margin:0 0 8px;font-size:13px;color:#9aa6b4">' + f[1]
-                    + '<input data-k="' + f[0] + '" placeholder="' + f[2] + '" maxlength="' + (f[0] === "maker" ? 20 : f[0] === "top" ? 60 : 30) + '" style="display:block;width:100%;box-sizing:border-box;margin-top:3px;height:38px;padding:0 10px;border-radius:8px;border:1px solid #2a3442;background:#0b1118;color:#e8edf3;font:inherit;font-size:15px"></label>';
+                    + '<input data-k="' + f[0] + '" placeholder="' + f[2] + '" maxlength="' + (f[0] === "maker" ? 20 : f[0] === "from" ? 40 : f[0] === "top" ? 60 : 30) + '" style="display:block;width:100%;box-sizing:border-box;margin-top:3px;height:38px;padding:0 10px;border-radius:8px;border:1px solid #2a3442;background:#0b1118;color:#e8edf3;font:inherit;font-size:15px"></label>';
             });
             h += '<p style="margin:10px 0 4px;font-size:13px;color:#9aa6b4">목록에 이대로 보입니다</p><p class="nfOut" style="margin:0 0 2px;font-weight:bold;word-break:keep-all"></p><p class="nfMade" style="margin:0 0 14px;font-size:12.5px;color:#9aa6b4"></p>'
                 + '<div style="display:flex;gap:8px"><button type="button" class="b nfNo" style="flex:1">취소</button><button type="button" class="b nfOk" style="flex:1;background:#38d9ea;color:#062b30;font-weight:bold">다음</button></div>';
@@ -1180,7 +1184,7 @@
             document.body.appendChild(ov);
             var ins = box.querySelectorAll("input[data-k]");
             function val() { var o = {}; Array.prototype.forEach.call(ins, function (i) { o[i.getAttribute("data-k")] = i.value; }); return o; }
-            function made() { var m = String(val().maker || "").replace(/\s+/g, " ").trim(); return { kind: "maker", text: m || "routefly", checked: !!m }; }
+            function made() { var o = val(), m = String(o.maker || "").replace(/\s+/g, " ").trim(), f = String(o.from || "").replace(/\s+/g, " ").trim(); return { kind: "maker", text: m || "routefly", checked: !!m, from: f }; }
             function upd() {
                 var n = RF.courseName(val());
                 box.querySelector(".nfOut").textContent = n || "(이름을 넣어 주세요)";
@@ -1191,13 +1195,14 @@
             function code(x) { x = String(x || "").trim(); return /\d/.test(x) && /^[A-Za-z0-9_.\-\s]+$/.test(x); }
             Array.prototype.forEach.call(ins, function (i) {
                 var k = i.getAttribute("data-k"), x = v[k] || "";
-                i.value = k !== "maker" && code(x) ? "" : x;
+                if (k === "from") x = c.src || "";   // 길 출처 - 연 코스 GPX · 코스 번호에서(2026-12-04 홍TV님 "수동, 자동 모두")
+                i.value = k !== "maker" && k !== "from" && code(x) ? "" : x;
                 i.oninput = upd;
             });
             upd();
             function close(r) { ov.remove(); done(r); }
             box.querySelector(".nfNo").onclick = function () { close(null); };
-            box.querySelector(".nfOk").onclick = function () { var n = RF.courseName(val()); if (n.length >= 2) close({ name: n.slice(0, 60), maker: made().checked ? made().text : "" }); };
+            box.querySelector(".nfOk").onclick = function () { var n = RF.courseName(val()); if (n.length >= 2) close({ name: n.slice(0, 60), maker: made().checked ? made().text : "", from: made().from }); };
             ins[0].focus();
         });
     }
@@ -1224,10 +1229,10 @@
             var name = String((r && r.name) || "").trim();
             if (!name) return;
             var st = RF.trackStats(c.track);
-            return ask("\"" + name + "\" (" + km(st.dist) + " km) 을(를) routefly 코스로 올릴까요?\n" + RF.sourceText({ kind: "maker", text: r.maker || "routefly", checked: !!r.maker }) + "\n\n누구나 보는 코스가 됩니다. 선 모양 · 이름 · 만든 이만 올라가고 시각은 올라가지 않습니다. 1시간 안(매시 37분)에 코스 목록에 들어갑니다.", { ok: "올리기" }).then(function (ok) {
+            return ask("\"" + name + "\" (" + km(st.dist) + " km) 을(를) routefly 코스로 올릴까요?\n" + RF.sourceText({ kind: "maker", text: r.maker || "routefly", checked: !!r.maker, from: r.from }) + "\n\n누구나 보는 코스가 됩니다. 선 모양 · 이름 · 만든 이 · 길 출처만 올라가고 시각은 올라가지 않습니다. 1시간 안(매시 37분)에 코스 목록에 들어갑니다.", { ok: "올리기" }).then(function (ok) {
                 if (!ok) return;
                 return fetch("api/course-upload", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
-                    body: JSON.stringify({ name: name, kind: $("kind").value, maker: r.maker, gpx: RF.trackGpx(name, $("kind").value, c.track) }) })
+                    body: JSON.stringify({ name: name, kind: $("kind").value, maker: r.maker, from: r.from || "", gpx: RF.trackGpx(name, $("kind").value, c.track) }) })
                     .then(function (res) { return res.json().catch(function () { return { success: false, message: "HTTP " + res.status }; }); })
                     .then(function (j) {
                         if (!j || j.success === false) throw new Error(j && j.message || "?");
@@ -1390,7 +1395,10 @@
             var t = RF.courseTrack(c, (!parts || parts.length === 1) && get("rev") === "1");
             if (t.length < 2) throw new Error("선이 없습니다");
             var title = get("title"), name = title || (c.course && c.course.name) || "안내도 길";
-            addOnce(RF.nameText ? RF.nameText(name) : name, t);
+            // 길 출처 - 이은 코스(쉼표 · @)는 조각마다, 올린 코스(u-)는 그 길 출처만(2026-12-04)
+            var gs = (parts && parts.length ? parts.map(function (p) { return RF.courseSource(p.base); }) : [(c.course && c.course.source) || RF.courseSource(id)])
+                .reduce(function (a, s) { return RF.mergeSource(a, !s ? "" : s.kind === "maker" ? s.from || "" : s.text === "내 GPX" ? "" : s.text); }, "");
+            addOnce(RF.nameText ? RF.nameText(name) : name, t, gs);
             draw(true);
             msg("안내도에서 고른 길을 열었습니다(" + km(RF.trackStats(t).dist) + " km). 이름을 정해 코스로 올리세요.", 7000);
             try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* 주소는 그대로 */ }   // 새로 고침 때 또 넣지 않게
@@ -1466,7 +1474,7 @@
         try { o = JSON.parse(sessionStorage.getItem("rf-studio-in") || "null"); sessionStorage.removeItem("rf-studio-in"); } catch (e) { /* 없음 */ }
         try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* 주소는 그대로 */ }   // 새로 고침 때 또 넣지 않게
         if (!o || !Array.isArray(o.track) || o.track.length < 2) { msg("넘겨받은 GPX 가 없습니다. 📂 열기로 파일을 여세요.", 6000); return; }
-        addOnce(String(o.name || "GPX"), o.track.map(function (p) { return [p[0], p[1], p[2] != null ? p[2] : null, p[3] != null ? p[3] : null]; }));
+        addOnce(String(o.name || "GPX"), o.track.map(function (p) { return [p[0], p[1], p[2] != null ? p[2] : null, p[3] != null ? p[3] : null]; }), String(o.src || "").slice(0, 40));
         draw(true);
         return ownerP.then(function () { msg("연 GPX 를 넣었습니다(" + km(RF.trackStats(cur().track).dist) + " km). 고친 뒤 💾 저장하거나 " + (owner ? "⬆ 코스로 올리세요." : "📮 등록 요청하세요."), 8000); });
     }
