@@ -118,3 +118,16 @@ help@routefly.kr → 홍TV님 gmail. MX · SPF TXT 를 더해도 google-site-ver
 "Play를 통한 수익 창출 - 판매자 계정 설정" 은 유료 앱 · 앱 안 결제용 - routefly 는 무료 · 앱 안 결제 없음이라 하지 않음.
 지난 28일: 기기 획득 19 · 처음 실행한 기기 12 · 월간 활성 기기 6. 따로 승인 메일을 기다릴 것은 없음.
 알림의 "Google Ads ₩600,000 크레딧" 은 광고 권유(신청은 홍TV님이 정함), "본인 인증 완료"(11-16)는 끝난 일.
+
+## 9. 정확한 위치 선언(2027-01-27 까지 - 2026-12-04 Google Play 알림)
+
+- Play 가 2027-01-27 부터 ACCESS_FINE_LOCATION 을 쓰면서 선언하지 않은 앱을 막음. routefly 는 background-geolocation 플러그인(app/package.json)이 이 권한을 더함 → 선언해야 함.
+- 대략 위치(COARSE, 수백 m ~ km)로는 코스 이탈 안내 · 갈림길 · 인솔자 위치가 안 되므로 빼지 않고 "선언" 으로 감. ACCESS_BACKGROUND_LOCATION 은 없음(2장 표).
+- 넣는 곳: Play Console → 모니터링 및 개선 → 정책 및 프로그램 → 앱 콘텐츠 → 위치 권한 → 사용 사례 적고 저장 → 게시 개요에서 검토 보내기 · 게시(홍TV님).
+- 늦어지면 60일 자동 연장을 요청할 수 있음(알림의 this article).
+
+선언 글(영어, 2장 포그라운드 서비스 설명과 같은 내용):
+
+```
+Routefly is a hiking navigation app. Precise location is core to its main feature: while the user follows a hiking course, the app shows the user's position on the trail map, warns when they leave the course, and announces junctions. These need GPS-level accuracy (a few meters); approximate location (hundreds of meters) cannot tell whether the user is on the trail. In a group room the user joins, the leader sees members' positions for safety (SOS). Location is used only while the user has started following a course or is in a group room, shown by an ongoing notification; the user starts and stops it. No background location permission is requested.
+```
