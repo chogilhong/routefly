@@ -2546,6 +2546,9 @@ var studioSave = function (src) { return RF.trackGpx("a", "hike", [[37.1, 126.7,
 eq("gpxSource GPX 편집 저장", [RF.gpxSource(studioSave("한국등산·트레킹지원센터")), RF.gpxSource(studioSave("산림청 · 한국등산·트레킹지원센터")),
     RF.gpxSource(studioSave("OpenStreetMap")), RF.gpxSource(studioSave("산림청 · OpenStreetMap"))],
     ["한국등산·트레킹지원센터", "산림청 · 한국등산·트레킹지원센터", "OpenStreetMap", "산림청 · OpenStreetMap"]);
+// 출처 없는 길(손님 기록 · 내가 그린 길)은 머리 없이 - "출처: routefly" 로 저장되지 않게(studio.js 💾 의 c.src ? … : "")
+var noSrc = RF.trackGpx("a", "hike", [[37.1, 126.7, null, 1], [37.2, 126.8, null, 2]], { wpt: true, credit: "" });
+eq("출처 없는 길은 머리 없음", [/<desc>/.test(noSrc), RF.gpxSource(noSrc)], [false, ""]);
 eq("mergeSource", [RF.mergeSource("한국등산·트레킹지원센터", "한국등산·트레킹지원센터"), RF.mergeSource("산림청", "OpenStreetMap"), RF.mergeSource("", "산림청"), RF.mergeSource(null, undefined), RF.mergeSource("산림청 · OpenStreetMap", "산림청")],
     ["한국등산·트레킹지원센터", "산림청 · OpenStreetMap", "산림청", "", "산림청 · OpenStreetMap"]);
 eq("올린 코스 길 출처", [RF.sourceText({ kind: "maker", text: "routefly", checked: false, from: "한국등산·트레킹지원센터" }), RF.sourceText({ kind: "maker", text: "routefly", from: "산림청" }, true),

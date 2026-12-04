@@ -266,7 +266,7 @@ public class CheckupRound11Test {
     public void 남은_제안_E6_E7_E9() throws Exception {
         String st = read("src/main/webapp/js/studio.js"), kit = read("src/main/webapp/js/course-kit.js");
         assertTrue("E6 점 줄이기 · 높이", st.contains("$(\"simpBtn\").onclick") && st.contains("$(\"eleBtn\").onclick") && kit.contains("simplifyTrack: simplifyTrack"));
-        assertTrue("E6 wpt", st.contains("c.track, { wpt: true })"));
+        assertTrue("E6 wpt", st.contains("c.track, { wpt: true, credit: credit })"));
         String pk = read("src/main/webapp/js/park.js");
         assertTrue("E7", pk.contains("function segList() {") && pk.contains("closest(\"[data-undo]\")") && pk.contains("data-seg"));
         assertTrue("E9 og.jpg", Files.exists(Path.of("src/main/webapp/img/og.jpg")) && read("src/main/webapp/hike.html").contains("img/og.jpg?v=3"));
