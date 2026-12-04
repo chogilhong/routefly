@@ -131,3 +131,6 @@ help@routefly.kr → 홍TV님 gmail. MX · SPF TXT 를 더해도 google-site-ver
 ```
 Routefly is a hiking navigation app. Precise location is core to its main feature: while the user follows a hiking course, the app shows the user's position on the trail map, warns when they leave the course, and announces junctions. These need GPS-level accuracy (a few meters); approximate location (hundreds of meters) cannot tell whether the user is on the trail. In a group room the user joins, the leader sees members' positions for safety (SOS). Location is used only while the user has started following a course or is in a group room, shown by an ongoing notification; the user starts and stops it. No background location permission is requested.
 ```
+
+- 2026-12-04 제출(홍TV님): 사용자 대상 기능 "내비게이션 · 실시간 추적" 체크, 위 글(655자). 앱 콘텐츠 "주의 필요" 0 · "조치됨" 에 "위치 정보 액세스 권한 - 검토 중". 게시 개요에는 "백그라운드 위치 정보 액세스 권한 선언 업데이트됨" 으로 나옴(이름만 그렇게 보임, 앱에 ACCESS_BACKGROUND_LOCATION 없음). 관리형 게시 꺼짐 → 승인되면 바로 반영.
+- 앱이 API 37(Android 17)을 대상으로 올라가면 "위치 버튼으로는 안 되는 이유" 를 선언에 더해야 함.
