@@ -57,6 +57,8 @@ public class UploadRouteSourceTest {
         assertTrue("서버로 보냄", js.contains("from: r.from || \"\""));
         assertTrue("파일 열기는 💾 GPX 머리에서", js.contains("var gs = RF.gpxSource(r.txt);"));
         assertTrue("잇기는 합침", js.contains("c.src = RF.mergeSource(c.src, tracks[oi].src);"));
+        assertTrue("GPX 편집 💾 도 길 출처 머리를 남김(이어 저장한 파일을 다시 열 때)", js.contains("{ wpt: true, credit: credit }")
+                && js.contains("RF.courseGpxCredit(\"\", { kind: \"maker\", text: \"routefly\", from: c.src }, false)"));
         assertTrue("되돌리기 · 작업 저장에도", js.contains("meta: x.meta, src: x.src }") && js.contains("meta: x.meta || null, src: x.src || \"\" }"));
         String trip = new String(Files.readAllBytes(Paths.get("src/main/webapp/js/trip.js")), StandardCharsets.UTF_8);
         assertTrue("기록 보기 → GPX 편집도 출처를 넘김", trip.contains("src: RF.gpxSource(text)"));

@@ -1470,11 +1470,16 @@
         var m = /<metadata>[\s\S]*?<desc>([\s\S]*?)<\/desc>[\s\S]*?<\/metadata>/.exec(String(text || ""));
         if (!m) return "";
         var d = m[1].replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&amp;/g, "&").trim();
-        var w = /^(?:출처|Source):\s*(.+?)(?:\s*\((?:공공데이터|public data)\))?(?: · |$)/.exec(d);
+        // 출처가 둘(잇기 "A · B" - GPX 편집 💾 도 남김, 2026-12-04)이어도 " · 지명:" · 끝의 " · routefly" 앞까지 모두
+        var w = /^(?:출처|Source):\s*(.+?)(?:\s*\((?:공공데이터|public data)\))?(?: · (?:지명|names):| · routefly$|$)/.exec(d);
         if (!w) return "";
-        var who = w[1].trim();
-        if (/OpenStreetMap/.test(who)) return "OpenStreetMap";
-        return who === "routefly" || who === "내 GPX" || who === "My GPX" ? "" : who.slice(0, 40);
+        var out = [];
+        w[1].split(" · ").forEach(function (x) {
+            x = x.trim();
+            if (/OpenStreetMap/.test(x)) x = "OpenStreetMap";
+            if (x && x !== "routefly" && x !== "내 GPX" && x !== "My GPX" && out.indexOf(x) < 0) out.push(x);
+        });
+        return out.join(" · ").slice(0, 40);
     }
     /** 순수 함수 - 길 출처 둘을 합침(🔗 잇기 - 같은 이름은 한 번, " · " 로 이음, 40자까지). */
     function mergeSource(a, b) {
@@ -1797,6 +1802,7 @@
         recKey: recKey,
         myRecords: myRecords,
         ownerDevice: ownerDevice,
+        courseGpxCredit: courseGpxCredit,
         gpxSource: gpxSource,
         mergeSource: mergeSource,
         submitSheet: submitSheet,

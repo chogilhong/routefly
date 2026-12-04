@@ -1147,7 +1147,9 @@
         var c = cur();
         if (!c) return;
         var a = document.createElement("a");
-        a.href = URL.createObjectURL(new Blob([RF.trackGpx(c.name, $("kind").value, c.track, { wpt: true })], { type: "application/gpx+xml" }));   // 출발 · 정상 · 도착 표시(E6)
+        // 출발 · 정상 · 도착 표시(E6) · 길 출처 머리(2026-12-04 - 이어 💾 한 파일을 다시 열어도 올리기 창 "길 출처" 칸이 채워지게)
+        var credit = c.src ? RF.courseGpxCredit("", { kind: "maker", text: "routefly", from: c.src }, false) : "";
+        a.href = URL.createObjectURL(new Blob([RF.trackGpx(c.name, $("kind").value, c.track, { wpt: true, credit: credit })], { type: "application/gpx+xml" }));
         a.download = "routefly-" + slug(c.name) + ".gpx";
         document.body.appendChild(a);
         a.click();

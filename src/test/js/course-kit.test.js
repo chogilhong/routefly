@@ -2541,6 +2541,11 @@ eq("gpxSource", [RF.gpxSource(kmfGpx),
     RF.gpxSource(RF.trackGpx("a", "hike", [[37.1, 126.7, null, 1], [37.2, 126.8, null, 2]], { wpt: true, credit: RF.courseGpxCredit("u-1", { kind: "maker", text: "routefly", en: "routefly" }, false) })),
     RF.gpxSource(RF.trackGpx("a", "hike", [[37.1, 126.7, null, 1], [37.2, 126.8, null, 2]])), RF.gpxSource(null)],
     ["한국등산·트레킹지원센터", "OpenStreetMap", "Korea National Park Service", "", "", ""]);
+// GPX 편집 💾 - 이은 길(출처 둘) · OSM 만 · 다시 열면 그대로(2026-12-04 선자령 → 대관령 칸이 비었음)
+var studioSave = function (src) { return RF.trackGpx("a", "hike", [[37.1, 126.7, null, 1], [37.2, 126.8, null, 2]], { wpt: true, credit: RF.courseGpxCredit("", { kind: "maker", text: "routefly", from: src }, false) }); };
+eq("gpxSource GPX 편집 저장", [RF.gpxSource(studioSave("한국등산·트레킹지원센터")), RF.gpxSource(studioSave("산림청 · 한국등산·트레킹지원센터")),
+    RF.gpxSource(studioSave("OpenStreetMap")), RF.gpxSource(studioSave("산림청 · OpenStreetMap"))],
+    ["한국등산·트레킹지원센터", "산림청 · 한국등산·트레킹지원센터", "OpenStreetMap", "산림청 · OpenStreetMap"]);
 eq("mergeSource", [RF.mergeSource("한국등산·트레킹지원센터", "한국등산·트레킹지원센터"), RF.mergeSource("산림청", "OpenStreetMap"), RF.mergeSource("", "산림청"), RF.mergeSource(null, undefined), RF.mergeSource("산림청 · OpenStreetMap", "산림청")],
     ["한국등산·트레킹지원센터", "산림청 · OpenStreetMap", "산림청", "", "산림청 · OpenStreetMap"]);
 eq("올린 코스 길 출처", [RF.sourceText({ kind: "maker", text: "routefly", checked: false, from: "한국등산·트레킹지원센터" }), RF.sourceText({ kind: "maker", text: "routefly", from: "산림청" }, true),
