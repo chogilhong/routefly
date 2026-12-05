@@ -28,13 +28,13 @@ public class ManualVideoLinksTest {
     public void 코스_모음_다섯_편() throws Exception {
         // 2026-11-28 홍TV님 "이거 정리 좀 하게" 1안: 단추 하나 → 처음이라면 · 기능별 · 산악회 세 줄(7편)
         String ko = MountainServlet.indexPage(new JsonArray(), new JsonArray(), "https://r.kr", false, "", "", new JsonArray());
-        int nav = ko.indexOf("<nav class=\"vids\""), more = ko.indexOf("<details class=\"fold kind vidMore\"><summary><span class=\"ft\">▶ 사용자 매뉴얼</span><span class=\"fs\">영상 7편 · 처음이라면 · 기능별 · 산악회</span><span class=\"fa\">▾</span></summary><div class=\"fb\"><dl>"), end = ko.indexOf("</nav>", nav);
+        int nav = ko.indexOf("<nav class=\"vids\""), more = ko.indexOf("<details class=\"fold kind vidMore\"><summary><span class=\"ft\">▶ 사용자 매뉴얼</span><span class=\"fs\">영상 8편 · 처음이라면 · 기능별 · 산악회</span><span class=\"fa\">▾</span></summary><div class=\"fb\"><dl>"), end = ko.indexOf("</nav>", nav);
         assertTrue("접는 칸 하나(📍 내 근처 칸과 같은 모양 - 2026-11-28 홍TV님 \"평범한 것이 좋아\") - 그 안에 접힌 채", nav >= 0 && more == ko.indexOf(">", nav) + 1 && end > more);
         String box = ko.substring(more, end);
-        assertEquals("링크는 모두 접힌 칸 안", 7, box.split("https://youtu.be/", -1).length - 1);
+        assertEquals("링크는 모두 접힌 칸 안(2026-12-05 6편 탐방 안내도 더해 8)", 8, box.split("https://youtu.be/", -1).length - 1);
         assertTrue(box.contains("<dt>처음이라면</dt><dd><a " + a("K1oKGDTY5t0") + ">▶ 전체 사용법(약 14분)</a></dd>"));
         assertTrue(box.contains("<dt>기능별</dt><dd><a " + a("nHchQthrvvg") + ">1 따라가기</a> · <a " + a("btKasNynfJo") + ">2 GPX 열기</a> · <a "
-                + a("ieeWYheGOJ8") + ">3 3D 영상</a> · <a " + a("u-O9cRlnk1Y") + ">5 GPX 편집</a></dd>"));
+                + a("ieeWYheGOJ8") + ">3 3D 영상</a> · <a " + a("u-O9cRlnk1Y") + ">5 GPX 편집</a> · <a " + a("d6E8nFJjSHU") + ">6 탐방 안내도</a></dd>"));
         assertTrue(box.contains("<dt>산악회</dt><dd><a " + a("67xWxottGa4") + ">▶ 회원용</a> · <a " + a("AoQexAxZ-58") + ">▶ 인솔자용</a></dd>"));
         String css = read("css/mountain.css");
         assertTrue(css.contains(".vids { background:var(--panel); border:1px solid var(--ln); border-radius:12px;") && css.contains(".vidMore dl {"));
