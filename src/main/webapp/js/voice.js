@@ -359,8 +359,14 @@
       info(i + ' / ' + todo.length + ' 줄 만드는 중');
       fetchLine(x, o.voice, o.rate)
         .then(function () { render(); next(); })
-        .catch(function (e) { cache[k] = { err: true }; busy = false; render(); autoKeep(); info('멈춤: ' + e.message); });
+        .catch(function (e) { cache[k] = { err: true }; busy = false; render(); autoKeep(); info('멈춤: ' + e.message); showLine(x); });
     })();
+  }
+
+  /** 그 말(읽는 말)의 줄을 화면 가운데로 - 만들다 실패해 멈추면 그 줄로(2026-12-05 홍TV님 "실패가 났을 때 그 부분으로 스크롤 해줘"). */
+  function showLine(say) {
+    var i = lines($('vcText').value).map(spoken).indexOf(say), li = $('vcLines').children[i];
+    if (li) li.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
 
   /** 지금 줄 차례대로, 다 만들어졌으면 이어 붙인 것. 아니면 null. */
