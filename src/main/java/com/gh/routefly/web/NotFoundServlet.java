@@ -26,8 +26,8 @@ public class NotFoundServlet extends HttpServlet {
     static String page(String ctx) {
         return "<!doctype html><html lang=\"ko\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
             + "<meta name=\"robots\" content=\"noindex\"><title>없는 화면 - routefly</title>"
-            + "<style>body{margin:0;background:#0b1016;color:#e9eef4;font:16px/1.6 system-ui,-apple-system,'Noto Sans KR',sans-serif;padding:32px 16px}"
-            + "main{max-width:480px;margin:0 auto}main a{display:block;margin:10px 0;padding:12px 14px;border-radius:12px;background:#1b222c;color:#38d9ea;text-decoration:none;font-weight:bold}</style>"
+            + "<style>body{margin:0;background:#0b1016;color:#e9eef4;font:16px/1.6 system-ui,-apple-system,'Noto Sans KR',sans-serif}"
+            + "main{max-width:480px;margin:0 auto;padding:32px 16px}main a{display:block;margin:10px 0;padding:12px 14px;border-radius:12px;background:#1b222c;color:#38d9ea;text-decoration:none;font-weight:bold}</style>"
             + "<link rel=\"stylesheet\" href=\"" + ctx + "/" + AssetVersion.of("css/nav.css") + "\"></head>"
             + "<body><main><h1>찾는 화면이 없습니다</h1><p>주소가 바뀌었거나 없어진 화면입니다. 아래에서 다시 찾아 주세요.</p>"
             + "<a href=\"" + ctx + "/m/\">⛰ 100대 명산 · 코스 모음 ›</a>"
