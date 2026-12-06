@@ -40,7 +40,7 @@ public class AppPermNoticeTest {
         for (String w : new String[] {"위치(정확한 · 대략적인 위치)", "화면이 꺼진 동안 위치", "알림", "정한 시각 알림", "NFC", "선택 접근권한", "설정 → 애플리케이션 → routefly → 권한"})
             assertTrue(w, js.contains(w));
         // 스토어 권한설명(docs/store-onestore.md)과 같은 말 - 회원끼리는 위치를 못 봄
-        assertTrue(js.contains("인솔자에게 내 위치(회사가 올린 방이면 그 산악회 사무실도)"));
-        assertTrue(read("docs/store-onestore.md").contains("인솔자에게 내 위치(회사가 올린 방이면 그 산악회 사무실도"));
+        assertTrue(js.contains("인솔자에게 내 위치(회사가 올린 방이면 그 회사 사무실도)"));
+        assertTrue(read("docs/store-onestore.md").contains("인솔자에게 내 위치(회사가 올린 방이면 그 회사 사무실도"));
     }
 }

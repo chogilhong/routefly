@@ -83,7 +83,7 @@ public class FullReviewStage1Test {
     public void logKeyHidesRoomCodesAndRawAccessLog() throws Exception {
         String r = read("tools/log-key/routefly-logs-read");
         assertTrue("산악회 기록 · 원본 접속 기록은 log 로 안 봄", r.contains("party*|localhost_access_log*)"));
-        assertTrue("방 · 사무실 코드 가림", r.contains("mask() {") && r.contains("| mask ;;"));
+        assertTrue("방 · 회사 코드 가림", r.contains("mask() {") && r.contains("| mask ;;"));
         String b = read("tools/log-key/routefly-batchlogs-read");
         assertTrue("가린 뒤 줄에서 다시 찾아 셈", b.contains("| clean | grep -aF -- \"$2\""));
     }

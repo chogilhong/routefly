@@ -9,7 +9,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
 /**
- * 산악회 사무실 · 안전한 방 끝내기(2026-10-28 홍TV님 "지금 얘기한 것 모두 구현해줘").
+ * 회사 사무실 · 안전한 방 끝내기(2026-10-28 홍TV님 "지금 얘기한 것 모두 구현해줘").
  * 사무실 링크(비밀 열쇠)로 여러 방을 숫자로 봄, 방을 열면 사무실 자리(보조 자리 안 씀 · 위치 안 보냄), 회원도 사무실을 받는 사람으로 봄,
  * SOS 중에는 끝내기 막음, 하산 미확인은 force 로만, 끝나면 요약(이름 · 좌표 없음)이 사무실에 남음, 사무실도 끝낼 수 있음.
  */
@@ -35,7 +35,7 @@ public class PartyOfficeTest {
         JsonObject o = office(p);
         String key = o.get("key").getAsString(), oc = o.get("code").getAsString();
         assertTrue(key.length() >= 30);
-        try { room(p, "ZZZZZZ"); fail("틀린 사무실 코드"); } catch (IllegalArgumentException e) { assertTrue(e.getMessage().contains("사무실 코드")); }
+        try { room(p, "ZZZZZZ"); fail("틀린 회사 코드"); } catch (IllegalArgumentException e) { assertTrue(e.getMessage().contains("회사 코드")); }
         assertEquals("틀린 코드면 방도 안 만들어짐", 0, p.size());
         JsonObject r = j(room(p, oc));
         String code = r.get("code").getAsString(), chief = r.get("token").getAsString();
@@ -80,15 +80,15 @@ public class PartyOfficeTest {
         call(p, "/office/detach", "{\"key\":\"" + key + "\",\"code\":\"" + code + "\"}", T0);
         assertEquals(0, call(p, "/office/rooms", "{\"key\":\"" + key + "\"}", T0).getAsJsonArray("rooms").size());
         assertFalse(call(p, "/view", tok(h), T0).has("office"));
-        // 방을 만든 뒤 주 인솔자가 사무실 코드로 올림
+        // 방을 만든 뒤 주 인솔자가 회사 코드로 올림
         call(p, "/link", "{\"token\":\"" + chief + "\",\"office\":\"" + oc + "\"}", T0);
         assertEquals("나중에 올려도 승인 기다림", 1, call(p, "/office/rooms", "{\"key\":\"" + key + "\"}", T0).getAsJsonArray("pending").size());
         approve(p, key, code);
         assertEquals(1, call(p, "/office/rooms", "{\"key\":\"" + key + "\"}", T0).getAsJsonArray("rooms").size());
-        // 사무실 코드 바꾸기 - 옛 코드로는 못 올림, 이미 올라온 방은 그대로
+        // 회사 코드 바꾸기 - 옛 코드로는 못 올림, 이미 올라온 방은 그대로
         String oc2 = call(p, "/office/newcode", "{\"key\":\"" + key + "\"}", T0).get("code").getAsString();
         assertNotEquals(oc, oc2);
-        try { room(p, oc); fail("옛 사무실 코드"); } catch (IllegalArgumentException e) { /* 맞음 */ }
+        try { room(p, oc); fail("옛 회사 코드"); } catch (IllegalArgumentException e) { /* 맞음 */ }
         assertEquals("올라온 방은 그대로", 1, call(p, "/office/rooms", "{\"key\":\"" + key + "\"}", T0).getAsJsonArray("rooms").size());
         assertEquals(oc2, call(p, "/office/rooms", "{\"key\":\"" + key + "\"}", T0).get("code").getAsString());
         oc = oc2;
@@ -96,7 +96,7 @@ public class PartyOfficeTest {
         String k2 = call(p, "/office/newkey", "{\"key\":\"" + key + "\"}", T0).get("key").getAsString();
         try { call(p, "/office/rooms", "{\"key\":\"" + key + "\"}", T0); fail("옛 링크"); } catch (SecurityException e) { /* 맞음 */ }
         String ot2 = call(p, "/office/enter", "{\"key\":\"" + k2 + "\",\"code\":\"" + code + "\"}", T0).get("token").getAsString();
-        // 사무실 없애기(탈퇴) - 산악회 이름이 맞아야, 방은 그대로 · 연결 · 사무실 자리만 빠짐
+        // 사무실 없애기(탈퇴) - 회사 이름이 맞아야, 방은 그대로 · 연결 · 사무실 자리만 빠짐
         try { call(p, "/office/delete", "{\"key\":\"" + k2 + "\",\"name\":\"다른이름\"}", T0); fail("이름 틀림"); } catch (IllegalArgumentException e) { /* 맞음 */ }
         call(p, "/office/delete", "{\"key\":\"" + k2 + "\",\"name\":\"시험산악회\"}", T0);
         try { call(p, "/office/rooms", "{\"key\":\"" + k2 + "\"}", T0); fail("없앤 사무실"); } catch (SecurityException e) { /* 맞음 */ }
@@ -104,7 +104,7 @@ public class PartyOfficeTest {
         assertFalse("회원 화면에서 사무실이 빠짐", hv.has("office"));
         assertNull("사무실 자리도 빠짐", member(call(p, "/view", tok(chief), T0), "시험산악회 사무실"));
         try { call(p, "/view", tok(ot2), T0); fail("사무실 자리 열쇠"); } catch (RuntimeException e) { /* 맞음 */ }
-        try { room(p, oc); fail("없앤 사무실 코드"); } catch (IllegalArgumentException e) { /* 맞음 */ }
+        try { room(p, oc); fail("없앤 회사 코드"); } catch (IllegalArgumentException e) { /* 맞음 */ }
     }
 
     @Test
@@ -163,7 +163,7 @@ public class PartyOfficeTest {
         assertEquals(n, call(p, "/office/rooms", "{\"key\":\"" + key + "\"}", T0 + H).getAsJsonArray("ended").size());
     }
 
-    /** 산악회 이름 바꾸기(2026-10-29 홍TV님 "만들어줘") - 코드 · 링크는 그대로, 올라온 방(승인 기다림 포함)의 회원 화면도 새 이름, 사무실 자리는 새 이름으로 다시. */
+    /** 회사 이름 바꾸기(2026-10-29 홍TV님 "만들어줘") - 코드 · 링크는 그대로, 올라온 방(승인 기다림 포함)의 회원 화면도 새 이름, 사무실 자리는 새 이름으로 다시. */
     @Test
     public void officeRename() {
         Party p = new Party();
@@ -174,7 +174,7 @@ public class PartyOfficeTest {
         approve(p, key, code);
         String h = call(p, "/join", "{\"code\":\"" + code + "\",\"nick\":\"회원\",\"seat\":3,\"agree\":true}", T0).get("token").getAsString();
         String ot = call(p, "/office/enter", "{\"key\":\"" + key + "\",\"code\":\"" + code + "\"}", T0).get("token").getAsString();
-        try { call(p, "/office/rename", "{\"key\":\"" + key + "\",\"name\":\"  \"}", T0); fail("빈 이름"); } catch (IllegalArgumentException e) { assertTrue(e.getMessage().contains("산악회 이름")); }
+        try { call(p, "/office/rename", "{\"key\":\"" + key + "\",\"name\":\"  \"}", T0); fail("빈 이름"); } catch (IllegalArgumentException e) { assertTrue(e.getMessage().contains("회사 이름")); }
         try { call(p, "/office/rename", "{\"key\":\"" + key.substring(1) + "x\",\"name\":\"새이름\"}", T0); fail("틀린 열쇠"); } catch (SecurityException e) { /* 맞음 */ }
         assertEquals("한라관광", call(p, "/office/rename", "{\"key\":\"" + key + "\",\"name\":\" 한라관광 \"}", T0).get("name").getAsString());
         JsonObject list = call(p, "/office/rooms", "{\"key\":\"" + key + "\"}", T0);
@@ -182,10 +182,10 @@ public class PartyOfficeTest {
         assertEquals("코드 그대로", oc, list.get("code").getAsString());
         assertEquals("회원 화면도 새 이름", "한라관광", call(p, "/view", tok(h), T0).get("office").getAsString());
         assertEquals("승인 기다리는 방도", "한라관광", call(p, "/view", tok(w.get("token").getAsString()), T0).get("officeWait").getAsString());
-        try { call(p, "/view", tok(ot), T0); fail("옛 사무실 자리는 빠짐"); } catch (RuntimeException e) { assertTrue("방이 끝났다가 아니라 까닭(2026-10-29 점검)", e.getMessage().contains("산악회 이름이 바뀌었습니다")); }
+        try { call(p, "/view", tok(ot), T0); fail("옛 사무실 자리는 빠짐"); } catch (RuntimeException e) { assertTrue("방이 끝났다가 아니라 까닭(2026-10-29 점검)", e.getMessage().contains("회사 이름이 바뀌었습니다")); }
         call(p, "/office/enter", "{\"key\":\"" + key + "\",\"code\":\"" + code + "\"}", T0);
         assertNotNull("다시 열면 새 이름 자리", member(call(p, "/view", tok(chief), T0), "한라관광 사무실"));
-        assertNotNull("사무실 코드로 새 방도 그대로 올라감", j(room(p, oc)).get("code"));
+        assertNotNull("회사 코드로 새 방도 그대로 올라감", j(room(p, oc)).get("code"));
     }
 
     /** 2026-10-28 버그 점검 - 깨진 사무실 하나가 나머지를 지우지 않음, 옛 파일은 office.json.bad-* 로 남김. */

@@ -41,7 +41,7 @@
     var EN_MSG = [
         [/^이미 끝난 방입니다 - ([\s\S]*)$/, function (x, why) { return "This room has already ended - " + enMsg(why); }],
         [/방 코드를 찾지 못했습니다/, "Room code not found. Please check it with your leader."],
-        [/산악회 이름이 바뀌었습니다/, "The company name changed. Open this room again from the office screen."],
+        [/회사 이름이 바뀌었습니다/, "The company name changed. Open this room again from the office screen."],
         [/사무실 링크가 바뀌었습니다/, "The office link changed. Enter with the new office link and open this room again."],
         [/(\d+)번은 인솔자 자리입니다/, "Seat $1 is the leader's seat. Please choose another seat."],
         [/방이 끝났거나 열쇠가 맞지 않습니다/, "This room has ended, or this phone's key no longer matches."],
@@ -73,7 +73,7 @@
         [/방 코드를 너무 많이 틀렸습니다/, "Too many wrong room codes. Please try again in 10 minutes."],
         [/참가를 너무 많이/, "Too many joins from one place. Please try again in 1 hour."],
         [/산행 이름을 적어/, "Please enter a hike name."],
-        [/산악회 이름을 적어/, "Please enter the company name."],
+        [/회사 이름을 적어/, "Please enter the company name."],
         [/이름을 적어/, "Please enter your name."],
         [/명단에 "(.+)" 이\(가\) (\d+)명 있습니다/, "There are $2 people named \"$1\" on the list. Please also choose your seat number."],
         [/명단을 읽지 못했습니다/, "Couldn't read the list. Type names (and seat numbers), e.g. \"Kim 5 Lee 6\"."],
@@ -124,9 +124,9 @@
         [/주 인솔자가 없는 방입니다/, "This room has no main leader."],
         [/지금은 하차 안내가 없습니다/, "There is no drop-off notice right now."],
         [/하차 지점을 골라/, "Please choose a drop-off point."],
-        [/산악회 사무실은 내보낼 수 없습니다/, "The company office can't be removed."],
-        [/방은 주 인솔자\(또는 산악회 사무실\)만 끝냅니다/, "Only the main leader (or the company office) can end the room."],
-        [/사무실 코드를 찾지 못했습니다/, "Company code not found. Please check it with the company."],
+        [/회사 사무실은 내보낼 수 없습니다/, "The company office can't be removed."],
+        [/방은 주 인솔자\(또는 회사 사무실\)만 끝냅니다/, "Only the main leader (or the company office) can end the room."],
+        [/회사 코드를 찾지 못했습니다/, "Company code not found. Please check it with the company."],
         [/이 회사의 방이 아(?:니거나|닙니다)/, "This room isn't this company's, or it has already ended."],
         [/^오류 (\d+)$/, "Error $1"]
     ];
@@ -569,7 +569,7 @@
         Promise.resolve(ALIVE.start({ url: new URL("api/party/ping", location.href).href, token: p.token })).catch(function () { /* 이번만 */ });
     }
     function aliveStop() { if (ALIVE) Promise.resolve(ALIVE.stop()).catch(function () { /* 이미 멈춤 */ }); }
-    function bgWant(s) { return !!(BG && s && !s.cancelled && !s.aboard && !s.officeMe && s.locOn !== false); }   // 산악회 사무실 자리는 위치 없음(2026-10-28 버그 점검)
+    function bgWant(s) { return !!(BG && s && !s.cancelled && !s.aboard && !s.officeMe && s.locOn !== false); }   // 회사 사무실 자리는 위치 없음(2026-10-28 버그 점검)
     function bgStop() {
         aliveStop();
         bgOn = false; bgGen++;
@@ -604,7 +604,7 @@
         if (watch != null) navigator.geolocation.clearWatch(watch);
         var office = (RFParty.get() || {}).office || !!(state && state.officeMe);   // 끝난 답이 오면 party-kit 이 먼저 지워 get() 이 비어 있음 - 받아 둔 방 화면으로도(2026-10-29 점검)
         RFParty.clear();
-        (text ? say(text) : Promise.resolve()).then(function () { if (office) location.replace(OFFICE_HOME); else location.href = EXIT; });   // 사무실은 방 기록을 남기지 않음   // 산악회 사무실은 사무실 화면으로
+        (text ? say(text) : Promise.resolve()).then(function () { if (office) location.replace(OFFICE_HOME); else location.href = EXIT; });   // 사무실은 방 기록을 남기지 않음   // 회사 사무실은 사무실 화면으로
     }
 
     var leaving = false;   // 나가는 중 - 늦게 온 답(지운 열쇠)의 오류를 띄우지 않음(2026-10-20 PC)
@@ -676,9 +676,9 @@
         var nAssist = (s.members || []).filter(function (m) { return m.role === "lead" && !m.chief && !m.office; }).length + (s.role === "lead" && !s.chief && !s.officeMe ? 1 : 0);   // 사무실 자리는 빼고(서버 assistants() 와 같게, 10-28 PC)
         if (s.leadCode && s.chief) { $("leadCode").textContent = s.leadCode; $("assistCount").textContent = T("(보조 " + nAssist + " / " + s.assistMax + "명)", "(assistants " + nAssist + " / " + s.assistMax + ")"); }
         $("leadCodeRow").hidden = $("myPhoneRow").hidden = !(s.leadCode && s.chief);
-        $("endBtn").hidden = $("cancelTripBtn").hidden = !(s.chief || s.officeMe);   // 방 끝내기 · 산행 취소 - 주 인솔자 · 산악회 사무실
+        $("endBtn").hidden = $("cancelTripBtn").hidden = !(s.chief || s.officeMe);   // 방 끝내기 · 산행 취소 - 주 인솔자 · 회사 사무실
         $("leaveBtn").hidden = !!s.chief || !!s.officeMe;   // 보조 인솔자는 언제든 "방 나가기"
-        // 산악회 사무실(2026-10-28): 연결돼 있으면 알림, 아니면 주 인솔자가 사무실 코드로 올림
+        // 회사 사무실(2026-10-28): 연결돼 있으면 알림, 아니면 주 인솔자가 회사 코드로 올림
         $("officeRow").hidden = !s.office && !s.officeWait;
         if (s.office) $("officeRow").textContent = T("🏢 " + s.office + " 사무실이 이 방을 함께 봅니다(회원 화면에도 표시).", "🏢 " + s.office + " office watches this room too (shown to members).");
         else if (s.officeWait) $("officeRow").textContent = T("🏢 " + s.officeWait + " 사무실 승인 기다리는 중 - 사무실 화면에서 \"승인\" 을 누르면 함께 봅니다.", "🏢 Waiting for " + s.officeWait + " office to approve - it watches once approved.");   // 2026-10-28 승인
@@ -686,7 +686,7 @@
         $("officeBack").hidden = !s.officeMe;
         officeBar(s);   // 사무실 보기 · 고치기(2026-11-02 홍TV님)
         $("alertRow").hidden = !!s.officeMe || (window.Notification && Notification.permission === "granted" && !NATIVE);   // 인솔자 폰 알림(2026-10-28)
-        // 내 하차 지점(인솔자도 원하는 곳에서 내려 산행 · 버스 대기, 2026-10-28 홍TV님) - 산악회 사무실에 보임
+        // 내 하차 지점(인솔자도 원하는 곳에서 내려 산행 · 버스 대기, 2026-10-28 홍TV님) - 회사 사무실에 보임
         $("myDropRow").hidden = !(s.drops || []).length || !!s.officeMe;
         $("arriveBox").hidden = !(s.drops || []).length || !!s.officeMe;
         if (!$("arriveBox").hidden) {
@@ -730,7 +730,7 @@
     }
     /**
      * 인솔자 처음 안내(2026-11-02 홍TV님 "다른 곳에 온보딩 할 곳 있으면 추가해주고") - 방에 처음 들어온 인솔자에게 이 기기에서 한 번 네 장(js/onboard.js).
-     * SOS 가 켜져 있으면 띄우지 않고(다음 새로 고침에), 띄운 동안 SOS 가 들어오면 바로 치움(다시 보지 않기는 남기지 않음). 산악회 사무실 자리는 빼고.
+     * SOS 가 켜져 있으면 띄우지 않고(다음 새로 고침에), 띄운 동안 SOS 가 들어오면 바로 치움(다시 보지 않기는 남기지 않음). 회사 사무실 자리는 빼고.
      * 회원은 방 화면 없이 따라가기로 가고(enterRoom), 따라가기도 산악회 회원에게는 소개를 띄우지 않음(2026-10-24 - "버스 탔어요" 를 가렸음).
      */
     var guide = null;
@@ -1579,7 +1579,7 @@
     /** 사무실이 방 끝내기 · 산행 취소 - 한 번 더(2026-11-02 홍TV님: 인솔자와 연락이 안 될 때만 쓰게). 인솔자 · 회원 자리는 그대로 ok. */
     function officeSure(ok) {
         if (!ok || !state || !state.officeMe) return ok;
-        return ask(T("🏢 사무실에서 이 방을 닫습니다.\n인솔자와 모든 회원 화면에서 방이 끝나고(\"산악회 사무실이 방을 끝냈습니다\" · 산행 취소), 되돌릴 수 없습니다.\n인솔자와 연락이 안 될 때만 써 주세요. 정말 닫을까요?",
+        return ask(T("🏢 사무실에서 이 방을 닫습니다.\n인솔자와 모든 회원 화면에서 방이 끝나고(\"회사 사무실이 방을 끝냈습니다\" · 산행 취소), 되돌릴 수 없습니다.\n인솔자와 연락이 안 될 때만 써 주세요. 정말 닫을까요?",
             "🏢 The office is closing this room.\nThe leader and every member will see the room end (\"The office ended the room\" · hike cancelled), and it can't be undone.\nUse this only when you can't reach the leader. Really close it?"), { ok: T("사무실에서 닫기", "Close from the office"), cancel: T("그대로 둠", "Keep"), danger: true });
     }
     /**
@@ -1632,8 +1632,8 @@
     });
     $("officeLinkBtn").addEventListener("click", function () {
         var c = $("officeCode").value.trim().toUpperCase();
-        if (c.length !== 6) { roomMsg(T("사무실 코드 6글자를 넣어 주세요.", "Enter the 6-letter company code.")); return; }
-        RFParty.post("link", { token: RFParty.get().token, office: c }).then(function (j) { render(j); roomMsg(T("🏢 산악회 사무실에 올렸습니다.", "🏢 Linked to the company office.")); }).catch(actFail);
+        if (c.length !== 6) { roomMsg(T("회사 코드 6글자를 넣어 주세요.", "Enter the 6-letter company code.")); return; }
+        RFParty.post("link", { token: RFParty.get().token, office: c }).then(function (j) { render(j); roomMsg(T("🏢 회사 사무실에 올렸습니다.", "🏢 Linked to the company office.")); }).catch(actFail);
     });
 
     start();

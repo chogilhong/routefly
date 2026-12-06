@@ -36,11 +36,11 @@ import com.google.gson.JsonParser;
  * POST /api/party/pickup {token, id?, pickup}            하산 탑승지(곳마다 출발 시각 - 하산 마감 알림이 이 시각으로). 방 만들 때 pickups · home(도착 예정(출발지로 돌아오는 시각 - 서울만이 아님))
  * POST /api/party/arrive {token, drop, lat, lon} · /alight {token, yes}  인솔자 - 하차 지점 도착 · 회원 - 여기서 내려요(위치로도 확인)
  * POST /api/party/office-edit {token, on}               사무실 자리 - 고치기 켜기(30분) · 끄기. 꺼져 있으면 OFFICE_EDIT 주소를 막음(2026-11-02 홍TV님)
- * POST /api/party/office/create {name} → {code, key}   산악회 사무실 만들기(비밀 링크 = key)
+ * POST /api/party/office/create {name} → {code, key}   회사 사무실 만들기(비밀 링크 = key)
  * POST /api/party/office/rooms {key} · /office/enter {key, code} · /office/detach {key, code}  사무실 - 방 목록(숫자) · 방 열기(인솔자 화면) · 방 빼기
- * POST /api/party/office/newkey {key} → {key} · /office/delete {key, name}  사무실 링크 바꾸기 · 사무실 없애기(산악회 이름을 한 번 더)
- * POST /api/party/office/newcode {key} → {code}         사무실 코드 바꾸기(이미 올라온 방은 그대로)
- * POST /api/party/office/rename {key, name} → {name}    산악회 이름 바꾸기(올라온 방의 이름도 함께, 2026-10-29)
+ * POST /api/party/office/newkey {key} → {key} · /office/delete {key, name}  사무실 링크 바꾸기 · 사무실 없애기(회사 이름을 한 번 더)
+ * POST /api/party/office/newcode {key} → {code}         회사 코드 바꾸기(이미 올라온 방은 그대로)
+ * POST /api/party/office/rename {key, name} → {name}    회사 이름 바꾸기(올라온 방의 이름도 함께, 2026-10-29)
  * POST /api/party/office/bundle/new {keys:[…]} → {bundle} · /office/bundle {bundle} → {offices:[{key, name, code}]}
  *      · /office/bundle/add {bundle, key} · /office/bundle/remove {bundle, key} · /office/bundle/newkey {bundle} → {bundle}   내 사무실 묶음(2026-10-30)
  *      - 묶음 만들기 · 넣기 · 빼기 · 바꾸기는 운영자 기기(/stats 쿠키)만. /office/me → {owner} 로 화면이 단추를 보일지 정함
@@ -79,7 +79,7 @@ public class PartyServlet extends HttpServlet {
         if ("/office/me".equals(path)) { JsonObject o = ok(); o.addProperty("owner", owner(req)); Json.write(resp, 200, o, false); return; }
         // 묶음 만들기 · 넣기 · 빼기 · 링크 바꾸기는 운영자 기기만(묶음 읽기 /office/bundle 은 묶음 열쇠로)
         if (ownerOnly(path) && !owner(req)) { Json.fail(resp, 403, "관리자 기기에서만 쓸 수 있습니다."); return; }
-        // 사무실 코드도 쳐 보기 막기(2026-10-28 보안 점검: /create · /link 의 사무실 코드는 세지 않았음)
+        // 회사 코드도 쳐 보기 막기(2026-10-28 보안 점검: /create · /link 의 회사 코드는 세지 않았음)
         boolean lookup = "/info".equals(path) || "/join".equals(path) || "/create".equals(path) || "/link".equals(path)
                 || (path != null && path.startsWith("/office/") && !"/office/create".equals(path));
         String missKey = missKey(ip);
@@ -151,9 +151,9 @@ public class PartyServlet extends HttpServlet {
      * 프로그램으로 300명을 채우는 것만 늦춤(방 한도 MAX_MEMBERS 300).
      */
     static final Quota JOINS = new Quota(120, 3600_000L);
-    /** 산악회 이름 바꾸기 - IP 마다 1시간에 10번. */
+    /** 회사 이름 바꾸기 - IP 마다 1시간에 10번. */
     static final Quota RENAMES = new Quota(10, 3600_000L);
-    /** 산악회 사무실 만들기 - IP(IPv6 는 /48) 마다 하루 3곳. */
+    /** 회사 사무실 만들기 - IP(IPv6 는 /48) 마다 하루 3곳. */
     static final Quota OFFICES = new Quota(3, 24 * 3600_000L);
 
     /** 순수 함수 - 운영자 기기만 부를 수 있는 주소(묶음 만들기 · 넣기 · 빼기 · 링크 바꾸기, 2026-10-30). */
@@ -170,7 +170,7 @@ public class PartyServlet extends HttpServlet {
             if (StatsServlet.OWNER_COOKIE.equals(c.getName()) && java.security.MessageDigest.isEqual(want.getBytes(java.nio.charset.StandardCharsets.UTF_8), c.getValue().getBytes(java.nio.charset.StandardCharsets.UTF_8))) return true;
         return false;
     }
-    /** 산악회 사무실 만들기 - 서버 전체 하루 30곳(주소를 바꿔 가며 500곳을 채우기 막기, 2026-10-28 보안 점검). 운영자는 빼고 셈. */
+    /** 회사 사무실 만들기 - 서버 전체 하루 30곳(주소를 바꿔 가며 500곳을 채우기 막기, 2026-10-28 보안 점검). 운영자는 빼고 셈. */
     static final Quota OFFICES_ALL = new Quota(30, 24 * 3600_000L);
 
     /**
@@ -237,9 +237,9 @@ public class PartyServlet extends HttpServlet {
     /** 처리(시험이 store · 시각을 넣음). 잘못된 값 → IllegalArgumentException, 권한 없음 → SecurityException, 끝난 방 → Party.Ended. */
     static JsonObject handle(Party p, String path, JsonObject in, long now) {
         if ("/create".equals(path)) {
-            String oc = str(in, "office");   // 사무실 코드(있으면) - 틀리면 방을 만들기 전에 알림
+            String oc = str(in, "office");   // 회사 코드(있으면) - 틀리면 방을 만들기 전에 알림
             if (oc != null && oc.isBlank()) oc = null;
-            if (oc != null && p.offices.byCode(oc) == null) throw new IllegalArgumentException("사무실 코드를 찾지 못했습니다. 회사에 다시 확인해 주세요.");
+            if (oc != null && p.offices.byCode(oc) == null) throw new IllegalArgumentException("회사 코드를 찾지 못했습니다. 회사에 다시 확인해 주세요.");
             Party.Member lead = p.create(str(in, "name"), lng(in, "departAt"), lng(in, "endAt"), Math.max(1, (int) lng(in, "buses")), (int) lng(in, "seats"), ints(in, "busSeats"),
                     Party.stops(str(in, "stops")), str(in, "leaderName"), str(in, "leaderPhone"), strs(in, "plates"), now);
             try {   // 뒤 단계가 실패하면 방을 지움(점검 11차 B1 - 방은 남고 횟수만 돌려받던 틈)

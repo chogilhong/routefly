@@ -8,7 +8,7 @@
  * 운영자 기기(rf-own-hint - /stats 를 연 기기)만 더보기에 운영자 묶음(GPX 편집 · 통계 · 목소리 만들기). 서버도 따로 막음(StudioFilter · /stats 열쇠).
  * 붙이는 곳: 서버 화면(코스 모음 · 산 페이지 · 코스 페이지 · 영어 산 페이지 - MountainServlet.foot · MountainEn), hike · series · tools · anbu · games · feedback.
  * 출조 · 드론도(2026-12-06 홍TV님 "출조 · 드론 에도 넣어줘" - 아래 알림 줄은 탭 위로).
- * 2026-12-06 홍TV님 "하단 메뉴는 두 번째 화면(따라가기 지도)은 제외하고 모든 화면에 다 넣어줘" - 산악회 · 산악회 사무실 · 인솔자 사용법 · 안내 · 약관 화면과
+ * 2026-12-06 홍TV님 "하단 메뉴는 두 번째 화면(따라가기 지도)은 제외하고 모든 화면에 다 넣어줘" - 산악회 · 회사 사무실 · 인솔자 사용법 · 안내 · 약관 화면과
  * 지도 화면(3D index · 안내도 park · 노선 route · GPX 편집 studio · 기록 보기 trip · 공개 기록 record)에도. 지도 화면은 html.rfNavMap - body 를 메뉴만큼 줄인 고정 칸으로
  * (css/nav.css, 지도 위 단추가 메뉴 밑에 깔리지 않게), 메뉴는 body 밖(html)에 둠. 따라가기 지도 · 산행 중 · 3D 영상 찍기(html.video)는 메뉴 없음.
  */
@@ -42,7 +42,7 @@
         var q = en ? "?lang=en" : "";
         var g = [
             ["기록", "Records", [["📂 GPX 열기 · 기록 보기", "📂 Open a GPX", "trip.html" + q]]],   // ⛰ 100대 명산 · 🏞 탐방 안내도 · 🏅 도장은 2026-12-06 홍TV님 "빼줘" - 코스 찾기 · 따라가기 · 내 기록에 있음
-            ["함께", "Together", [["🏢 산악회 사무실", "🏢 Club office", "party-office.html" + q]]],   // 📘 인솔자 사용법은 산악회 방 화면에 있어 뺌(2026-12-06 홍TV님 "빼줘"),
+            ["함께", "Together", [["🏢 회사 사무실", "🏢 Club office", "party-office.html" + q]]],   // 📘 인솔자 사용법은 산악회 방 화면에 있어 뺌(2026-12-06 홍TV님 "빼줘"),
             ["바다 · 하늘", "Sea · sky", [["🎣 출조(물때 · 바람 · 파고)", "🎣 Tides · fishing", "tidefly.html" + q], ["🛸 드론 비행 정보", "🛸 Drone airspace", "dronefly.html" + q]]],
             ["생활", "Everyday", [["🧰 별거별거", "🧰 Handy tools", "tools.html" + q], ["☀️ 오늘의 안부", "☀️ Daily check-in", "anbu.html" + q], ["🎲 심심풀이 게임", "🎲 Games", "games.html" + q]]],
             ["안내", "About", [["📮 의견 보내기", "📮 Feedback", "feedback.html" + q], ["ℹ️ 안전 · 출처 안내", "ℹ️ Safety · sources", en ? "about-en.html" : "about.html"],
