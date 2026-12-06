@@ -291,7 +291,8 @@
         $("title").textContent = "🏢 " + officeOf(j.name);
         baseTitle = "🏢 " + officeOf(j.name);
         $("offCode").textContent = j.code;
-        $("updated").textContent = when(j.now) + T(" 기준", "");
+        var hm = when(j.now).split(" ").pop();   // "19:06" - 지금 산행 옆에 짧게(2026-12-06 홍TV님)
+        $("updated").textContent = j.now ? T(" · " + hm + " 새로 받음", " · updated " + hm) : "";
         var rooms = (j.rooms || []).slice();
         // SOS → 소식 없음 → 나머지(출발 빠른 순)
         rooms.sort(function (a, b) {

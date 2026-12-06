@@ -79,7 +79,7 @@ html[lang="en"] #pend td:nth-child(2)::before { content:"Departure"; } html[lang
 </head>
 <body>
 <h1 data-en="routefly Company office" class="vh">routefly 회사 사무실</h1>
-<div id="top" class="rfBar" data-rfbar="theme text" data-rfbar-lang="query"><!-- ‹ 뒤로는 뺌 - 공통 메뉴 탭(2026-12-06) --><div data-en="🏢 Company office" id="title" class="rfBarTitle">🏢 회사 사무실</div><span id="updated" class="tip" style="margin:0"></span></div>
+<div id="top" class="rfBar" data-rfbar="theme text" data-rfbar-lang="query"><!-- ‹ 뒤로는 뺌 - 공통 메뉴 탭(2026-12-06) --><div data-en="🏢 Company office" id="title" class="rfBarTitle">🏢 회사 사무실</div></div><!-- 받은 시각은 위 줄에서 "지금 산행" 옆으로(2026-12-06 홍TV님 "고쳐" - 위 줄에 "12/6 19:06 기준" 이 길었음) -->
 <main>
     <!-- 내 사무실 여럿(2026-10-29 홍TV님 - 회사 2곳): 이 기기가 연 사무실을 골라 봄. PC 는 탭마다 다른 사무실도 됨 -->
     <!-- 관리자(운영자) 기기에만: 나처럼 / 일반 사용자처럼 보기(2026-10-30 홍TV님 "양쪽을 검토해보게") -->
@@ -121,7 +121,7 @@ html[lang="en"] #pend td:nth-child(2)::before { content:"Departure"; } html[lang
             <p data-en="Rooms where a leader entered your company code. If it is your club&#x27;s room, &lt;b&gt;Approve&lt;/b&gt; - from then on it appears in &quot;Hikes now&quot; below and members&#x27; screens show your office. If you don&#x27;t know the room, &lt;b&gt;Remove&lt;/b&gt; it." class="tip">인솔자가 회사 코드를 넣은 방입니다. 우리 산악회 방이 맞으면 <b>승인</b> - 그때부터 아래 "지금 산행" 에 올라오고, 회원 화면에도 "○○ 사무실" 이 보입니다. 모르는 방이면 <b>빼기</b>.</p>
         </section>
         <section id="liveSec">
-            <h2 data-en="Hikes now &lt;span id=&quot;liveCount&quot; class=&quot;tip&quot;&gt;&lt;/span&gt;">지금 산행 <span id="liveCount" class="tip"></span></h2>
+            <h2 data-en="Hikes now &lt;span id=&quot;liveCount&quot; class=&quot;tip&quot;&gt;&lt;/span&gt;&lt;span id=&quot;updated&quot; class=&quot;tip&quot;&gt;&lt;/span&gt;">지금 산행 <span id="liveCount" class="tip"></span><span id="updated" class="tip"></span></h2>
             <div class="wrap" tabindex="0"><table><thead data-en="&lt;tr&gt;&lt;th&gt;Hike&lt;/th&gt;&lt;th&gt;Status&lt;/th&gt;&lt;th&gt;Boarded&lt;/th&gt;&lt;th&gt;Back on bus&lt;/th&gt;&lt;th&gt;SOS&lt;/th&gt;&lt;th&gt;Silent 10 min&lt;/th&gt;&lt;th&gt;Last update&lt;/th&gt;&lt;th&gt;Leader&lt;/th&gt;&lt;th&gt;&lt;/th&gt;&lt;/tr&gt;"><tr><th>산행</th><th>상태</th><th>출발 탑승</th><th>하산 탑승</th><th>SOS</th><th>10분 소식 없음</th><th>마지막 소식</th><th>인솔자</th><th></th></tr></thead>
                 <tbody id="live"></tbody></table></div>
             <p><button id="alertOn" type="button" hidden data-en="🔔 Turn on SOS alerts (even in other tabs)">🔔 SOS 알림 켜기 (다른 탭을 볼 때도)</button></p>
