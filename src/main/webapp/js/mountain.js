@@ -142,20 +142,6 @@
             }).catch(function () { nearDone = false; nearList.textContent = "산 목록을 받지 못했습니다."; });
         }, function () { nearDone = false; nearList.textContent = "위치를 받지 못했습니다(핸드폰 위치 · 권한을 확인하세요)."; }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 });
     });
-    // 🔮 재미로 보는 오늘의 산행 한마디(코스 모음 /m/ - 2026-10-17 홍TV님). 날마다 바뀜, 안전 · 날씨 말은 없음(RF.fortune)
-    var fun = document.getElementById("fun");
-    if (fun && window.RF && window.RF.fortune) {
-        var td = new Date();
-        fun.innerHTML = "";
-        var h = document.createElement("div"); h.textContent = "🔮 오늘의 산행 한마디"; h.style.fontWeight = "bold";
-        var l = document.createElement("div"); l.className = "fl"; l.textContent = window.RF.fortuneDay(td.getFullYear(), td.getMonth() + 1, td.getDate(), "ko");
-        var sm = document.createElement("small"); sm.textContent = "재미로 보는 글입니다. 산행 판단은 날씨 · 안전 안내를 따르세요.";
-        fun.appendChild(h); fun.appendChild(l); fun.appendChild(sm);
-        fun.hidden = false;
-    }
-    // 📐 GPX 편집 고리는 운영자 기기만(2026-11-22 홍TV님 "GPX 편집은 나만 보이게") - 서버가 /stats 쿠키로 확인(api/course-upload owner). 편집 화면도 서버가 다시 확인
-    var studioA = document.getElementById("studioLink");
-    if (studioA && window.RF && window.RF.ownerDevice) window.RF.ownerDevice("../").then(function (own) { if (own) studioA.hidden = false; });   // 숨긴 채 - 못 물으면 false
 
     // 제휴 · 후원 링크(api/partners) - 한 번만 받아 ☕ 후원 줄과 🎒 추천 상품(쿠팡)이 함께 씀
     var partnersP = window.rfPartnersP || (window.rfPartnersP = fetch("../api/partners").then(function (r) { return r.json(); }));   // 한 화면에서 한 번 - PC 양옆 쿠팡 카드(ads.js)도 이 약속을 씀(window.rfPartnersP, 점검 15차 D8)

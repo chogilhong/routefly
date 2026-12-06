@@ -37,6 +37,6 @@ public class OfficeEnglishTest {
         assertTrue(read("src/main/webapp/hike.html").contains("party-office.html?lang=en"));
         assertTrue(read("src/main/webapp/party.html").contains("data-en-href=\"party-office.html?lang=en\""));
         assertTrue(read("src/main/webapp/js/party.js").contains("EN ? \"party-office.html?lang=en\""));
-        assertTrue(read("src/main/java/com/gh/routefly/web/MountainEn.java").contains("/party-office.html?lang=en"));
+        assertTrue("영어 맨 아래 More 줄(2026-12-06 - 카드에서 옮김)", read("src/main/java/com/gh/routefly/web/MountainServlet.java").contains(".append(\"/party-office.html\").append(en ? \"?lang=en\" : \"\")"));
     }
 }

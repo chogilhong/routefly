@@ -31,7 +31,7 @@ public class RevenueA11yTest {
     @Test
     public void touchTargets44() throws Exception {
         String css = read("src/main/webapp/css/mountain.css");
-        for (String sel : new String[] {".days button {", ".cs .go a {", ".rfTextBtn {", ".rfFavBtn {", ".cmpClose {", ".goHike {", ".rfLang {"}) {
+        for (String sel : new String[] {".days button {", ".cs .go a {", ".rfTextBtn {", ".rfFavBtn {", ".cmpClose {", ".rfLang {"}) {
             String rule = css.substring(css.indexOf(sel), css.indexOf("}", css.indexOf(sel)));
             assertTrue(sel + " 44px", rule.contains("44px"));
         }

@@ -1,6 +1,7 @@
 package com.gh.routefly.web;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
@@ -95,7 +96,7 @@ public class CheckupRound12Test {
         assertTrue("D2", tf.contains(".top .tfLogo .wm { font: 800 min(2.1rem, 9vw)/1") && css.contains(".top .tfLogo .ic .dIc { width: min(2.6rem, 11vw);"));
         assertTrue("D3", css.contains("color: var(--care);") && css.contains(".due.ok { background: rgba(30, 142, 62, .12); color: var(--ok); }") && css.contains(".btn.go { border: 2px dashed #38d9ea; color: #0b6f7c;"));
         assertTrue("D4", tf.contains(".help summary { cursor: pointer; font-weight: 600; min-height: 44px;"));
-        assertTrue("D5", read("src/main/webapp/css/mountain.css").contains(".kindLink .fs { flex:1; min-width:0; font-size:12.5px; color:var(--dim); overflow:hidden; line-height:1.35; }"));
+        assertFalse("D5 - 출조 · 드론 줄(.kindLink)은 2026-12-06 코스 모음에서 뺌(공통 메뉴 · 맨 아래 더 보기 줄)", read("src/main/webapp/css/mountain.css").contains(".kindLink"));
         assertTrue("D6", h.contains("<button type=\"submit\" class=\"findBtn\" data-en=\"Search\">찾기</button>") && js.contains("tr('두 글자 이상 적어 주세요.'"));
         assertTrue("D7", read("src/main/webapp/hike.html").contains("height:44px; padding:0 13px; border-radius:22px;") && read("src/main/webapp/css/course-kit.css").contains("#pick .pickTop .rfTextBtn { flex:0 0 auto; height:44px;"));
         assertTrue("D8", h.contains("<option value=\"취미 · 레저\" data-en=\"Hobby · leisure\">") && js.contains("f[0].setAttribute('aria-label', lang === 'en' ? f[0].getAttribute('data-en-aria') : f[1]);"));

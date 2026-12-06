@@ -108,16 +108,6 @@
         tools.appendChild(tb);
         crumb.insertBefore(tools, crumb.firstChild);   // 앞에 두어야 h1 글과 같은 줄 오른쪽(뒤에 두면 다음 줄로 밀림)
     }
-    // 🔮 Just for fun(/en/m/ - 2026-10-17): a daily trail fortune, nothing about weather or safety(RF.fortune)
-    var fun = document.getElementById("fun");
-    if (fun && RF.fortune) {
-        var td = new Date();
-        var h = document.createElement("div"); h.textContent = "🔮 Today's trail fortune"; h.style.fontWeight = "bold";
-        var l = document.createElement("div"); l.className = "fl"; l.textContent = RF.fortuneDay(td.getFullYear(), td.getMonth() + 1, td.getDate(), "en");
-        var sm = document.createElement("small"); sm.textContent = "Just for fun. For your hike, follow the weather and safety notes.";
-        fun.appendChild(h); fun.appendChild(l); fun.appendChild(sm);
-        fun.hidden = false;
-    }
     // ☕ Support routefly(PayPal - 설정 donate.en.url 이 있을 때만, 2026-10-17 홍TV님)
     var partnersP = window.rfPartnersP || (window.rfPartnersP = fetch("../../api/partners").then(function (r) { return r.json(); }));   // 한 화면에서 한 번 - PC 양옆 쿠팡 카드(ads.js)도 이 약속을 씀(window.rfPartnersP, 점검 15차 D8)
     if (RF.staySearch) RF.staySearch(document.getElementById("ssForm"), document.getElementById("ssOut"), partnersP, "../../", true);   // 🏨 Find lodging near a place(2026-10-29)

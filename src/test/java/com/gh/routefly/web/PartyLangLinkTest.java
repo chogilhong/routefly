@@ -21,7 +21,8 @@ public class PartyLangLinkTest {
         assertTrue("따라가기 영어 링크(data-en)", hike.contains("party.html?lang=en&quot;"));
         assertFalse("말 없는 링크 없음", hike.contains("href=\"party.html\"") || hike.contains("party.html&quot;"));
         String ms = Files.readString(Path.of("src/main/java/com/gh/routefly/web/MountainServlet.java"), StandardCharsets.UTF_8);
-        assertTrue("한국어 산 페이지", ms.contains("/party.html?lang=ko"));
+        // 2026-12-06 맨 아래 "더 보기" 줄(카드에서 옮김) - 한국어 화면은 ?lang=ko
+        assertTrue("한국어 산 페이지", MountainServlet.moreLinks("..", false).contains("../party.html?lang=ko") || !PartyServlet.enabled());
         assertFalse(ms.contains("/party.html\\\""));
     }
 

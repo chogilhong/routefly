@@ -269,10 +269,8 @@ final class MountainEn {
                 + "Seoraksan, Jirisan, Hallasan, Bukhansan and more. Preview trails in 3D and follow them on your phone.";
         StringBuilder b = new StringBuilder(head("Korea's 100 Famous Mountains - Hiking Trails", desc, base + "/en/m/", base + "/m/", base));
         b.append(MountainServlet.orgLd(base));   // 공식 계정(페이스북) - 한국어 코스 모음과 같게(2026-11-24)
-        // 로고 옆 "Follow a trail ›" - 한국어 코스 모음의 "🥾 따라가기 ›" 와 같게(2026-10-17 홍TV님)
         b.append("<main><div class=\"logoRow\"><a class=\"logo\" href=\"").append(REL).append("/hike.html?lang=en\"><img src=\"").append(REL)
-                .append("/img/logo-dark.svg\" alt=\"routefly\" width=\"256\" height=\"80\"></a>")
-                .append("<a class=\"goHike\" href=\"").append(REL).append("/hike.html?lang=en\" title=\"Pick a trail and follow it on your phone - GPS, voice guide, SOS\">🥾 Follow a trail ›</a></div>")
+                .append("/img/logo-dark.svg\" alt=\"routefly\" width=\"256\" height=\"80\"></a></div>")   // "🥾 Follow a trail ›" 는 뺌 - 공통 메뉴 탭과 겹침(2026-12-06 홍TV님, 한국어 /m/ 과 같게)
                 .append("<h1 class=\"idx\">Hiking · Walking · Cycling</h1>")   // 한국어 제목과 같게(2026-10-17 홍TV님)
                 .append("<p class=\"lead\">Pick a mountain to see its trails to the summit, the weather, air quality and sunrise time - or pick a walking trail or bike path to see its route map.</p>")
                 .append(MountainServlet.searchForm(true))
@@ -328,17 +326,11 @@ final class MountainEn {
             }
             b.append("</div></details>");
         }
-        b.append(MountainServlet.tideflyRow(true)).append(MountainServlet.droneflyRow(true));   // 🎣 tidefly - 자전거 아래(한국어 /m/ 과 같게, 2026-11-15)
-        // 🏨 Find lodging near a place(펴 둔 채, 2026-10-30) · ☀️ Good weather this weekend(js/mountain-en.js · api/weekend)은 목록 아래(한국어 /m/ 과 같게, 2026-11-03 홍TV님 점검 - CLS)
-        b.append("</div>").append(MountainServlet.staySearchBox(null, true)).append("<section id=\"weekend\" hidden></section>").append(steep);
+        // 2026-12-06 홍TV님 "작업해" - 한국어 /m/ 과 같게: 출조 · 드론 줄 · 카드 · 오늘의 한마디는 뺌(공통 메뉴 · 맨 아래 "More" 줄), 숙소 찾기는 안전 팁 아래로
+        b.append("</div>").append("<section id=\"weekend\" hidden></section>").append(steep);
         b.append("<p class=\"dim\">Trail and bike path maps show every section with checkpoints; place names on the map are in Korean.</p>");
         b.append(tips());
-        return b.append("<section id=\"fun\" class=\"fun\" hidden></section>")
-                .append(PartyServlet.enabled() ? "<a class=\"anbuLink partyLink\" href=\"" + REL + "/party.html?lang=en\">🧑‍🤝‍🧑 Hiking club room <small>For guided hiking groups · seats · boarding check · leader sees members on the map · SOS · multiple buses · bus plate numbers</small> ›</a>" : "")   // 2026-10-20 홍TV님 - 켜졌을 때만
-                .append(PartyServlet.enabled() ? "<a class=\"anbuLink partyLink\" href=\"" + REL + "/party-office.html?lang=en\">🏢 Company office <small>Guided hiking clubs · travel agencies - many rooms on one screen · company code · approval · Excel download</small> ›</a>" : "")   // 2026-10-29 영어 사무실
-                .append("<a class=\"anbuLink\" href=\"" + REL + "/anbu.html?lang=en\">🏠 Daily check-in <small>Tap \"I'm fine\" once a day · text your guardian · daily reminder</small> ›</a>")
-                .append("<a class=\"anbuLink toolLink\" href=\"" + REL + "/tools.html?lang=en\">🧰 Handy tools <small>Postcode · exchange rates · lunar calendar · weather · timer · ladder game · subway maps · holidays · fuel prices · tides · magnifier · medicine reminder · hiking safety and more (32)</small> ›</a>")
-                .append("<a class=\"anbuLink gameLink\" href=\"" + REL + "/games.html?lang=en\">🎮 Mini games <small>Block stack · Space shooter · Snake · 2048 · Brick breaker · Mine finder · Mountain run · Sudoku · Five in a row and more (15)</small> ›</a>")   // 2026-10-21 홍TV님   // 🔮 just for fun(js/mountain-en.js - 2026-10-17)
+        return b.append(MountainServlet.staySearchBox(null, true))
                 .append(Ads.box("m", true))
                 .append(Ads.rails(REL))   // PC 넓은 화면 양옆 광고(2026-11-24), 주소는 /en/m/ 깊이(../..)
                 .append(foot(REL + "/m/")).toString();
@@ -380,7 +372,8 @@ final class MountainEn {
                 + "AirKorea, Durunubi (data.go.kr), © OpenStreetMap contributors. Names follow the Revised Romanization of Korean. "
                 + "<a href=\"" + esc(koHref) + "\" hreflang=\"ko\" lang=\"ko\">한국어</a> · <a href=\"" + REL + "/about-en.html\">Safety · sources</a> · <a href=\"" + REL + "/terms-en.html\">Terms</a> · <a href=\"" + REL + "/privacy-en.html\">Privacy</a> · <a href=\"" + REL + "/lbs-terms-en.html\">Location terms</a></p>"
                 + "<p class=\"support\" id=\"support\" hidden></p>"   // ☕ Support(설정 donate.en.url 이 있을 때만 mountain-en.js 가 보임)
-                + "<p class=\"brand\"><a href=\"" + REL + "/hike.html?lang=en\"><img src=\"" + REL + "/img/logo-dark.svg\" alt=\"routefly\" width=\"160\" height=\"50\"> 🥾 Follow a trail ›</a></p>"   // 위쪽 단추와 같은 말(2026-11-03 홍TV님)
+                + MountainServlet.moreLinks(REL, true)
+                + "<p class=\"brand\"><a href=\"" + REL + "/en/m/\"><img src=\"" + REL + "/img/logo-dark.svg\" alt=\"routefly\" width=\"160\" height=\"50\"></a></p>"   // 로고만(2026-12-06 홍TV님 - 공통 메뉴 탭과 겹쳐)   // 위쪽 단추와 같은 말(2026-11-03 홍TV님)
                 + "<p class=\"copy\">© 2026 홍TV (HongTV) · routefly. Trail and map data belong to the sources above.</p></main>"
                 + "<script src=\"" + REL + "/" + AssetVersion.of("js/nav.js") + "\"></script>" + "<script src=\"" + REL + "/" + AssetVersion.of("js/kit-m.js") + "\"></script><script src=\"" + REL + "/" + AssetVersion.of("js/mountain-en.js") + "\"></script><script src=\"" + REL + "/" + AssetVersion.of("js/app-perm.js") + "\"></script><script src=\"" + REL + "/" + AssetVersion.of("js/seen.js") + "\"></script></body></html>";
     }

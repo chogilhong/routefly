@@ -43,7 +43,8 @@ public class NavMenuTest {
                 && read("js/nav.js").contains("if (onMap) { html.appendChild(nav); html.appendChild(sheet); html.classList.add(\"rfNavMap\"); }"));
         assertTrue("3D 안내 판은 body 끝 기준", read("js/app.js").contains("gs.style.bottom = (document.body.getBoundingClientRect().bottom - bt.getBoundingClientRect().top + 8) + \"px\";"));
         assertTrue("3D 영상 찍기는 메뉴 없음", css.contains("html.rfNavMap.video .rfNav { display:none; }"));
-        assertTrue("폰은 아래 고정", css.contains("@media (max-width:767px) {\n    .rfNav { position:fixed; left:0; right:0; bottom:0;"));
+        assertTrue("폰은 아래 고정 - 화면 안 nav 모양(display:flex · margin)이 안 먹게(2026-12-06 PC: about · party-guide 에서 탭이 떴음)", css.contains("@media (max-width:767px) {\n    .rfNav { display:block; position:fixed; left:0; right:0; bottom:0;")
+                && css.contains(".rfNav { box-sizing:border-box; z-index:40; margin:0;"));
         assertTrue("넓은 화면은 위쪽 줄", css.contains("@media (min-width:768px) {\n    .rfNav { display:flex;"));
         assertTrue("따라가기 지도 · 산악회 줄에서는 숨김", css.contains("html.rfNavHike:not(.picking) .rfNav, html.rfNavHike.partyOn .rfNav { display:none; }"));
         assertTrue("손가락 자리", css.contains("min-height:58px") && css.contains(".rfNavGrid a { display:flex; align-items:center; min-height:48px;"));

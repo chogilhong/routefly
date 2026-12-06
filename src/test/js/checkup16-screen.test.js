@@ -432,7 +432,7 @@ function mapEarly(attrs, hash) {
         var asked = [], c = { window: {}, navigator: { userAgent: "x" }, document: { addEventListener: function () { } }, console: console,
             localStorage: { getItem: function (k) { return k === "rf-own-hint" && hint ? "1" : null; } },
             fetch: function (u) { asked.push(u); return Promise.resolve({ ok: true, json: function () { return Promise.resolve({ owner: true }); } }); } };
-        c.window = c; vm.runInNewContext(read("js/kit-m.js"), c);
+        c.window = c; vm.runInNewContext(read("js/kit-hike.js"), c);   // 코스 모음(kit-m)은 2026-12-06 GPX 편집 카드를 빼 ownerDevice 를 안 씀 - 따라가기 것으로
         return (c.RF || c.window.RF).ownerDevice("../").then(function (o) { return [o, asked.length]; });
     }
     pending.push(Promise.all([own(false), own(true)]).then(function (r) {

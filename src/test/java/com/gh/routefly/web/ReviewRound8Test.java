@@ -109,7 +109,7 @@ public class ReviewRound8Test {
         com.google.gson.JsonArray gs = JsonParser.parseString("[{\"kind\":\"hike\",\"title\":\"백두대간 · 정맥\",\"icon\":\"⛰️\",\"series\":[{\"name\":\"설악\",\"prefix\":\"osmh-1-\"}]}]").getAsJsonArray();
         String idx = MountainServlet.indexPage(peaks, gs, "", false, "", "", new com.google.gson.JsonArray());
         int folds = idx.indexOf("<div class=\"folds\">"), stay = idx.indexOf("<section id=\"staySearch\">"), wk = idx.indexOf("<section id=\"weekend\" hidden>");
-        assertTrue(folds > 0 && stay > folds && wk > stay);
+        assertTrue(folds > 0 && wk > folds && stay > wk);   // 2026-12-06 홍TV님 "작업해" - 숙소 찾기는 산 고르기 · 안전 팁 아래로(수익 칸은 아래)
         assertTrue("접힌 줄 짧게", idx.contains("<span class=\"fs\">100대 명산 · 백두대간</span>"));
         assertTrue(web("games.html").contains("<details id=\"pick\" open>") && web("js/games.js").contains("if (first) $(\"pick\").open = false;"));
     }

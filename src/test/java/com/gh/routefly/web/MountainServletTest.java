@@ -67,10 +67,10 @@ public class MountainServletTest {
         assertFalse("스크립트는 파일로만(CSP)", html.matches("(?s).*<script>.*"));
         assertTrue("산행 안전 팁(영어판과 짝 - 2026-10-18)", html.contains("<h2 class=\"ft\">⚠ 산행 안전 팁</h2>") && html.contains("다목적위치표지판(국가지점번호)") && html.contains("📨 가족에게 산행 계획 알리기"));
         assertTrue("목록에도 안전 팁", MountainServlet.indexPage(peaks, new JsonArray(), "", false, "", "", new com.google.gson.JsonArray()).contains("<h2>⚠ 산행 안전 팁</h2>"));
-        assertTrue("안부 링크는 한국어로(영어를 쓴 적 있어도 - 2026-10-18)", MountainServlet.indexPage(peaks, new JsonArray(), "", false, "", "", new com.google.gson.JsonArray()).contains("/anbu.html?lang=ko\">🏠 오늘의 안부"));
-        assertTrue("🧰 별거 별거 링크", MountainServlet.indexPage(peaks, new JsonArray(), "", false, "", "", new com.google.gson.JsonArray()).contains("/tools.html?lang=ko\">🧰 별거 별거"));
+        // 2026-12-06 홍TV님 "작업해" - 카드는 뺐고 맨 아래 "더 보기" 글 링크(한국어로 - 영어를 쓴 적 있어도, 2026-10-18)
         String ix = MountainServlet.indexPage(peaks, new JsonArray(), "", false, "", "", new com.google.gson.JsonArray());
-        assertTrue("🎮 게임은 별거 별거 아래(2026-10-21)", ix.indexOf("/games.html?lang=ko\">🎮 심심풀이 게임") > ix.indexOf("/tools.html?lang=ko"));
+        assertTrue("안부 · 별거 별거 · 게임 링크", ix.contains("/anbu.html?lang=ko\">🏠 오늘의 안부</a>") && ix.contains("/tools.html?lang=ko\">🧰 별거 별거</a>") && ix.contains("/games.html?lang=ko\">🎮 게임</a>"));
+        assertFalse("카드 없음", ix.contains("class=\"anbuLink"));
     }
 
     @Test

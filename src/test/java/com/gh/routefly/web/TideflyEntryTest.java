@@ -1,5 +1,7 @@
 package com.gh.routefly.web;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
@@ -16,29 +18,23 @@ public class TideflyEntryTest {
 
     @Test
     public void 한국어_코스_모음_자전거_아래() {
+        // 2026-12-06 홍TV님 "작업해"(코스 찾기 화면 정리) - 자전거 아래 출조 · 드론 줄은 뺌. 입구는 공통 메뉴 더보기(바다 · 하늘)와 맨 아래 "더 보기" 글 링크(검색 로봇용)
         String h = MountainServlet.indexPage(new JsonArray(), GROUPS, "https://r.kr/routefly", false, "", "", new com.google.gson.JsonArray());
-        int bike = h.indexOf("🚴 자전거"), tf = h.indexOf("🎣 tide<span class=\"fly\">fly</span>(출조)"), stay = h.indexOf("</div>", tf);
-        assertTrue(h, bike > 0 && tf > bike);
-        assertTrue("자전거 칸이 닫힌 바로 뒤", h.contains("</div></details>" + MountainServlet.tideflyRow(false)));
-        // 첫 kindLink(타이드플라이) - 그 뒤에 dronefly 줄이 붙어(2026-11-17) 마지막 것을 잡던 셈을 바꿈
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("<a class=\"kindLink\" href=\"([^\"]+)\"").matcher(h);
-        String href = m.find() ? m.group(1) : "";
-        assertTrue("드론플라이는 타이드플라이 바로 아래", h.contains(MountainServlet.tideflyRow(false) + MountainServlet.droneflyRow(false)));
-        assertTrue(href, java.net.URI.create("https://r.kr/routefly/m/").resolve(href).toString().equals("https://r.kr/routefly/tidefly.html?lang=ko"));
-        assertTrue("접는 칸들(.folds) 안", stay > tf);
+        assertFalse("출조 줄 없음", h.contains("class=\"kindLink\""));
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("<a href=\"([^\"]+tidefly[^\"]*)\">🎣 출조\\(tidefly\\)</a> · <a href=\"([^\"]+)\">🛸 드론\\(dronefly\\)</a>").matcher(h);
+        assertTrue("맨 아래 더 보기 줄", m.find());
+        assertEquals("https://r.kr/routefly/tidefly.html?lang=ko", java.net.URI.create("https://r.kr/routefly/m/").resolve(m.group(1)).toString());
+        assertEquals("https://r.kr/routefly/dronefly.html?lang=ko", java.net.URI.create("https://r.kr/routefly/m/").resolve(m.group(2)).toString());
     }
 
     @Test
     public void 영어_코스_모음도() {
         String h = MountainEn.indexPage(new JsonArray(), GROUPS, "https://r.kr/routefly", "");
-        int tf = h.indexOf("🎣 tide<span class=\"fly\">fly</span>(fishing trips)");
-        assertTrue(h, tf > h.indexOf("🚴"));
-        // /routefly/en/m/ 에서 이 주소를 풀면 /routefly/tidefly.html 이어야 함(2026-11-15 PC: ../ 하나라 /routefly/en/tidefly.html 404)
-        // 첫 kindLink(타이드플라이) - 그 뒤에 dronefly 줄이 붙어(2026-11-17) 마지막 것을 잡던 셈을 바꿈
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("<a class=\"kindLink\" href=\"([^\"]+)\"").matcher(h);
-        String href = m.find() ? m.group(1) : "";
-        assertTrue("영어 화면도 타이드플라이 바로 아래 드론플라이(2026-11-18 홍TV님)", h.contains(MountainServlet.tideflyRow(true) + MountainServlet.droneflyRow(true)));
-        assertTrue(href, java.net.URI.create("https://r.kr/routefly/en/m/").resolve(href).toString().equals("https://r.kr/routefly/tidefly.html?lang=en"));
+        assertFalse("출조 줄 없음", h.contains("class=\"kindLink\""));
+        // /routefly/en/m/ 에서 풀면 /routefly/tidefly.html(2026-11-15 PC: ../ 하나라 /routefly/en/tidefly.html 404)
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("<a href=\"([^\"]+tidefly[^\"]*)\">🎣 Fishing tides \\(tidefly\\)</a>").matcher(h);
+        assertTrue("맨 아래 More 줄", m.find());
+        assertEquals("https://r.kr/routefly/tidefly.html?lang=en", java.net.URI.create("https://r.kr/routefly/en/m/").resolve(m.group(1)).toString());
     }
 
     /** routefly 화면 모양 그대로(2026-11-15 홍TV님 "루트플라이 대로 해야지" - 탭에 routefly 아이콘이 없었음): 제목 · 아이콘 · 앱 정보 · 코스 모음으로. */

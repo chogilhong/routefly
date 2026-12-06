@@ -5,7 +5,7 @@
  * 색은 화면마다 같은 이름의 색(--panel · --tx · --dim · --ln · --sky)을 써서 밝은 · 어두운 화면을 따라감(rf-light.css · mountain.css).
  * 따라가기(hike.html)는 코스 목록(html.picking)일 때만 - 지도 · 산행 중 · 산악회 방 줄(partyOn)이면 숨김.
  */
-.rfNav { box-sizing:border-box; z-index:40; font-family:inherit; color:var(--tx, #e9eef4); background:var(--panel, #1a212b); }
+.rfNav { box-sizing:border-box; z-index:40; margin:0; font-family:inherit; color:var(--tx, #e9eef4); background:var(--panel, #1a212b); }   /* margin:0 - 화면 안 "nav { margin-bottom:18px }"(about · party-guide)가 먹어 탭이 바닥에서 떴음(2026-12-06 PC) */
 .rfNav[hidden], .rfNavMore[hidden] { display:none !important; }
 .rfNav a, .rfNav button, .rfNavMore a, .rfNavMore button { -webkit-tap-highlight-color:transparent; }
 .rfNavLogo { display:none; }
@@ -19,7 +19,7 @@
 .rfNavTab:focus-visible { outline:2px solid var(--sky, #38d9ea); outline-offset:-4px; border-radius:12px; }
 
 @media (max-width:767px) {
-    .rfNav { position:fixed; left:0; right:0; bottom:0; border-top:1px solid var(--ln, rgba(255,255,255,0.12)); padding-bottom:env(safe-area-inset-bottom);
+    .rfNav { display:block; position:fixed; left:0; right:0; bottom:0; border-top:1px solid var(--ln, rgba(255,255,255,0.12)); padding-bottom:env(safe-area-inset-bottom);
         box-shadow:0 -8px 24px rgba(0, 0, 0, 0.22); }
     html.rfNavOn:not(.rfNavHike):not(.rfNavMap) body { padding-bottom:calc(64px + env(safe-area-inset-bottom)); }
     html.rfNavHike.picking:not(.partyOn) #pick { padding-bottom:calc(64px + env(safe-area-inset-bottom)); box-sizing:border-box; }
