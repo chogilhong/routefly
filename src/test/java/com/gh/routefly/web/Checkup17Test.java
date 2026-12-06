@@ -90,4 +90,10 @@ public class Checkup17Test {
         assertTrue("산행 이어 하기 열쇠 · 3시간", hike.contains("var ACTIVE_KEY = \"rf-hike-active\";") && hike.contains("var RESUME_MS = 3 * 3600 * 1000;")
                 && early.contains("localStorage.getItem(\"rf-hike-active\")") && early.contains("Date.now() - sv.t < 3 * 3600 * 1000"));
     }
+
+    /** P1 - 방 만들기의 노란 단추 둘(사용법 · 영상)은 두 줄이 되어도 붙지 않게 사이를 둠(2026-12-06 홍TV님 폰 화면). */
+    @Test
+    public void 방_만들기_사용법_단추_사이() throws Exception {
+        assertTrue(read("src/main/webapp/party.html").contains("#mkSec > .guideLink { margin:0 6px 8px 0; }"));
+    }
 }
