@@ -367,6 +367,10 @@ html.rfNavHike.picking:not(.partyOn) #recCloseRow { display:none; }   /* 탭이 
 #measureBox { position:absolute; left:66px; right:64px; top:10px; z-index:3; display:none; padding:8px 10px; border-radius:10px; background:rgba(20,24,30,0.92);
               color:#fff; font-size:14px; line-height:1.5; box-shadow:0 2px 8px rgba(0,0,0,0.45); }
 #measureText { white-space:pre-line; }
+/* 누르는 자리 44px - 보이는 모양은 그대로, 위아래로 보이지 않는 칸(점검 17차 A1) */
+#notePreview button::after { content:""; position:absolute; left:-6px; right:0; top:0; bottom:-6px; }
+#measureBox button { position:relative; }
+#measureBox button::after { content:""; position:absolute; left:0; right:0; top:-5px; bottom:-5px; }
 #measureBox button { margin:6px 6px 0 0; height:34px; padding:0 12px; border-radius:8px; border:0; background:#ffd43b; color:#111; font-weight:bold; font-size:13px; }
 #noteBtn { position:absolute; left:12px; top:118px; z-index:2; width:44px; height:44px; border-radius:50%; border:0; background:#fff;
            font-size:20px; line-height:1; box-shadow:0 2px 8px rgba(0,0,0,0.45); display:none; }
@@ -383,7 +387,7 @@ html.rfNavHike.picking:not(.partyOn) #recCloseRow { display:none; }   /* 탭이 
 #notePreview:empty { display:none; }
 #notePreview > span { position:relative; width:72px; height:72px; border-radius:8px; overflow:hidden; border:1px solid var(--ln); }
 #notePreview img { width:100%; height:100%; object-fit:cover; display:block; }
-#notePreview button { position:absolute; top:2px; right:2px; width:24px; height:24px; padding:0; border-radius:12px; border:0; background:rgba(0,0,0,0.65); color:#fff; font-size:13px; cursor:pointer; }
+#notePreview button { position:absolute; top:2px; right:2px; width:32px; height:32px; padding:0; border-radius:16px; border:0; background:rgba(0,0,0,0.65); color:#fff; font-size:13px; cursor:pointer; }
 .noteMark { font-size:18px; line-height:1; filter:drop-shadow(0 1px 2px rgba(0,0,0,0.7)); cursor:pointer; }
 /* 사진 작은 그림 표시 · 크게 보기 · 여러 장 넣기(2026-11-22 홍TV님) */
 .noteMark.thumb { width:42px; height:42px; border:2px solid #fff; border-radius:8px; overflow:hidden; background:#1c232c; }

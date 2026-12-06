@@ -82,7 +82,7 @@
     var html = document.documentElement, isEn = function () { return /^en/i.test(html.lang || "") || /[?&]lang=en(&|$)/.test(location.search); }, en = isEn();
     var owner = false;
     try { owner = localStorage.getItem("rf-own-hint") === "1"; } catch (e) { /* 저장소를 못 쓰면 운영자 묶음만 안 보임 */ }
-    var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]; }); };
+    var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]; }); };   // 작은따옴표까지 - party · series · 사무실 · 드론과 같은 다섯 글자(점검 17차 C1)
     var svg = function (d) { return '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="' + d + '"/></svg>'; };
     var onHike = /\/hike\.html$/.test(location.pathname), onMap = mapPage(location.pathname);
 

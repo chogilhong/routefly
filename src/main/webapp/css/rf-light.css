@@ -8,7 +8,7 @@
     --warn:#c92a2a; --red:#c92a2a; --yel:#8a5a00; --fill:#8a5a00; --green:#2b8a3e; color-scheme:light; }
 :root[data-theme="dark"] { color-scheme:dark; }
 :root[data-theme="light"] img[src*="logo-dark.svg"] { content:url(../img/logo.svg); }   /* 글자가 어두운 로고 */
-.rfThemeBtn { min-width:40px; height:34px; padding:0 6px; border-radius:17px; border:1px solid var(--ln); background:transparent; color:var(--tx); font-size:16px; line-height:1; cursor:pointer; flex:0 0 auto; }
+.rfThemeBtn { min-width:40px; height:44px; padding:0 6px; border-radius:22px; border:1px solid var(--ln); background:transparent; color:var(--tx); font-size:16px; line-height:1; cursor:pointer; flex:0 0 auto; }
 :root[data-theme="light"] .rfTextBtn { color:var(--tx); border-color:var(--ln); background:rgba(0,0,0,0.03); }
 :root[data-theme="light"] { --onsky:#ffffff; }   /* 하늘색 바탕 단추의 글(다크는 #062b30 - 각 화면 color:var(--onsky,#062b30)) */
 /* 지도 위 알림 칸(#mapWrap #msg - 공원 · 노선): 밝은 칸 + 그림자 */

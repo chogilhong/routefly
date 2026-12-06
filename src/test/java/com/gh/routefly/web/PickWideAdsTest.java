@@ -73,7 +73,7 @@ public class PickWideAdsTest {
         assertEquals("출조 · 드론도 애드센스 곳을 엶(승인 뒤)", SecurityFilter.CSP_ADS, SecurityFilter.cspFor("/tidefly.html"));
         assertEquals(SecurityFilter.CSP_ADS, SecurityFilter.cspFor("/dronefly.html"));
         for (String f : new String[] {"party.html", "party-office.html", "party-guide.html", "party-guide-en.html"}) {
-            assertEquals(f, f.startsWith("party-guide") ? SecurityFilter.CSP_ADS : SecurityFilter.CSP_ADS_HIKE, SecurityFilter.cspFor("/" + f));   // 방 · 사무실은 좁은 곳만
+            assertEquals(f, SecurityFilter.CSP_ADS, SecurityFilter.cspFor("/" + f));   // 방 · 사무실은 좁은 곳만
             assertEquals(SecurityFilter.CSP_ADS, SecurityFilter.cspFor("/games.html"));
             assertTrue(f + " 넓이 760px(/m/ 과 같게)", read("src/main/webapp/" + f).contains("main { max-width:760px; margin:0 auto;"));
         }
@@ -88,7 +88,7 @@ public class PickWideAdsTest {
         assertTrue("요약 · 코스 정보 다음, 사진 카드 앞", tj.indexOf("infoBox(courseInfo);\n") < tj.indexOf("window.rfAdSpots([ad]);") && tj.indexOf("window.rfAdSpots([ad]);") < tj.indexOf("items = (rec.notes || []).map("));
         assertTrue(html.contains("<script src=\"js/ads.js\" defer></script>") && !html.contains("adRail"));
         assertTrue("PC 넓은 화면만 · 앱 없음", ads.contains("window.rfAdSpots = function (els) {") && ads.contains("if (window.Capacitor || !wide) { drop(list.filter(function (s) { return window.Capacitor || s.classList.contains(\"adWide\"); }));"));
-        assertEquals("기록을 읽는 화면이라 좁은 곳만", SecurityFilter.CSP_ADS_HIKE, SecurityFilter.cspFor("/trip.html"));
+        assertEquals("기록을 읽는 화면이라 좁은 곳만", SecurityFilter.CSP_ADS, SecurityFilter.cspFor("/trip.html"));
         assertFalse(read("src/main/webapp/studio.html").contains("ads.js"));
     }
 }

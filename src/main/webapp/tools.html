@@ -36,6 +36,8 @@ section h2 { margin:0 0 8px; font-size:17px; }
 .ar button { flex:0 0 auto; height:40px; padding:0 12px; border-radius:8px; border:1px solid var(--ln); background:rgba(255,255,255,0.07); color:var(--tx); font-size:15px; cursor:pointer; }
 .cats { display:flex; flex-wrap:wrap; gap:6px; }
 .cats button { height:38px; padding:0 12px; border-radius:19px; border:1px solid var(--ln); background:rgba(255,255,255,0.06); color:var(--tx); font-size:14px; cursor:pointer; }
+.cats button { position:relative; }
+.cats button::after { content:""; position:absolute; left:0; right:0; top:-3px; bottom:-3px; }   /* 누르는 자리 44px - 보이는 모양은 그대로(점검 17차 A1) */
 .cats button.on { background:rgba(56,217,234,0.18); border-color:var(--sky); color:var(--sky); font-weight:bold; }
 .uv { display:flex; gap:8px; align-items:center; margin-top:12px; }
 .uv input, .uv select { height:50px; border-radius:10px; border:1px solid var(--ln); background:#232b36; color:var(--tx); font-size:18px; padding:0 10px; min-width:0; }

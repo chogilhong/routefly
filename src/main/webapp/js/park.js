@@ -614,7 +614,7 @@
      * 고른 조각은 ✓, 단추는 pick 과 같은 일(sheet 클릭에서 data-seg).
      */
     function segList() {
-        var esc = function (x) { return String(x).replace(/[&<>"]/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[ch]; }); };
+        var esc = function (x) { return String(x).replace(/[&<>"']/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[ch]; }); };   // 작은따옴표까지(점검 17차 C1)
         var items = segs.map(function (t, i) { return { i: i, t: t }; }).filter(function (x) { return x.t && x.t.name; })
             .sort(function (a, b) { return String(a.t.name).localeCompare(String(b.t.name), "ko"); });
         if (!items.length) return "";

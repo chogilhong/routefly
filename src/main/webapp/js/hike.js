@@ -479,11 +479,8 @@
         return ["북", "북동", "동", "남동", "남", "남서", "서", "북서"][Math.round(b / 45) % 8] + "쪽";
     }
 
-    function distM(lat1, lon1, lat2, lon2) {
-        var r = Math.PI / 180, dLat = (lat2 - lat1) * r, dLon = (lon2 - lon1) * r;
-        var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
-        return 6371000 * 2 * Math.asin(Math.sqrt(a));
-    }
+    /** 두 점 거리(m) - 셈은 course-kit 한 벌(RF.distM, 점검 17차 C2 - 같은 식이 두 벌이었음). */
+    function distM(lat1, lon1, lat2, lon2) { return RF.distM(lat1, lon1, lat2, lon2); }
 
     // ------------------------------------------------------------------ 지도
 

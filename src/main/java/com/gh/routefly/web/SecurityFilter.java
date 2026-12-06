@@ -44,9 +44,11 @@ public class SecurityFilter extends HttpFilter {
      * 🧰 별거 별거(tools.html - 2026-10-18 홍TV님)만 카카오(다음) 우편번호 스크립트(*.daumcdn.net)를 더 허용. 다른 화면은 {@link #CSP} 그대로.
      * 우편번호 화면 자체는 iframe(postcode.map.kakao.com 등) - frame-src.
      */
-    /** 애드센스가 부르는 스크립트 곳(산 · 코스 · 도구 · 도장 화면). */
-    static final String ADS_SRC = "https://pagead2.googlesyndication.com https://*.googlesyndication.com "
-            + "https://*.doubleclick.net https://*.google.com https://*.googleadservices.com https://*.googletagservices.com https://*.gstatic.com https://*.adtrafficquality.google";
+    /**
+     * 애드센스가 부르는 스크립트 곳 - 광고가 있는 모든 화면이 같은 좁은 목록(점검 14차 B1 따라가기 → 점검 17차 S4 모든 광고 화면, 2026-12-06):
+     * *.google.com · *.gstatic.com 처럼 JSONP · 옛 라이브러리로 CSP 를 우회할 수 있는 넓은 곳은 뺌. 광고가 승인된 뒤 브라우저가 막힘을 알리면(CSP 위반) 정확한 곳만 더함.
+     */
+    static final String ADS_SRC = "https://pagead2.googlesyndication.com https://tpc.googlesyndication.com https://*.doubleclick.net https://*.adtrafficquality.google";
 
     // 도구 화면 맨 아래 광고 칸(2026-11-01 홍TV님)이 있어 애드센스 곳도 더함
     // *.kakaocdn.net - 스크립트 주소가 t1.kakaocdn.net 으로 바뀜(카카오 공지 2026-11-30 daumcdn 종료). 스크립트가 안에서 부르는 곳이 아직 daumcdn 일 수 있어 둘 다
@@ -59,22 +61,15 @@ public class SecurityFilter extends HttpFilter {
      */
     static final String CSP_ADS = CSP.replace("script-src 'self';", "script-src 'self' " + ADS_SRC + "; ");
 
-    /**
-     * 따라가기(hike.html - GPS · SOS · 앱도 띄움)는 코스 목록 양옆 광고에 꼭 필요한 곳만(점검 14차 B1, 2026-11-24):
-     * *.google.com · *.gstatic.com 처럼 JSONP · 옛 라이브러리로 CSP 를 우회할 수 있는 넓은 곳은 뺌. 광고가 승인된 뒤 브라우저가 막힘을 알리면(CSP 위반) 정확한 곳만 더함.
-     */
-    static final String ADS_SRC_HIKE = "https://pagead2.googlesyndication.com https://tpc.googlesyndication.com https://*.doubleclick.net https://*.adtrafficquality.google";
-    static final String CSP_ADS_HIKE = CSP.replace("script-src 'self';", "script-src 'self' " + ADS_SRC_HIKE + "; ");
-
     /** 순수 함수 - 이 경로에 줄 CSP. */
     static String cspFor(String path) {
         if ("/tools.html".equals(path)) return CSP_TOOLS;
         // 따라가기(hike.html)는 코스 목록 양옆 광고 때문에(2026-11-24 홍TV님 "목록에서만, 세 번째(따라가기 지도) 화면에서는 광고는 달지 않아") - 광고 칸은 목록(#pick) 안에만, PC 1200px 넘을 때 · 앱 제외(js/ads.js)
-        if ("/hike.html".equals(path)) return CSP_ADS_HIKE;
+        if ("/hike.html".equals(path)) return CSP_ADS;
         // 산악회 방 · 회사 사무실(산악회 토큰 · 회원 위치를 다룸)은 PC 양옆 광고에 따라가기와 같은 좁은 곳만(2026-11-24 홍TV님 "넓이를 통일 시키고 광고 넣어줘")
-        if ("/party.html".equals(path) || "/party-office.html".equals(path)) return CSP_ADS_HIKE;
+        if ("/party.html".equals(path) || "/party-office.html".equals(path)) return CSP_ADS;
         // 기록 보기(trip.html - 이 기기의 기록 · 사진을 읽음)도 오른쪽 칸 광고 카드에 좁은 곳만(2026-11-24 홍TV님 "trip 에 넣어줘")
-        if ("/trip.html".equals(path)) return CSP_ADS_HIKE;
+        if ("/trip.html".equals(path)) return CSP_ADS;
         return path != null && (path.startsWith("/m/") || path.startsWith("/en/m/") || path.startsWith("/c/") || "/m".equals(path) || "/series.html".equals(path)
                 || "/tidefly.html".equals(path) || "/dronefly.html".equals(path) || path.startsWith("/tide/")   // 출조 포인트 페이지(15차 E1)도 출조 화면처럼
                 || "/party-guide.html".equals(path) || "/party-guide-en.html".equals(path)

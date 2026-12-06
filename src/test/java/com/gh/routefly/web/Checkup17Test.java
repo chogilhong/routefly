@@ -54,4 +54,40 @@ public class Checkup17Test {
         assertFalse(s.contains(".cert a { color:#38d9ea; }"));
         assertTrue(read("src/main/webapp/css/rf-light.css").contains("--sky:#0b7285;"));
     }
+
+    /** S4 - 광고가 있는 모든 화면의 CSP 는 같은 좁은 애드센스 곳만(*.google.com · *.gstatic.com 은 JSONP 로 CSP 우회가 알려짐). */
+    @Test
+    public void 광고_화면_CSP_좁은_곳만() {
+        for (String p : new String[] {"/m/", "/m/설악산", "/en/m/seoraksan", "/c/frst-1", "/tide/x", "/series.html", "/tidefly.html", "/dronefly.html", "/games.html",
+                "/party-guide.html", "/hike.html", "/party.html", "/party-office.html", "/trip.html", "/tools.html"}) {
+            String c = SecurityFilter.cspFor(p);
+            assertTrue(p, c.contains("https://pagead2.googlesyndication.com"));
+            assertFalse(p, c.contains("*.google.com") || c.contains("*.gstatic.com") || c.contains("*.googletagservices.com") || c.contains("*.googleadservices.com"));
+        }
+        assertEquals(SecurityFilter.CSP_ADS, SecurityFilter.cspFor("/hike.html"));
+    }
+
+    /** A1 - 누르는 자리 44px(보이는 모양은 그대로, 보이지 않는 칸으로 넓힘). */
+    @Test
+    public void 누르는_자리_44() throws Exception {
+        String h = read("src/main/webapp/hike.html"), se = read("src/main/webapp/series.html"), t = read("src/main/webapp/tools.html");
+        assertTrue("사진 ✕ 32px + 칸", h.contains("width:32px; height:32px; padding:0; border-radius:16px;") && h.contains("#notePreview button::after { content:\"\"; position:absolute; left:-6px; right:0; top:0; bottom:-6px; }"));
+        assertTrue("거리 재기 단추 34 + 위아래 5", h.contains("#measureBox button::after { content:\"\"; position:absolute; left:0; right:0; top:-5px; bottom:-5px; }"));
+        assertTrue("도장 줄 34 + 위아래 5", se.contains(".row a::after, .row button.more::after { content:\"\"; position:absolute; left:0; right:0; top:-5px; bottom:-5px; }"));
+        assertTrue("증서 칸 44", se.contains(".badges .certForm button { height:44px;") && se.contains(".badges .certForm input { flex:1 1 160px; min-width:0; height:44px;"));
+        assertTrue("별거별거 갈래 38 + 위아래 3", t.contains(".cats button::after { content:\"\"; position:absolute; left:0; right:0; top:-3px; bottom:-3px; }"));
+        assertTrue("☀ 기본 44", read("src/main/webapp/css/rf-light.css").contains(".rfThemeBtn { min-width:40px; height:44px;"));
+    }
+
+    /** C1 · C2 - 같은 일을 하는 코드가 어긋나지 않게: 글 거르기는 다섯 글자, 거리 셈 · 글자 크기 단계 · 산행 이어 하기 값은 한 벌과 같게. */
+    @Test
+    public void 두_벌_코드_맞춤() throws Exception {
+        for (String f : new String[] {"nav.js", "park.js", "party.js", "party-office.js", "series.js", "dronefly.js", "party-bar.js"})
+            assertTrue(f + " 작은따옴표까지", read("src/main/webapp/js/" + f).contains("/[&<>\"']/g"));
+        String hike = read("src/main/webapp/js/hike.js"), kit = read("src/main/webapp/js/course-kit.js"), nav = read("src/main/webapp/js/nav.js"), early = read("src/main/webapp/js/early.js");
+        assertTrue("hike.js 거리 셈은 RF.distM", hike.contains("function distM(lat1, lon1, lat2, lon2) { return RF.distM(lat1, lon1, lat2, lon2); }"));
+        assertTrue("글자 크기 단계", kit.contains("TEXT_KEY = \"rf-text\", TEXT_STEPS = [1, 1.2, 1.4];") && nav.contains("STEPS = [1, 1.2, 1.4];"));
+        assertTrue("산행 이어 하기 열쇠 · 3시간", hike.contains("var ACTIVE_KEY = \"rf-hike-active\";") && hike.contains("var RESUME_MS = 3 * 3600 * 1000;")
+                && early.contains("localStorage.getItem(\"rf-hike-active\")") && early.contains("Date.now() - sv.t < 3 * 3600 * 1000"));
+    }
 }
