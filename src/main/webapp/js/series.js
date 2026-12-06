@@ -6,6 +6,13 @@
     "use strict";
     var RF = window.RF;
     function $(id) { return document.getElementById(id); }
+    // 내 기록의 🏅 도장 · 완주 칸(hike.html iframe, ?embed=1 - 2026-12-06 홍TV님): 위 줄 · PC 양옆 광고는 숨기고(series.html html.rfEmbed), 링크는 화면 전체가 넘어가게(base target _top)
+    if (/[?&]embed=1\b/.test(location.search) && window.top !== window) {
+        document.documentElement.classList.add("rfEmbed");
+        var bt = document.createElement("base");
+        bt.target = "_top";
+        document.head.appendChild(bt);
+    }
     // 화면 말(2026-10-17 홍TV님 - 영어): ?lang=en · 따라가기에서 고른 말(rf-lang, 이 기기에 기억)
     var stored = null;
     try { stored = localStorage.getItem("rf-lang"); } catch (e) { /* 없음 */ }

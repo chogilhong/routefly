@@ -94,8 +94,14 @@ public class NavMenuTest {
                 && read("js/tidefly.js").contains("save('rf-theme', next);") && read("js/tidefly.js").contains("save('rf-text', { m: '1', l: '1.2', xl: '1.4' }[next]);")
                 && read("js/dronefly.js").contains("save('rf-theme', next);") && read("js/dronefly.js").contains("save('rf-text', { m: '1', l: '1.2', xl: '1.4' }[next]);")
                 && !read("js/tidefly.js").contains("save('tf-theme'") && !read("js/dronefly.js").contains("save('tf-size'"));
-        assertTrue("내 기록에 도장 · 완주(2026-12-06 홍TV님)", hike.contains("<a class=\"big sms\" id=\"recStamps\" href=\"series.html\"") && hike.indexOf("id=\"recStamps\"") > hike.indexOf("id=\"sumOpen\""));
-        assertFalse("따라가기 단추 줄의 도장은 뺌 - 내 기록에만(2026-12-06 홍TV님 \"빼줘\")", hike.contains("data-en=\"🏅 Stamps\""));
+        // 2026-12-06 홍TV님 "[도장, 완주] [산행 결산] 탭으로 나눠주고 클릭했을 때 그 하단에 상세내용" - 📒 기록 · 📊 산행 결산 · 🏅 도장 · 완주 탭, 결산은 창이 아니라 칸 안, 도장은 series.html?embed=1 iframe
+        assertTrue("내 기록 탭 셋", hike.contains("<div class=\"tabs\" id=\"recTabs\" role=\"tablist\"") && hike.contains("data-t=\"sum\"") && hike.contains("data-t=\"stamps\"")
+                && hike.contains("<div id=\"recPaneSum\" role=\"tabpanel\" hidden>") && hike.indexOf("id=\"sumRows\"") > hike.indexOf("id=\"recPaneSum\"") && !hike.contains("id=\"sumSheet\"") && !hike.contains("id=\"sumOpen\""));
+        assertTrue("도장 칸은 처음 열 때 받고 높이를 맞춤", hike.contains("<iframe id=\"recStampsFrame\"") && hj.contains("f.setAttribute(\"src\", \"series.html?embed=1&lang=\" + (EN ? \"en\" : \"ko\"));")
+                && hj.contains("new ResizeObserver(fit).observe(f.contentDocument.body)") && !hj.contains("sumSheet"));
+        assertTrue("안에서는 위 줄 · 광고 · 메뉴 없이, 링크는 화면 전체로", read("series.html").contains("html.rfEmbed .rfBar, html.rfEmbed .adRail { display:none !important; }")
+                && read("js/series.js").contains("bt.target = \"_top\";") && read("js/nav.js").contains("if (window.top !== window) return;"));
+        assertFalse("따라가기 단추 줄의 도장은 뺌 - 내 기록에만(2026-12-06 홍TV님 \"빼줘\")", hike.contains("href=\"series.html\" data-en=\"🏅 Stamps\""));
         assertTrue("코스 찾기 제목에 출조(찾기가 출조 화면으로도 감, 2026-12-06 홍TV님)", MountainServlet.indexPage(new com.google.gson.JsonArray(), new com.google.gson.JsonArray(), "", false, "", "", new com.google.gson.JsonArray()).contains("<h1 class=\"idx\">등산 · 걷기 · 자전거 · 출조</h1>")
                 && MountainEn.indexPage(new com.google.gson.JsonArray(), new com.google.gson.JsonArray(), "", "").contains("<h1 class=\"idx\">Hike · Walk · Bike · Fish</h1>"));
         String mc = read("css/mountain.css");

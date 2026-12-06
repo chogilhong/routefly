@@ -4223,7 +4223,7 @@
      * 닫히면 연 단추로 되돌림. Esc 는 그 창의 닫기 단추를 누른 것과 같음 - SOS 창은 닫기가 인솔자 SOS 를 끌지 묻고(말없이 끄지 않음),
      * 움직임 없음(stillSheet)은 "괜찮아요" 를 대신 누르지 않게 Esc 로 닫지 않음.
      */
-    var SHEET_ESC = { sosSheet: "sosClose", summitSheet: "summitClose", doneSheet: "doneClose", boardSheet: "boardClose", sumSheet: "sumClose", shareSheet: "shareClose",
+    var SHEET_ESC = { sosSheet: "sosClose", summitSheet: "summitClose", doneSheet: "doneClose", boardSheet: "boardClose", shareSheet: "shareClose",
         checkSheet: "checkNo", endSheet: "endNo", navSheet: "navClose", saveSheet: "saveClose", noteSheet: "noteCancel", notesSheet: "notesClose",
         recSheet: "recClose", safety: "safetyNo" };
     var sheetStack = [];   // 열린 창 [{el, back}] - 맨 뒤가 맨 위
@@ -4873,8 +4873,29 @@
         }, 800);
     })();
     // 결산은 내 기록 창 대신 띄우고, 닫으면 내 기록으로 돌아감(두 창이 겹쳐 결산이 뒤에 가려졌음)
-    $("sumOpen").addEventListener("click", function () { peakPts = null; drawSummary(); $("recSheet").style.display = "none"; $("sumSheet").style.display = "flex"; });
-    $("sumClose").addEventListener("click", function () { $("sumSheet").style.display = "none"; $("recSheet").style.display = "flex"; });
+    /** 📒 내 기록 탭(2026-12-06 홍TV님 "[도장, 완주] [산행 결산] 탭으로 나눠주고 클릭했을 때 그 하단에 상세내용") - 📒 기록 · 📊 산행 결산 · 🏅 도장 · 완주. */
+    function recTab(t) {
+        Array.prototype.forEach.call($("recTabs").children, function (b) { var on = b.getAttribute("data-t") === t; b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false"); });
+        $("recPaneRec").hidden = t !== "rec";
+        $("recPaneSum").hidden = t !== "sum";
+        $("recPaneStamps").hidden = t !== "stamps";
+        if (t === "sum") { peakPts = null; drawSummary(); }   // 예전 "📊 산행 결산" 창을 열 때와 같게 - 도장 그림은 새로 셈
+        if (t === "stamps") stampsFrame();
+    }
+    /** 🏅 도장 · 완주 칸 - series.html?embed=1 을 처음 열 때만 받고, 높이를 안 내용에 맞춰(같은 출처) 안쪽 스크롤 없이 내 기록 화면이 한 번에 스크롤되게. */
+    function stampsFrame() {
+        var f = $("recStampsFrame");
+        if (f.getAttribute("src")) return;
+        function fit() {
+            try { var b = f.contentDocument && f.contentDocument.body; if (b && b.offsetHeight) f.style.height = Math.ceil(b.getBoundingClientRect().height) + "px"; } catch (e) { /* 다른 출처가 될 일은 없음 */ }
+        }
+        f.addEventListener("load", function () {
+            fit();
+            try { if (window.ResizeObserver) new ResizeObserver(fit).observe(f.contentDocument.body); else setInterval(fit, 2000); } catch (e) { setInterval(fit, 2000); }
+        });
+        f.setAttribute("src", "series.html?embed=1&lang=" + (EN ? "en" : "ko"));
+    }
+    Array.prototype.forEach.call($("recTabs").children, function (b) { b.addEventListener("click", function () { recTab(b.getAttribute("data-t")); }); });
     $("sumYear").addEventListener("change", function () { sumYear = +this.value; drawSummary(); });
     Array.prototype.forEach.call($("sumKinds").children, function (b) { b.addEventListener("click", function () { sumKind = b.getAttribute("data-k"); drawSummary(); }); });
     $("backupLoad").addEventListener("click", function () { $("backupFile").value = ""; $("backupFile").click(); });

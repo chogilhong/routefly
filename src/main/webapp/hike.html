@@ -281,6 +281,9 @@ html.recPage #recSheet { display:flex; }   /* 첫 그림부터(js/early.js) - �
 #recTop .rfTextBtn, #recTop .rfThemeBtn, #recTop .pickLang { flex:0 0 auto; box-sizing:border-box; min-width:44px; height:44px; padding:0 8px; border-radius:22px; margin:0; float:none; }   /* 산악회 방 위 줄과 같은 44px(줄 높이 61, 2026-12-06 PC 잼) */
 #recTop .rfThemeBtn { min-width:40px; }
 #recSheet .recOnly { margin:0 0 10px; font-size:13px; color:var(--dim); }
+#recTabs { margin:0 0 10px; overflow:visible; }
+#recTabs button { flex:1 1 0; min-width:0; padding:0 6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }   /* 세 칸 같은 폭 */
+#recStampsFrame { display:block; width:100%; height:480px; border:0; background:transparent; }   /* 높이는 js/hike.js 가 안 내용에 맞춤(안쪽 스크롤 없이) */
 html.rfNavHike.picking:not(.partyOn) #recCloseRow { display:none; }   /* 탭이 보이면 "‹ 따라가기 목록으로" 는 겹침 */
 .sheet .big { display:block; text-align:center; text-decoration:none; font-size:18px; font-weight:bold; padding:14px; border-radius:12px; margin-bottom:8px; }
 .sheet .call { background:#e03131; color:#fff; }
@@ -704,21 +707,6 @@ html.picking #pick { display:flex; }
     </div>
 </div>
 
-<!-- 산행 결산(2026-10-15 홍TV님) - js/hike.js drawSummary -->
-<div id="sumSheet" class="sheet">
-    <div class="sbox">
-        <h2 data-en="📊 Hiking summary">📊 산행 결산</h2>
-        <div class="sumBar">
-            <div id="sumKinds" class="easy">
-                <button type="button" data-k="month" data-en="Monthly">월별</button><button type="button" data-k="quarter" data-en="Quarterly">분기별</button><button type="button" data-k="ytd" data-en="This year">올해 누적</button><button type="button" data-k="year" data-en="Yearly">연도별</button>
-            </div>
-            <select id="sumYear" data-en-aria-label="Pick year" aria-label="해 고르기"></select>
-        </div>
-        <div id="sumRows"></div>
-        <p class="tip" id="sumNote"></p>
-        <div class="sbtn"><button type="button" id="sumClose" class="main" data-en="Close">닫기</button></div>
-    </div>
-</div>
 
 <!-- 공유(2026-10-15 홍TV님) - 코스 링크 보내기 · 가족에게 산행 계획 알리기(문자 앱, 서버로 보내지 않음) -->
 <div id="shareSheet" class="sheet">
@@ -827,17 +815,34 @@ html.picking #pick { display:flex; }
     <div class="sbox">
         <!-- 위 줄은 산악회 방(#top)과 같은 모양 - 제목 · ☀ · 가 · EN(js/hike.js), 2026-12-06 홍TV님 "산악회 방 상단처럼" -->
         <div id="recTop"><h2 data-en="📒 My records">📒 내 기록</h2></div>
-        <p class="recOnly" data-en="Saved on this phone only (not on our server).">이 핸드폰에만 저장됩니다(서버로 가지 않음).</p>
-        <div id="recStats" class="where" hidden></div>
-        <button type="button" class="big sms" id="sumOpen" style="width:100%;font-family:inherit;cursor:pointer;font-size:15px;padding:10px" data-en="📊 Hiking summary - monthly · quarterly · this year · yearly">📊 산행 결산 - 월별 · 분기별 · 올해 누적 · 연도별</button>
-        <a class="big sms" id="recStamps" href="series.html" style="font-size:15px;padding:10px" data-en="🏅 Stamps · completions - summit stamps, bike checkpoints, trails completed">🏅 도장 · 완주 - 100대 명산 정상 · 인증센터 도장, 숲길 · 둘레길 완주</a>   <!-- 내 기록에서도(2026-12-06 홍TV님 "도장은 내 기록 메뉴에 있어야") -->
-        <div id="recList"></div>
-        <!-- 2026-10-15 홍TV님: 기록 백업 - 핸드폰을 바꾸거나 앱을 지워도 옮길 수 있게 -->
-        <div class="sbtn"><button type="button" id="backupSave" data-en="💾 Back up">💾 백업 저장</button><button type="button" id="backupLoad" data-en="📂 Restore backup">📂 백업 불러오기</button></div>
-        <input type="file" id="backupFile" accept=".json,application/json" hidden>
-        <!-- 2026-10-28 홍TV님 "qr 로 옮겨줘" - 폰 ↔ PC · 앱 ↔ 크롬 -->
-        <div class="sbtn"><button type="button" id="xferGet" data-en="📲 Get from another device (QR)">📲 다른 기기에서 가져오기 (QR)</button><button type="button" id="xferSend" data-en="📤 Send to another device (code)">📤 다른 기기로 보내기 (코드)</button></div>
-        <p class="tip" data-en="One backup file holds your records, photos, stamps and favorites. &quot;Back up&quot; opens the share window - pick Drive, email, your files or a chat to yourself. On a new phone use &quot;Restore backup&quot; (nothing goes to our server).">백업 파일 하나에 기록 · 사진 · 도장 · 찜이 모두 들어갑니다. "백업 저장" 을 누르면 공유 창이 열립니다 - 드라이브 · 카톡 '나와의 채팅' · 메일 · 내 파일 중 둘 곳을 고르세요. 새 핸드폰에서는 그 파일을 "백업 불러오기" 로(서버로는 가지 않습니다).</p>
+        <!-- 탭(2026-12-06 홍TV님 "[도장, 완주] [산행 결산] 탭으로 나눠주고 클릭했을 때 그 하단에 상세내용") - 주소는 #rec 그대로, 고른 탭만 바뀜(js/hike.js recTab) -->
+        <div class="tabs" id="recTabs" role="tablist" aria-label="내 기록" data-en-aria-label="My records">
+            <button type="button" role="tab" data-t="rec" class="on" aria-selected="true" data-en="📒 Records">📒 기록</button><button type="button" role="tab" data-t="sum" aria-selected="false" data-en="📊 Summary">📊 산행 결산</button><button type="button" role="tab" data-t="stamps" aria-selected="false" data-en="🏅 Stamps">🏅 도장 · 완주</button>
+        </div>
+        <div id="recPaneRec" role="tabpanel">
+            <p class="recOnly" data-en="Saved on this phone only (not on our server).">이 핸드폰에만 저장됩니다(서버로 가지 않음).</p>
+            <div id="recStats" class="where" hidden></div>
+            <div id="recList"></div>
+            <!-- 2026-10-15 홍TV님: 기록 백업 - 핸드폰을 바꾸거나 앱을 지워도 옮길 수 있게 -->
+            <div class="sbtn"><button type="button" id="backupSave" data-en="💾 Back up">💾 백업 저장</button><button type="button" id="backupLoad" data-en="📂 Restore backup">📂 백업 불러오기</button></div>
+            <input type="file" id="backupFile" accept=".json,application/json" hidden>
+            <!-- 2026-10-28 홍TV님 "qr 로 옮겨줘" - 폰 ↔ PC · 앱 ↔ 크롬 -->
+            <div class="sbtn"><button type="button" id="xferGet" data-en="📲 Get from another device (QR)">📲 다른 기기에서 가져오기 (QR)</button><button type="button" id="xferSend" data-en="📤 Send to another device (code)">📤 다른 기기로 보내기 (코드)</button></div>
+            <p class="tip" data-en="One backup file holds your records, photos, stamps and favorites. &quot;Back up&quot; opens the share window - pick Drive, email, your files or a chat to yourself. On a new phone use &quot;Restore backup&quot; (nothing goes to our server).">백업 파일 하나에 기록 · 사진 · 도장 · 찜이 모두 들어갑니다. "백업 저장" 을 누르면 공유 창이 열립니다 - 드라이브 · 카톡 '나와의 채팅' · 메일 · 내 파일 중 둘 곳을 고르세요. 새 핸드폰에서는 그 파일을 "백업 불러오기" 로(서버로는 가지 않습니다).</p>
+        </div>
+        <div id="recPaneSum" role="tabpanel" hidden>   <!-- 📊 산행 결산 - 예전 따로 뜨던 창(#sumSheet)의 본문 그대로(js/hike.js drawSummary) -->
+            <div class="sumBar">
+                <div id="sumKinds" class="easy">
+                    <button type="button" data-k="month" data-en="Monthly">월별</button><button type="button" data-k="quarter" data-en="Quarterly">분기별</button><button type="button" data-k="ytd" data-en="This year">올해 누적</button><button type="button" data-k="year" data-en="Yearly">연도별</button>
+                </div>
+                <select id="sumYear" data-en-aria-label="Pick year" aria-label="해 고르기"></select>
+            </div>
+            <div id="sumRows"></div>
+            <p class="tip" id="sumNote"></p>
+        </div>
+        <div id="recPaneStamps" role="tabpanel" hidden>   <!-- 🏅 도장 · 완주 - series.html 을 이 칸 안에(처음 열 때 받음, 높이는 안 내용에 맞춤 - js/hike.js stampsFrame) -->
+            <iframe id="recStampsFrame" title="도장 · 완주" data-en-title="Stamps · completions"></iframe>
+        </div>
         <div class="sbtn" id="recCloseRow"><button type="button" id="recClose" data-en="‹ Back to the trail list">‹ 따라가기 목록으로</button></div>   <!-- 공통 메뉴 탭이 보일 때는 숨김(탭 · 폰 뒤로 가기로) - 코스 지도에서 연 때만(2026-12-06) -->
     </div>
 </div>

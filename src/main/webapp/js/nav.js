@@ -73,6 +73,7 @@
     var RFNav = { activeTab: activeTab, tabs: tabs, moreGroups: moreGroups, mapPage: mapPage, textLabel: textLabel, langHref: langHref };
     if (typeof module !== "undefined" && module.exports) { module.exports = RFNav; return; }   // node 테스트(nav.test.js)
     window.RFNav = RFNav;
+    if (window.top !== window) return;   // 다른 화면 안(내 기록의 🏅 도장 · 완주 칸 iframe)에서는 메뉴를 만들지 않음(2026-12-06)
 
     var me = document.currentScript, src = me ? me.src : "";
     var root = src.replace(/js\/nav\.js(\?.*)?$/, "");   // 앱 뿌리(…/routefly/) - 화면 깊이(m/ · en/m/ · c/)와 상관없이
