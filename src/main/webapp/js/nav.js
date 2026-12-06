@@ -54,6 +54,18 @@
         return g;
     }
 
+    /**
+     * 순수 함수 - 위 줄 "‹" 가 갈 곳(전 화면이 우리 화면이 아닐 때 - 새로 열었거나 검색에서 옴). 산 페이지 → 코스 모음, 코스 페이지 → 코스 모음, 출조 포인트 → 출조. 그 밖은 null(단추 없음).
+     * 전 화면이 우리 화면이면 뒤로 가기(그 화면 그대로 - 펼친 칸 · 스크롤, 2026-12-07 홍TV님 "두번째 화면에서도 전 화면으로 갈 수 있게 해줘. 전 화면 상태 그대로").
+     */
+    function backHref(path) {
+        path = String(path || "");
+        if (/\/(en\/)?m\/[^/]+$/.test(path)) return "./";
+        if (/\/c\/[^/]+$/.test(path)) return "../m/";
+        if (/\/tide\/[^/]+$/.test(path)) return "../tidefly.html";
+        return null;
+    }
+
     /** 순수 함수 - 지도 화면(메뉴만큼 줄인 고정 칸)인가. */
     function mapPage(path) { return /\/(index|park|route|studio|trip|record)\.html$/.test(String(path || "")); }
 
@@ -71,7 +83,7 @@
         return path + "?" + q.join("&") + (hash || "");
     }
 
-    var RFNav = { activeTab: activeTab, tabs: tabs, moreGroups: moreGroups, mapPage: mapPage, textLabel: textLabel, langHref: langHref };
+    var RFNav = { activeTab: activeTab, tabs: tabs, moreGroups: moreGroups, mapPage: mapPage, textLabel: textLabel, langHref: langHref, backHref: backHref };
     if (typeof module !== "undefined" && module.exports) { module.exports = RFNav; return; }   // node 테스트(nav.test.js)
     window.RFNav = RFNav;
     if (window.top !== window) return;   // 다른 화면 안(내 기록의 🏅 도장 · 완주 칸 iframe)에서는 메뉴를 만들지 않음(2026-12-06)
@@ -160,6 +172,10 @@
         sheet.querySelector(".rfNavClose").addEventListener("click", close);
         sheet.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
         // 따라가기 화면에서 📒 내 기록 - 같은 화면이라 주소 # 만 바꾸면 hike.js 가 hashchange 로 내 기록 창을 엶(창을 닫으면 #rec 를 지우므로 다시 눌러도 열림)
+        // 아래 탭 "코스 찾기" · 로고는 처음 열린 화면처럼(펼친 칸 · 보던 자리 없이 - course-kit foldMemory 가 rf-fold-home 을 보고 지움, 2026-12-07 홍TV님)
+        Array.prototype.forEach.call(nav.querySelectorAll('[data-k="find"], .rfNavLogo'), function (a) {
+            a.addEventListener("click", function () { try { sessionStorage.setItem("rf-fold-home", "1"); } catch (e) { /* 막힘 - 예전처럼 */ } });
+        });
         var rec = nav.querySelector('[data-k="rec"]');
         if (onHike && rec) rec.addEventListener("click", function (e) { e.preventDefault(); location.hash = "rec"; });
         // 따라가기 ↔ 내 기록은 같은 화면이라 # 가 바뀔 때 밝힌 탭도 다시(2026-12-06 홍TV님 화면 - 내 기록을 닫은 목록에 "내 기록" 이 밝게 남았음)
@@ -225,6 +241,22 @@
                 });
                 apply(scale());
                 box.appendChild(z);
+            }
+            // ‹ 전 화면으로(산 · 코스 · 출조 포인트 페이지 - backHref). 우리 화면에서 왔으면 뒤로 가기(그 화면 그대로), 아니면 모음 화면으로
+            var back = box.classList.contains("rfBar") ? backHref(location.pathname) : null;
+            if (back) {
+                var b = document.createElement("a");
+                b.className = "rfBarBack";
+                b.href = back;
+                b.textContent = "‹";
+                b.title = en ? "Back" : "뒤로";
+                b.setAttribute("aria-label", b.title);
+                b.addEventListener("click", function (e) {
+                    var ref = "";
+                    try { ref = new URL(document.referrer).origin; } catch (err) { /* 없음 */ }
+                    if (ref === location.origin && history.length > 1) { e.preventDefault(); history.back(); }
+                });
+                box.insertBefore(b, box.firstChild);
             }
             var spec = box.getAttribute("data-rfbar-lang");
             if (spec) {

@@ -1308,6 +1308,16 @@ tick().then(function () {
     went = [];
     RF.foldMemory(fakeDoc([mk("등산")], "?open=peaks"), "/m/");
     eq("?open= 주소는 자리도 그대로", went, []);
+    // 아래 탭 "코스 찾기" · 로고로 오면(js/nav.js 가 rf-fold-home) 처음 화면처럼 - 펼친 칸 · 자리를 되살리지 않고 지움(2026-12-07 홍TV님)
+    sandbox.window.sessionStorage.removeItem = function (k) { delete ss[k]; };
+    ss["rf-fold:/m/"] = JSON.stringify(["등산"]); ss["rf-fold-y:/m/"] = "900"; ss["rf-fold-home"] = "1"; went = [];
+    var h2 = [mk("등산"), mk("걷기")];
+    RF.foldMemory(fakeDoc(h2), "/m/");
+    eq("코스 찾기 탭으로 오면 접힌 처음 그대로 · 자리 그대로", [h2.map(function (x) { return x.open; }), went], [[false, false], []]);
+    eq("기억 · 표시를 지움", [ss["rf-fold:/m/"], ss["rf-fold-y:/m/"], ss["rf-fold-home"]], [undefined, undefined, undefined]);
+    var h3 = [mk("등산")]; ss["rf-fold:/m/"] = JSON.stringify(["등산"]);
+    RF.foldMemory(fakeDoc(h3), "/m/");
+    eq("표시가 없으면(뒤로 가기 · 산에서 돌아옴) 예전처럼 되살림", h3[0].open, true);
     delete W.addEventListener; delete W.scrollTo;
     // 코스 보기 "지금 들머리" 날씨 한 줄(trip.js infoBox, 2026-11-24) - 운영 api/wx 실제 응답(백담사 둘레)의 첫 시각
     var wxj = JSON.parse(fs.readFileSync(path.join(__dirname, "../resources/wx/wx-baekdam.json"), "utf8")), hs = wxj.weather.hours, c0 = RF.wxCols(hs, String(hs[0].t).slice(0, 10), false, 1)[0];

@@ -24,6 +24,13 @@ assert.strictEqual(N.activeTab("/routefly/party.html", ""), "party", "산악회 
 assert.strictEqual(N.activeTab("/routefly/party-office.html", ""), "party", "회사 사무실");
 assert.strictEqual(N.activeTab("/routefly/party-guide-en.html", ""), "party", "인솔자 사용법(영어)");
 assert.strictEqual(N.activeTab(null, null), "");
+// 위 줄 ‹ 갈 곳(전 화면이 우리 화면이 아닐 때, 2026-12-07)
+assert.strictEqual(N.backHref("/routefly/m/%EA%B0%80%EB%A6%AC%EC%82%B0"), "./", "산 페이지 → 코스 모음");
+assert.strictEqual(N.backHref("/routefly/en/m/garisan"), "./", "영어 산 페이지");
+assert.strictEqual(N.backHref("/routefly/c/frst-1"), "../m/", "코스 페이지 → 코스 모음");
+assert.strictEqual(N.backHref("/routefly/tide/x1"), "../tidefly.html", "출조 포인트 → 출조");
+assert.strictEqual(N.backHref("/routefly/m/"), null, "코스 모음은 첫 화면 - 단추 없음");
+assert.strictEqual(N.backHref("/routefly/series.html"), null);
 // 지도 화면(메뉴만큼 줄인 고정 칸) - 따라가기는 아님(코스 목록일 때만 메뉴, 지도면 숨김)
 assert.deepStrictEqual(["index", "park", "route", "studio", "trip", "record", "hike", "party", "tools"].map(function (f) { return N.mapPage("/routefly/" + f + ".html"); }),
     [true, true, true, true, true, true, false, false, false]);

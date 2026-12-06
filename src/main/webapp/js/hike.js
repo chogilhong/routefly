@@ -4340,6 +4340,14 @@
         $("back").appendChild(document.createTextNode(NM(fromMountain)));
         $("back").title = EN ? "Back to " + NM(fromMountain) + " trails" : fromMountain + " 등산코스 화면으로";
     }
+    // 그 밖의 우리 화면(코스 페이지 /c/ · 산 모음 · 안내도 등)에서 코스를 열며 들어왔으면 "‹ 뒤로" 로 그 화면 그대로(2026-12-07 홍TV님 "목록을 클릭하면 따라가기 화면이 나와 … 전 화면 상태 그대로")
+    var refUrl = null;
+    try { refUrl = new URL(document.referrer); } catch (e) { /* 없음 - 바로 열었거나 앱 */ }
+    var fromPrev = !fromSeries && !fromTrip && !fromMountain && /[#&]c=/.test(location.hash) && !!refUrl && refUrl.origin === location.origin && !/\/hike\.html$/.test(refUrl.pathname);
+    if (fromPrev) {
+        $("back").innerHTML = T("<b>‹</b>뒤로", "<b>‹</b>Back");
+        $("back").title = T("들어온 화면으로", "Back to the previous screen");
+    }
     // ‹ - 코스 목록(검색 결과 그대로)으로. 산행 중이면 먼저 끝내도록.
     $("back").addEventListener("click", function (e) {
         e.preventDefault();
@@ -4356,6 +4364,10 @@
             try { mBack = mBack || sessionStorage.getItem("rf-fly-back") === "1"; } catch (err) { /* referrer 만 */ }   // 새로 고치면 referrer 가 없음 - 산 소개에서 누를 때 적어 둠
             if (history.length > 1 && mBack) history.back();   // 그 화면 그대로(스크롤 자리)
             else location.href = EN ? "en/m/" + RF.roman(fromMountain).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") : "m/" + encodeURIComponent(fromMountain);
+            return;
+        }
+        if (fromPrev) {
+            if (history.length > 1) history.back(); else location.href = document.referrer;   // 그 화면 그대로(펼친 칸 · 스크롤)
             return;
         }
         if (fromList) {

@@ -925,6 +925,8 @@
         var saved = null;
         try { saved = JSON.parse(store.getItem(k) || "null"); } catch (e) { /* 처음 · 막힘 */ }
         var fresh = !/[?&]open=/.test((doc.location && doc.location.search) || "");
+        // 아래 탭 "코스 찾기" · 로고로 왔으면(js/nav.js 가 rf-fold-home 을 적음) 처음 열린 화면처럼 - 펼친 칸 · 보던 자리를 되살리지 않고 지움(2026-12-07 홍TV님)
+        try { if (store.getItem("rf-fold-home") === "1") { store.removeItem("rf-fold-home"); store.removeItem(k); store.removeItem("rf-fold-y:" + key); saved = null; fresh = false; } } catch (e) { /* 막힘 - 예전처럼 */ }
         if (Array.isArray(saved) && fresh)
             Array.prototype.forEach.call(doc.querySelectorAll(sel), function (d) { var on = saved.indexOf(title(d)) >= 0; if (d.open !== on) d.open = on; });
         // 보던 자리(세로 스크롤)도(2026-11-24 홍TV님 "보던 자리까지 되돌리기 해줘") - 떠날 때 적고, 칸을 되살린 뒤 그 자리로. 뒤에 붙는 칸(최근 본 산 · 주말 날씨)으로 밀리지 않게 다 읽은 뒤 한 번 더

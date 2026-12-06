@@ -167,4 +167,17 @@ public class Checkup17Test {
         assertTrue(h.contains(".rfz #recSheet .sbox > #recTop, .rfz #recSheet .sbox > #recTabs { zoom:1; }"));
         assertTrue(h.contains("#recSheet .sbtn button { height:auto; min-height:46px; padding:6px 8px; font-size:14px; line-height:1.3; }"));
     }
+
+    /** N1 - 전 화면으로 그대로(따라가기 지도 ‹ 뒤로 · 산 · 코스 페이지 위 줄 ‹), 아래 탭 코스 찾기는 처음 화면(2026-12-07 홍TV님). 갈 곳 셈은 nav.test.js backHref. */
+    @Test
+    public void 전_화면으로_그대로() throws Exception {
+        String hike = read("src/main/webapp/js/hike.js"), nav = read("src/main/webapp/js/nav.js"), kit = read("src/main/webapp/js/course-kit.js");
+        assertTrue("따라가기 ‹ 뒤로", hike.contains("var fromPrev = !fromSeries && !fromTrip && !fromMountain && /[#&]c=/.test(location.hash) && !!refUrl && refUrl.origin === location.origin")
+                && hike.contains("if (history.length > 1) history.back(); else location.href = document.referrer;"));
+        assertTrue("위 줄 ‹", nav.contains("var back = box.classList.contains(\"rfBar\") ? backHref(location.pathname) : null;")
+                && nav.contains("if (ref === location.origin && history.length > 1) { e.preventDefault(); history.back(); }"));
+        assertTrue("코스 찾기 탭 · 로고는 처음 화면", nav.contains("sessionStorage.setItem(\"rf-fold-home\", \"1\");")
+                && kit.contains("if (store.getItem(\"rf-fold-home\") === \"1\") { store.removeItem(\"rf-fold-home\"); store.removeItem(k); store.removeItem(\"rf-fold-y:\" + key); saved = null; fresh = false; }"));
+        assertTrue(read("src/main/webapp/css/nav.css").contains("html #pick .pickTop h1.ttl { font-size:min(16px, 5.6vw); }"));
+    }
 }
