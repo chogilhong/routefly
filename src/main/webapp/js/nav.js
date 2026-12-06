@@ -6,7 +6,7 @@
  * 따라가기(hike.html)는 코스 목록(html.picking)일 때만 보이고, 코스를 연 지도 · 산행 중 · 산악회 방 줄(html.partyOn)일 때는 숨김(안전 - 장갑 낀 손으로 잘못 누르지 않게).
  * 운영자 기기(rf-own-hint - /stats 를 연 기기)만 더보기에 운영자 묶음(GPX 편집 · 통계 · 목소리 만들기). 서버도 따로 막음(StudioFilter · /stats 열쇠).
  * 붙이는 곳: 서버 화면(코스 모음 · 산 페이지 · 코스 페이지 · 영어 산 페이지 - MountainServlet.foot · MountainEn), hike · series · tools · anbu · games · feedback.
- * 지도 화면(3D · 안내도 · 노선 · GPX 편집 · 기록 보기)과 출조 · 드론(아래 알림 줄) · 산악회 방(자기 아래 줄)에는 붙이지 않음.
+ * 출조 · 드론도(2026-12-06 홍TV님 "출조 · 드론 에도 넣어줘" - 아래 알림 줄은 탭 위로). 지도 화면(3D · 안내도 · 노선 · GPX 편집 · 기록 보기) · 산악회 방(자기 아래 줄)에는 붙이지 않음.
  */
 (function () {
     "use strict";
@@ -56,7 +56,7 @@
     var me = document.currentScript, src = me ? me.src : "";
     var root = src.replace(/js\/nav\.js(\?.*)?$/, "");   // 앱 뿌리(…/routefly/) - 화면 깊이(m/ · en/m/ · c/)와 상관없이
     if (!root || root === src) return;
-    var html = document.documentElement, en = /^en/i.test(html.lang || "") || /[?&]lang=en(&|$)/.test(location.search);
+    var html = document.documentElement, isEn = function () { return /^en/i.test(html.lang || "") || /[?&]lang=en(&|$)/.test(location.search); }, en = isEn();
     var owner = false;
     try { owner = localStorage.getItem("rf-own-hint") === "1"; } catch (e) { /* 저장소를 못 쓰면 운영자 묶음만 안 보임 */ }
     var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]; }); };
@@ -67,6 +67,8 @@
     css.rel = "stylesheet";
     css.href = root + "css/nav.css";
     document.head.appendChild(css);
+    var cssReady = false;
+    css.addEventListener("load", function () { cssReady = true; });
 
     function build() {
         var now = activeTab(location.pathname, location.search, location.hash);
@@ -94,13 +96,16 @@
             s += "</div></section>";
         });
         sheet.innerHTML = s + "</div>";
-        nav.hidden = true;   // css/nav.css 가 들어온 뒤에 보임(글자 링크만 잠깐 비치지 않게)
-        css.addEventListener("load", function () { nav.hidden = false; });
-        setTimeout(function () { nav.hidden = false; }, 2500);   // css 를 못 받아도 메뉴는 남김
+        if (!cssReady) {   // css/nav.css 가 들어온 뒤에 보임(글자 링크만 잠깐 비치지 않게) - 말을 바꿔 다시 만들 때는 바로
+            nav.hidden = true;
+            css.addEventListener("load", function () { nav.hidden = false; });
+            setTimeout(function () { nav.hidden = false; }, 2500);   // css 를 못 받아도 메뉴는 남김
+        }
         document.body.insertBefore(nav, document.body.firstChild);
         document.body.appendChild(sheet);
         html.classList.add("rfNavOn");
         if (onHike) html.classList.add("rfNavHike");
+        if (/\/(tidefly|dronefly)\.html$/.test(location.pathname)) html.classList.add("rfNavTide");   // 출조 · 드론은 색 이름이 달라(--card · --ink · --line · --link) nav.css 가 이어 줌
 
         var moreBtn = nav.querySelector('[data-k="more"]'), last = null;
         function open() {
@@ -125,5 +130,15 @@
         var rec = nav.querySelector('[data-k="rec"]');
         if (onHike && rec) rec.addEventListener("click", function (e) { e.preventDefault(); location.hash = "rec"; });
     }
-    if (document.body) build(); else document.addEventListener("DOMContentLoaded", build);
+    function start() {
+        build();
+        // 화면이 뒤에 말을 바꾸면(드론 화면의 한/EN 단추 등 - 2026-12-06 웹에서 그려 보니 영어 화면에 한국어 탭이 남았음) 메뉴도 그 말로 다시 만듦
+        if (window.MutationObserver) new MutationObserver(function () {
+            if (isEn() === en) return;
+            en = isEn();
+            Array.prototype.forEach.call(document.querySelectorAll(".rfNav, .rfNavMore"), function (n) { n.parentNode.removeChild(n); });
+            build();
+        }).observe(html, { attributes: true, attributeFilter: ["lang"] });
+    }
+    if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
 })();

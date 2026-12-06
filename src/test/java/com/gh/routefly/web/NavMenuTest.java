@@ -29,9 +29,9 @@ public class NavMenuTest {
         assertTrue("더보기 매뉴얼 영상 자리", ko.contains("<nav class=\"vids\" id=\"vids\""));
         String en = new String(Files.readAllBytes(Paths.get("src/main/java/com/gh/routefly/web/MountainEn.java")), StandardCharsets.UTF_8);
         assertTrue("영어 산 페이지", en.contains("AssetVersion.of(\"js/nav.js\")"));
-        for (String f : new String[] {"hike.html", "series.html", "tools.html", "anbu.html", "games.html", "feedback.html"})
+        for (String f : new String[] {"hike.html", "series.html", "tools.html", "anbu.html", "games.html", "feedback.html", "tidefly.html", "dronefly.html"})
             assertTrue("붙인 화면 " + f, read(f).contains("<script src=\"js/nav.js\"></script>"));
-        for (String f : new String[] {"index.html", "park.html", "route.html", "studio.html", "trip.html", "tidefly.html", "dronefly.html", "party.html"})
+        for (String f : new String[] {"index.html", "park.html", "route.html", "studio.html", "trip.html", "party.html"})
             assertFalse("지도 · 자기 아래 줄이 있는 화면은 없음 " + f, read(f).contains("js/nav.js"));
         String css = read("css/nav.css");
         assertTrue("폰은 아래 고정", css.contains("@media (max-width:767px) {\n    .rfNav { position:fixed; left:0; right:0; bottom:0;"));
@@ -41,6 +41,9 @@ public class NavMenuTest {
         assertFalse("따라가기 목록의 📒 내 기록 단추는 뺌 - 탭 하나로(2026-12-06 홍TV님 \"하나만 둬\")", read("hike.html").contains("id=\"myRecords\""));
         assertTrue("탭이 #rec 로 바꾸면 따라가기가 내 기록 창을 엶", read("js/hike.js").contains("window.addEventListener(\"hashchange\", function () { if (/^#rec$/.test(location.hash)) showRecords(); });")
                 && read("js/nav.js").contains("if (onHike && rec) rec.addEventListener(\"click\", function (e) { e.preventDefault(); location.hash = \"rec\"; });"));
+        assertTrue("출조 · 드론 색 이음 · 알림 줄은 탭 위로(2026-12-06 홍TV님 \"출조 · 드론 에도 넣어줘\")", css.contains("html.rfNavTide .rfNav, html.rfNavTide .rfNavMore { --panel:var(--card); --tx:var(--ink); --ln:var(--line); --sky:var(--link); }")
+                && css.contains("html.rfNavTide .alarm { bottom:calc(76px + env(safe-area-inset-bottom)); }"));
+        assertTrue("화면이 뒤에 말을 바꾸면 메뉴도 그 말로(드론 한/EN)", read("js/nav.js").contains("}).observe(html, { attributes: true, attributeFilter: [\"lang\"] });"));
         String sw = read("sw.js");
         assertTrue("오프라인에도(서비스워커 공통 묶음)", sw.contains("\"js/nav.js\", \"css/nav.css\""));
     }

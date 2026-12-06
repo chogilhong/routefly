@@ -37,7 +37,10 @@
     html.rfNavHike .rfNav { position:fixed; top:0; left:0; right:0; }
     html.rfNavHike.picking:not(.partyOn) #pick { top:61px; }
 }
-html.rfNavHike:not(.picking) .rfNav, html.rfNavHike.partyOn .rfNav { display:none; }   /* 지도 · 산행 중 · 산악회 방 줄 - 탭 없음(안전) */
+html.rfNavHike:not(.picking) .rfNav, html.rfNavHike.partyOn .rfNav { display:none; }
+/* 출조 · 드론(tidefly.css 색 이름) - 같은 모양에 그 화면 색을 이어 줌(밝은 · 어두운 화면 모두) */
+html.rfNavTide .rfNav, html.rfNavTide .rfNavMore { --panel:var(--card); --tx:var(--ink); --ln:var(--line); --sky:var(--link); }
+@media (max-width:767px) { html.rfNavTide .alarm { bottom:calc(76px + env(safe-area-inset-bottom)); } }   /* 출조 아래 알림 줄은 탭 위로 */   /* 지도 · 산행 중 · 산악회 방 줄 - 탭 없음(안전) */
 @media print { .rfNav, .rfNavMore { display:none !important; } html.rfNavOn body { padding-bottom:0 !important; } }
 
 /* 더보기 - 폰은 아래에서 올라오는 판, 넓은 화면은 메뉴 줄 오른쪽 아래로 펼침 */
