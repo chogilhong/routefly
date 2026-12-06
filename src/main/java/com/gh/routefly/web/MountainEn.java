@@ -137,7 +137,7 @@ final class MountainEn {
         String desc = name + " (" + ko + ") hiking trails in Korea: " + courses.size() + " routes with distance, ascent and estimated time, "
                 + "weather forecast, air quality, sunrise and sunset. Preview each trail in 3D and follow it on your phone.";
         StringBuilder b = new StringBuilder(head(name + " Hiking Trails, Weather & Sunrise", desc, url, koUrl, base, base + "/og/en/" + slug + ".png"));
-        b.append("<main><p class=\"crumb\"><a href=\"").append(REL).append("/en/m/\">‹ 100 Famous Mountains</a></p>");
+        b.append(MountainServlet.topBar("⛰️ " + esc(name), REL + "/m/" + MountainServlet.enc(ko))).append("<main>");   // top bar like the club room (2026-12-06)
         b.append("<h1").append(peak.has("closePark") ? " data-park=\"" + esc(ko) + "\"" : "").append(">").append(esc(name)).append(" Hiking Trails <small lang=\"ko\">").append(esc(ko)).append("</small></h1>");   // data-park - 한국어 페이지와 같게 공원 산만(16차 K5 두 벌)
         b.append(MountainServlet.jsonLd(peak, name, url, desc));
         b.append("<p class=\"lead\">One of Korea's 100 Famous Mountains (Korea Forest Service)");
@@ -269,7 +269,7 @@ final class MountainEn {
                 + "Seoraksan, Jirisan, Hallasan, Bukhansan and more. Preview trails in 3D and follow them on your phone.";
         StringBuilder b = new StringBuilder(head("Korea's 100 Famous Mountains - Hiking Trails", desc, base + "/en/m/", base + "/m/", base));
         b.append(MountainServlet.orgLd(base));   // 공식 계정(페이스북) - 한국어 코스 모음과 같게(2026-11-24)
-        b.append("<main><div class=\"topBar\" id=\"topBar\"><span class=\"tbTitle\">🔍 Find trails</span></div>")   // 위 줄 - 한국어 /m/ 과 같게(2026-12-06 홍TV님), ☀ · A · 한 은 js/mountain-en.js
+        b.append(MountainServlet.topBar("🔍 Find trails", REL + "/m/")).append("<main>")   // 위 줄 - 한국어 /m/ 과 같게(2026-12-06 홍TV님), ☀ · A · 한 은 js/mountain-en.js
                 .append("<h1 class=\"idx\">Hiking · Walking · Cycling</h1>")   // 한국어 제목과 같게(2026-10-17 홍TV님)
                 .append("<p class=\"lead\">Pick a mountain to see its trails to the summit, the weather, air quality and sunrise time - or pick a walking trail or bike path to see its route map.</p>")
                 .append(MountainServlet.searchForm(true))
@@ -362,7 +362,7 @@ final class MountainEn {
                 + "<meta name=\"twitter:card\" content=\"summary_large_image\">"   // 15차 E9 - 한국어 산 페이지와 같게
                 + MountainServlet.icons(REL)
                 + "<script src=\"" + REL + "/" + AssetVersion.of("js/rf-theme.js") + "\"></script>"   // 밝은 · 다크 모드를 그리기 전에(2026-11-21 홍TV님)
-                + "<link rel=\"stylesheet\" href=\"" + REL + "/" + AssetVersion.of("css/course-kit.css") + "\"><link rel=\"stylesheet\" href=\"" + REL + "/" + AssetVersion.of("css/mountain.css") + "\"></head><body>";   // ?v= 판(war 에서만, 2026-11-01)
+                + "<link rel=\"stylesheet\" href=\"" + REL + "/" + AssetVersion.of("css/course-kit.css") + "\"><link rel=\"stylesheet\" href=\"" + REL + "/" + AssetVersion.of("css/mountain.css") + "\"><link rel=\"stylesheet\" href=\"" + REL + "/" + AssetVersion.of("css/nav.css") + "\"></head><body>";   // ?v= 판(war 에서만, 2026-11-01) · 위 줄(.rfBar) 모양을 미리(2026-12-06)
     }
 
     /** koHref - 한국어 페이지 상대 주소(터널 https 에서 http 절대 주소가 막혔음 - 화면의 한/EN 단추도 이 링크를 씀). */

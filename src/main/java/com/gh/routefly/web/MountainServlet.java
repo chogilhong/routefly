@@ -638,7 +638,7 @@ public class MountainServlet extends HttpServlet {
     /** 순수 함수 - 같은 이름 산 고르기. */
     static String choosePage(String name, List<JsonObject> same, String base) {
         StringBuilder b = new StringBuilder(head(name + " 등산코스", "100대 명산 " + name + " " + same.size() + "곳 - 지역을 고르세요.", base + "/m/" + enc(name), base));
-        b.append("<main><p class=\"crumb\"><a href=\"").append(REL).append("/m/\">‹ 코스 모음</a></p><h1>").append(esc(name))
+        b.append(topBar("⛰️ " + esc(name), null)).append("<main><h1>").append(esc(name))
                 .append(" 등산코스</h1><p class=\"lead\">100대 명산에 ").append(esc(name)).append("이 ").append(same.size()).append("곳 있습니다.</p><section><ul class=\"ms\">");
         for (JsonObject o : same) b.append("<li><a href=\"").append(REL).append("/m/").append(esc(enc(str(o, "id")))).append("\">").append(esc(str(o, "id"))).append("</a></li>");
         return b.append("</ul></section>").append(foot(base)).toString();
@@ -1782,7 +1782,7 @@ public class MountainServlet extends HttpServlet {
         // 영어 페이지는 100대 명산만 - 이름난 산은 English 링크 · hreflang 을 넣지 않음(점검 16차 G1: /en/m/<slug> 가 404 였음)
         String enPath = isMore(peak) ? null : "/en/m/" + Roman.slug(name);
         StringBuilder b = new StringBuilder(head(title, desc, url, base, enPath == null ? null : base + enPath, base + "/og/m/" + enc(name) + ".png"));   // 산마다 공유 그림(2026-10-15)
-        b.append("<main><p class=\"crumb\"><a href=\"").append(REL).append("/m/\">‹ 코스 모음</a></p>");   // 펼친 칸은 코스 모음이 기억했다가 그대로(RF.foldMemory, 2026-11-24 홍TV님 - 전에는 ?open=peaks 로 늘 100대 명산을 펼쳤음)
+        b.append(topBar("⛰️ " + esc(name), enPath == null ? null : REL + enPath)).append("<main>");   // 위 줄(2026-12-06 - "‹ 코스 모음" 은 뺌, 펼친 칸은 코스 모음이 기억 RF.foldMemory)   // 펼친 칸은 코스 모음이 기억했다가 그대로(RF.foldMemory, 2026-11-24 홍TV님 - 전에는 ?open=peaks 로 늘 100대 명산을 펼쳤음)
         b.append("<h1").append(peak.has("closePark") ? " data-park=\"" + esc(name) + "\"" : "").append(">").append(esc(name)).append(" 등산코스</h1>");   // data-park - 산불예방 통제 안내를 받을 공원 산만(js/mountain.js, 16차 K5)
         Integer height = MountainServlet.elev(peak);
         b.append(jsonLd(peak, name, url, desc));
@@ -1889,6 +1889,14 @@ public class MountainServlet extends HttpServlet {
         return b.toString();
     }
 
+    /**
+     * 순수 함수 - 화면 위 줄(.rfBar - css/nav.css, ☀ · 가 · EN 단추는 js/nav.js fillBars). 산악회 방 · 따라가기 · 내 기록과 같은 줄(2026-12-06 홍TV님 "산 페이지 · 코스 페이지도 같은 줄로").
+     * title - 이스케이프한 제목(이모지 + 짧은 이름), other - 짝 말 페이지 상대 주소(없으면 null - EN / 한 단추 없음). 예전 "‹ 코스 모음" · "‹ 산" 링크는 뺌(공통 메뉴 탭).
+     */
+    static String topBar(String title, String other) {
+        return "<div class=\"rfBar\" data-rfbar=\"theme text\"" + (other != null ? " data-rfbar-lang=\"" + esc(other) + "\"" : "") + "><span class=\"rfBarTitle\">" + title + "</span></div>";
+    }
+
     /** 첫 단계(등산 · 걷기 · 자전거) - series.js KINDS 와 같음. */
     static final String[][] KINDS = {{"hike", "⛰️ 등산"}, {"walk", "🥾 걷기"}, {"bike", "🚴 자전거"}};
 
@@ -1990,9 +1998,9 @@ public class MountainServlet extends HttpServlet {
         StringBuilder b = new StringBuilder(head("루트플라이 100대 명산 · 둘레길 · 자전거길 코스", "routefly(루트플라이) - 산림청 100대 명산 " + peaks.size()
                 + "곳의 등산코스 · 날씨 · 일출 일몰과 백두대간 · 국가숲길 · 코리아둘레길 · 국토종주 자전거길 노선. 3D 지형 위로 미리 날아 보고 핸드폰으로 따라 걷기.", base + "/m/", base, base + "/en/m/"));
         b.append(orgLd(base));   // 공식 계정(페이스북) - 검색 엔진용(2026-11-24)
-        // 위 줄은 산악회 방 · 따라가기 · 내 기록과 같은 줄(2026-12-06 홍TV님 "코스 찾기 화면도 다른 화면들처럼") - 제목 + ☀ · 가 · EN(js/mountain.js 가 붙임).
+        // 위 줄은 산악회 방 · 따라가기 · 내 기록과 같은 줄(2026-12-06 홍TV님 "코스 찾기 화면도 다른 화면들처럼") - 제목 + ☀ · 가 · EN(topBar · js/nav.js).
         // 예전 맨 위 큰 로고(2026-10-14)는 뺌 - 넓은 화면은 공통 메뉴 줄에 로고, 맨 아래에도 로고
-        b.append("<main><div class=\"topBar\" id=\"topBar\"><span class=\"tbTitle\">🔍 코스 찾기</span></div>")
+        b.append(topBar("🔍 코스 찾기", REL + "/en/m/")).append("<main>")
                 .append("<h1 class=\"idx\">등산 · 걷기 · 자전거</h1>")   // "코스" 는 뺌(2026-10-17 홍TV님 - 줄바꿈 없이 한 줄)
                 .append("<p class=\"lead\">코스를 3D 지형 위로 미리 날아 보고, 핸드폰 GPS 로 따라 걷는 무료 서비스(회원 가입 없음). 산을 고르면 정상까지 가는 코스와 오늘 날씨 · 미세먼지 · 일출 · 일몰을, 길을 고르면 노선 안내도를 봅니다.</p>")   // 처음 온 사람이 무엇을 하는 곳인지(2026-11-12 점검 - root.html 첫 글과 같은 사실만). 끝의 영어 산 목록 링크는 2026-11-18 홍TV님 "이제는 필요없잖아"로 뺌 - 위 한/EN 단추로 감
                 .append(GUIDE_VIDEOS)   // 설명(.lead) 아래 · 산불 안내(withFire 가 .lead 바로 뒤에 넣음) 아래 - 사용자 매뉴얼 · 산악회 방 매뉴얼 영상(2026-11-25 홍TV님 "그림 아래에")
@@ -2083,7 +2091,7 @@ public class MountainServlet extends HttpServlet {
         for (JsonObject o : similar(all, name, 3))
             alt.append(alt.length() == 0 ? "" : " · ").append("<a href=\"").append(REL).append("/m/").append(esc(enc(str(o, "id")))).append("\">").append(esc(str(o, "id"))).append("</a>");
         return head("산을 찾지 못했습니다", "routefly 등산코스", base + "/m/", base)
-                + "<main><h1>" + esc(name) + "</h1><p>routefly 산 목록(100대 명산 · 이름난 산)에 없는 산입니다. <a href=\"" + REL + "/m/\">목록 보기</a> · <a href=\""
+                + topBar("⛰️ " + esc(name), null) + "<main><h1>" + esc(name) + "</h1><p>routefly 산 목록(100대 명산 · 이름난 산)에 없는 산입니다. <a href=\"" + REL + "/m/\">목록 보기</a> · <a href=\""
                 + REL + "/hike.html?lang=ko&amp;q=" + esc(enc(name)) + "\">따라가기에서 " + esc(name) + " 찾기</a></p>"
                 + (alt.length() > 0 ? "<p>혹시 이 산인가요? " + alt + "</p>" : "") + foot(base);
     }
@@ -2160,7 +2168,7 @@ public class MountainServlet extends HttpServlet {
                 + "<meta name=\"twitter:card\" content=\"summary_large_image\">"   // X · 일부 메신저 미리보기도 큰 그림(15차 E9 - 공유 링크 /s/ 에만 있었음)
                 + icons(REL)
                 + "<script src=\"" + REL + "/" + AssetVersion.of("js/rf-theme.js") + "\"></script>"   // 밝은 · 다크 모드를 그리기 전에(2026-11-21 홍TV님)
-                + "<link rel=\"stylesheet\" href=\"" + REL + "/" + AssetVersion.of("css/course-kit.css") + "\"><link rel=\"stylesheet\" href=\"" + REL + "/" + AssetVersion.of("css/mountain.css") + "\"></head><body>";   // ?v= 판(war 에서만, 2026-11-01)
+                + "<link rel=\"stylesheet\" href=\"" + REL + "/" + AssetVersion.of("css/course-kit.css") + "\"><link rel=\"stylesheet\" href=\"" + REL + "/" + AssetVersion.of("css/mountain.css") + "\"><link rel=\"stylesheet\" href=\"" + REL + "/" + AssetVersion.of("css/nav.css") + "\"></head><body>";   // ?v= 판(war 에서만, 2026-11-01) · 위 줄(.rfBar) 모양을 미리(2026-12-06)
     }
 
     private static String foot(String base) {

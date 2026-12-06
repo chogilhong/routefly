@@ -205,31 +205,7 @@
         wk.appendChild(note);
         document.getElementById("weekend").hidden = false;
     }).catch(function () { /* 없이 */ });
-    var topBar = document.getElementById("topBar");
-    if (topBar && window.RF) {   // 코스 모음 위 줄(2026-12-06 홍TV님 "다른 화면들처럼") - 산악회 방 · 따라가기와 같은 차례 ☀ · 가 · EN
-        var olt = window.RF.langToggle("ko");
-        if (window.RF.themeButton) topBar.appendChild(window.RF.themeButton());
-        topBar.appendChild(window.RF.textButton());
-        if (olt) {   // 두 칸 알약(한 | EN) 대신 다른 화면처럼 한 글자 단추 - 주소는 langToggle 이 찾은 다른 말 페이지
-            var lb = document.createElement("a");
-            lb.className = "tbLang";
-            lb.href = olt.getAttribute("href");
-            lb.textContent = "EN";
-            lb.lang = "en";
-            lb.title = olt.title;
-            lb.setAttribute("aria-label", olt.title);
-            topBar.appendChild(lb);
-        }
-    }
-    var crumb = topBar ? null : (document.querySelector(".crumb") || document.querySelector("h1.idx + .lead") || document.querySelector("h1"));   // 코스 모음은 설명 줄 오른쪽 - 제목이 한 줄에 들게(2026-10-17)
-    if (crumb && window.RF) {   // 오른쪽 위: 한/EN(영어 페이지가 있을 때) · 글자 크기 "가+"
-        var tools = document.createElement("span"), lt = window.RF.langToggle("ko"), tb = window.RF.textButton();
-        tools.className = "rfTools";
-        if (lt) tools.appendChild(lt);
-        if (window.RF.themeButton) tools.appendChild(window.RF.themeButton());   // ☀️ · 🌙 밝은 · 다크 모드(2026-11-21 홍TV님)
-        tools.appendChild(tb);
-        crumb.insertBefore(tools, crumb.firstChild);   // 앞에 두어야 h1 글과 같은 줄 오른쪽(뒤에 두면 다음 줄로 밀림)
-    }
+    // 위 줄(제목 · ☀ · 가 · EN)은 서버가 .rfBar 로 그리고 js/nav.js 가 단추를 붙임(2026-12-06 - 코스 모음 · 산 페이지 · 코스 페이지 한 벌)
     if (window.RF) window.RF.foldOne(document);   // 하나를 펴면 나머지는 접힘(주말 칸 · 등산 · 걷기 · 자전거)
     if (window.RF) window.RF.foldMemory(document, location.pathname);   // 펼친 칸을 기억했다가 산 페이지에서 돌아오면 그대로(2026-11-24 홍TV님)
     // ☆ 찜(2026-10-15) - 코스마다. 따라가기 첫 화면에 모아 보임(이 기기 rf-fav)

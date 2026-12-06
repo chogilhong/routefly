@@ -78,9 +78,9 @@ public class NavMenuTest {
         // 따라가기 · 코스 찾기 위 줄도 산악회 방과 같은 줄(높이 61 · ☀ 40 · 가 · EN 44, 2026-12-06 홍TV님)
         assertTrue("따라가기 위 줄", hike.contains("<h1 class=\"ttl\" data-en=\"🥾 Follow a trail\">🥾 따라가기</h1>") && hike.contains("background:var(--panel); border-bottom:1px solid var(--ln); font-size:15px; }"));
         String mc = read("css/mountain.css");
-        assertTrue("코스 찾기 위 줄", mc.contains(".topBar { position:sticky; top:0; z-index:5; display:flex;") && mc.contains(".topBar .rfThemeBtn { min-width:40px; }")
-                && read("js/mountain.js").contains("lb.className = \"tbLang\";") && read("js/mountain-en.js").contains("lb.className = \"tbLang\";")
-                && MountainServlet.indexPage(new com.google.gson.JsonArray(), new com.google.gson.JsonArray(), "", false, "", "", new com.google.gson.JsonArray()).contains("<main><div class=\"topBar\" id=\"topBar\"><span class=\"tbTitle\">🔍 코스 찾기</span></div>"));
+        // 코스 찾기 · 산 페이지 · 코스 페이지는 서버가 그리는 위 줄(MountainServlet.topBar → .rfBar, 단추는 nav.js fillBars - 2026-12-06 "산 페이지 · 코스 페이지도 같은 줄로")
+        assertTrue("코스 찾기 위 줄", !mc.contains(".topBar") && !read("js/mountain.js").contains("topBar") && !read("js/mountain-en.js").contains("topBar")
+                && MountainServlet.indexPage(new com.google.gson.JsonArray(), new com.google.gson.JsonArray(), "", false, "", "", new com.google.gson.JsonArray()).contains("<div class=\"rfBar\" data-rfbar=\"theme text\" data-rfbar-lang=\"../en/m/\"><span class=\"rfBarTitle\">🔍 코스 찾기</span></div>"));
         // 2026-12-06 홍TV님 "왠만한 것은 디자인을 통일하자" → "A 줄 모양으로 모두" - 위 줄(.rfBar)은 css/nav.css 한 벌, RF 가 없는 화면의 ☀ · 가 · EN 은 nav.js fillBars
         assertTrue("위 줄 한 벌", css.contains(".rfBar { position:sticky; top:0; z-index:30; display:flex;") && read("js/nav.js").contains("function fillBars() {"));
         for (String f : new String[] {"tidefly.html", "dronefly.html", "series.html", "tools.html", "anbu.html", "games.html", "party-office.html", "feedback.html", "about.html", "about-en.html",

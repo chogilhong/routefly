@@ -83,8 +83,8 @@
     var svg = function (d) { return '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="' + d + '"/></svg>'; };
     var onHike = /\/hike\.html$/.test(location.pathname), onMap = mapPage(location.pathname);
 
-    // 위 줄(.rfBar)이 있는 화면은 머리에 css/nav.css 를 미리 둠(줄 모양이 늦게 붙지 않게) - 있으면 그것을 씀
-    var css = document.querySelector('link[rel="stylesheet"][href$="css/nav.css"]'), cssReady = !!(css && css.sheet);
+    // 위 줄(.rfBar)이 있는 화면은 머리에 css/nav.css 를 미리 둠(줄 모양이 늦게 붙지 않게) - 있으면 그것을 씀(서버 화면은 ?v= 판이 붙어 href*= 로 찾음)
+    var css = document.querySelector('link[rel="stylesheet"][href*="css/nav.css"]'), cssReady = !!(css && css.sheet);
     if (!css) {
         css = document.createElement("link");
         css.rel = "stylesheet";

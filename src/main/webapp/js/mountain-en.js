@@ -97,33 +97,7 @@
         p.appendChild(a);
         after.parentNode.insertBefore(p, after.nextSibling);
     }).catch(function () { /* 안내 없이 */ });
-    var topBar = document.getElementById("topBar");
-    if (topBar && RF) {   // 코스 모음 위 줄(2026-12-06 홍TV님 "다른 화면들처럼") - 산악회 방 · 따라가기와 같은 차례 ☀ · 가 · 한
-        var olt = RF.langToggle("en");
-        if (RF.themeButton) topBar.appendChild(RF.themeButton());
-        topBar.appendChild(RF.textButton());
-        if (olt) {   // 두 칸 알약(한 | EN) 대신 다른 화면처럼 한 글자 단추 - 주소는 langToggle 이 찾은 다른 말 페이지
-            var lb = document.createElement("a");
-            lb.className = "tbLang";
-            lb.href = olt.getAttribute("href");
-            lb.textContent = "한";
-            lb.lang = "ko";
-            lb.title = olt.title;
-            lb.setAttribute("aria-label", olt.title);
-            topBar.appendChild(lb);
-        }
-    }
-    var crumb = topBar ? null : (document.querySelector(".crumb") || document.querySelector("h1.idx + .lead") || document.querySelector("h1"));   // 코스 모음은 설명 줄 오른쪽 - 제목이 한 줄에 들게(2026-10-17)
-    if (crumb) {   // 오른쪽 위: 한/EN · 글자 크기(한국어 페이지와 같은 자리)
-        var tools = document.createElement("span"), lt = RF.langToggle("en"), tb = RF.textButton();
-        tools.className = "rfTools";
-        tb.title = "Text size";
-        tb.setAttribute("aria-label", "Text size");
-        if (lt) tools.appendChild(lt);
-        if (RF.themeButton) tools.appendChild(RF.themeButton());   // ☀️ · 🌙 Light · dark mode(2026-11-21, 한국어와 같게)
-        tools.appendChild(tb);
-        crumb.insertBefore(tools, crumb.firstChild);   // 앞에 두어야 h1 글과 같은 줄 오른쪽(뒤에 두면 다음 줄로 밀림)
-    }
+    // 위 줄(제목 · ☀ · 가 · EN)은 서버가 .rfBar 로 그리고 js/nav.js 가 단추를 붙임(2026-12-06 - 코스 모음 · 산 페이지 · 코스 페이지 한 벌)
     // ☕ Support routefly(PayPal - 설정 donate.en.url 이 있을 때만, 2026-10-17 홍TV님)
     var partnersP = window.rfPartnersP || (window.rfPartnersP = fetch("../../api/partners").then(function (r) { return r.json(); }));   // 한 화면에서 한 번 - PC 양옆 쿠팡 카드(ads.js)도 이 약속을 씀(window.rfPartnersP, 점검 15차 D8)
     if (RF.staySearch) RF.staySearch(document.getElementById("ssForm"), document.getElementById("ssOut"), partnersP, "../../", true);   // 🏨 Find lodging near a place(2026-10-29)

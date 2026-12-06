@@ -104,7 +104,7 @@ public class TidePointServlet extends HttpServlet {
         String desc = name + "(" + area + " · " + kind(p) + ") 오늘부터 " + DAYS + "일 물때 이름 · 음력 · 일출 · 일몰. 만조 · 간조 · 파고 · 바람 · 특보는 tidefly 에서.";
         StringBuilder b = new StringBuilder(MountainServlet.head(title, desc, url, base, null, null, true));
         b.append(MountainServlet.breadcrumb(new String[][] {{"출조 포인트", base + "/tide/"}, {name, url}}));
-        b.append("<main><p class=\"crumb\"><a href=\"").append(REL).append("/tide/\">‹ 출조 포인트</a></p>");
+        b.append(MountainServlet.topBar("🎣 " + esc(name) + " 물때", null)).append("<main>");   // 위 줄(2026-12-06 - "‹ 출조 포인트" 는 뺌, 목록은 맨 아래 자료 줄의 글 링크)
         b.append("<h1>").append(esc(name)).append(" 물때</h1>");
         b.append("<p class=\"lead\">").append(esc(area)).append(" · ").append(esc(kind(p)));
         if (p.has("tideName") && p.has("tideKm"))
@@ -127,7 +127,7 @@ public class TidePointServlet extends HttpServlet {
                 .append(", 일출 · 일몰은 이 포인트 자리 · 1 ~ 2분 차이). 사리 무렵은 물이 가장 많이 들고 빠져 갯바위 · 방파제 고립을 조심하세요. ")
                 .append("만조 · 간조 시각과 바다 예측 · 기상특보 판단은 tidefly 에서 받은 자료로 봅니다.</p></section>");
         b.append("<p class=\"dim\">자료: ").append(bool(p, "port") ? "해양수산부 어항정보" : "국립해양조사원 바다낚시지수 포인트").append(" (공공데이터포털). ")
-                .append("낚시 금지 · 출입통제 구역은 현지 공고를 꼭 확인하세요.</p>");
+                .append("낚시 금지 · 출입통제 구역은 현지 공고를 꼭 확인하세요. <a href=\"").append(REL).append("/tide/\">다른 출조 포인트 ›</a></p>");   // 위 "‹ 출조 포인트" 를 빼며 목록으로 가는 글 링크(검색 로봇도 따라감, 2026-12-06)
         b.append(Ads.rails());   // PC 넓은 화면 양옆 광고 - 출조 화면과 같은 규칙(폰 · 앱은 없음)
         b.append(MountainServlet.foot(null, false));
         return b.toString();
@@ -143,7 +143,7 @@ public class TidePointServlet extends HttpServlet {
         }
         StringBuilder b = new StringBuilder(MountainServlet.head("바다낚시 출조 포인트 물때표 " + points.size() + "곳", "서해 · 남해 · 제주 · 동해 바다낚시 포인트 · 항구 " + points.size()
                 + "곳의 물때 이름 · 일출 · 일몰. 만조 · 간조 · 파고 · 바람 · 특보는 tidefly 에서.", base + "/tide/", base, null, null, true));
-        b.append("<main><p class=\"crumb\"><a href=\"").append(REL).append("/tidefly.html?lang=ko\">‹ 🎣 tidefly(출조)</a></p><h1>출조 포인트 물때</h1>");
+        b.append(MountainServlet.topBar("🎣 출조 포인트", null)).append("<main><h1>출조 포인트 물때</h1>");   // 위 줄(2026-12-06)
         for (Map.Entry<String, List<String>> a : byArea.entrySet()) {
             if (a.getValue().isEmpty()) continue;
             b.append("<section><h2>").append(esc(a.getKey())).append(" <small>").append(a.getValue().size()).append("곳</small></h2><ul class=\"ms\">");

@@ -334,8 +334,9 @@ public class CheckupRound11Test {
     public void 한_EN_단추_타이드플라이와_같게() throws Exception {
         String m = read("src/main/webapp/css/mountain.css"), t = read("src/main/webapp/css/tidefly.css");
         assertFalse("출조 두 칸 알약은 2026-12-06 한 글자 단추로(공통 위 줄)", t.contains(".lang button"));
-        assertTrue(m.contains(".rfLang { display:inline-flex; height:44px; border:1px solid rgba(255,255,255,0.45);")
-                && m.contains("min-width:44px; padding:0 8px; box-sizing:border-box; color:#fff; background:transparent; }") && m.contains(".rfLang span.on { color:#08394d; background:#fff; }"));
+        // 2026-12-06 홍TV님 "산 페이지 · 코스 페이지도 같은 줄로" - 코스 모음 · 산 페이지의 두 칸 알약(.rfLang)도 위 줄(.rfBar)의 한 글자 EN / 한 단추로
+        assertFalse("두 칸 알약 없음", m.contains(".rfLang"));
+        assertTrue(read("src/main/webapp/css/nav.css").contains(".rfBar button, .rfBar .rfBarLang { flex:0 0 auto;"));
     }
 
     /** 타이드플라이 모드 단추는 아이콘만(2026-11-17 홍TV님 "밝은 모드, 다크모드 이름을 빼고 아이콘만 남겨") - 이름은 aria-label · title 로. */

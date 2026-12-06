@@ -616,54 +616,6 @@
     }
     /** 순수 함수 - 단추 글(100% 가 · 120% 가+ · 140% 가++). en - 영어 화면(없으면 지금 말). */
     function textLabel(v, en) { var a = (en === undefined ? LANG === "en" : en) ? "A" : "가"; return v >= 1.4 ? a + "++" : v >= 1.2 ? a + "+" : a; }
-    /** 순수 함수 - 다음 글자 크기(140% 다음은 100%). */
-    function nextTextScale(v) { return TEXT_STEPS[(TEXT_STEPS.indexOf(v) + 1) % TEXT_STEPS.length]; }
-    /**
-     * 다크 · 밝은 모드(2026-11-21 홍TV님 "드론플라이 처럼") - <html data-theme> 를 js/rf-theme.js 가 그리기 전에 붙이고, 이 단추가 바꿔 기억(rf-theme).
-     * 기본은 다크. 단추는 지금 모드의 반대를 보임(다크일 때 ☀️ = 밝은 모드로).
-     */
-    var THEME_KEY = "rf-theme";
-    /** 순수 함수 - 다음 모드(light ↔ dark, 모르는 값은 다크로 보고 light). */
-    function nextTheme(t) { return t === "light" ? "dark" : "light"; }
-    function paintThemeBtns() {
-        var light = document.documentElement.getAttribute("data-theme") === "light", en = document.documentElement.lang === "en" || LANG === "en";
-        var name = light ? (en ? "Dark mode" : "다크 모드로") : (en ? "Light mode" : "밝은 모드로");
-        Array.prototype.forEach.call(document.querySelectorAll(".rfThemeBtn"), function (b) { b.textContent = light ? "🌙" : "☀️"; b.title = name; b.setAttribute("aria-label", name); });
-        var meta = document.querySelector("meta[name=theme-color]");
-        if (meta) meta.setAttribute("content", light ? "#eef2f6" : "#11161d");
-    }
-    /** ☀️ · 🌙 단추 - 누르면 모드를 바꾸고 이 기기에 기억. */
-    function themeButton() {
-        var b = document.createElement("button");
-        b.type = "button";
-        b.className = "rfThemeBtn";
-        b.addEventListener("click", function (e) {
-            e.preventDefault();
-            var n = nextTheme(document.documentElement.getAttribute("data-theme"));
-            document.documentElement.setAttribute("data-theme", n);
-            try { localStorage.setItem(THEME_KEY, n); } catch (err) { /* 이번만 */ }
-            paintThemeBtns();
-        });
-        setTimeout(paintThemeBtns, 0);   // 화면에 붙인 뒤 글 · 이름을 칠함
-        return b;
-    }
-    /** "가+" 단추 - 누를 때마다 다음 크기. 모든 화면이 같은 설정을 씁니다. */
-    function textButton() {
-        var b = document.createElement("button");
-        b.type = "button";
-        b.className = "rfTextBtn";
-        b.title = tr("글자 크기(누를 때마다 100 → 120 → 140%)", "Text size (100 → 120 → 140% each tap)");
-        b.setAttribute("aria-label", tr("글자 크기", "Text size"));
-        b.addEventListener("click", function (e) {
-            e.preventDefault();
-            e.stopPropagation();
-            var n = nextTextScale(textScale());
-            try { localStorage.setItem(TEXT_KEY, String(n)); } catch (err) { /* 이번 화면만 */ }
-            applyTextScale(n);
-        });
-        setTimeout(function () { applyTextScale(textScale()); }, 0);
-        return b;
-    }
     if (global.document && document.documentElement) applyTextScale(textScale());
     // 안드로이드는 크롬의 "routefly 설치"(웹 앱) 권유를 띄우지 않음(2026-10-21 PC: 홍TV님이 설치해 원래 앱과 아이콘이 둘이 됨 -
     // 웹 앱은 화면을 끄면 위치가 멈춰 산악회 방 · 따라가기는 routefly 앱이 맞음). PC 등 다른 기기는 그대로. 크롬 메뉴의 "앱 설치"는 남음
@@ -958,29 +910,6 @@
         var d = Date.UTC(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8, 10)), t = Date.UTC(+today.slice(0, 4), +today.slice(5, 7) - 1, +today.slice(8, 10));
         var n = Math.round((d - t) / 86400000), w = "일월화수목금토".charAt(new Date(d).getUTCDay());
         return (["오늘", "내일", "모레", "글피"][n] || "") + (n >= 0 && n <= 3 ? " " : "") + (+date.slice(5, 7)) + "/" + (+date.slice(8, 10)) + "(" + w + ")";
-    }
-
-    /**
-     * 한/EN 단추(산 페이지 - 2026-10-15 홍TV님) - 글자 크기 "가" 옆. 페이지 아래의 다른 말 링크(a[hreflang])로 갑니다.
-     * lang - 이 페이지 말("ko" · "en"). 다른 말 페이지가 없으면(같은 이름 고르기 · 못 찾음) null.
-     */
-    function langToggle(lang) {
-        // 아래 "한국어 · English" 링크(hreflang + lang 둘 다) - 2026-10-21 홍TV님: hreflang="ko" 만 찾아 산악회 방 링크(한국어 화면)로 갔음
-        var o = lang === "en" ? "ko" : "en", other = document.querySelector('a[hreflang="' + o + '"][lang="' + o + '"]') || document.querySelector('link[rel="alternate"][hreflang="' + o + '"]');
-        if (!other) return null;
-        var a = document.createElement("a"), ko = document.createElement("span"), en = document.createElement("span");
-        a.className = "rfLang";
-        a.href = other.getAttribute("href");
-        a.title = lang === "en" ? "한국어로 보기" : "View in English";
-        a.setAttribute("aria-label", a.title);
-        ko.textContent = "한";
-        ko.lang = "ko";   // 화면 읽기가 한국어로 읽게(2026-11-03 홍TV님 점검)
-        en.textContent = "EN";
-        en.lang = "en";
-        (lang === "en" ? en : ko).className = "on";
-        a.appendChild(ko);
-        a.appendChild(en);
-        return a;
     }
 
     /** 접는 칸(details.kind · details.group)은 하나를 펴면 같은 줄의 나머지는 접힘(2026-10-15 홍TV님) - name 속성이 없는 브라우저 · 나중에 붙인 칸까지. */
@@ -1721,8 +1650,6 @@
         sunset: sunset,
         sunrise: sunrise,
         standardMs: standardMs,
-        textButton: textButton,
-        themeButton: themeButton,
         wxCols: wxCols,
         wxTable: wxTable,
         kmaLink: kmaLink,
@@ -1740,7 +1667,6 @@
         sunriseStart: sunriseStart,
         EASY: EASY,
         easyOk: easyOk,
-        langToggle: langToggle,
         foldOne: foldOne,
         foldMemory: foldMemory,
         wfEn: wfEn,
