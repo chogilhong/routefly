@@ -21,8 +21,8 @@ public class PartyLangLinkTest {
         assertTrue("따라가기 영어 링크(data-en)", hike.contains("party.html?lang=en&quot;"));
         assertFalse("말 없는 링크 없음", hike.contains("href=\"party.html\"") || hike.contains("party.html&quot;"));
         String ms = Files.readString(Path.of("src/main/java/com/gh/routefly/web/MountainServlet.java"), StandardCharsets.UTF_8);
-        // 2026-12-06 맨 아래 "더 보기" 줄(카드에서 옮김) - 한국어 화면은 ?lang=ko
-        assertTrue("한국어 산 페이지", MountainServlet.moreLinks("..", false).contains("../party.html?lang=ko") || !PartyServlet.enabled());
+        // 2026-12-06 코스 모음 카드는 뺌 - 입구는 공통 메뉴(산악회 탭 · 더보기), 한국어 화면은 ?lang=ko
+        assertTrue("공통 메뉴 산악회 탭", Files.readString(Path.of("src/main/webapp/js/nav.js"), StandardCharsets.UTF_8).contains("[\"party\", \"산악회\", \"Group\", \"party.html\" + q,"));
         assertFalse(ms.contains("/party.html\\\""));
     }
 

@@ -1889,25 +1889,6 @@ public class MountainServlet extends HttpServlet {
         return b.toString();
     }
 
-    /**
-     * 순수 함수 - 맨 아래 "더 보기" 글 링크 한 줄(2026-12-06 홍TV님 "작업해" - 코스 모음의 출조 · 드론 줄과 카드들을 빼며). 공통 메뉴의 더보기는 화면 스크립트가 만들어
-     * 검색 로봇이 잘 못 따라가므로 서버가 만든 글 링크를 남김. rel - 앱 뿌리까지 상대 주소(/m/ 은 "..", /en/m/ 은 "../..").
-     */
-    static String moreLinks(String rel, boolean en) {
-        String q = en ? "?lang=en" : "?lang=ko";
-        StringBuilder m = new StringBuilder("<p class=\"dim moreLinks\">").append(en ? "More: " : "더 보기: ");
-        m.append("<a href=\"").append(rel).append("/tidefly.html").append(q).append("\">🎣 ").append(en ? "Fishing tides (tidefly)" : "출조(tidefly)").append("</a>")
-         .append(" · <a href=\"").append(rel).append("/dronefly.html").append(q).append("\">🛸 ").append(en ? "Drone airspace (dronefly)" : "드론(dronefly)").append("</a>");
-        if (PartyServlet.enabled())
-            m.append(" · <a href=\"").append(rel).append("/party.html").append(q).append("\">👥 ").append(en ? "Hiking club room" : "산악회 방").append("</a>")
-             .append(" · <a href=\"").append(rel).append("/party-office.html").append(en ? "?lang=en" : "").append("\">🏢 ").append(en ? "Company office" : "회사 사무실").append("</a>");
-        m.append(" · <a href=\"").append(rel).append("/trip.html").append(en ? "?lang=en" : "").append("\">📂 ").append(en ? "Open a GPX" : "GPX 열기").append("</a>")
-         .append(" · <a href=\"").append(rel).append("/tools.html").append(q).append("\">🧰 ").append(en ? "Handy tools" : "별거 별거").append("</a>")
-         .append(" · <a href=\"").append(rel).append("/anbu.html").append(q).append("\">🏠 ").append(en ? "Daily check-in" : "오늘의 안부").append("</a>")
-         .append(" · <a href=\"").append(rel).append("/games.html").append(q).append("\">🎮 ").append(en ? "Mini games" : "게임").append("</a></p>");
-        return m.toString();
-    }
-
     /** 첫 단계(등산 · 걷기 · 자전거) - series.js KINDS 와 같음. */
     static final String[][] KINDS = {{"hike", "⛰️ 등산"}, {"walk", "🥾 걷기"}, {"bike", "🚴 자전거"}};
 
@@ -2076,7 +2057,7 @@ public class MountainServlet extends HttpServlet {
             b.append("</div></details>");
         }
         // 2026-12-06 홍TV님 "작업해"(코스 찾기 화면에서 관련 없는 것 정리): 출조 · 드론 줄과 GPX 열기 · 산악회 방 · 회사 사무실 · 오늘의 안부 · 별거 별거 · 게임 카드,
-        // 🔮 오늘의 산행 한마디는 뺌 - 공통 메뉴(아래 탭 · 더보기)에 있고, 검색 로봇용 글 링크는 맨 아래 "더 보기" 한 줄(foot). 순서는 산 고르기 → 안전 → 숙소 · 광고(수익 칸은 아래로)
+        // 🔮 오늘의 산행 한마디는 뺌 - 공통 메뉴(아래 탭 · 더보기)에 있음(맨 아래 "더 보기" 글 줄도 2026-12-06 홍TV님 "없어도 되겠어"로 뺌). 순서는 산 고르기 → 안전 → 숙소 · 광고(수익 칸은 아래로)
         b.append("</div>").append("<section id=\"weekend\" hidden></section>").append(curiousGroup(curious))   // ☀️ 이번 주말 날씨 좋은 산(/api/weekend) · ▶ 산에서 궁금한 것
                 .append("<section id=\"gearIdx\" hidden></section>")   // 🎒 산행 시 챙길 것(js/mountain.js - 계절 기준, 산 페이지는 그 산 오르막까지 - 2026-10-18 홍TV님)
                 .append(tips())
@@ -2200,7 +2181,6 @@ public class MountainServlet extends HttpServlet {
         return "<p class=\"dim\">자료: 산림청 100대 명산 · 등산로정보, 국립공원공단 탐방로, 기상청 단기예보 · 에어코리아 대기정보 · 두루누비(공공데이터포털), © OpenStreetMap contributors. "
                 + "<a href=\"" + b + "/about.html\">안전 · 출처 안내</a> · <a href=\"" + b + "/terms.html\">이용약관</a> · <a href=\"" + b + "/privacy.html\">개인정보처리방침</a> · <a href=\"" + b + "/lbs-terms.html\">위치기반서비스 이용약관</a> · <a href=\"" + b + "/feedback.html?from=/m/\">📮 의견 보내기</a>"
                 + (en == null ? "" : " · <a href=\"" + esc(en) + "\" hreflang=\"en\" lang=\"en\">English</a>") + "</p>"
-                + moreLinks(b, false)
                 + APP_SLOT   // 안드로이드 브라우저에만 "원스토어에서 루트플라이 받기"(js/app-store.js, 2026-11-10) - 위쪽 칸이 있는 화면(코스 모음 · 산 페이지)은 그쪽만
                 + "<p class=\"support\" id=\"support\" hidden></p>"   // ☕ 후원(설정 donate.url 이 있을 때만 mountain.js 가 보임)
                 + "<p class=\"brand\"><a href=\"" + b + "/m/\"><img src=\"" + b + "/img/logo-dark.svg\" alt=\"routefly\" width=\"160\" height=\"50\"></a></p>"   // 로고만 - "🥾 따라가기 ›" 는 공통 메뉴 탭과 겹쳐 뺌(2026-12-06 홍TV님)

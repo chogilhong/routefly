@@ -326,7 +326,7 @@ final class MountainEn {
             }
             b.append("</div></details>");
         }
-        // 2026-12-06 홍TV님 "작업해" - 한국어 /m/ 과 같게: 출조 · 드론 줄 · 카드 · 오늘의 한마디는 뺌(공통 메뉴 · 맨 아래 "More" 줄), 숙소 찾기는 안전 팁 아래로
+        // 2026-12-06 홍TV님 "작업해" - 한국어 /m/ 과 같게: 출조 · 드론 줄 · 카드 · 오늘의 한마디는 뺌(공통 메뉴 더보기), 숙소 찾기는 안전 팁 아래로
         b.append("</div>").append("<section id=\"weekend\" hidden></section>").append(steep);
         b.append("<p class=\"dim\">Trail and bike path maps show every section with checkpoints; place names on the map are in Korean.</p>");
         b.append(tips());
@@ -372,7 +372,6 @@ final class MountainEn {
                 + "AirKorea, Durunubi (data.go.kr), © OpenStreetMap contributors. Names follow the Revised Romanization of Korean. "
                 + "<a href=\"" + esc(koHref) + "\" hreflang=\"ko\" lang=\"ko\">한국어</a> · <a href=\"" + REL + "/about-en.html\">Safety · sources</a> · <a href=\"" + REL + "/terms-en.html\">Terms</a> · <a href=\"" + REL + "/privacy-en.html\">Privacy</a> · <a href=\"" + REL + "/lbs-terms-en.html\">Location terms</a></p>"
                 + "<p class=\"support\" id=\"support\" hidden></p>"   // ☕ Support(설정 donate.en.url 이 있을 때만 mountain-en.js 가 보임)
-                + MountainServlet.moreLinks(REL, true)
                 + "<p class=\"brand\"><a href=\"" + REL + "/en/m/\"><img src=\"" + REL + "/img/logo-dark.svg\" alt=\"routefly\" width=\"160\" height=\"50\"></a></p>"   // 로고만(2026-12-06 홍TV님 - 공통 메뉴 탭과 겹쳐)   // 위쪽 단추와 같은 말(2026-11-03 홍TV님)
                 + "<p class=\"copy\">© 2026 홍TV (HongTV) · routefly. Trail and map data belong to the sources above.</p></main>"
                 + "<script src=\"" + REL + "/" + AssetVersion.of("js/nav.js") + "\"></script>" + "<script src=\"" + REL + "/" + AssetVersion.of("js/kit-m.js") + "\"></script><script src=\"" + REL + "/" + AssetVersion.of("js/mountain-en.js") + "\"></script><script src=\"" + REL + "/" + AssetVersion.of("js/app-perm.js") + "\"></script><script src=\"" + REL + "/" + AssetVersion.of("js/seen.js") + "\"></script></body></html>";

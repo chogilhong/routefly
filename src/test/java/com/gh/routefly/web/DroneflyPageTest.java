@@ -17,14 +17,13 @@ public class DroneflyPageTest {
 
     @Test
     public void 타이드플라이_바로_아래_입구() throws Exception {
-        // 2026-12-06 홍TV님 "작업해" - 코스 모음의 드론 줄은 뺌, 입구는 공통 메뉴 더보기와 맨 아래 "더 보기" 글 링크
-        String r = MountainServlet.moreLinks("..", false), en = MountainServlet.moreLinks("../..", true);
-        assertTrue("영어 /en/m/ 은 한 칸 더 깊음", en.contains("<a href=\"../../dronefly.html?lang=en\">🛸 Drone airspace (dronefly)</a>"));
+        // 2026-12-06 홍TV님 "작업해" - 코스 모음의 드론 줄은 뺌, 입구는 공통 메뉴 더보기(바다 · 하늘)
+        String r = read("src/main/webapp/js/nav.js");
         String mc = read("src/main/webapp/css/mountain.css");
         assertTrue("코스 모음 찾기 단추는 숙소 찾기 단추와 같게(2026-11-18)", mc.contains("form.mSearch button { min-height:44px; padding:0 16px; border-radius:22px; border:1px solid var(--sky); background:rgba(56,217,234,0.12); color:var(--tx);")
                 && mc.contains(".ssForm input { flex:1; min-width:0; min-height:44px; padding:0 12px; border-radius:12px; border:1px solid rgba(255,255,255,0.32); background:#2b3747;"));
         assertTrue("찾기 칸을 바탕과 구분되게(2026-11-18)", read("src/main/webapp/css/mountain.css").contains("background:#2b3747; border:1px solid rgba(255,255,255,0.32);") && read("src/main/webapp/css/tidefly.css").contains(":root[data-theme=\"dark\"] .find input { background: #2a3f49;"));
-        assertTrue(r.contains("<a href=\"../dronefly.html?lang=ko\">🛸 드론(dronefly)</a>") && !r.contains("🚁"));
+        assertTrue(r.contains("[\"🛸 드론 비행 정보\", \"🛸 Drone airspace\", \"dronefly.html\" + q]") && !r.contains("🚁"));
     }
 
     @Test

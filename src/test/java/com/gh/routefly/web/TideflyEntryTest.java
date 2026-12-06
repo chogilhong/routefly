@@ -1,6 +1,5 @@
 package com.gh.routefly.web;
 
-import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -18,23 +17,15 @@ public class TideflyEntryTest {
 
     @Test
     public void 한국어_코스_모음_자전거_아래() {
-        // 2026-12-06 홍TV님 "작업해"(코스 찾기 화면 정리) - 자전거 아래 출조 · 드론 줄은 뺌. 입구는 공통 메뉴 더보기(바다 · 하늘)와 맨 아래 "더 보기" 글 링크(검색 로봇용)
+        // 2026-12-06 홍TV님 "작업해"(코스 찾기 화면 정리) - 자전거 아래 출조 · 드론 줄은 뺌, 맨 아래 글 링크 줄도 "없어도 되겠어" - 입구는 공통 메뉴 더보기(바다 · 하늘)
         String h = MountainServlet.indexPage(new JsonArray(), GROUPS, "https://r.kr/routefly", false, "", "", new com.google.gson.JsonArray());
-        assertFalse("출조 줄 없음", h.contains("class=\"kindLink\""));
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("<a href=\"([^\"]+tidefly[^\"]*)\">🎣 출조\\(tidefly\\)</a> · <a href=\"([^\"]+)\">🛸 드론\\(dronefly\\)</a>").matcher(h);
-        assertTrue("맨 아래 더 보기 줄", m.find());
-        assertEquals("https://r.kr/routefly/tidefly.html?lang=ko", java.net.URI.create("https://r.kr/routefly/m/").resolve(m.group(1)).toString());
-        assertEquals("https://r.kr/routefly/dronefly.html?lang=ko", java.net.URI.create("https://r.kr/routefly/m/").resolve(m.group(2)).toString());
+        assertFalse("출조 줄 · 더 보기 줄 없음", h.contains("class=\"kindLink\"") || h.contains("tidefly.html") || h.contains("더 보기:"));
     }
 
     @Test
     public void 영어_코스_모음도() {
         String h = MountainEn.indexPage(new JsonArray(), GROUPS, "https://r.kr/routefly", "");
-        assertFalse("출조 줄 없음", h.contains("class=\"kindLink\""));
-        // /routefly/en/m/ 에서 풀면 /routefly/tidefly.html(2026-11-15 PC: ../ 하나라 /routefly/en/tidefly.html 404)
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("<a href=\"([^\"]+tidefly[^\"]*)\">🎣 Fishing tides \\(tidefly\\)</a>").matcher(h);
-        assertTrue("맨 아래 More 줄", m.find());
-        assertEquals("https://r.kr/routefly/tidefly.html?lang=en", java.net.URI.create("https://r.kr/routefly/en/m/").resolve(m.group(1)).toString());
+        assertFalse("출조 줄 · More 줄 없음", h.contains("class=\"kindLink\"") || h.contains("tidefly.html") || h.contains("More: "));
     }
 
     /** routefly 화면 모양 그대로(2026-11-15 홍TV님 "루트플라이 대로 해야지" - 탭에 routefly 아이콘이 없었음): 제목 · 아이콘 · 앱 정보 · 코스 모음으로. */
