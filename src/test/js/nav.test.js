@@ -44,7 +44,7 @@ assert.ok(guest.indexOf("m/#vids") < 0, "사용자 매뉴얼 영상은 더보기
 assert.ok(guest.indexOf("party.html") < 0, "산악회 방은 탭에 있어 더보기에 또 두지 않음");
 assert.ok(all(N.moreGroups(true, false)).indexOf("en/m/?open=peaks") < 0, "영어도 100대 명산 뺌");
 assert.ok(guest.indexOf("studio.html") < 0 && guest.indexOf("stats") < 0, "손님은 운영자 묶음 없음");
-assert.deepStrictEqual(N.moreGroups(false, true).pop()[2].map(function (it) { return it[2]; }), ["studio.html", "stats", "check/voice"]);
+assert.deepStrictEqual(N.moreGroups(false, true).pop()[2].map(function (it) { return it[2]; }), ["studio.html", "stats?login=1", "stats?login=1&to=voice"]);
 assert.ok(all(N.moreGroups(true, false)).indexOf("about-en.html") >= 0 && all(N.moreGroups(true, false)).indexOf("tools.html?lang=en") >= 0, "영어 화면은 영어 주소");
 // 위 줄 글자 단추 · EN / 한 주소(2026-12-06 위 줄 통일)
 assert.deepStrictEqual([1, 1.2, 1.4].map(function (v) { return N.textLabel(v, false); }), ["가", "가+", "가++"]);

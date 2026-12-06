@@ -35,31 +35,62 @@ public class StatsServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         // 열쇠 넣는 칸(15차 B5) - 쿠키가 없을 때 /stats?login=1 로 열어 POST 로 한 번만 보냄. 칸만 있어 열쇠 없이는 아무것도 안 보임
-        if (req.getParameter("login") != null && req.getParameter("key") == null) { loginPage(resp); return; }
+        // 2026-12-06 홍TV님 "앱에서 통계나 목소리 만들기를 누르면 늘 없는 화면" - 앱(웹뷰)은 브라우저와 쿠키가 따로라 보기 쿠키가 없거나 30일이 지나면 404 였음.
+        // 공통 메뉴 운영자 묶음은 ?login=1(목소리는 &to=voice)로 옴: 보기 쿠키가 맞으면 바로 그 화면, 아니면 열쇠 칸(맞는 열쇠를 넣으면 그 화면으로)
+        if (req.getParameter("login") != null && req.getParameter("key") == null) {
+            String want = RouteflyConfig.get("stats.key");
+            boolean seen = want != null && allowed(seeToken(want), cookie(req, SEE_COOKIE));
+            if (!seen) { loginPage(resp, voiceWanted(req)); return; }
+            if (voiceWanted(req)) { goVoice(resp); return; }
+        }
         show(req, resp);
     }
 
-    /** 열쇠 칸에서 보낸 것(application/x-www-form-urlencoded 의 key) - GET ?key= 와 같게 쿠키를 주고 통계를 보임. */
+    /** 열쇠 칸에서 보낸 것(application/x-www-form-urlencoded 의 key) - GET ?key= 와 같게 쿠키를 주고 통계를 보임(to=voice 면 목소리 만들기로). */
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         show(req, resp);
     }
 
+    /** 순수 함수 - 목소리 만들기로 가려고 온 것인가(to=voice - 공통 메뉴 운영자 묶음 "🎙 목소리 만들기"). */
+    static boolean voiceWanted(HttpServletRequest req) {
+        return "voice".equals(req.getParameter("to"));
+    }
+
+    /** 순수 함수 - 목소리 만들기로 넘기는 작은 화면. 302 는 앱(Capacitor)이 바깥 크롬으로 넘겨(2026-10-21 PC) meta refresh 로 - 앱 안에 머묾. */
+    static String goVoiceHtml() {
+        return "<!DOCTYPE html><html lang=\"ko\"><head><meta charset=\"UTF-8\"><meta name=\"robots\" content=\"noindex\"><meta http-equiv=\"refresh\" content=\"0;url=check/voice\">"
+                + "<title>routefly 목소리 만들기</title></head><body><p><a href=\"check/voice\">목소리 만들기로 ›</a></p></body></html>";
+    }
+
+    private static void goVoice(HttpServletResponse resp) throws IOException {
+        resp.setContentType("text/html");
+        resp.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        resp.setHeader("Cache-Control", "no-store");
+        resp.setHeader("X-Robots-Tag", "noindex");
+        resp.getWriter().print(goVoiceHtml());
+    }
+
     /** 순수 함수 - 열쇠 넣는 칸(같은 주소로 POST, 자동 완성 끔). */
     static String loginHtml() {
+        return loginHtml(false);
+    }
+
+    /** voice - 열쇠를 넣은 뒤 목소리 만들기로(숨은 칸 to=voice). */
+    static String loginHtml(boolean voice) {
         return "<!DOCTYPE html><html lang=\"ko\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">"
                 + "<meta name=\"robots\" content=\"noindex\"><title>routefly 통계</title><link rel=\"stylesheet\" href=\"" + AssetVersion.of("css/mountain.css") + "\"><link rel=\"stylesheet\" href=\"" + AssetVersion.of("css/nav.css") + "\"></head>"
                 + "<body><main><h1>통계</h1><form method=\"post\" action=\"stats\"><p><label>열쇠 <input type=\"password\" name=\"key\" autocomplete=\"off\" required></label></p>"
-                + "<p><button type=\"submit\">열기</button></p></form></main><script src=\"" + AssetVersion.of("js/nav.js") + "\"></script></body></html>";
+                + "" + (voice ? "<input type=\"hidden\" name=\"to\" value=\"voice\">" : "") + "<p><button type=\"submit\">열기</button></p></form></main><script src=\"" + AssetVersion.of("js/nav.js") + "\"></script></body></html>";
     }
 
-    private static void loginPage(HttpServletResponse resp) throws IOException {
+    private static void loginPage(HttpServletResponse resp, boolean voice) throws IOException {
         resp.setContentType("text/html");
         resp.setCharacterEncoding(StandardCharsets.UTF_8.name());
         resp.setHeader("Cache-Control", "no-store");
         resp.setHeader("X-Robots-Tag", "noindex");
         resp.setHeader("Referrer-Policy", "no-referrer");
-        resp.getWriter().print(loginHtml());
+        resp.getWriter().print(loginHtml(voice));
     }
 
     private void show(HttpServletRequest req, HttpServletResponse resp) throws IOException {
@@ -76,6 +107,7 @@ public class StatsServlet extends HttpServlet {
         // 운영자 기기 표시(2026-10-20 홍TV님 "우리가 접속한 것도 잡히지?") - 이 기기의 방문은 그 뒤로 세지 않음(StatsFilter). 2년.
         resp.addHeader("Set-Cookie", OWNER_COOKIE + "=" + ownerToken(want) + "; Max-Age=" + (2 * 365 * 24 * 3600) + "; Path=" + (req.getContextPath().isEmpty() ? "/" : req.getContextPath())
                 + "; HttpOnly; SameSite=Lax" + secure);
+        if (voiceWanted(req)) { goVoice(resp); return; }   // 열쇠 칸에서 목소리 만들기로 온 것 - 쿠키는 위에서 줌
         resp.setContentType("text/html");
         resp.setCharacterEncoding(StandardCharsets.UTF_8.name());
         resp.setHeader("Cache-Control", "no-store");

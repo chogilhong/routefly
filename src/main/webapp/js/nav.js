@@ -48,7 +48,8 @@
             ["안내", "About", [["📮 의견 보내기", "📮 Feedback", "feedback.html" + q], ["ℹ️ 안전 · 출처 안내", "ℹ️ Safety · sources", en ? "about-en.html" : "about.html"],
                 ["이용약관", "Terms", en ? "terms-en.html" : "terms.html"], ["개인정보처리방침", "Privacy", en ? "privacy-en.html" : "privacy.html"], ["위치정보 약관", "Location terms", en ? "lbs-terms-en.html" : "lbs-terms.html"]]]
         ];
-        if (owner) g.push(["운영자", "Operator", [["📐 GPX 편집", "📐 GPX editor", "studio.html"], ["📊 통계", "📊 Stats", "stats"], ["🎙 목소리 만들기", "🎙 Voice", "check/voice"]]]);
+        // 통계 · 목소리는 ?login=1 로 - 보기 쿠키가 없으면(앱 웹뷰 · 30일 지남) 404 대신 열쇠 칸(StatsServlet, 2026-12-06 홍TV님)
+        if (owner) g.push(["운영자", "Operator", [["📐 GPX 편집", "📐 GPX editor", "studio.html"], ["📊 통계", "📊 Stats", "stats?login=1"], ["🎙 목소리 만들기", "🎙 Voice", "stats?login=1&to=voice"]]]);
         return g;
     }
 

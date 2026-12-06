@@ -270,7 +270,7 @@ final class MountainEn {
         StringBuilder b = new StringBuilder(head("Korea's 100 Famous Mountains - Hiking Trails", desc, base + "/en/m/", base + "/m/", base));
         b.append(MountainServlet.orgLd(base));   // 공식 계정(페이스북) - 한국어 코스 모음과 같게(2026-11-24)
         b.append(MountainServlet.topBar("🔍 Find trails", REL + "/m/")).append("<main>")   // 위 줄 - 한국어 /m/ 과 같게(2026-12-06 홍TV님), ☀ · A · 한 은 js/mountain-en.js
-                .append("<h1 class=\"idx\">Hiking · Walking · Cycling · Fishing</h1>")   // 한국어 "· 출조" 와 같게(2026-12-06)
+                .append("<h1 class=\"idx\">Hike · Walk · Bike · Fish</h1>")   // 한국어 "· 출조" 와 같게 - 긴 말은 375 에서 두 줄이라 짧게(2026-12-06 PC)
                   // 한국어 제목과 같게(2026-10-17 홍TV님)
                 .append("<p class=\"lead\">Pick a mountain to see its trails to the summit, the weather, air quality and sunrise time - or pick a walking trail or bike path to see its route map.</p>")
                 .append(MountainServlet.searchForm(true))
