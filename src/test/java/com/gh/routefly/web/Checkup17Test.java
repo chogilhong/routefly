@@ -146,4 +146,13 @@ public class Checkup17Test {
             assertFalse(f + " 하늘색 바탕에 어두운 글 고정", read("src/main/webapp/" + f).contains("background:var(--sky); color:#062026;"));
         assertTrue(read("src/main/webapp/hike.html").contains("#pbBtns .pb.main { background:var(--sky); color:var(--onsky,#062b30); border-color:var(--sky);"));
     }
+
+    /** D4 - 가+ · 가++ 는 내 기록의 내용만 키움(위 줄 · 탭은 따라가기 목록처럼 그대로), 내 기록 단추 높이는 글을 따라(2026-12-06 홍TV님 "내 기록 화면이 큰데"). */
+    @Test
+    public void 내_기록_글자_크기() throws Exception {
+        String h = read("src/main/webapp/hike.html");
+        assertTrue(read("src/main/webapp/css/course-kit.css").contains(".rfz .sheet .sbox > *"));
+        assertTrue(h.contains(".rfz #recSheet .sbox > #recTop, .rfz #recSheet .sbox > #recTabs { zoom:1; }"));
+        assertTrue(h.contains("#recSheet .sbtn button { height:auto; min-height:46px; padding:6px 8px; font-size:14px; line-height:1.3; }"));
+    }
 }

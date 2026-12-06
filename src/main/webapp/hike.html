@@ -270,6 +270,7 @@ html.rfwait body { visibility:hidden; }   /* 앱을 처음 열 때 서버에 닿
 /* 📒 내 기록은 따라가기 위에 뜬 창이 아니라 따로 된 화면(2026-12-06 홍TV님 "팝업으로 뜨네. 그러지 말고 독립적인 화면으로") -
    뒤가 비치지 않는 전체 화면 · 가운데 760px(코스 모음 · 따라가기 목록과 같은 넓이) · 공통 메뉴는 그대로(css/nav.css 가 이 창은 덮은 창으로 안 셈) */
 #recSheet { align-items:stretch; background:var(--bg); }
+.rfz #recSheet .sbox > #recTop, .rfz #recSheet .sbox > #recTabs { zoom:1; }   /* 가+ · 가++ 는 내용만 키움 - 위 줄 · 탭은 따라가기 목록 · 산악회 방 위 줄처럼 그대로(2026-12-06 홍TV님 "가+ 부분 확인해 봐. 내 기록 화면이 큰데" - .sheet .sbox > * 가 위 줄까지 키웠음) */
 html.recPage #recSheet { display:flex; }   /* 첫 그림부터(js/early.js) - 닫으면 hike.js 가 recPage 를 뗌 */
 #recSheet .sbox { max-width:760px; max-height:none; height:100%; box-sizing:border-box; border-radius:0; background:var(--bg);
                   padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 18px); }
@@ -326,6 +327,7 @@ html.rfNavHike.picking:not(.partyOn) #recCloseRow { display:none; }   /* 탭이 
 .sheet .sbtn { display:flex; gap:8px; margin-top:10px; }
 .sheet .sbtn button { flex:1; height:46px; border-radius:10px; border:1px solid var(--ln); background:rgba(255,255,255,0.06); color:var(--tx);
                       font-size:15px; font-weight:bold; }
+#recSheet .sbtn button { height:auto; min-height:46px; padding:6px 8px; font-size:14px; line-height:1.3; }   /* 내 기록 단추는 글이 길어(다른 기기에서 가져오기 (QR)) 가+ 에서 두 줄이 되면 칸을 넘었음 - 높이는 글을 따라(2026-12-06) */
 .sheet .sbtn button.main { flex:2; background:var(--sky); border-color:var(--sky); color:var(--onsky,#062b30); }
 #recList .rec { display:flex; align-items:center; gap:8px; padding:10px 0; border-bottom:1px solid var(--ln); font-size:13.5px; }
 #recList .rec div { flex:1; min-width:0; }
