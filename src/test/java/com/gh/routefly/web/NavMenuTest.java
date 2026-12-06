@@ -94,6 +94,7 @@ public class NavMenuTest {
                 && read("js/tidefly.js").contains("save('rf-theme', next);") && read("js/tidefly.js").contains("save('rf-text', { m: '1', l: '1.2', xl: '1.4' }[next]);")
                 && read("js/dronefly.js").contains("save('rf-theme', next);") && read("js/dronefly.js").contains("save('rf-text', { m: '1', l: '1.2', xl: '1.4' }[next]);")
                 && !read("js/tidefly.js").contains("save('tf-theme'") && !read("js/dronefly.js").contains("save('tf-size'"));
+        assertTrue("내 기록에 도장 · 완주(2026-12-06 홍TV님)", hike.contains("<a class=\"big sms\" id=\"recStamps\" href=\"series.html\"") && hike.indexOf("id=\"recStamps\"") > hike.indexOf("id=\"sumOpen\""));
         String mc = read("css/mountain.css");
         // 코스 찾기 · 산 페이지 · 코스 페이지는 서버가 그리는 위 줄(MountainServlet.topBar → .rfBar, 단추는 nav.js fillBars - 2026-12-06 "산 페이지 · 코스 페이지도 같은 줄로")
         assertTrue("코스 찾기 위 줄", !mc.contains(".topBar") && !read("js/mountain.js").contains("topBar") && !read("js/mountain-en.js").contains("topBar")

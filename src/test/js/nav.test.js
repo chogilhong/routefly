@@ -36,13 +36,13 @@ assert.deepStrictEqual(N.tabs(true).map(function (t) { return t[3]; }), ["en/m/"
 // 더보기 - 지금 있는 화면이 모두(시안 "화면 빠짐 확인", 2026-12-06), 운영자 묶음은 운영자 기기만
 var all = function (gs) { var o = []; gs.forEach(function (g) { g[2].forEach(function (it) { o.push(it[2]); }); }); return o; };
 var guest = all(N.moreGroups(false, false));
-["m/?open=peaks", "park.html", "trip.html", "series.html", "party-office.html", "party-guide.html", "tidefly.html", "dronefly.html", "tools.html", "anbu.html", "games.html",
+["trip.html", "party-office.html", "party-guide.html", "tidefly.html", "dronefly.html", "tools.html", "anbu.html", "games.html",
  "feedback.html", "about.html", "terms.html", "privacy.html", "lbs-terms.html"].forEach(function (u) { assert.ok(guest.indexOf(u) >= 0, "더보기에 " + u); });
-assert.deepStrictEqual(N.moreGroups(false, false).map(function (g) { return g[0]; }), ["지도 · 코스", "함께", "바다 · 하늘", "생활", "안내"]);
-assert.strictEqual(guest[0], "m/?open=peaks", "100대 명산은 더보기 지도 · 코스 첫 줄");
+assert.deepStrictEqual(N.moreGroups(false, false).map(function (g) { return g[0]; }), ["기록", "함께", "바다 · 하늘", "생활", "안내"]);
+["m/?open=peaks", "park.html", "series.html"].forEach(function (u) { assert.ok(guest.indexOf(u) < 0, "더보기에서 뺌(2026-12-06 홍TV님 \"빼줘\") " + u); });
 assert.ok(guest.indexOf("m/#vids") < 0, "사용자 매뉴얼 영상은 더보기에서 뺌(2026-12-06 홍TV님 \"여기서 빼줘\") - 코스 모음 #vids 칸에 그대로");
 assert.ok(guest.indexOf("party.html") < 0, "산악회 방은 탭에 있어 더보기에 또 두지 않음");
-assert.ok(all(N.moreGroups(true, false)).indexOf("en/m/?open=peaks") >= 0, "영어 100대 명산");
+assert.ok(all(N.moreGroups(true, false)).indexOf("en/m/?open=peaks") < 0, "영어도 100대 명산 뺌");
 assert.ok(guest.indexOf("studio.html") < 0 && guest.indexOf("stats") < 0, "손님은 운영자 묶음 없음");
 assert.deepStrictEqual(N.moreGroups(false, true).pop()[2].map(function (it) { return it[2]; }), ["studio.html", "stats", "check/voice"]);
 assert.ok(all(N.moreGroups(true, false)).indexOf("about-en.html") >= 0 && all(N.moreGroups(true, false)).indexOf("tools.html?lang=en") >= 0, "영어 화면은 영어 주소");

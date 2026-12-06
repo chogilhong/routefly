@@ -41,7 +41,7 @@
     function moreGroups(en, owner) {
         var q = en ? "?lang=en" : "";
         var g = [
-            ["지도 · 코스", "Maps · trails", [["⛰ 100대 명산", "⛰ Top 100 mountains", (en ? "en/m/" : "m/") + "?open=peaks"], ["🏞 국립공원 탐방 안내도", "🏞 National park trail maps", "park.html" + q], ["📂 GPX 열기 · 기록 보기", "📂 Open a GPX", "trip.html" + q], ["🏅 도장 · 완주 · 노선 안내도", "🏅 Stamps · routes", "series.html" + q]]],
+            ["기록", "Records", [["📂 GPX 열기 · 기록 보기", "📂 Open a GPX", "trip.html" + q]]],   // ⛰ 100대 명산 · 🏞 탐방 안내도 · 🏅 도장은 2026-12-06 홍TV님 "빼줘" - 코스 찾기 · 따라가기 · 내 기록에 있음
             ["함께", "Together", [["🏢 회사 사무실", "🏢 Club office", "party-office.html" + q], ["📘 인솔자 사용법", "📘 Leader guide", en ? "party-guide-en.html" : "party-guide.html"]]],
             ["바다 · 하늘", "Sea · sky", [["🎣 출조(물때 · 바람 · 파고)", "🎣 Tides · fishing", "tidefly.html" + q], ["🛸 드론 비행 정보", "🛸 Drone airspace", "dronefly.html" + q]]],
             ["생활", "Everyday", [["🧰 별거별거", "🧰 Handy tools", "tools.html" + q], ["☀️ 오늘의 안부", "☀️ Daily check-in", "anbu.html" + q], ["🎲 심심풀이 게임", "🎲 Games", "games.html" + q]]],
