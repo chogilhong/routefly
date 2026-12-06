@@ -89,6 +89,13 @@ html.rfNavMap.video .rfNav { display:none; } html.rfNavMap.video body { top:0; b
    높이 61(위 · 아래 8 + 단추 44 + 선 1), 왼쪽 제목(15px), 오른쪽 ☀(40) · 가 · EN(44). 화면 안 class 로만(화면의 nav · button 모양이 먹지 않게 줄 안에서 못박음) */
 .rfBar { position:sticky; top:0; z-index:30; display:flex; align-items:center; gap:8px; box-sizing:border-box; margin:0; min-height:61px;
     padding:calc(env(safe-area-inset-top) + 8px) 10px 8px 16px; background:var(--panel, #1a212b); color:var(--tx, #e9eef4); border-bottom:1px solid var(--ln, rgba(255,255,255,0.12)); }
+/* 넓은 화면(768px 넘음): 위 줄 바탕은 화면 끝까지, 제목 · 단추는 공통 메뉴 줄과 같은 가운데 960px 안에(2026-12-06 홍TV님 "이게 맞아?" - 1920 화면에서 제목이 왼쪽 끝 · 단추가 오른쪽 끝으로 벌어졌음).
+   왼쪽 · 오른쪽 여백 = 공통 메뉴 줄(.rfNav)의 max(16px, (폭 - 960px) / 2). 내 기록 · 따라가기 줄은 부모 칸 안쪽 여백(32 · 28px)만큼 더해 셈 */
+@media (min-width:768px) {
+    .rfBar, html.rfNavOn #top { padding-left:max(16px, calc((100% - 960px) / 2)); padding-right:max(16px, calc((100% - 960px) / 2)); }
+    html.rfNavOn #recTop { padding-left:max(16px, calc((100% + 32px - 960px) / 2)); padding-right:max(16px, calc((100% + 32px - 960px) / 2)); }
+    html.rfNavOn #pick .pickTop { padding-left:max(16px, calc((100% + 28px - 960px) / 2)); padding-right:max(16px, calc((100% + 28px - 960px) / 2)); }
+}
 .rfBar .rfBarTitle { flex:1 1 auto; min-width:0; margin:0; padding:0; font-size:15px; font-weight:bold; line-height:1.3; letter-spacing:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .rfBar .rfBarTitle img { width:20px; height:20px; vertical-align:-4px; }
 .rfBar button, .rfBar .rfBarLang { flex:0 0 auto; box-sizing:border-box; position:static; min-width:44px; width:auto; height:44px; min-height:0; margin:0; padding:0 8px; border-radius:22px;

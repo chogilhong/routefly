@@ -40,7 +40,8 @@
     if (!wide) drop(rails);
     // 양옆 자리 모양은 여기서 한 벌(2026-11-24 홍TV님 "넣을 만한 곳에는 전부" - 도장 · 별거별거 · tidefly · dronefly 처럼 course-kit.css 를 안 받는 화면도 같은 모양):
     // 가운데 글(760px 까지) 밖 빈 자리에 160 × 600 세로로 고정. 1200px 아래 · 앱은 위에서 지움
-    else rails.forEach(function (s) { s.style.cssText = "position:fixed;top:90px;width:160px;min-height:600px;z-index:11;" + (s.classList.contains("left") ? "left" : "right") + ":calc(50% - 570px)"; });
+    // top 130px - 공통 메뉴 줄(61) + 화면 위 줄(61) 아래(2026-12-06 홍TV님 "이게 맞아?" - 90px 이라 광고 머리가 위 줄에 걸쳤음)
+    else rails.forEach(function (s) { s.style.cssText = "position:fixed;top:130px;width:160px;min-height:600px;z-index:11;" + (s.classList.contains("left") ? "left" : "right") + ":calc(50% - 570px)"; });
     spots = Array.prototype.filter.call(spots, function (s) { return s.parentNode; });
     if (boxes.length) { var ins0 = boxes[0].querySelector("ins.adsbygoogle"); load(ins0 && ins0.getAttribute("data-ad-client"), boxes); }
     var en = document.documentElement.lang === "en";

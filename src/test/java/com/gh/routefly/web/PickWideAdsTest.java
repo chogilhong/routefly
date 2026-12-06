@@ -26,7 +26,7 @@ public class PickWideAdsTest {
         int pick = html.indexOf("<div id=\"pick\">"), rails = html.indexOf("<div class=\"adSpot adRail left\" data-where=\"side\"></div><div class=\"adSpot adRail right\" data-where=\"side\"></div>"), foot = html.indexOf("<!-- 처음 안내(2026-10-11 오픈 전)");   // 목록(#pick) 끝 - 아랫줄(pickFoot)은 2026-12-06 뺌
         assertTrue("양옆 자리는 목록 안(코스를 열면 함께 숨음)", pick > 0 && rails > pick && rails < foot && html.indexOf("adRail", foot + 1) < 0);
         assertTrue("ads.js · 1200px 아래 숨김", html.contains("<script src=\"js/ads.js\" defer></script>") && html.contains("<link rel=\"stylesheet\" href=\"css/course-kit.css\">")
-                && read("src/main/webapp/js/ads.js").contains("s.style.cssText = \"position:fixed;top:90px;width:160px;min-height:600px;z-index:11;\""));   // 모양은 ads.js 한 벌(2026-11-24)
+                && read("src/main/webapp/js/ads.js").contains("s.style.cssText = \"position:fixed;top:130px;width:160px;min-height:600px;z-index:11;\""));   // 모양은 ads.js 한 벌(2026-11-24)
         assertTrue("숨은 자리는 보일 때 채움", read("src/main/webapp/js/ads.js").contains("whenShown(spot, function () { load(a.client, [makeBox(spot, a)]); });"));
     }
 
