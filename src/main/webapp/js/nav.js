@@ -38,7 +38,7 @@
     }
 
     /** 순수 함수 - 더보기 묶음 [묶음 이름, 영어, [[글, 영어, 주소], …]]. owner - 운영자 기기면 운영자 묶음을 더함. */
-    function moreGroups(en, owner) {
+    function moreGroups(en, owner, pc) {
         var q = en ? "?lang=en" : "";
         var g = [
             ["기록", "Records", [["📂 GPX 열기 · 기록 보기", "📂 Open a GPX", "trip.html" + q]]],   // ⛰ 100대 명산 · 🏞 탐방 안내도 · 🏅 도장은 2026-12-06 홍TV님 "빼줘" - 코스 찾기 · 따라가기 · 내 기록에 있음
@@ -49,7 +49,7 @@
                 ["이용약관", "Terms", en ? "terms-en.html" : "terms.html"], ["개인정보처리방침", "Privacy", en ? "privacy-en.html" : "privacy.html"], ["위치정보 약관", "Location terms", en ? "lbs-terms-en.html" : "lbs-terms.html"]]]
         ];
         // 통계 · 목소리는 ?login=1 로 - 보기 쿠키가 없으면(앱 웹뷰 · 30일 지남) 404 대신 열쇠 칸(StatsServlet, 2026-12-06 홍TV님)
-        if (owner) g.push(["운영자", "Operator", [["📐 GPX 편집", "📐 GPX editor", "studio.html"], ["📊 통계", "📊 Stats", "stats?login=1"], ["🎙 목소리 만들기", "🎙 Voice", "stats?login=1&to=voice"]]]);
+        if (owner) g.push(["운영자", "Operator", [["📐 GPX 편집", "📐 GPX editor", "studio.html"], ["📊 통계", "📊 Stats", "stats?login=1"]].concat(pc ? [["🎙 목소리 만들기", "🎙 Voice", "stats?login=1&to=voice"]] : [])]);   // 목소리 만들기는 PC 에서만(앱 · 폰 폭은 뺌 - 2026-12-06 홍TV님 "pc에서만 사용할거야. 빼줘")
         return g;
     }
 
@@ -114,7 +114,8 @@
         sheet.setAttribute("aria-modal", "true");
         sheet.setAttribute("aria-label", en ? "More" : "더보기");
         var s = '<div class="rfNavBack"></div><div class="rfNavPanel"><div class="rfNavGrab" aria-hidden="true"></div><div class="rfNavHead"><b>' + (en ? "More" : "더보기") + '</b><button type="button" class="rfNavClose" aria-label="' + (en ? "Close" : "닫기") + '">✕</button></div>';
-        moreGroups(en, owner).forEach(function (g) {
+        var pc = !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) && !!(window.matchMedia && window.matchMedia("(min-width:768px)").matches);
+        moreGroups(en, owner, pc).forEach(function (g) {
             s += '<section><h3>' + esc(en ? g[1] : g[0]) + "</h3><div class=\"rfNavGrid\">";
             g[2].forEach(function (it) { s += '<a href="' + esc(root + it[2]) + '">' + esc(en ? it[1] : it[0]) + "</a>"; });
             s += "</div></section>";
