@@ -1,0 +1,129 @@
+/*
+ * routefly 공통 메뉴(2026-12-06 홍TV님 "1, A 로 해서 작업해 줘" · "디자인 신경써서" - 시안 https://claude.ai/artifact/LDLLpvqkLZ8cLT4LGPrt2n 1번 반응형 + A안).
+ * 폰 폭(767px 까지)은 아래 탭 5칸, 넓은 화면은 위쪽 메뉴 줄 - 같은 메뉴 · 같은 코드(이 파일 하나, 모양만 css/nav.css 의 미디어 쿼리).
+ * 탭: 코스 찾기(m/) · 100대 명산(m/?open=peaks) · 따라가기(hike.html) · 내 기록(hike.html#rec) · 더보기(묶음 5개 - 지도 · 코스 / 함께 · 기록 / 바다 · 하늘 / 생활 / 안내).
+ * 통계(2026-11-26 ~ 12-06 사람 확인): 코스 페이지 509 · 산 페이지 약 65 · 따라가기 59 · 3D 17 · 탐방 안내도 10 … 산악회 2 · 도장 1 · 출조 · 드론 0 - 그래서 탭 4칸이 이것.
+ * 따라가기(hike.html)는 코스 목록(html.picking)일 때만 보이고, 코스를 연 지도 · 산행 중 · 산악회 방 줄(html.partyOn)일 때는 숨김(안전 - 장갑 낀 손으로 잘못 누르지 않게).
+ * 운영자 기기(rf-own-hint - /stats 를 연 기기)만 더보기에 운영자 묶음(GPX 편집 · 통계 · 목소리 만들기). 서버도 따로 막음(StudioFilter · /stats 열쇠).
+ * 붙이는 곳: 서버 화면(코스 모음 · 산 페이지 · 코스 페이지 · 영어 산 페이지 - MountainServlet.foot · MountainEn), hike · series · tools · anbu · games · feedback.
+ * 지도 화면(3D · 안내도 · 노선 · GPX 편집 · 기록 보기)과 출조 · 드론(아래 알림 줄) · 산악회 방(자기 아래 줄)에는 붙이지 않음.
+ */
+(function () {
+    "use strict";
+
+    /** 순수 함수 - 이 화면에서 밝힐 탭 열쇠(find · peaks · hike · rec) 또는 ""(없음). path - location.pathname, search · hash 그대로. */
+    function activeTab(path, search, hash) {
+        path = String(path || ""); search = String(search || ""); hash = String(hash || "");
+        if (/\/hike\.html$/.test(path)) return /^#rec\b/.test(hash) ? "rec" : "hike";
+        if (/\/trip\.html$/.test(path)) return "rec";
+        if (/\/(en\/)?m\/?$/.test(path)) return /[?&]open=peaks(&|$)/.test(search) ? "peaks" : "find";
+        if (/\/(en\/)?m\/[^/]+$/.test(path)) return "peaks";
+        if (/\/c\/[^/]+$/.test(path)) return "find";
+        return "";
+    }
+
+    /** 순수 함수 - 탭 5칸 [열쇠, 한국어, 영어, 주소(앱 뿌리에서), 아이콘 path]. en - 영어 화면이면 영어 산 모음으로. */
+    function tabs(en) {
+        var m = en ? "en/m/" : "m/", q = en ? "?lang=en" : "";
+        return [
+            ["find", "코스 찾기", "Find", m, "M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM20 20l-4.6-4.6"],
+            ["peaks", "100대 명산", "Top 100", m + "?open=peaks", "M2.5 19.5l6.5-12 4 7 2.5-4 6 9z"],
+            ["hike", "따라가기", "Follow", "hike.html" + q, "M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21zM12 8.2a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6z"],
+            ["rec", "내 기록", "Records", "hike.html" + q + "#rec", "M6 3.5h9l3.5 3.5v13.5H6zM9.5 11h6M9.5 15h6"],
+            ["more", "더보기", "More", "", "M4.5 6.5h15M4.5 12h15M4.5 17.5h15"]
+        ];
+    }
+
+    /** 순수 함수 - 더보기 묶음 [묶음 이름, 영어, [[글, 영어, 주소], …]]. owner - 운영자 기기면 운영자 묶음을 더함. */
+    function moreGroups(en, owner) {
+        var q = en ? "?lang=en" : "";
+        var g = [
+            ["지도 · 코스", "Maps · trails", [["🏞 국립공원 탐방 안내도", "🏞 National park trail maps", "park.html" + q], ["📂 GPX 열기 · 기록 보기", "📂 Open a GPX", "trip.html" + q], ["🏅 도장 · 완주 · 노선 안내도", "🏅 Stamps · routes", "series.html" + q]]],
+            ["함께", "Together", [["👥 산악회 방", "👥 Group room", "party.html" + q], ["🏢 회사 사무실", "🏢 Club office", "party-office.html" + q], ["📘 인솔자 사용법", "📘 Leader guide", en ? "party-guide-en.html" : "party-guide.html"]]],
+            ["바다 · 하늘", "Sea · sky", [["🎣 출조(물때 · 바람 · 파고)", "🎣 Tides · fishing", "tidefly.html" + q], ["🛸 드론 비행 정보", "🛸 Drone airspace", "dronefly.html" + q]]],
+            ["생활", "Everyday", [["🧰 별거별거", "🧰 Handy tools", "tools.html" + q], ["☀️ 오늘의 안부", "☀️ Daily check-in", "anbu.html" + q], ["🎲 심심풀이 게임", "🎲 Games", "games.html" + q]]],
+            ["안내", "About", [["▶ 사용자 매뉴얼 영상", "▶ Video guides", (en ? "en/m/" : "m/") + "#vids"], ["📮 의견 보내기", "📮 Feedback", "feedback.html" + q], ["ℹ️ 안전 · 출처 안내", "ℹ️ Safety · sources", en ? "about-en.html" : "about.html"],
+                ["이용약관", "Terms", en ? "terms-en.html" : "terms.html"], ["개인정보처리방침", "Privacy", en ? "privacy-en.html" : "privacy.html"], ["위치정보 약관", "Location terms", en ? "lbs-terms-en.html" : "lbs-terms.html"]]]
+        ];
+        if (owner) g.push(["운영자", "Operator", [["📐 GPX 편집", "📐 GPX editor", "studio.html"], ["📊 통계", "📊 Stats", "stats"], ["🎙 목소리 만들기", "🎙 Voice", "check/voice"]]]);
+        return g;
+    }
+
+    var RFNav = { activeTab: activeTab, tabs: tabs, moreGroups: moreGroups };
+    if (typeof module !== "undefined" && module.exports) { module.exports = RFNav; return; }   // node 테스트(nav.test.js)
+    window.RFNav = RFNav;
+
+    var me = document.currentScript, src = me ? me.src : "";
+    var root = src.replace(/js\/nav\.js(\?.*)?$/, "");   // 앱 뿌리(…/routefly/) - 화면 깊이(m/ · en/m/ · c/)와 상관없이
+    if (!root || root === src) return;
+    var html = document.documentElement, en = /^en/i.test(html.lang || "") || /[?&]lang=en(&|$)/.test(location.search);
+    var owner = false;
+    try { owner = localStorage.getItem("rf-own-hint") === "1"; } catch (e) { /* 저장소를 못 쓰면 운영자 묶음만 안 보임 */ }
+    var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]; }); };
+    var svg = function (d) { return '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="' + d + '"/></svg>'; };
+    var onHike = /\/hike\.html$/.test(location.pathname);
+
+    var css = document.createElement("link");
+    css.rel = "stylesheet";
+    css.href = root + "css/nav.css";
+    document.head.appendChild(css);
+
+    function build() {
+        var now = activeTab(location.pathname, location.search, location.hash);
+        var nav = document.createElement("nav");
+        nav.className = "rfNav";
+        nav.setAttribute("aria-label", en ? "Menu" : "메뉴");
+        var h = '<a class="rfNavLogo" href="' + esc(root + (en ? "en/m/" : "m/")) + '" aria-label="routefly"><img src="' + esc(root + "img/logo-dark.svg") + '" alt="routefly" width="112" height="35"></a><div class="rfNavTabs">';
+        tabs(en).forEach(function (t) {
+            var label = en ? t[2] : t[1], on = t[0] === now;
+            if (t[0] === "more") h += '<button type="button" class="rfNavTab" data-k="more" aria-haspopup="dialog" aria-expanded="false">' + svg(t[4]) + "<span>" + esc(label) + "</span></button>";
+            else h += '<a class="rfNavTab' + (on ? " on" : "") + '" data-k="' + t[0] + '" href="' + esc(root + t[3]) + '"' + (on ? ' aria-current="page"' : "") + ">" + svg(t[4]) + "<span>" + esc(label) + "</span></a>";
+        });
+        h += "</div>";
+        nav.innerHTML = h;
+        var sheet = document.createElement("div");
+        sheet.className = "rfNavMore";
+        sheet.hidden = true;
+        sheet.setAttribute("role", "dialog");
+        sheet.setAttribute("aria-modal", "true");
+        sheet.setAttribute("aria-label", en ? "More" : "더보기");
+        var s = '<div class="rfNavBack"></div><div class="rfNavPanel"><div class="rfNavGrab" aria-hidden="true"></div><div class="rfNavHead"><b>' + (en ? "More" : "더보기") + '</b><button type="button" class="rfNavClose" aria-label="' + (en ? "Close" : "닫기") + '">✕</button></div>';
+        moreGroups(en, owner).forEach(function (g) {
+            s += '<section><h3>' + esc(en ? g[1] : g[0]) + "</h3><div class=\"rfNavGrid\">";
+            g[2].forEach(function (it) { s += '<a href="' + esc(root + it[2]) + '">' + esc(en ? it[1] : it[0]) + "</a>"; });
+            s += "</div></section>";
+        });
+        sheet.innerHTML = s + "</div>";
+        nav.hidden = true;   // css/nav.css 가 들어온 뒤에 보임(글자 링크만 잠깐 비치지 않게)
+        css.addEventListener("load", function () { nav.hidden = false; });
+        setTimeout(function () { nav.hidden = false; }, 2500);   // css 를 못 받아도 메뉴는 남김
+        document.body.insertBefore(nav, document.body.firstChild);
+        document.body.appendChild(sheet);
+        html.classList.add("rfNavOn");
+        if (onHike) html.classList.add("rfNavHike");
+
+        var moreBtn = nav.querySelector('[data-k="more"]'), last = null;
+        function open() {
+            last = document.activeElement;
+            sheet.hidden = false;
+            moreBtn.setAttribute("aria-expanded", "true");
+            html.classList.add("rfNavMoreOpen");
+            requestAnimationFrame(function () { sheet.classList.add("show"); var f = sheet.querySelector(".rfNavClose"); if (f) f.focus(); });
+        }
+        function close() {
+            sheet.classList.remove("show");
+            moreBtn.setAttribute("aria-expanded", "false");
+            html.classList.remove("rfNavMoreOpen");
+            setTimeout(function () { sheet.hidden = true; }, 180);
+            if (last && last.focus) last.focus();
+        }
+        moreBtn.addEventListener("click", function () { if (sheet.hidden) open(); else close(); });
+        sheet.querySelector(".rfNavBack").addEventListener("click", close);
+        sheet.querySelector(".rfNavClose").addEventListener("click", close);
+        sheet.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+        // 따라가기 화면에서 📒 내 기록 - 같은 화면이라 주소 # 만 바뀌고 창이 안 열림 → 새로 열어 hike.js 가 #rec 로 내 기록 창을 엶
+        var rec = nav.querySelector('[data-k="rec"]');
+        if (onHike && rec) rec.addEventListener("click", function (e) { e.preventDefault(); history.replaceState(null, "", rec.href); location.reload(); });
+    }
+    if (document.body) build(); else document.addEventListener("DOMContentLoaded", build);
+})();

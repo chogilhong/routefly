@@ -132,8 +132,9 @@ public class CoursePageTest {
         // 앱 접근권한 사전 안내(app-perm - 앱 안에서만, 2026-11-10 원스토어 검증 의견) · 앱 받기 띠(app-store - 안드로이드 브라우저만, 2026-11-10)만
         // + 밝은 · 다크 모드를 그리기 전에(rf-theme.js, 2026-11-21 홍TV님)
         // + PC 양옆 광고 자리(ads.js - 검색에 내는 코스만, 점검 14차 E3)
-        assertEquals("스크립트는 사람 확인 신호 · 숙소 칸 · 앱 권한 안내 · 앱 받기 · 화면 모드 · 양옆 광고만", 7, html.split("<script src=", -1).length - 1);
-        assertEquals("그 밖에는 실행하지 않는 경로 표시(JSON-LD, 2026-11-07)뿐", 8, html.split("<script", -1).length - 1);
+        // + 공통 메뉴(nav.js - 폰 아래 탭 · 넓은 화면 위쪽 줄, 2026-12-06 홍TV님 "1, A 로")
+        assertEquals("스크립트는 사람 확인 신호 · 숙소 칸 · 앱 권한 안내 · 앱 받기 · 화면 모드 · 양옆 광고 · 공통 메뉴만", 8, html.split("<script src=", -1).length - 1);
+        assertEquals("그 밖에는 실행하지 않는 경로 표시(JSON-LD, 2026-11-07)뿐", 9, html.split("<script", -1).length - 1);
         assertTrue(html.contains("/js/rf-theme.js\"></script>"));
         assertTrue(html.contains("/js/kit-m.js\"></script>") && html.contains("/js/course-page.js\"></script>"));
         assertTrue(html.contains("/js/seen.js\"></script>"));
