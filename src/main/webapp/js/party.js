@@ -654,7 +654,7 @@
         if (staff) {
             $("departRow").hidden = s.role !== "lead" || s.departed || over;
             var nh = s.hikers;
-            $("departBtn").textContent = T("🥾 산행 시작", "🥾 Start the hike");   // 탑승지마다 누르지 않음(2026-10-27 홍TV님 - 버스는 정각에 떠남)
+            $("departBtn").textContent = T("산행 시작", "Start the hike");   // 🥾 은 선 아이콘(class ic-start, 2026-12-06)   // 탑승지마다 누르지 않음(2026-10-27 홍TV님 - 버스는 정각에 떠남)
             $("phase").innerHTML = over ? overText(s) + (s.departed ? T(" · 하산 탑승 <b>", " · Back on bus <b>") + (s.aboardCount || 0) + "</b> / " + nh : "") + (s.role === "lead" ? T(" - 산행이 끝났으면 아래 \"방 끝내기\"", " - if the hike is over, tap \"End room\" below") : "")
                 : !s.departed && busNow(s) ? busNow(s)
                     + T(" · 출발 탑승 ", " · Boarded ") + (s.members || []).filter(function (m) { return m.role === "hiker" && m.boarded; }).length + " / " + nh
@@ -897,7 +897,7 @@
         var rows = (s.members || []).filter(function (m) { return m.id !== s.me; });
         rows.sort(function (a, b) { var ka = rank(a), kb = rank(b); return ka !== kb ? ka - kb : (b.stillMin || 0) - (a.stillMin || 0); });
         var dc = dropCounts(s);
-        $("listTitle").innerHTML = T("👥 회원 ", "👥 Members ") + rows.filter(function (m) { return !m.cancelled; }).length + T("명", "") + (rows.some(function (m) { return m.cancelled; }) ? T(" · 안 탐 ", " · not on bus ") + rows.filter(function (m) { return m.cancelled; }).length : "")
+        $("listTitle").innerHTML = T("회원 ", "Members ") + rows.filter(function (m) { return !m.cancelled; }).length + T("명", "") + (rows.some(function (m) { return m.cancelled; }) ? T(" · 안 탐 ", " · not on bus ") + rows.filter(function (m) { return m.cancelled; }).length : "")
             + (dc ? " <small style=\"font-weight:normal;color:var(--dim)\">⬇ " + dc + "</small>" : "")   // 하차 지점마다 몇 명
             + (pickCounts(s) ? " <small style=\"font-weight:normal;color:var(--dim)\">🚌 " + pickCounts(s) + "</small>" : "");   // 하산 탑승지마다 탄 사람
         if (document.activeElement && document.activeElement.classList && (document.activeElement.classList.contains("dropSel") || document.activeElement.classList.contains("pickSel"))) return;   // 하차 지점을 고르는 중 - 새로 그리면 닫힘

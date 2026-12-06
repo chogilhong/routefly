@@ -41,7 +41,7 @@ input[type=text], input[type=time], input[type=tel], input[type=date] { width:10
 .agree input { width:22px; height:22px; flex:0 0 auto; margin-top:1px; }
 button, .btn { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:0 14px; border-radius:10px; border:1px solid var(--ln);
                background:rgba(255,255,255,0.08); color:var(--tx); font-size:14.5px; font-weight:bold; text-decoration:none; cursor:pointer; }
-button.main { background:var(--sky); color:#062026; border-color:var(--sky); width:100%; margin-top:14px; }
+button.main { background:var(--sky); color:var(--onsky,#062b30); border-color:var(--sky); width:100%; margin-top:14px; }
 button.danger { color:var(--red); border-color:rgba(255,107,107,0.5); }
 button.on { background:var(--green); color:#06210c; border-color:var(--green); }
 button.sos { background:#c92a2a; color:#fff; border-color:#c92a2a; }
@@ -102,7 +102,7 @@ select, input[type=number] { width:100%; height:44px; padding:0 10px; border-rad
 .s.door { color:var(--dim); font-size:12px; }
 #rosterText { width:100%; min-height:72px; box-sizing:border-box; }
 .s.join { border:1.5px solid var(--sky); color:var(--tx); }
-.s.board { background:var(--sky); border:1.5px solid var(--sky); color:#062026; font-weight:bold; }
+.s.board { background:var(--sky); border:1.5px solid var(--sky); color:var(--onsky,#062b30); font-weight:bold; }
 .s.old { border:2px solid #ffa94d; }
 .s.sos { background:#c92a2a; border-color:#c92a2a; color:#fff; font-weight:bold; }
 .s.back { background:var(--green); border-color:var(--green); color:#06210c; }
@@ -132,7 +132,7 @@ input.bad, .agree.bad { border-color:#ff6b6b !important; }
 #mapMsg { margin:6px 2px; color:#ffc078; }
 #list .undo { min-height:44px; padding:0 10px; margin-left:4px; font-size:14px; border-radius:8px; color:#8ce99a; }
 #busTabs button { flex:0 0 auto; min-height:44px; padding:0 14px; font-size:15px; }
-#busTabs button.on { background:var(--sky); color:#062026; border-color:var(--sky); }
+#busTabs button.on { background:var(--sky); color:var(--onsky,#062b30); border-color:var(--sky); }
 .s.drv { border:0; cursor:default; font-size:16px; }
 .s.pick { outline:3px solid #ffd43b; outline-offset:1px; }
 #seatMap.moving .s:not(.join):not(.board):not(.sos):not(.back):not(.drv) { border-color:#ffd43b; border-style:solid; }
@@ -145,9 +145,9 @@ input.bad, .agree.bad { border-color:#ff6b6b !important; }
 /* 화면 다듬기(2026-12-06 홍TV님 "전체적으로 화면 디자인 검토") - 사용법 · 영상은 테두리만(노란 바탕은 주요 단추 몫), 맨 위 글 링크는 목록 줄(›) */
 #mkSec > .guideLink, #joinBox > .guideLink { background:transparent; border:1.5px solid rgba(255,212,59,0.75); box-shadow:none; color:var(--tx) !important; }
 #officeGo, #joinShowRow, #mkShowRow { text-align:left !important; }
-#officeGo a, #joinShow, #mkShow { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:48px; padding:0 14px; border:1px solid var(--ln); border-radius:12px;
+#officeGo a, #joinShow, #mkShow { display:flex; align-items:center; justify-content:flex-start; gap:0; min-height:48px; padding:0 14px; border:1px solid var(--ln); border-radius:12px;
     background:var(--panel); color:var(--tx) !important; font-size:14.5px; font-weight:bold; text-decoration:none; }
-#officeGo a::after, #joinShow::after, #mkShow::after { content:"›"; color:var(--dim); font-size:18px; }   /* 방 만들기의 사용법 · 영상 두 단추가 폰 폭에서 두 줄이 되면 붙어 겹쳐 보였음(2026-12-06 홍TV님 화면) - 사이 8px */
+#officeGo a::after, #joinShow::after, #mkShow::after { content:"›"; margin-left:auto; padding-left:8px; color:var(--dim); font-size:18px; }   /* 방 만들기의 사용법 · 영상 두 단추가 폰 폭에서 두 줄이 되면 붙어 겹쳐 보였음(2026-12-06 홍TV님 화면) - 사이 8px */
 .legend .s { min-width:0; height:auto; padding:3px 8px; cursor:default; font-size:13px; }
 .pm .d { width:16px; height:16px; border-radius:50%; background:var(--sky); border:2px solid #fff; box-shadow:0 1px 3px rgba(0,0,0,0.6); }
 .pm .l { margin-top:2px; color:#fff; font-size:13px; font-weight:bold; white-space:nowrap; text-shadow:0 0 3px #000, 0 1px 2px #000; }
@@ -166,37 +166,37 @@ a.tel { color:var(--sky); }
 :root[data-theme="light"] input[type=text], :root[data-theme="light"] input[type=time], :root[data-theme="light"] input[type=tel], :root[data-theme="light"] input[type=date], :root[data-theme="light"] select, :root[data-theme="light"] input[type=number] { background:#fff; color:var(--tx); border-color:rgba(0,0,0,0.45); color-scheme:light; }
 :root[data-theme="light"] input[type=text]::placeholder, :root[data-theme="light"] input[type=time]::placeholder, :root[data-theme="light"] input[type=tel]::placeholder, :root[data-theme="light"] input[type=date]::placeholder, :root[data-theme="light"] input[type=number]::placeholder { color:#6b7684; }
 </style>
-<script src="js/rf-theme.js"></script><link rel="stylesheet" href="css/rf-light.css"><!-- 밝은 · 다크 모드(2026-11-21 홍TV님) -->
+<script src="js/rf-theme.js"></script><link rel="stylesheet" href="css/rf-light.css"><link rel="stylesheet" href="css/nav.css"><!-- 밝은 · 다크 모드(2026-11-21 홍TV님) · 위 줄 · 선 아이콘(css/nav.css 를 머리에 - 아이콘이 늦게 붙지 않게, 2026-12-06) -->
 </head>
 <body>
 <h1 class="vh" data-en="routefly hiking club room">routefly 산악회 방</h1>
 <div id="top">
     <a id="back" href="party-office.html" hidden>‹ 사무실</a>   <!-- 사무실에서 연 방만(party.js 가 보임) - 그 밖의 ‹ 뒤로 · ‹ 코스 모음은 공통 메뉴 탭으로(2026-12-06 홍TV님 "그렇게 해") -->
-    <div id="title" data-en="🧑‍🤝‍🧑 Hiking club room">🧑‍🤝‍🧑 산악회 방</div>
+    <div id="title" data-en="Hiking club room" class="ic ic-users">산악회 방</div>
 </div>
 <main>
     <section id="closed" hidden>
-        <p data-en="🧑‍🤝‍🧑 The hiking club room is coming soon.">🧑‍🤝‍🧑 산악회 방은 준비 중입니다.</p>
+        <p data-en="The hiking club room is coming soon." class="ic ic-users">산악회 방은 준비 중입니다.</p>
         <p class="tip" data-en="It shares members' locations, so it opens once our location-based service registration is done.">회원 위치를 함께 보는 서비스라, 위치기반서비스사업 신고를 마친 뒤 엽니다.</p>
     </section>
 
     <div id="start" hidden>
         <!-- 회사 사무실로 가는 길(2026-10-29 홍TV님 "링크를 넣어야 겠는데" - 주소를 알아야만 들어갔음) - 화면 맨 위 - 인솔자 코드 줄 위(2026-10-29 "그 위로"), 방 만들기 칸과 함께 숨음(party.js) -->
-        <p class="tip" id="officeGo" style="text-align:center;margin:0 0 8px"><a href="party-office.html" style="color:var(--sky)" data-en-href="party-office.html?lang=en" data-en="🏢 Company office (many rooms on one screen)">🏢 회사 사무실 (여러 방을 한 화면에)</a></p>
+        <p class="tip" id="officeGo" style="text-align:center;margin:0 0 8px"><a href="party-office.html" style="color:var(--sky)" data-en-href="party-office.html?lang=en" data-en="Company office (many rooms on one screen)" class="ic ic-office">회사 사무실 (여러 방을 한 화면에)</a></p>
 
-        <p id="joinShowRow" class="tip" style="text-align:center;margin:0 0 12px">   <!-- 화면 제일 위(2026-10-27 홍TV님 - 맨 아래라 안 보였음) --><a href="#" id="joinShow" style="color:var(--sky)" data-en="🧭 Enter with an assistant leader code · join with a room code">🧭 보조 인솔자 코드 · 방 코드로 들어가기</a></p>
-        <p id="mkShowRow" class="tip" style="text-align:center;margin:0 0 12px" hidden>   <!-- 맨 위(2026-10-27 홍TV님) - 누르면 첫 화면(방 만들기)으로 --><a href="#" id="mkShow" style="color:var(--sky)" data-en="🧭 Are you the leader? Create a room">🧭 인솔자이신가요? 방 만들기</a></p>
+        <p id="joinShowRow" class="tip" style="text-align:center;margin:0 0 12px">   <!-- 화면 제일 위(2026-10-27 홍TV님 - 맨 아래라 안 보였음) --><a href="#" id="joinShow" style="color:var(--sky)" data-en="Enter with an assistant leader code · join with a room code" class="ic ic-compass">보조 인솔자 코드 · 방 코드로 들어가기</a></p>
+        <p id="mkShowRow" class="tip" style="text-align:center;margin:0 0 12px" hidden>   <!-- 맨 위(2026-10-27 홍TV님) - 누르면 첫 화면(방 만들기)으로 --><a href="#" id="mkShow" style="color:var(--sky)" data-en="Are you the leader? Create a room" class="ic ic-compass">인솔자이신가요? 방 만들기</a></p>
         <!-- 앱으로 열기(2026-10-20 PC: 카톡 안 브라우저에서는 앱 링크가 안 걸림) - 안드로이드 · 참가 링크로 왔을 때만 -->
         <section id="appOpen" class="invite" hidden>
-            <p style="margin:0 0 8px" data-en="📱 Please join with the routefly app. Your location still reaches the leader with the screen off.">📱 routefly 앱으로 참가해 주세요. 화면을 꺼도 인솔자에게 위치가 갑니다.</p>
+            <p style="margin:0 0 8px" data-en="Please join with the routefly app. Your location still reaches the leader with the screen off." class="ic ic-phone">routefly 앱으로 참가해 주세요. 화면을 꺼도 인솔자에게 위치가 갑니다.</p>
             <a id="appOpenBtn" class="btn main" href="#" data-en="Open in the routefly app">routefly 앱으로 열기</a>
-            <p class="tip" style="margin:6px 0 0"><a id="appStore" href="#" target="_blank" rel="noopener" style="color:var(--sky);display:inline-flex;align-items:center;min-height:44px" data-en="📲 Get the app on Google Play ›">📲 구글 플레이에서 앱 받기 ›</a></p>   <!-- 2026-11-10 원스토어 출시 → 2026-12-03 구글 플레이(js/app-store.js) -->
+            <p class="tip" style="margin:6px 0 0"><a id="appStore" href="#" target="_blank" rel="noopener" style="color:var(--sky);display:inline-flex;align-items:center;min-height:44px" data-en="Get the app on Google Play ›" class="ic ic-phone">구글 플레이에서 앱 받기 ›</a></p>   <!-- 2026-11-10 원스토어 출시 → 2026-12-03 구글 플레이(js/app-store.js) -->
             <p class="tip" style="margin:6px 0 0" data-en="To join on the web without installing, just join below.">설치 없이 웹으로 참가하려면 아래에서 그대로 참가하세요.</p>   <!-- 2026-11-12 점검: 위 줄 "앱이 없으면 원스토어로" 와 엇갈렸음 -->
         </section>
         <section id="joinSec" hidden>   <!-- 2026-10-26 홍TV님 "참가하기가 아직도 있네" - 링크 · QR(?c=)로 온 회원 · 인솔자 코드로만. 그냥 열면 방 만들기 -->
             <div id="joinBox">   <!-- 2026-10-27 홍TV님: 접기 뺌 - 이 칸이 보일 때는 늘 펼친 채 -->
-            <h2 data-en="🙋 Join">🙋 참가하기</h2>
-            <a class="guideLink" href="https://youtu.be/67xWxottGa4" target="_blank" rel="noopener" data-en="▶ Member guide video (in Korean)">▶ 회원 사용법 영상</a>   <!-- 매뉴얼 4편(2026-11-28) -->
+            <h2 data-en="Join" class="ic ic-join">참가하기</h2>
+            <a class="guideLink ic ic-play" href="https://youtu.be/67xWxottGa4" target="_blank" rel="noopener" data-en="Member guide video (in Korean)">회원 사용법 영상</a>   <!-- 매뉴얼 4편(2026-11-28) -->
             <label for="joinCode" data-en="Room code (6 letters) or assistant leader code (10 letters)">방 코드(6글자) 또는 보조 인솔자 코드(10글자)</label>   <!-- 칸은 둘 다 받음(2026-11-02 홍TV님 점검: 6글자만 적혀 보조 인솔자가 헷갈렸음) -->
             <input id="joinCode" type="text" maxlength="10" autocomplete="off" autocapitalize="characters">
             <div id="joinCard" class="card" hidden></div>
@@ -204,13 +204,13 @@ a.tel { color:var(--sky); }
             <input id="joinNick" type="text" maxlength="12" autocomplete="off">
             <div id="joinSeatBox" hidden>
                 <div class="two">
-                    <div id="joinBusBox" hidden><label for="joinBus" data-en="🚌 Bus">🚌 호차</label><select id="joinBus"></select></div>
-                    <div><label for="joinSeat" data-en="💺 Seat">💺 좌석</label><select id="joinSeat"></select></div>
+                    <div id="joinBusBox" hidden><label for="joinBus" data-en="Bus" class="ic ic-bus">호차</label><select id="joinBus"></select></div>
+                    <div><label for="joinSeat" data-en="Seat" class="ic ic-seat">좌석</label><select id="joinSeat"></select></div>
                     <div><label for="joinStop" data-en="Boarding">탑승지</label><select id="joinStop"></select></div>
                 </div>
             </div>
-            <div id="joinPickupBox" hidden><label for="joinPickup" data-en="🚌 Return pickup">🚌 하산 탑승지 (내려와서 버스를 탈 곳)</label><select id="joinPickup"></select></div>
-            <div id="joinDropBox" hidden><label for="joinDrop" data-en="⬇ Drop-off (where you start hiking)">⬇ 하차 지점 (산행을 시작할 곳)</label><select id="joinDrop"></select></div>
+            <div id="joinPickupBox" hidden><label for="joinPickup" data-en="Return pickup" class="ic ic-bus">하산 탑승지 (내려와서 버스를 탈 곳)</label><select id="joinPickup"></select></div>
+            <div id="joinDropBox" hidden><label for="joinDrop" data-en="Drop-off (where you start hiking)" class="ic ic-down">하차 지점 (산행을 시작할 곳)</label><select id="joinDrop"></select></div>
             <div class="agree"><input id="joinAgree" type="checkbox">
                 <label for="joinAgree" style="margin:0;color:inherit;font-size:inherit" data-en="I agree to show &lt;b&gt;my name · location (latest one only) · SOS · battery · boarding&lt;/b&gt; to this room's leaders (main and assistant) and, if the room is linked, the company office (other members don't see my location). My location is sent while the trail guide screen is open. The recipient is this room's leaders and the purpose is safety during the hike; each time it is shared, the bar on the trail guide shows it right away (last shared time). My location is sent from my stop's departure time (or when I board) and is deleted when I leave the room or the hike ends. After departure, the leaders can see the path I took over the last 2 hours, in case of an emergency. When the room ends, it is used for trail statistics in a way that cannot identify me (no nickname or time, first and last 500 m removed). I am 14 or older.
                 &lt;a href=&quot;privacy-en.html#party&quot; style=&quot;color:var(--sky)&quot;&gt;Details&lt;/a&gt; · &lt;a href=&quot;lbs-terms-en.html&quot; style=&quot;color:var(--sky)&quot;&gt;Location terms&lt;/a&gt;">이 방 인솔자(주 · 보조 인솔자)와, 회사 코드로 올린 방이면 그 회사 사무실에게 <b>내 이름 · 위치(마지막 하나) · SOS · 배터리 · 탑승</b>을 보여 주는 데 동의합니다(다른 회원에게는 위치가 안 보임). 위치는 따라가기 화면이 켜져 있는 동안 보냅니다. 제공받는 자는 이 방 인솔자(올린 방이면 회사 사무실 포함), 목적은 산행 중 안전 확인 · 조난 대비이며, 제공할 때마다 따라가기 화면 위 줄에 바로 알려 줍니다(마지막 제공 시각). 위치는 내 탑승지 출발 시각(또는 버스에 탄 때)부터 보내고, 방을 나가거나 산행이 끝나면 지워집니다. 출발 뒤 지나온 길은 조난 대비로 인솔자가 최근 2시간을 볼 수 있고, 방이 끝나면 누구인지 알 수 없게(별명 · 시각 없이, 처음 · 끝 500m 빼고) 코스 통계에 씁니다. 만 14세 이상입니다.
@@ -220,9 +220,9 @@ a.tel { color:var(--sky); }
             </div>
         </section>
         <section id="mkSec">   <!-- 참가 링크(?c=)로 온 회원에게는 숨김(2026-10-20 홍TV님 - 헷갈림), 위 한 줄로 엶 -->
-            <h2 data-en="🧭 Create a room (leader)">🧭 방 만들기 (인솔자)</h2>
-            <a class="guideLink" href="party-guide.html#make" data-en-href="party-guide-en.html#make" data-en="📖 Leader guide">📖 인솔자 사용법</a>
-            <a class="guideLink" href="https://youtu.be/AoQexAxZ-58" target="_blank" rel="noopener" data-en="▶ Guide video (Korean)">▶ 사용법 영상</a>   <!-- 산악회 방 매뉴얼 영상(2026-11-25) -->
+            <h2 data-en="Create a room (leader)" class="ic ic-compass">방 만들기 (인솔자)</h2>
+            <a class="guideLink ic ic-book" href="party-guide.html#make" data-en-href="party-guide-en.html#make" data-en="Leader guide">인솔자 사용법</a>
+            <a class="guideLink ic ic-play" href="https://youtu.be/AoQexAxZ-58" target="_blank" rel="noopener" data-en="Guide video (Korean)">사용법 영상</a>   <!-- 산악회 방 매뉴얼 영상(2026-11-25) -->
             <label for="mkName" data-en="Hike name">산행 이름</label>
             <input id="mkName" type="text" maxlength="30" placeholder="예: 설악산 공룡능선 무박" data-en-placeholder="e.g. Seoraksan Dinosaur Ridge overnight">
             <div class="two">
@@ -270,70 +270,70 @@ a.tel { color:var(--sky); }
             <div id="phase"></div>
             <ol id="steps" hidden aria-label="지금 할 일" data-en-aria-label="To do now"></ol>   <!-- 단계마다 할 일(2026-10-28 홍TV님 추천 2 - RF.leadSteps) -->
             <div id="leadRow" class="invite" hidden>   <!-- 참가 링크 - 카톡 · 문자로(2026-10-20 홍TV님) -->
-                <label for="inviteUrl" data-en="📨 Join link">📨 참가 링크</label>
+                <label for="inviteUrl" data-en="Join link" class="ic ic-link">참가 링크</label>
                 <input id="inviteUrl" type="text" readonly>
                 <div class="row">
-                    <button id="copyBtn" data-en="📋 Copy invite text">📋 안내 글 복사</button>
+                    <button id="copyBtn" data-en="Copy invite text" class="ic ic-copy">안내 글 복사</button>
                 </div>
                 <div id="copyMsg" class="tip" role="status"></div>   <!-- 복사했습니다 - 단추 바로 아래(2026-10-27 홍TV님) -->
-                <div class="row"><button id="qrBtn" data-en="📱 Member room code QR">📱 회원 방 코드 QR</button></div>
-                <p id="leadCodeRow" class="tip" hidden style="margin:8px 0 0"><span data-en="🧭 Assistant leader code">🧭 보조 인솔자 코드</span> <b id="leadCode" style="font-size:17px;letter-spacing:2px;color:var(--tx)"></b> <span id="assistCount"></span> <span data-en="- only for assistant leaders (company staff, a bus's leader). Up to one per bus. Members see every leader's name.">- 보조 인솔자(회사 관계자 · 호차 담당)에게만 알려 주세요. 차량 수만큼 들어올 수 있고, 회원 화면에는 인솔자 이름이 모두 보입니다.</span></p>
-                <div class="row" id="myPhoneRow" hidden><button id="assistQrBtn" data-en="📱 Assistant leader QR">📱 보조 인솔자 QR</button><button id="myPhoneBtn" data-en="📱 Open on another device too">📱 다른 기기에서도 보기</button><button id="newCodeBtn" class="undo" data-en="🔄 Change assistant leader code">🔄 보조 인솔자 코드 바꾸기</button></div>
-                <div class="row" id="nfcRow" hidden><button id="nfcBtn" data-en="📶 Write to NFC sticker (tap to join)">📶 NFC 스티커에 쓰기 (대기만 하면 참가)</button></div>
+                <div class="row"><button id="qrBtn" data-en="Member room code QR" class="ic ic-qr">회원 방 코드 QR</button></div>
+                <p id="leadCodeRow" class="tip" hidden style="margin:8px 0 0"><span data-en="Assistant leader code" class="ic ic-compass">보조 인솔자 코드</span> <b id="leadCode" style="font-size:17px;letter-spacing:2px;color:var(--tx)"></b> <span id="assistCount"></span> <span data-en="- only for assistant leaders (company staff, a bus's leader). Up to one per bus. Members see every leader's name.">- 보조 인솔자(회사 관계자 · 호차 담당)에게만 알려 주세요. 차량 수만큼 들어올 수 있고, 회원 화면에는 인솔자 이름이 모두 보입니다.</span></p>
+                <div class="row" id="myPhoneRow" hidden><button id="assistQrBtn" data-en="Assistant leader QR" class="ic ic-qr">보조 인솔자 QR</button><button id="myPhoneBtn" data-en="Open on another device too" class="ic ic-phone">다른 기기에서도 보기</button><button id="newCodeBtn" class="undo ic ic-refresh" data-en="Change assistant leader code">보조 인솔자 코드 바꾸기</button></div>
+                <div class="row" id="nfcRow" hidden><button id="nfcBtn" data-en="Write to NFC sticker (tap to join)" class="ic ic-nfc">NFC 스티커에 쓰기 (대기만 하면 참가)</button></div>
                 <div id="inviteMsg" class="tip" role="status"></div>
             </div>
         </section>
         <div id="mapMsg" class="tip" role="status" aria-live="polite" hidden></div>   <!-- 지도에 그린 것 안내(지나온 길) - 방 위쪽 글은 지도로 내려오면 안 보였음(2026-10-21 PC) -->
         <div id="mapBox"><div id="map"></div></div>
         <section id="seatSec" hidden>
-            <h2><span data-en="🚌 Seat map">🚌 좌석표</span> <small id="seatSum" style="font-weight:normal;color:var(--dim);font-size:13px"></small></h2>
+            <h2><span data-en="Seat map" class="ic ic-bus">좌석표</span> <small id="seatSum" style="font-weight:normal;color:var(--dim);font-size:13px"></small></h2>
             <div id="busTabs" class="row" style="margin:0 0 8px" hidden></div>
             <div id="seatMap"></div>
             <div id="seatAct" hidden>
                 <div id="seatActName" style="font-size:14px;margin:6px 0"></div>
                 <div class="row">
                     <button id="actBoard" data-en="Boarded at departure">출발 탑승</button>
-                    <button id="actMove" data-en="💺 Move seat">💺 자리 옮기기</button>
-                    <button id="actMap" data-en="🗺 Map">🗺 지도</button>
-                    <button id="actTrail" data-en="🧭 Path taken">🧭 지나온 길</button>
-                    <button id="actKick" class="danger" hidden data-en="🚫 Remove">🚫 내보내기</button>
+                    <button id="actMove" data-en="Move seat" class="ic ic-seat">자리 옮기기</button>
+                    <button id="actMap" data-en="Map" class="ic ic-map">지도</button>
+                    <button id="actTrail" data-en="Path taken" class="ic ic-compass">지나온 길</button>
+                    <button id="actKick" class="danger ic ic-kick" hidden data-en="Remove">내보내기</button>
                 </div>
                 <div class="two" id="actStopBox"><div><label for="actStop" data-en="Change boarding stop">탑승지 바꾸기</label><select id="actStop"></select></div><div></div></div>
             </div>
             <div id="stopSum" class="tip"></div>
             <p class="tip" data-en="Members who scan the bus QR · NFC become &lt;b&gt;Boarded&lt;/b&gt;. Tap a seat with a person for the menu (boarded · move seat · map · path taken · boarding stop) - check people without a phone yourself. Anyone still &lt;b&gt;Not on bus&lt;/b&gt; at departure is left out of the hike.">회원이 버스 안 QR · NFC 를 찍으면 <b>출발 탑승</b>이 됩니다. 사람이 있는 자리를 누르면 메뉴(출발 탑승 · 자리 옮기기 · 지도 · 지나온 길 · 탑승지) - 핸드폰 없는 분은 여기서 체크하세요. 출발 때 <b>안 탐</b>인 사람은 산행에서 빠집니다.</p>
             <div class="legend"><span class="s join" data-en="Not on bus">안 탐</span><span class="s board" data-en="Boarded">출발 탑승</span><span class="s old" data-en="No update 10 min (app)">10분 소식 없음(앱)</span><span class="s sos" data-en="SOS">SOS</span><span class="s back" data-en="Back on bus">하산 탑승</span>
-                <a class="guideLink" href="party-guide.html#seat" data-en-href="party-guide-en.html#seat" data-en="📖 Leader guide">📖 인솔자 사용법</a></div>
+                <a class="guideLink ic ic-book" href="party-guide.html#seat" data-en-href="party-guide-en.html#seat" data-en="Leader guide">인솔자 사용법</a></div>
         </section>
         <section id="staffBox" hidden>
             <details id="rosterBox" hidden open>   <!-- 예약 명단(2026-10-24 홍TV님) - 회원은 앱 · 화면을 안 열 수도 있음 -->
-                <summary data-en="📋 Paste the booking list (names · seats)">📋 예약 명단 넣기 (이름 · 좌석)</summary>
+                <summary data-en="Paste the booking list (names · seats)" class="ic ic-copy">예약 명단 넣기 (이름 · 좌석)</summary>
                 <p class="tip" data-en="Paste names as booked, e.g. &quot;Kim 5 Lee 6 Park&quot; - a number after a name is the seat, &quot;2-15&quot; is bus 2 seat 15, no number = no seat. Names only (no phone numbers). Members who open the link · QR and type the same name become that person.">예약받은 이름을 그대로 붙여 넣으세요. 예: "일식이 5 이식이 6 삼식이" - 이름 뒤 숫자는 좌석, "2-15" 는 2호차 15번, 숫자가 없으면 자리 없이. 이름만 넣습니다(전화번호 X). 회원이 링크 · QR 로 들어와 같은 이름을 넣으면 그 사람이 됩니다.</p>
                 <p class="tip" data-en="Or paste straight from Excel (copy the whole table), or load a TXT · CSV file. Name and seat columns are found automatically; phone numbers and other columns are left out (never sent). For an .xlsx file: Excel → Save As → CSV.">엑셀 표를 통째로 복사해 붙여 넣거나, TXT · CSV 파일을 불러와도 됩니다. 이름 · 좌석(· 호차) 칸을 저절로 찾고, 전화번호 · 탑승지 등 다른 칸은 넣지 않습니다(서버로 안 보냄). 엑셀 파일(.xlsx)은 엑셀에서 "다른 이름으로 저장 → CSV". 차가 여러 대면 "호차" 칸을 따로 두는 것이 좋습니다(엑셀이 "2-15" 를 날짜 "2월 15일" 로 바꿔도 2호차 15번으로 읽음).</p>
                 <textarea id="rosterText" maxlength="30000"></textarea>
-                <div class="row"><button id="rosterBtn" data-en="Add to the list">명단에 넣기</button><button id="rosterFileBtn" type="button" data-en="📄 Load from file (TXT · CSV)">📄 파일에서 불러오기 (TXT · CSV)</button></div>
+                <div class="row"><button id="rosterBtn" data-en="Add to the list">명단에 넣기</button><button id="rosterFileBtn" type="button" data-en="Load from file (TXT · CSV)" class="ic ic-file">파일에서 불러오기 (TXT · CSV)</button></div>
                 <input id="rosterFile" type="file" accept=".txt,.csv,.tsv,text/plain,text/csv" hidden>
             </details>
             <div class="row" id="departRow">
-                <button id="departBtn" class="main" data-en="🥾 Start the hike">🥾 산행 시작</button>
+                <button id="departBtn" class="main ic ic-start" data-en="Start the hike">산행 시작</button>
                 <button id="cancelTripBtn" class="danger" data-en="Cancel hike (weather · accident etc.)">산행 취소 (날씨 · 사고 등)</button>
             </div>
-            <a class="guideLink" href="party-guide.html" style="margin-top:10px" data-en-href="party-guide-en.html" data-en="📖 Leader guide (a must-read the first time)">📖 인솔자 사용법 (처음이면 꼭 읽어 보세요)</a>
-            <h2 id="listTitle" style="margin-top:12px" data-en="👥 Members">👥 회원</h2>
+            <a class="guideLink ic ic-book" href="party-guide.html" style="margin-top:10px" data-en-href="party-guide-en.html" data-en="Leader guide (a must-read the first time)">인솔자 사용법 (처음이면 꼭 읽어 보세요)</a>
+            <h2 id="listTitle" style="margin-top:12px" data-en="Members" class="ic ic-users">회원</h2>
             <table><thead><tr><th data-en="Seat">좌석</th><th data-en="Name">이름</th><th data-en="Last update">마지막 연락</th><th data-en="Stopped for">멈춘 시간</th><th data-en="Battery">배터리</th><th data-en="Status">상태</th></tr></thead><tbody id="list"></tbody></table>
             <div class="invite" style="margin-top:14px">   <!-- 우리 버스 위치(2026-10-27 홍TV님 "타이틀을 두고 위와 구분되게") -->
-                <h2 style="margin:0 0 6px" data-en="🚌 Tell members where the bus is">🚌 우리 버스 위치 알리기</h2>
-                <p class="tip" style="margin:0 0 8px" data-en="Tap this standing next to the bus: that spot is pinned on the map, and members get an &lt;b&gt;🚌 Our bus&lt;/b&gt; button on their trail guide that opens KakaoMap to walk to the bus.&lt;br&gt;· Members waiting at the next boarding stop see where the bus has stopped.&lt;br&gt;· After the hike, members find the bus even when it waits somewhere other than where it dropped them off.&lt;br&gt;If the bus moves, tap again at the new spot (only the latest spot is shown).">버스 옆에서 누르면 그 자리가 지도에 찍히고, 회원 따라가기 화면에 <b>🚌 우리 버스</b> 단추가 생깁니다. 회원은 그 단추로 카카오맵을 열어 버스까지 찾아옵니다.
+                <h2 style="margin:0 0 6px" data-en="Tell members where the bus is" class="ic ic-bus">우리 버스 위치 알리기</h2>
+                <p class="tip" style="margin:0 0 8px" data-en="Tap this standing next to the bus: that spot is pinned on the map, and members get an &lt;b class=&quot;ic ic-bus&quot;&gt;Our bus&lt;/b&gt; button on their trail guide that opens KakaoMap to walk to the bus.&lt;br&gt;· Members waiting at the next boarding stop see where the bus has stopped.&lt;br&gt;· After the hike, members find the bus even when it waits somewhere other than where it dropped them off.&lt;br&gt;If the bus moves, tap again at the new spot (only the latest spot is shown).">버스 옆에서 누르면 그 자리가 지도에 찍히고, 회원 따라가기 화면에 <b class="ic ic-bus">우리 버스</b> 단추가 생깁니다. 회원은 그 단추로 카카오맵을 열어 버스까지 찾아옵니다.
                     <br>· 다음 탑승지에서 기다리는 회원 - 버스가 어디에 섰는지 바로 봅니다.
                     <br>· 하산한 회원 - 내려 준 곳과 다른 주차장에서 기다릴 때도 버스를 찾습니다.
                     <br>버스가 자리를 옮기면 새 자리에서 다시 누르세요(마지막 자리만 보입니다).</p>
-                <div class="row" style="margin:0"><button id="busBtn" data-en="📍 Set the bus location to where I am now">📍 지금 이 자리를 버스 위치로 알리기</button></div>
+                <div class="row" style="margin:0"><button id="busBtn" data-en="Set the bus location to where I am now" class="ic ic-pin">지금 이 자리를 버스 위치로 알리기</button></div>
                 <p class="tip" id="busTip" style="margin:6px 0 0"></p>
             </div>
             <div id="noticeRow" hidden>
                 <label for="noticeText" data-en="Notice (shown on everyone's screen and trail guide, read aloud)">공지 (모두의 화면 · 따라가기에 뜨고 읽어 줌)</label>
                 <input id="noticeText" type="text" maxlength="120" placeholder="예: 15시까지 소공원 주차장으로" data-en-placeholder="e.g. Meet at Sogongwon parking lot by 3 pm">
-                <div class="row"><button id="noticeBtn" data-en="📢 Send notice">📢 공지 보내기</button></div>
+                <div class="row"><button id="noticeBtn" data-en="Send notice" class="ic ic-notice">공지 보내기</button></div>
             </div>
         </section>
         <section>
@@ -341,11 +341,11 @@ a.tel { color:var(--sky); }
                 <button id="leaveBtn" class="danger" data-en="Leave room">방 나가기</button>
                 <button id="endBtn" class="danger" hidden data-en="End room (hike over - deletes everyone's location)">방 끝내기 (산행 끝 - 모두의 위치 지움)</button>
             </div>
-            <div class="row" id="alertRow" hidden><button id="alertBtn" data-en="🔔 Turn on phone alerts (SOS · no update · deadline)">🔔 폰 알림 켜기 (SOS · 소식 없음 · 하산 마감)</button></div>
+            <div class="row" id="alertRow" hidden><button id="alertBtn" data-en="Turn on phone alerts (SOS · no update · deadline)" class="ic ic-bell">폰 알림 켜기 (SOS · 소식 없음 · 하산 마감)</button></div>
             <div id="arriveBox" hidden><div class="row" id="arriveRow"></div><p id="arriveLog" class="tip"></p></div>
-            <div class="row" id="myDropRow" hidden><label for="myDrop" style="margin:0;align-self:center;flex:0 0 auto" data-en="⬇ My drop-off">⬇ 내 하차</label><select id="myDrop"></select></div>
+            <div class="row" id="myDropRow" hidden><label for="myDrop" style="margin:0;align-self:center;flex:0 0 auto" data-en="My drop-off" class="ic ic-down">내 하차</label><select id="myDrop"></select></div>
             <p id="officeRow" class="tip" hidden></p>
-            <div class="row" id="officeLinkRow" hidden><input id="officeCode" type="text" maxlength="6" placeholder="회사 코드" data-en-placeholder="Company code" style="max-width:9em"><button id="officeLinkBtn" data-en="🏢 Link to company office">🏢 회사 사무실에 올리기</button></div>
+            <div class="row" id="officeLinkRow" hidden><input id="officeCode" type="text" maxlength="6" placeholder="회사 코드" data-en-placeholder="Company code" style="max-width:9em"><button id="officeLinkBtn" data-en="Link to company office" class="ic ic-office">회사 사무실에 올리기</button></div>
             <p id="officeBack" class="tip" hidden><a href="party-office.html" style="color:var(--sky)" data-en-href="party-office.html?lang=en" data-en="‹ Back to the office screen">‹ 사무실 화면으로</a></p>
             <div id="roomMsg" class="tip" role="status" aria-live="polite"></div>
         </section>
@@ -360,7 +360,7 @@ a.tel { color:var(--sky); }
             <button id="qrClose" class="main" data-en="Close">닫기</button>
         </div>
     </div>
-    <p class="tip" style="text-align:center"><a id="fbLink" href="feedback.html?from=/party.html" style="color:var(--sky)">📮 의견 보내기</a></p>
+    <p class="tip" style="text-align:center"><a id="fbLink" href="feedback.html?from=/party.html" style="color:var(--sky)" class="ic ic-mail">의견 보내기</a></p>
 </main>
 <!-- MapLibre(약 1MB)는 방 지도를 열 때 party.js 가 받음(2026-11-03 홍TV님 점검 P4 - 대기실 · 만들기 화면에는 지도가 없음). 서비스 워커가 담아 둬 신호 없을 때도 -->
 <script src="js/kit-party.js"></script>

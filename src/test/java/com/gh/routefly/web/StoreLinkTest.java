@@ -29,7 +29,7 @@ public class StoreLinkTest {
         assertTrue("앱이 없을 때 intent 대체 주소", js.contains("var back = STORE_URL;"));
         assertTrue("눈에 보이는 받기 링크", js.contains("$(\"appStore\").href = STORE_URL;") && html.contains("id=\"appStore\""));
         assertFalse("주소는 app-store.js 한 곳에만", js.contains("play.google.com") || js.contains("onesto.re"));
-        assertTrue(html.contains("📲 구글 플레이에서 앱 받기 ›") && !html.contains("원스토어에서 앱 받기"));
+        assertTrue(html.contains(">구글 플레이에서 앱 받기 ›") && html.contains("class=\"ic ic-phone\">구글 플레이에서") && !html.contains("원스토어에서 앱 받기"));
         assertTrue(html.contains("설치 없이 웹으로 참가하려면 아래에서 그대로 참가하세요."));   // 2026-11-12 점검: "앱이 없으면 원스토어로" 와 "아래에서 참가" 가 엇갈려 한 줄로
     }
 }

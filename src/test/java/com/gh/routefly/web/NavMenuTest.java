@@ -115,7 +115,7 @@ public class NavMenuTest {
         for (String f : new String[] {"tidefly.html", "dronefly.html", "series.html", "tools.html", "anbu.html", "games.html", "party-office.html", "feedback.html", "about.html", "about-en.html",
                 "terms.html", "terms-en.html", "privacy.html", "privacy-en.html", "lbs-terms.html", "lbs-terms-en.html", "party-guide.html", "party-guide-en.html"}) {
             String h = read(f);
-            assertTrue("위 줄 " + f, h.contains("class=\"rfBar\"") && h.contains("class=\"rfBarTitle\"") && h.contains("<link rel=\"stylesheet\" href=\"css/nav.css\">"));
+            assertTrue("위 줄 " + f, h.contains("class=\"rfBar\"") && h.contains("class=\"rfBarTitle") && h.contains("<link rel=\"stylesheet\" href=\"css/nav.css\">"));
         }
         String sw = read("sw.js");
         assertTrue("오프라인에도(서비스워커 공통 묶음)", sw.contains("\"js/nav.js\", \"css/nav.css\""));

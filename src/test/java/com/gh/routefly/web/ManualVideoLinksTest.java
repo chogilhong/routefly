@@ -53,7 +53,7 @@ public class ManualVideoLinksTest {
         String studio = read("studio.html");
         assertTrue("GPX 편집 위 ❓ 사용법 옆 - 5편", studio.contains("❓ 사용법</button><a id=\"helpVid\" " + a("u-O9cRlnk1Y")) && studio.contains("#helpVid {"));
         String party = read("party.html");
-        assertTrue("산악회 참가하기 - 4편", party.contains("<a class=\"guideLink\" " + a("67xWxottGa4") + " data-en=\"▶ Member guide video (in Korean)\">▶ 회원 사용법 영상</a>"));
-        assertTrue("방 만들기 - 인솔자 영상", party.contains("<a class=\"guideLink\" " + a("AoQexAxZ-58") + " data-en=\"▶ Guide video (Korean)\">▶ 사용법 영상</a>"));
+        assertTrue("산악회 참가하기 - 4편", party.contains("<a class=\"guideLink ic ic-play\" " + a("67xWxottGa4") + " data-en=\"Member guide video (in Korean)\">회원 사용법 영상</a>"));
+        assertTrue("방 만들기 - 인솔자 영상", party.contains("<a class=\"guideLink ic ic-play\" " + a("AoQexAxZ-58") + " data-en=\"Guide video (Korean)\">사용법 영상</a>"));
     }
 }

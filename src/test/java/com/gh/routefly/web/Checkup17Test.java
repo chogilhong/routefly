@@ -124,4 +124,26 @@ public class Checkup17Test {
         assertTrue("입력 칸은 두 칸씩 - 회사 코드는 차량 수 옆", mk.indexOf("for=\"mkOffice\"") > mk.indexOf("for=\"mkBuses\"") && !mk.contains("<div></div>"));
         assertTrue("드론 안내 링크 색", read("src/main/webapp/css/tidefly.css").contains(".warn a { color: var(--link); }"));
     }
+
+    /** D2 · D3 - 선 아이콘(산악회 방 · 사무실의 글 앞 이모지 → class="ic ic-<이름>", 모양은 css/nav.css 한 벌) · 하늘색 주요 단추 글은 var(--onsky)(밝은 모드 흰 글 - 전에는 #062026 이라 대비가 모자랐음). */
+    @Test
+    public void 선_아이콘_주요_단추() throws Exception {
+        String nav = read("src/main/webapp/css/nav.css");
+        assertTrue(nav.contains(".ic::before { content:\"\"; display:inline-block;") && nav.contains("mask:var(--ic) center / contain no-repeat;"));
+        for (String f : new String[] {"party.html", "party-office.html"}) {
+            String h = read("src/main/webapp/" + f);
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\bic ic-([a-z]+)").matcher(h);
+            int n = 0;
+            while (m.find()) { n++; assertTrue(f + " 아이콘 모양이 있음: " + m.group(1), nav.contains(".ic-" + m.group(1) + " { --ic:url(")); }
+            assertTrue(f + " 아이콘 씀", n >= 10);
+            String body = h.substring(h.indexOf("<body")).replaceAll("(?s)<!--.*?-->|<script.*?</script>", "");
+            for (String e : new String[] {">🏢 ", ">🧭 ", ">📋 ", ">🔄 ", ">🔔 ", ">📖 ", ">▶ "})
+                assertFalse(f + " 글 앞 이모지 " + e, body.contains(e) || body.contains(e.replace(">", "&gt;")));
+        }
+        assertTrue("JS 가 바꾸는 제목도 이모지 없이", read("src/main/webapp/js/party-office.js").contains("$(\"madeTitle\").className = \"ic ic-refresh\";")
+                && read("src/main/webapp/js/party.js").contains("$(\"departBtn\").textContent = T(\"산행 시작\", \"Start the hike\");"));
+        for (String f : new String[] {"feedback.html", "park.html", "party-guide.html", "party-guide-en.html", "party-office.html", "party.html", "route.html", "series.html", "hike.html"})
+            assertFalse(f + " 하늘색 바탕에 어두운 글 고정", read("src/main/webapp/" + f).contains("background:var(--sky); color:#062026;"));
+        assertTrue(read("src/main/webapp/hike.html").contains("#pbBtns .pb.main { background:var(--sky); color:var(--onsky,#062b30); border-color:var(--sky);"));
+    }
 }

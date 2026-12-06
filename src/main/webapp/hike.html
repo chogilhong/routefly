@@ -69,7 +69,7 @@ button { font-family:inherit; }
 /* 코스 고르는 화면(#pick)이 위를 덮으므로 그때는 아래에 붙임 */
 html.picking.partyOn #partyBar { position:fixed; left:0; right:0; bottom:0; z-index:12; border-top:1px solid #22b8cf55; padding-bottom:calc(env(safe-area-inset-bottom) + 6px); }
 html.picking.partyOn #pick { padding-bottom:calc(var(--pbH, 120px) + 4px); box-sizing:border-box; }   /* 아래에 붙은 산악회 방 줄의 실제 높이만큼(party-bar.js fitPad - 2026-11-03 홍TV님: 120px 고정이라 의견 보내기 아래가 많이 비었음) */
-#pbBtns .pb.main { background:#22b8cf; color:#06222a; border-color:#22b8cf; font-weight:bold; }
+#pbBtns .pb.main { background:var(--sky); color:var(--onsky,#062b30); border-color:var(--sky); font-weight:bold; }
 #map { position:absolute; inset:0; }
 #follow { position:absolute; right:10px; bottom:12px; width:44px; height:44px; border-radius:50%; border:0; z-index:2;
           background:#fff; color:#1a73e8; font-size:22px; box-shadow:0 2px 8px rgba(0,0,0,0.45); }

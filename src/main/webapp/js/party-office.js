@@ -126,7 +126,7 @@
         var a = mine(), sel = $("mineSel");
         $("mineBar").hidden = !a.length;
         $("allRow").hidden = $("allTip").hidden = a.length < 2 || !!bundle() || !OWNER;   // 사무실이 둘 이상이면 "모두 복사"(묶음이 있으면 묶음 링크로)
-        $("qrMine").textContent = bundle() ? T("🔳 묶음 QR", "🔳 Bundle QR") : OWNER && a.length > 1 ? T("🔳 사무실 " + Math.min(a.length, ALL_MAX) + "개 모두 QR", "🔳 QR for all " + Math.min(a.length, ALL_MAX) + " offices") : T("🔳 사무실 링크 QR", "🔳 Office link QR");
+        $("qrMine").textContent = bundle() ? T("묶음 QR", "Bundle QR") : OWNER && a.length > 1 ? T("사무실 " + Math.min(a.length, ALL_MAX) + "개 모두 QR", "QR for all " + Math.min(a.length, ALL_MAX) + " offices") : T("사무실 링크 QR", "Office link QR");   // 🔳 은 선 아이콘(class ic-qr, 2026-12-06)
         drawBundle();
         sel.hidden = a.length < 2;
         var html = a.map(function (y, i) { return "<option value=\"" + i + "\"" + (y.k === key ? " selected" : "") + ">🏢 " + esc(y.n || T("사무실 ", "Office ") + (i + 1)) + "</option>"; }).join("");
@@ -463,7 +463,8 @@
             drawMine();
             key = j.key;
             if (bundle()) RFParty.post("office/bundle/add", { bundle: bundle(), key: j.key }).catch(function () { /* 다음 맞추기 때 */ });   // 묶음에도 - 다른 기기 목록에 저절로
-            $("madeTitle").textContent = T("✅ 사무실을 만들었습니다", "✅ Office created");   // 링크 바꾸기 뒤 남은 제목 지움
+            $("madeTitle").textContent = T("사무실을 만들었습니다", "Office created");
+            $("madeTitle").className = "ic ic-check";   // 선 아이콘(2026-12-06)   // 링크 바꾸기 뒤 남은 제목 지움
             $("linkBox").textContent = linkOf(j.key);
             showOnly("madeSec");
             drawMine();
@@ -498,7 +499,8 @@
             key = j.key;
             $("qrBox").hidden = true;   // 옛 링크 QR 을 닫음
             clearInterval(timer);
-            $("madeTitle").textContent = T("🔄 사무실 링크를 바꿨습니다", "🔄 Office link changed");
+            $("madeTitle").textContent = T("사무실 링크를 바꿨습니다", "Office link changed");
+            $("madeTitle").className = "ic ic-refresh";
             $("linkBox").textContent = linkOf(j.key);
             showOnly("madeSec");
             drawMine();
