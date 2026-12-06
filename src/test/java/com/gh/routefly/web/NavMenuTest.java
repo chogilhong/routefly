@@ -66,6 +66,7 @@ public class NavMenuTest {
         // 2026-12-06 홍TV님 "내 기록은 왜 이래? 산악회 방 상단처럼" - 위 줄(제목 · ☀ · 가 · EN), 제목 둘레 파란 테두리 없음
         assertTrue("산악회 방 #top 같은 위 줄", hike.contains("<div id=\"recTop\"><h2 data-en=\"📒 My records\">📒 내 기록</h2></div>")
                 && hike.contains("#recTop { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:8px;") && hike.contains("#recTop h2:focus { outline:none; }")
+                && hike.contains("#recTop .rfTextBtn, #recTop .rfThemeBtn, #recTop .pickLang { flex:0 0 auto; box-sizing:border-box; min-width:44px; height:44px;")
                 && hj.contains("if (rt) { if (RF.themeButton) rt.appendChild(RF.themeButton()); rt.appendChild(RF.textButton()); rt.appendChild(langButton()); }"));
         assertTrue("넓은 화면은 위쪽 메뉴 줄 아래부터", css.contains("html.rfNavHike.picking:not(.partyOn) #pick, html.rfNavHike.picking:not(.partyOn) #recSheet { top:61px; }"));
         assertTrue("열면 주소 #rec(탭 밝힘)", hj.contains("if (!/^#rec$/.test(location.hash) && !/^#recdo=/.test(location.hash)) location.hash = \"rec\";"));

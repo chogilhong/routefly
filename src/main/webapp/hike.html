@@ -269,7 +269,8 @@ html.rfwait body { visibility:hidden; }   /* 앱을 처음 열 때 서버에 닿
           background:var(--panel); border-bottom:1px solid var(--ln); }   /* 산악회 방 #top 과 같은 줄 */
 #recTop h2 { flex:1; min-width:0; margin:0; font-size:15px; font-weight:bold; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 #recTop h2:focus { outline:none; }   /* 창이 열릴 때 제목으로 옮기는 자리(읽기 프로그램용)라 테두리를 그리지 않음 */
-#recTop .rfTextBtn, #recTop .rfThemeBtn, #recTop .pickLang { flex:0 0 auto; box-sizing:border-box; min-width:44px; height:40px; padding:0 8px; border-radius:20px; margin:0; float:none; }   /* 세 단추 같은 크기 */
+#recTop .rfTextBtn, #recTop .rfThemeBtn, #recTop .pickLang { flex:0 0 auto; box-sizing:border-box; min-width:44px; height:44px; padding:0 8px; border-radius:22px; margin:0; float:none; }   /* 산악회 방 위 줄과 같은 44px(줄 높이 61, 2026-12-06 PC 잼) */
+#recTop .rfThemeBtn { min-width:40px; }
 #recSheet .recOnly { margin:0 0 10px; font-size:13px; color:var(--dim); }
 html.rfNavHike.picking:not(.partyOn) #recCloseRow { display:none; }   /* 탭이 보이면 "‹ 따라가기 목록으로" 는 겹침 */
 .sheet .big { display:block; text-align:center; text-decoration:none; font-size:18px; font-weight:bold; padding:14px; border-radius:12px; margin-bottom:8px; }
