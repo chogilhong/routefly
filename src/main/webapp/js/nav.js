@@ -20,6 +20,7 @@
         path = String(path || ""); hash = String(hash || "");
         if (/\/hike\.html$/.test(path)) return /^#rec\b/.test(hash) ? "rec" : "hike";
         if (/\/trip\.html$/.test(path)) return /[?&]rec=/.test(String(search || "")) ? "rec" : "";   // 내 기록에서 연 기록만(?rec=) - 더보기 📂 GPX 열기 · 코스 기록 보기(?c=)는 밝히지 않음(2026-12-06 홍TV님)
+        if (/\/series\.html$/.test(path)) return "rec";   // 🏅 도장 · 완주 화면도 내 기록(2026-12-06 홍TV님 "도장 화면에 있을 때 내 기록 탭 밝혀줘")
         if (/\/party(-office|-guide|-guide-en)?\.html$/.test(path)) return "party";
         if (/\/(en\/)?m\/([^/]+)?$/.test(path) || /\/c\/[^/]+$/.test(path)) return "find";   // 코스 모음 · 산 페이지 · 코스 페이지
         return "";
