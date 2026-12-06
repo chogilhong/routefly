@@ -99,6 +99,7 @@ public class ReviewRound5Test {
         HttpServletRequest req = (HttpServletRequest) Proxy.newProxyInstance(ReviewRound5Test.class.getClassLoader(), new Class<?>[] {HttpServletRequest.class},
                 (pr, m, a) -> switch (m.getName()) {
                     case "getParameter" -> "key".equals(a[0]) ? key : null;
+                    case "getMethod" -> key != null ? "POST" : "GET";   // 열쇠는 열쇠 칸의 POST 로만(점검 17차 S5)
                     case "getCookies" -> cookies;
                     case "getRemoteAddr" -> ip;
                     case "getContextPath" -> "/routefly";
@@ -144,7 +145,7 @@ public class ReviewRound5Test {
             assertEquals("열쇠 없이 연 것은 세지 않음", 200, see(key, null, "198.51.100.11", h));
 
             Map<String, List<String>> cookies = new HashMap<>();
-            new StatsServlet().doGet(req(key, cookies), resp(cookies));
+            new StatsServlet().doPost(req(key, cookies), resp(cookies));
             String all = String.join("\n", cookies.getOrDefault("Set-Cookie", List.of()));
             assertTrue(all, all.contains("rf-stats=" + StatsServlet.seeToken(key) + "; Max-Age=2592000; Path=/routefly/check; HttpOnly; SameSite=Strict"));
             assertTrue(all, all.contains("Path=/routefly/stats; HttpOnly; SameSite=Strict"));
@@ -157,6 +158,7 @@ public class ReviewRound5Test {
         return (HttpServletRequest) Proxy.newProxyInstance(ReviewRound5Test.class.getClassLoader(), new Class<?>[] {HttpServletRequest.class},
                 (pr, m, a) -> switch (m.getName()) {
                     case "getParameter" -> "key".equals(a[0]) ? key : null;
+                    case "getMethod" -> "POST";
                     case "getRemoteAddr" -> "198.51.100.20";
                     case "getContextPath" -> "/routefly";
                     case "isSecure" -> false;

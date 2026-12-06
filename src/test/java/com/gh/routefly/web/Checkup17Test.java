@@ -96,4 +96,18 @@ public class Checkup17Test {
     public void 방_만들기_사용법_단추_사이() throws Exception {
         assertTrue(read("src/main/webapp/party.html").contains("#mkSec > .guideLink { margin:0 6px 8px 0; }"));
     }
+
+    /** S5 - 통계 열쇠는 열쇠 칸의 POST 로만(주소의 ?key= 는 기록에 남아 받지 않음), 앱 열쇠 칸(about.js)도 POST. */
+    @Test
+    public void 통계_열쇠는_POST_만() throws Exception {
+        java.util.function.Function<String, jakarta.servlet.http.HttpServletRequest> req = method -> (jakarta.servlet.http.HttpServletRequest) java.lang.reflect.Proxy.newProxyInstance(
+                Checkup17Test.class.getClassLoader(), new Class<?>[] {jakarta.servlet.http.HttpServletRequest.class},
+                (p, m, a) -> switch (m.getName()) { case "getMethod" -> method; case "getParameter" -> "key".equals(a[0]) ? "some-key-0123456789" : null; default -> null; });
+        assertEquals("some-key-0123456789", StatsServlet.postedKey(req.apply("POST")));
+        assertEquals("주소의 ?key= 는 받지 않음", null, StatsServlet.postedKey(req.apply("GET")));
+        String about = read("src/main/webapp/js/about.js");
+        assertTrue(about.contains("f.method = \"post\"; f.action = \"stats\";") && about.contains("i.name = \"key\";"));
+        assertFalse("주소로 보내지 않음", about.contains("stats?key="));
+        assertTrue("POST 로 연 통계 화면도 주소를 바꿔 5분 새로 고침이 다시 보내지 않게", read("src/main/webapp/js/stats.js").contains("    if (history.replaceState) history.replaceState(null, \"\", location.pathname + location.hash);"));
+    }
 }

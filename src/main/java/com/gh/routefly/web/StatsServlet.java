@@ -17,10 +17,10 @@ import jakarta.servlet.http.HttpServletResponse;
 import com.google.gson.JsonObject;
 
 /**
- * 운영 통계 보기. {@code GET /stats?key=…} - 설정 {@code stats.key}(12자 이상)와 같을 때만, 아니면 404. 2026-10-15 홍TV님.
- * 맞으면 보기 쿠키(30일)를 주고 {@code /stats} 로 다시 보냄 - 그 뒤 30일은 {@code /stats} 만 열어도 됨.
- * 점검 15차 B5(2026-11-29): 열쇠는 {@code /stats?login=1} 의 칸에 넣어 POST 로 한 번 보냄(주소 · 접속 기록 · 방문 기록에 열쇠가 남지 않음).
- * ?key= GET 도 당분간 받음(쿠키를 주고 js/stats.js 가 주소에서 지움 - 예전 즐겨찾기 · 앱).
+ * 운영 통계 보기 - 설정 {@code stats.key}(12자 이상)와 같을 때만, 아니면 404. 2026-10-15 홍TV님.
+ * 맞으면 보기 쿠키(30일)를 줌 - 그 뒤 30일은 {@code /stats} 만 열어도 됨.
+ * 점검 15차 B5(2026-11-29): 열쇠는 {@code /stats?login=1} 의 칸(앱은 안내 화면 제목 7번 - js/about.js)에 넣어 POST 로 한 번 보냄(주소 · 접속 기록 · 방문 기록에 열쇠가 남지 않음).
+ * 주소의 ?key=(GET)는 2026-12-06 부터 받지 않음(홍TV님 "그렇게 해" - 앱 열쇠 칸도 POST 로 바꾼 뒤, 점검 17차 S5).
  * 최근 30일 날마다 방문자 · 화면 수 · 로봇, 30일 인기 산 페이지 20곳, 화면별 수. 검색 엔진에 안 나오게(noindex).
  */
 @WebServlet(urlPatterns = {"/stats"})
@@ -37,7 +37,7 @@ public class StatsServlet extends HttpServlet {
         // 열쇠 넣는 칸(15차 B5) - 쿠키가 없을 때 /stats?login=1 로 열어 POST 로 한 번만 보냄. 칸만 있어 열쇠 없이는 아무것도 안 보임
         // 2026-12-06 홍TV님 "앱에서 통계나 목소리 만들기를 누르면 늘 없는 화면" - 앱(웹뷰)은 브라우저와 쿠키가 따로라 보기 쿠키가 없거나 30일이 지나면 404 였음.
         // 공통 메뉴 운영자 묶음은 ?login=1(목소리는 &to=voice)로 옴: 보기 쿠키가 맞으면 바로 그 화면, 아니면 열쇠 칸(맞는 열쇠를 넣으면 그 화면으로)
-        if (req.getParameter("login") != null && req.getParameter("key") == null) {
+        if (req.getParameter("login") != null) {
             String want = RouteflyConfig.get("stats.key");
             boolean seen = want != null && allowed(seeToken(want), cookie(req, SEE_COOKIE));
             if (!seen) { loginPage(resp, voiceWanted(req)); return; }
@@ -46,7 +46,7 @@ public class StatsServlet extends HttpServlet {
         show(req, resp);
     }
 
-    /** 열쇠 칸에서 보낸 것(application/x-www-form-urlencoded 의 key) - GET ?key= 와 같게 쿠키를 주고 통계를 보임(to=voice 면 목소리 만들기로). */
+    /** 열쇠 칸에서 보낸 것(application/x-www-form-urlencoded 의 key) - 쿠키를 주고 통계를 보임(to=voice 면 목소리 만들기로). */
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         show(req, resp);
@@ -99,7 +99,7 @@ public class StatsServlet extends HttpServlet {
         String secure = req.isSecure() || "https".equalsIgnoreCase(req.getHeader("X-Forwarded-Proto")) ? "; Secure" : "";
         // 열쇠를 쿠키로 바꿈. 화면은 바로 주고 주소에서 열쇠는 js/stats.js 가 뺌 - 302 로 다시 보내면 앱(Capacitor)이 그 주소를 바깥 크롬으로 넘겨 404 였음(2026-10-21 PC)
         // 높이 점검(/check/heights)도 같은 쿠키로 열리게 그 길에도 하나 더(2026-11-02 홍TV님 점검: 그곳은 ?key= 만 받아 주소에 열쇠가 남았음)
-        if (allowed(want, req.getParameter("key"))) {
+        if (allowed(want, postedKey(req))) {
             for (String path : new String[] {"/stats", "/check"})
                 resp.addHeader("Set-Cookie", SEE_COOKIE + "=" + seeToken(want) + "; Max-Age=" + (30 * 24 * 3600) + "; Path=" + req.getContextPath() + path + "; HttpOnly; SameSite=Strict" + secure);
             resp.setHeader("Referrer-Policy", "no-referrer");
@@ -119,18 +119,23 @@ public class StatsServlet extends HttpServlet {
         resp.getWriter().print(page(days, 30, courseNames(new ArrayList<>(ids))));
     }
 
+    /** 순수 함수 - 열쇠 칸에서 POST 로 보낸 열쇠만(주소의 ?key= 는 접속 기록 · 방문 기록에 남아 받지 않음, 점검 17차 S5). */
+    static String postedKey(HttpServletRequest req) {
+        return "POST".equalsIgnoreCase(req.getMethod()) ? req.getParameter("key") : null;
+    }
+
     /** 틀린 열쇠 · 쿠키: IP 마다 10분에 20번, 넘으면 429(2026-11-02 홍TV님 점검 - 산악회 방 코드의 PartyServlet.MISSES 처럼 하나씩 쳐 보기 막기). */
     static final PartyServlet.Quota KEY_MISSES = new PartyServlet.Quota(20, 600_000L);
 
     /**
-     * /stats · /check/heights 함께 - ?key= 또는 보기 쿠키(rf-stats)가 맞으면 true. 아니면 404(열쇠를 넣었는데 틀렸으면 셈), 너무 많이 틀렸으면 429 를 쓰고 false.
+     * /stats · /check/heights 함께 - POST 로 보낸 열쇠 또는 보기 쿠키(rf-stats)가 맞으면 true. 아니면 404(열쇠를 넣었는데 틀렸으면 셈), 너무 많이 틀렸으면 429 를 쓰고 false.
      * 2026-11-02 홍TV님 점검: 열쇠를 바꾼 뒤 남은 옛 쿠키는 틀린 것으로 세지 않고 지움(Max-Age=0) - 옛 쿠키만으로 운영자 자신이 429 에 걸렸음.
-     * 맞는 보기 쿠키(열쇠의 SHA-256 - 쳐 볼 수 없음)는 429 보다 먼저 봄. ?key= 는 429 뒤에(막힌 동안 맞았는지 알려 주면 하나씩 쳐 보기를 못 막음).
+     * 맞는 보기 쿠키(열쇠의 SHA-256 - 쳐 볼 수 없음)는 429 보다 먼저 봄. 열쇠는 429 뒤에(막힌 동안 맞았는지 알려 주면 하나씩 쳐 보기를 못 막음).
      */
     static boolean seeOk(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         String ip = PartyServlet.missKey(RateLimiter.group(SecurityFilter.clientIp(req.getRemoteAddr(), req.getHeader("CF-Connecting-IP"), req.getHeader("X-Forwarded-For"))));
         long now = System.currentTimeMillis();
-        String want = RouteflyConfig.get("stats.key"), key = req.getParameter("key"), see = cookie(req, SEE_COOKIE);
+        String want = RouteflyConfig.get("stats.key"), key = postedKey(req), see = cookie(req, SEE_COOKIE);
         if (allowed(want == null ? null : seeToken(want), see)) return true;
         // 열쇠를 넣었으면 먼저 한 번 셈(자리 잡기) - 맞으면 돌려줌(2026-11-22 점검: over 로 본 뒤 take 하면 한꺼번에 보낸 요청이 모두 지나갔음)
         boolean counted = key != null && KEY_MISSES.take(ip, now);

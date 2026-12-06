@@ -226,7 +226,7 @@ echo 'stats.dir=/opt/routefly/stats' | sudo tee -a /opt/routefly/config.properti
 #   쓸 기기(PC 브라우저 · 폰 · 앱)에서 /stats 를 한 번씩 다시 열면 새 쿠키를 받음. 비워 두면 예전처럼 stats.key 만으로 정해짐
 # 열쇠는 주소(?key=) 대신 https://routefly.kr/routefly/stats?login=1 의 칸에 넣어 보냄(POST 한 번 - 점검 15차 B5, 2026-11-29).
 #   ?key= 로 열면 톰캣 · nginx error.log · Cloudflare · 브라우저 방문 기록에 열쇠가 남을 수 있음(nginx access 는 ?뒤를 안 남김 - 6장 routefly_noargs).
-#   예전 ?key= 즐겨찾기 · 앱은 당분간 그대로 열림(쿠키를 주고 화면이 주소에서 열쇠를 지움). 이미 ?key= 로 연 적이 있으면 서버 로그에서 key= 를 한 번 찾아보고, 있으면 stats.key 를 바꿈
+#   2026-12-06(v504.57, 점검 17차 S5)부터 ?key= 는 받지 않음(404) - 앱은 안내 화면 제목 7번 칸도 POST. 이미 ?key= 로 연 적이 있으면 서버 로그에서 key= 를 한 번 찾아보고, 있으면 stats.key 를 바꿈
 sudo systemctl restart tomcat
 ```
 
