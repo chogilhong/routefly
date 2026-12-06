@@ -77,6 +77,8 @@ public class NavMenuTest {
                 && hike.contains("html.recPage #recSheet { display:flex; }") && hj.contains("document.documentElement.classList.remove(\"recPage\");"));
         // 따라가기 · 코스 찾기 위 줄도 산악회 방과 같은 줄(높이 61 · ☀ 40 · 가 · EN 44, 2026-12-06 홍TV님)
         assertTrue("따라가기 위 줄", hike.contains("<h1 class=\"ttl\" data-en=\"🥾 Follow a trail\">🥾 따라가기</h1>") && hike.contains("background:var(--panel); border-bottom:1px solid var(--ln); font-size:15px; }"));
+        // PC 에서도 따라가기 · 내 기록 위 줄은 다른 화면처럼 화면 끝까지(2026-12-06 홍TV님 "의견대로 해")
+        assertTrue("넓은 화면 위 줄 끝까지", hike.contains("  #pick > header { max-width:none; }\n  #pick > header > *:not(.pickTop) { max-width:732px;") && hike.contains("html #recSheet .sbox { max-width:none; }") && hike.contains("#recSheet .sbox > *:not(#recTop) { max-width:728px;"));
         String mc = read("css/mountain.css");
         // 코스 찾기 · 산 페이지 · 코스 페이지는 서버가 그리는 위 줄(MountainServlet.topBar → .rfBar, 단추는 nav.js fillBars - 2026-12-06 "산 페이지 · 코스 페이지도 같은 줄로")
         assertTrue("코스 찾기 위 줄", !mc.contains(".topBar") && !read("js/mountain.js").contains("topBar") && !read("js/mountain-en.js").contains("topBar")

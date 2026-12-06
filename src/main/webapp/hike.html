@@ -216,6 +216,14 @@ html.rfwait body { visibility:hidden; }   /* 앱을 처음 열 때 서버에 닿
   #pick { align-items:center; }
   #pick > header, #pick > #pickList, #pick > [data-app-store] { width:100%; max-width:760px; box-sizing:border-box; }
   #pick > #loadFail { width:calc(100% - 28px); max-width:732px; box-sizing:border-box; }
+  /* 위 줄(.pickTop)은 다른 화면처럼 화면 끝까지(2026-12-06 홍TV님 "의견대로 해") - 머리는 넓게, 줄 밖의 찾기 · 단추는 가운데 732px 그대로 */
+  #pick > header { max-width:none; }
+  #pick > header > *:not(.pickTop) { max-width:732px; margin-left:auto; margin-right:auto; box-sizing:border-box; }
+  #pick > header > input { display:block; }
+}
+@media (min-width:761px) {   /* 📒 내 기록도 위 줄은 화면 끝까지, 본문은 가운데 728px(2026-12-06) */
+  html #recSheet .sbox { max-width:none; }   /* 아래 #recSheet .sbox(760px)보다 뒤에 오지 않아 html 을 붙여 이김 */
+  #recSheet .sbox > *:not(#recTop) { max-width:728px; margin-left:auto; margin-right:auto; }
 }
 #pickList .it.guide { display:block; text-decoration:none; color:var(--tx); background:rgba(56,217,234,0.10); border-left:3px solid var(--sky, #38d9ea); }   /* 탐방 안내도 카드 */
 #pickList .easy { display:flex; gap:6px; padding:8px 14px 4px; }   /* 쉬운 코스 거르기(2026-10-15) */
