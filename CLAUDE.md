@@ -95,14 +95,8 @@ DB 는 routefly-batch 가 채우고, 웹은 읽기만 합니다 - 산악회 방 
 
 ## 7. 관련 저장소
 
-- 이 저장소(routefly2)가 새 판 작업 자리입니다(2026-12-06 홍TV님 "새 버전은 routefly2 로 옮겨서 작업하자"). routefly 저장소는 운영과 같은 v504.19 로 되돌려 둠.
-  이클립스 프로젝트 이름 routefly2(pom artifactId) · PC 주소 http://localhost/routefly2/. 운영 war 이름은 그대로 routefly.war(finalName) - 운영 주소 /routefly.
-  다 고치면 routefly 저장소로 옮겨 운영에 올립니다(routefly 의 원복 커밋 1397f130 을 먼저 되돌린 뒤 합치고, 두 저장소 내용이 같은지 대조 · pom 이름은 routefly 로 되돌림).
-  이클립스로 다시 가져올 때 손질 두 가지(저장소 밖 파일, 2026-12-06 PC):
-  a) 가져오면 .project 에 jsNature · wst.validation.validationbuilder 가 붙어 vendor js 에 ✕ - 둘을 뺌.
-  b) 주소가 finalName(routefly)을 따라가 /routefly 와 겹침("Multiple Contexts") - .settings/org.eclipse.wst.common.component 의 deploy-name · context-root 를 routefly2 로, Servers 에서 뺐다 다시 넣음.
-  nginx 는 routefly-locations.conf 의 /routefly2/ 블록(2026-12-06).
-  PC 톰캣에서 routefly 와 같은 설정 파일 · 자료 폴더(party · stats 등) · 로그 파일(routefly.log)을 함께 씁니다.
+- routefly2 저장소(2026-12-06 새 판 작업 자리)는 v504.53 에서 이 저장소로 다시 합쳤습니다(2026-12-06 홍TV님 "옮기자"). 이제 작업은 이 저장소에서만 합니다.
+  routefly2 는 되돌릴 때를 위해 한동안 그대로 둡니다(더 고치지 않음).
 
 - routefly-batch: 코스를 만들어 DB 에 담는 배치(fxms 프레임워크 - 클라우드에서는 빌드 안 됨). 표 · 칸 이름을 바꾸면 양쪽을 함께 고칩니다.
 

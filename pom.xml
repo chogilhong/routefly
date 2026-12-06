@@ -9,16 +9,16 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>com.gh</groupId>
-    <artifactId>routefly2</artifactId>
+    <artifactId>routefly</artifactId>
     <version>0.1.0</version>
 
     <!-- Web Application -->
     <packaging>war</packaging>
 
-    <name>routefly2</name>
+    <name>routefly</name>
     <description>gh routefly Web Project - 경로를 3D 지형 위에서 따라가며 보여 줍니다</description>
 
-    <url>http://localhost/routefly2</url>
+    <url>http://localhost/routefly</url>
 
 
     <!-- ========================================================= -->
@@ -33,9 +33,6 @@
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-
-        <!-- 이클립스 주소 /routefly2 는 가져온 뒤 .settings/org.eclipse.wst.common.component 에서 정함(CLAUDE.md 7장 -
-             m2e.wtp.contextRoot 는 finalName 에 져서 안 먹음, 2026-12-06 PC). 운영 war 이름은 아래 finalName 그대로 routefly. -->
 
         <!-- Jakarta -->
         <jakarta.servlet.version>6.1.0</jakarta.servlet.version>
