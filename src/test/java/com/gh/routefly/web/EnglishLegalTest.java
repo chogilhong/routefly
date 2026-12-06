@@ -60,7 +60,7 @@ public class EnglishLegalTest {
         while (m.find()) { n++; assertTrue(m.group(1), t.contains("id=\"" + m.group(1) + "\"")); }
         assertEquals(20, n);
         // 영어 화면은 영어판으로
-        assertTrue(read("hike.html").contains("privacy-en.html") && read("hike.html").contains("terms-en.html") && read("hike.html").contains("lbs-terms-en.html"));
+        assertTrue("따라가기는 공통 메뉴 더보기 안내(2026-12-06 아랫줄을 뺌)", read("js/nav.js").contains("en ? \"privacy-en.html\" : \"privacy.html\"") && read("js/nav.js").contains("en ? \"terms-en.html\" : \"terms.html\"") && read("js/nav.js").contains("en ? \"lbs-terms-en.html\" : \"lbs-terms.html\""));
         assertTrue(read("index.html").contains("terms-en.html") && read("party.html").contains("privacy-en.html#party") && read("js/feedback.js").contains("privacy-en.html#feedback"));
         assertTrue(Files.readString(Path.of("src/main/java/com/gh/routefly/web/MountainEn.java")).contains("/privacy-en.html"));
         assertTrue(Files.readString(Path.of("src/main/java/com/gh/routefly/web/SitemapServlet.java")).contains("\"/terms-en.html\""));

@@ -46,7 +46,7 @@ public class ManualVideoLinksTest {
 
     @Test
     public void 화면마다_그_편() throws Exception {
-        assertTrue("따라가기 목록 아랫줄 - 1편", read("hike.html").contains("<a href=\"#\" data-onboard>❓ 사용법</a> · <a " + a("nHchQthrvvg")));
+        assertTrue("따라가기 - ❓ 사용법은 위 단추 줄, 영상은 공통 메뉴 더보기 → 코스 모음 #vids(2026-12-06 아랫줄을 뺌)", read("hike.html").contains("<button type=\"button\" id=\"pickHelp\" data-onboard") && read("js/nav.js").contains("[\"▶ 사용자 매뉴얼 영상\", \"▶ Video guides\", (en ? \"en/m/\" : \"m/\") + \"#vids\"]"));
         String trip = read("trip.html");
         assertTrue("기록 보기 첫 안내 - 2 · 3편", trip.contains("<a " + a("btKasNynfJo") + ">▶ 기록 보기 사용법 영상</a>") && trip.contains("<a " + a("ieeWYheGOJ8") + ">▶ 3D 영상 만들기 사용법</a>"));
         String studio = read("studio.html");

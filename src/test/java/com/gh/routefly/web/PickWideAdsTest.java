@@ -20,10 +20,10 @@ public class PickWideAdsTest {
     public void 목록은_PC_에서_가운데_760px_줄마다_따라가기() throws Exception {
         String html = read("src/main/webapp/hike.html"), js = read("src/main/webapp/js/hike.js");
         assertTrue("PC 900px 넘으면 가운데 760px", html.contains("@media (min-width:900px) {\n  #pick { align-items:center; }")
-                && html.contains("#pick > header, #pick > #pickList, #pick > #pickFoot, #pick > [data-app-store] { width:100%; max-width:760px; box-sizing:border-box; }"));
+                && html.contains("#pick > header, #pick > #pickList, #pick > [data-app-store] { width:100%; max-width:760px; box-sizing:border-box; }"));
         assertTrue("줄마다 ▶ 따라가기 · 맨 위 한 줄", js.contains("go.textContent = T(\"▶ 따라가기\", \"▶ Follow\");") && js.contains("hint.className = \"msg tapHint\";"));
         // 2026-11-24 홍TV님 "목록에서만, 세 번째(따라가기 지도) 화면에서는 광고는 달지 않아" - 양옆 자리는 목록(#pick) 안에만
-        int pick = html.indexOf("<div id=\"pick\">"), rails = html.indexOf("<div class=\"adSpot adRail left\" data-where=\"side\"></div><div class=\"adSpot adRail right\" data-where=\"side\"></div>"), foot = html.indexOf("<div id=\"pickFoot\"");
+        int pick = html.indexOf("<div id=\"pick\">"), rails = html.indexOf("<div class=\"adSpot adRail left\" data-where=\"side\"></div><div class=\"adSpot adRail right\" data-where=\"side\"></div>"), foot = html.indexOf("<!-- 처음 안내(2026-10-11 오픈 전)");   // 목록(#pick) 끝 - 아랫줄(pickFoot)은 2026-12-06 뺌
         assertTrue("양옆 자리는 목록 안(코스를 열면 함께 숨음)", pick > 0 && rails > pick && rails < foot && html.indexOf("adRail", foot + 1) < 0);
         assertTrue("ads.js · 1200px 아래 숨김", html.contains("<script src=\"js/ads.js\" defer></script>") && html.contains("<link rel=\"stylesheet\" href=\"css/course-kit.css\">")
                 && read("src/main/webapp/js/ads.js").contains("s.style.cssText = \"position:fixed;top:90px;width:160px;min-height:600px;z-index:11;\""));   // 모양은 ads.js 한 벌(2026-11-24)

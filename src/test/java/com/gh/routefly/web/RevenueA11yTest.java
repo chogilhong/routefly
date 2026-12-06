@@ -44,9 +44,9 @@ public class RevenueA11yTest {
     @Test
     public void hikeFootIsCompact() throws Exception {
         String html = read("src/main/webapp/hike.html");
-        String rule = html.substring(html.indexOf("#pickFoot a {"), html.indexOf("}", html.indexOf("#pickFoot a {")));
-        assertTrue(rule, !rule.contains("min-height") && !rule.contains("padding"));
-        assertTrue(html.contains("#pickFoot { flex:0 0 auto; padding:8px 14px calc(env(safe-area-inset-bottom) + 8px);"));
+        // 2026-12-06 홍TV님 "작업해" - 아랫줄은 뺌(공통 메뉴 더보기 · 산악회 탭과 겹침), ❓ 사용법은 위 단추 줄 · 말 바꾸기는 제목 줄 EN / 한
+        assertFalse(html.contains("id=\"pickFoot\"") || html.contains("#pickFoot"));
+        assertTrue(html.contains("<button type=\"button\" id=\"pickHelp\" data-onboard data-en=\"❓ Help\"") && read("src/main/webapp/js/hike.js").contains("b.className = \"pickLang\";"));
     }
 
     /** 산악회 방 줄이 아래에 붙으면 목록 아래는 그 줄 높이만큼만 비움(2026-11-03 홍TV님: 120px 고정이라 의견 보내기 아래가 많이 비었음). */

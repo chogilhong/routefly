@@ -4288,32 +4288,32 @@
         if (h1) h1.appendChild(RF.textButton());
         Array.prototype.forEach.call(document.querySelectorAll(".sheet .sbox > h2, #safety .sbox > h2"), function (h) { h.appendChild(RF.textButton()); });
     })();
-    // 🌐 한국어 · English(2026-10-17 홍TV님 - 따라가기 영어) - 첫 화면 아랫줄. 고른 말은 이 기기에 기억
+    // 🌐 한국어 · English(2026-10-17 홍TV님 - 따라가기 영어) - 제목 줄 ☀ · 가 옆 "EN" / "한"(2026-12-06 아랫줄을 빼며 옮김). 고른 말은 이 기기에 기억
     (function () {
-        // 아래 "산악회 방" - 참가한 회원은 방 화면이 없어(인솔자만) 열자마자 이 화면으로 돌아왔음(2026-10-29 홍TV님 "회원이면?") → 위 산악회 띠로 안내
-        $("pickFoot").addEventListener("click", function (e) {
-            var l = e.target.closest && e.target.closest("a[href^='party.html']"), p = window.RFParty && RFParty.get();
+        // 산악회 방 링크(공통 메뉴 산악회 탭) - 참가한 회원은 방 화면이 없어(인솔자만) 열자마자 이 화면으로 돌아왔음(2026-10-29 홍TV님 "회원이면?") → 위 산악회 띠로 안내
+        document.addEventListener("click", function (e) {
+            var l = e.target.closest && e.target.closest("a[href*='party.html']"), p = window.RFParty && RFParty.get();
             if (!l || !p || p.role === "lead") return;   // 방이 없으면 참가 · 만들기 화면, 인솔자는 인솔자 화면 그대로
             e.preventDefault();
             var bar = $("partyBar");
             if (bar && !bar.hidden) bar.scrollIntoView({ behavior: "smooth", block: "nearest" });
             toast(T("참가한 산악회 방은 이 화면 아래 산악회 띠에서 봅니다(하산 탑승 · 인솔자에게 · 탑승 카드).", "Your club room is the club bar on this screen (back on bus · message leader · boarding card)."), 6000);
         });
-        var foot = $("pickFoot"), a = document.createElement("a");
-        a.href = "#";
-        a.textContent = EN ? "🌐 한국어" : "🌐 English";
-        a.lang = EN ? "ko" : "en";   // 화면 읽기가 그 말로 읽게(2026-11-03 홍TV님 점검)
-        a.addEventListener("click", function (e) {
-            e.preventDefault();
+        var top = document.querySelector("#pick .pickTop"), b = document.createElement("button");
+        b.type = "button";
+        b.className = "pickLang";   // rfTextBtn 이 아님 - 글자 크기를 바꾸면 RF 가 .rfTextBtn 글을 모두 "가" 로 바꿈
+        b.textContent = EN ? "한" : "EN";
+        b.lang = EN ? "ko" : "en";   // 화면 읽기가 그 말로 읽게(2026-11-03 홍TV님 점검)
+        b.title = EN ? "한국어로 보기" : "View in English";
+        b.setAttribute("aria-label", b.title);
+        b.addEventListener("click", function () {
             var to = EN ? "ko" : "en";
             try { localStorage.setItem("rf-lang", to); } catch (err) { /* 주소로 */ }
             location.replace(location.pathname + "?lang=" + to + location.hash);   // 기록을 쌓지 않음(산악회 방 말 바꾸기와 같게, 2026-11-03)
         });
-        foot.appendChild(document.createTextNode(" · "));
-        foot.appendChild(a);
-        if (EN) document.querySelector("#pick .pickNav").setAttribute("href", "en/m/");   // 영어 코스 모음
+        if (top) top.appendChild(b);
         // 한국어가 아닌 폰에서 처음 열면 한 번 알려 줌
-        if (!EN && !lsGet("rf-lang") && !/^ko/i.test(navigator.language || "ko")) setTimeout(function () { toast("View in English? Tap 🌐 English at the bottom.", 7000); }, 1500);
+        if (!EN && !lsGet("rf-lang") && !/^ko/i.test(navigator.language || "ko")) setTimeout(function () { toast("View in English? Tap EN at the top.", 7000); }, 1500);
     })();
     // 도장 · 완주 화면의 따라가기로 들어왔으면(#c=…&from=series) "‹ 도장 · 완주" 로 그 화면에 돌아감(2026-10-13 홍TV님)
     var fromSeries = /[#&]from=series(&|$)/.test(location.hash);
