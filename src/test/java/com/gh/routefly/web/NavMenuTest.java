@@ -96,6 +96,8 @@ public class NavMenuTest {
                 && !read("js/tidefly.js").contains("save('tf-theme'") && !read("js/dronefly.js").contains("save('tf-size'"));
         assertTrue("내 기록에 도장 · 완주(2026-12-06 홍TV님)", hike.contains("<a class=\"big sms\" id=\"recStamps\" href=\"series.html\"") && hike.indexOf("id=\"recStamps\"") > hike.indexOf("id=\"sumOpen\""));
         assertFalse("따라가기 단추 줄의 도장은 뺌 - 내 기록에만(2026-12-06 홍TV님 \"빼줘\")", hike.contains("data-en=\"🏅 Stamps\""));
+        assertTrue("코스 찾기 제목에 출조(찾기가 출조 화면으로도 감, 2026-12-06 홍TV님)", MountainServlet.indexPage(new com.google.gson.JsonArray(), new com.google.gson.JsonArray(), "", false, "", "", new com.google.gson.JsonArray()).contains("<h1 class=\"idx\">등산 · 걷기 · 자전거 · 출조</h1>")
+                && MountainEn.indexPage(new com.google.gson.JsonArray(), new com.google.gson.JsonArray(), "", "").contains("<h1 class=\"idx\">Hiking · Walking · Cycling · Fishing</h1>"));
         String mc = read("css/mountain.css");
         // 코스 찾기 · 산 페이지 · 코스 페이지는 서버가 그리는 위 줄(MountainServlet.topBar → .rfBar, 단추는 nav.js fillBars - 2026-12-06 "산 페이지 · 코스 페이지도 같은 줄로")
         assertTrue("코스 찾기 위 줄", !mc.contains(".topBar") && !read("js/mountain.js").contains("topBar") && !read("js/mountain-en.js").contains("topBar")
