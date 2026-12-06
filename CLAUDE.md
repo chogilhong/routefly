@@ -153,6 +153,8 @@ DB 는 routefly-batch 가 채우고, 웹은 읽기만 합니다 - 산악회 방 
 - 새 클래스만 복사하면 재로드가 안 걸립니다. 이미 로드된 설정 클래스(AppVersion · InvestingConfig · RouteflyConfig)의 시각을 바꿔 재시작을 유도합니다.
 - static final 상수가 바뀌면 그 값을 쓰는 클래스도 같이 복사합니다(예: AppVersion.VERSION → AppLifecycleListener).
 - `data/mountains100.json` · `mountains-more.json` · `peak-elev.json` · `mountain-info.json` · `series.json` · `park-notes.json` · `season.json` · `shorts.json` · `curious.json` 은 MountainServlet 이 처음 읽은 뒤 기억해 둡니다. 이 파일만 바뀌어도 MountainServlet.class 를 다시 복사해 재로드합니다(2026-10-18 PC: 대암산 문구가 옛것으로 보였음).
+- wtpwebapps 안에 정션(tiles 등)이 있는 앱을 이클립스 Servers 에서 빼거나 지우면 정션 너머 원본까지 지워질 수 있습니다(2026-12-06: routefly2 를 Servers 에서 빼자 routefly\tiles 의 korea.pmtiles · korea-extra.pmtiles 가 지워져 tools\map\work 백업에서 되살림).
+  빼기 전에 정션부터 `cmd /c rmdir "<정션>"`(/s 없이)으로 끊습니다.
 - 운영 서버에 배포할 때("배포해")도 로컬 톰캣(`wtpwebapps\routefly`) 복사를 함께 합니다(2026-10-30: 운영만 올려 홍TV님 localhost 에서 옛 화면이 보였음).
 - 운영 화면을 curl · 스크립트로 확인할 때는 User-Agent 에 `routefly-check` 를 붙입니다(예: `curl.exe -A "routefly-check" …`) - 통계 방문 수에서 빠짐(2026-10-31 홍TV님, StatsFilter.selfCheck).
   PC Claude 가 쓰는 브라우저(내장 브라우저 등)는 홍TV님이 그 브라우저에서 /stats 를 한 번 열어 주면 관리자 기기로 빠집니다.
