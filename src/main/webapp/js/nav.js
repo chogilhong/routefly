@@ -45,7 +45,7 @@
             ["함께", "Together", [["🏢 회사 사무실", "🏢 Club office", "party-office.html" + q], ["📘 인솔자 사용법", "📘 Leader guide", en ? "party-guide-en.html" : "party-guide.html"]]],
             ["바다 · 하늘", "Sea · sky", [["🎣 출조(물때 · 바람 · 파고)", "🎣 Tides · fishing", "tidefly.html" + q], ["🛸 드론 비행 정보", "🛸 Drone airspace", "dronefly.html" + q]]],
             ["생활", "Everyday", [["🧰 별거별거", "🧰 Handy tools", "tools.html" + q], ["☀️ 오늘의 안부", "☀️ Daily check-in", "anbu.html" + q], ["🎲 심심풀이 게임", "🎲 Games", "games.html" + q]]],
-            ["안내", "About", [["▶ 사용자 매뉴얼 영상", "▶ Video guides", (en ? "en/m/" : "m/") + "#vids"], ["📮 의견 보내기", "📮 Feedback", "feedback.html" + q], ["ℹ️ 안전 · 출처 안내", "ℹ️ Safety · sources", en ? "about-en.html" : "about.html"],
+            ["안내", "About", [["📮 의견 보내기", "📮 Feedback", "feedback.html" + q], ["ℹ️ 안전 · 출처 안내", "ℹ️ Safety · sources", en ? "about-en.html" : "about.html"],
                 ["이용약관", "Terms", en ? "terms-en.html" : "terms.html"], ["개인정보처리방침", "Privacy", en ? "privacy-en.html" : "privacy.html"], ["위치정보 약관", "Location terms", en ? "lbs-terms-en.html" : "lbs-terms.html"]]]
         ];
         if (owner) g.push(["운영자", "Operator", [["📐 GPX 편집", "📐 GPX editor", "studio.html"], ["📊 통계", "📊 Stats", "stats"], ["🎙 목소리 만들기", "🎙 Voice", "check/voice"]]]);
