@@ -121,9 +121,9 @@
         sheet.querySelector(".rfNavBack").addEventListener("click", close);
         sheet.querySelector(".rfNavClose").addEventListener("click", close);
         sheet.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
-        // 따라가기 화면에서 📒 내 기록 - 같은 화면이라 주소 # 만 바뀌고 창이 안 열림 → 새로 열어 hike.js 가 #rec 로 내 기록 창을 엶
+        // 따라가기 화면에서 📒 내 기록 - 같은 화면이라 주소 # 만 바꾸면 hike.js 가 hashchange 로 내 기록 창을 엶(창을 닫으면 #rec 를 지우므로 다시 눌러도 열림)
         var rec = nav.querySelector('[data-k="rec"]');
-        if (onHike && rec) rec.addEventListener("click", function (e) { e.preventDefault(); history.replaceState(null, "", rec.href); location.reload(); });
+        if (onHike && rec) rec.addEventListener("click", function (e) { e.preventDefault(); location.hash = "rec"; });
     }
     if (document.body) build(); else document.addEventListener("DOMContentLoaded", build);
 })();

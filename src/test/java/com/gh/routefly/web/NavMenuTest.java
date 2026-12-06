@@ -38,6 +38,9 @@ public class NavMenuTest {
         assertTrue("넓은 화면은 위쪽 줄", css.contains("@media (min-width:768px) {\n    .rfNav { display:flex;"));
         assertTrue("따라가기 지도 · 산악회 줄에서는 숨김", css.contains("html.rfNavHike:not(.picking) .rfNav, html.rfNavHike.partyOn .rfNav { display:none; }"));
         assertTrue("손가락 자리", css.contains("min-height:58px") && css.contains(".rfNavGrid a { display:flex; align-items:center; min-height:48px;"));
+        assertFalse("따라가기 목록의 📒 내 기록 단추는 뺌 - 탭 하나로(2026-12-06 홍TV님 \"하나만 둬\")", read("hike.html").contains("id=\"myRecords\""));
+        assertTrue("탭이 #rec 로 바꾸면 따라가기가 내 기록 창을 엶", read("js/hike.js").contains("window.addEventListener(\"hashchange\", function () { if (/^#rec$/.test(location.hash)) showRecords(); });")
+                && read("js/nav.js").contains("if (onHike && rec) rec.addEventListener(\"click\", function (e) { e.preventDefault(); location.hash = \"rec\"; });"));
         String sw = read("sw.js");
         assertTrue("오프라인에도(서비스워커 공통 묶음)", sw.contains("\"js/nav.js\", \"css/nav.css\""));
     }
