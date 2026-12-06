@@ -15,8 +15,6 @@
 * { box-sizing:border-box; }
 html, body { margin:0; background:var(--bg); color:var(--tx); font-family:Arial,"Malgun Gothic",sans-serif; line-height:1.65; }
 main { max-width:760px; margin:0 auto; padding:18px 16px calc(env(safe-area-inset-bottom) + 40px); }
-h1 { font-size:22px; margin:0 0 4px; }
-h1 span { color:#ffb703; }
 .lead { color:var(--dim); font-size:14px; margin:0 0 18px; }
 section { background:var(--panel); border:1px solid var(--ln); border-radius:12px; padding:14px 16px; margin-bottom:14px; }
 h2 { font-size:16.5px; margin:0 0 8px; }
@@ -34,18 +32,15 @@ td, th { border-top:1px solid var(--ln); padding:7px 4px; vertical-align:top; te
 th { color:var(--dim); font-weight:normal; width:30%; }
 .key { background:rgba(56,217,234,0.10); border:1px solid rgba(56,217,234,0.35); border-radius:10px; padding:10px 12px; font-size:14.5px; }
 /* 오른쪽 위 닫기 - 아래 '‹ 뒤로' 와 같음(앞 화면으로, about.html 과 같은 모양 - 2026-10-14 홍TV님) */
-h1 { padding-right:46px; }   /* 제목이 닫기 단추 밑으로 들어가지 않게 */
 /* 글자 크기 "가+"(js/about.js) - ✕ 왼쪽 */
 .rfz main { zoom: var(--rfz); }
-h1 { padding-right:110px; }
 </style>
 <script src="js/rf-theme.js"></script><link rel="stylesheet" href="css/rf-light.css"><link rel="stylesheet" href="css/nav.css"><!-- 밝은 · 다크 모드(2026-11-21 홍TV님) -->
 </head>
 <body>
 <!-- ‹ 뒤로 · ✕ 는 뺌 - 공통 메뉴 탭과 폰 뒤로 가기로(2026-12-06 홍TV님 "그렇게 해") -->
-<header class="rfBar" data-rfbar="theme text" data-rfbar-lang="terms-en.html"><div class="rfBarTitle">📄 이용약관</div></header><!-- 위 줄 - 다른 화면과 같은 줄(☀ · 가 · EN 은 js/nav.js, 2026-12-06 홍TV님 "디자인을 통일하자") -->
+<header class="rfBar" data-rfbar="theme text" data-rfbar-lang="terms-en.html"><h1 class="rfBarTitle">📄 이용약관</h1></header><!-- 위 줄 - 다른 화면과 같은 줄(☀ · 가 · EN 은 js/nav.js, 2026-12-06 홍TV님 "디자인을 통일하자") -->
 <main>
-    <h1>route<span>fly</span> 이용약관</h1>
     <p class="lead">시행일: 2026년 10월 29일 · routefly 서비스 전체에 적용합니다. 위치는 <a href="lbs-terms.html">위치기반서비스 이용약관</a>, 개인정보는 <a href="privacy.html">개인정보처리방침</a>이 함께 적용됩니다. · <a href="terms-en.html" hreflang="en" lang="en">English</a></p>
 
     <section>

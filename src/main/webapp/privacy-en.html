@@ -18,8 +18,6 @@
 * { box-sizing:border-box; }
 html, body { margin:0; background:var(--bg); color:var(--tx); font-family:Arial,"Malgun Gothic",sans-serif; line-height:1.65; }
 main { max-width:760px; margin:0 auto; padding:18px 16px calc(env(safe-area-inset-bottom) + 40px); }
-h1 { font-size:22px; margin:0 0 4px; }
-h1 span { color:#ffb703; }
 .lead { color:var(--dim); font-size:14px; margin:0 0 18px; }
 section { background:var(--panel); border:1px solid var(--ln); border-radius:12px; padding:14px 16px; margin-bottom:14px; }
 h2 { font-size:16.5px; margin:0 0 8px; }
@@ -34,18 +32,15 @@ td, th { border-top:1px solid var(--ln); padding:7px 4px; vertical-align:top; te
 th { color:var(--dim); font-weight:normal; width:30%; }
 .key { background:rgba(56,217,234,0.10); border:1px solid rgba(56,217,234,0.35); border-radius:10px; padding:10px 12px; font-size:14.5px; }
 /* 오른쪽 위 닫기 - 아래 '‹ 뒤로' 와 같음(앞 화면으로, about.html 과 같은 모양 - 2026-10-14 홍TV님) */
-h1 { padding-right:46px; }   /* 제목이 닫기 단추 밑으로 들어가지 않게 */
 /* 글자 크기 "가+"(js/about.js) - ✕ 왼쪽 */
 .rfz main { zoom: var(--rfz); }
-h1 { padding-right:110px; }
 </style>
 <script src="js/rf-theme.js"></script><link rel="stylesheet" href="css/rf-light.css"><link rel="stylesheet" href="css/nav.css"><!-- 밝은 · 다크 모드(2026-11-21 홍TV님) -->
 
 <body>
 <!-- back / close links removed - common menu tabs and the phone back button (2026-12-06) -->
-<header class="rfBar" data-rfbar="theme text" data-rfbar-lang="privacy.html"><div class="rfBarTitle">🔒 Privacy Policy</div></header><!-- top bar: same as the other screens (2026-12-06) -->
+<header class="rfBar" data-rfbar="theme text" data-rfbar-lang="privacy.html"><h1 class="rfBarTitle">🔒 Privacy Policy</h1></header><!-- top bar: same as the other screens (2026-12-06) -->
 <main>
-    <h1>route<span>fly</span> Privacy Policy</h1>
     <p class="lead">Effective: October 21, 2026 · This is an English translation for convenience. If it differs from the <a href="privacy.html" hreflang="ko" lang="ko">Korean original (개인정보처리방침)</a>, the Korean original prevails.</p>
 
     <div class="key">

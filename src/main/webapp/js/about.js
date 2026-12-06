@@ -52,7 +52,7 @@ if (document.getElementById("support")) fetch("api/partners").then(function (r) 
 }).catch(function () { /* 없이 */ });
 
 /* 운영자 기기 표시(2026-10-21 PC: 홍TV님 앱(웹뷰)의 방문이 통계에 섞임 - 앱은 브라우저와 쿠키가 따로라 /stats 를 열 길이 없었음).
-   "안내" 제목을 5초 안에 7번 누르면 열쇠 칸이 나오고 /stats 로 - 맞으면 이 기기는 그 뒤로 방문 수에서 빠짐. 열쇠가 없으면 아무 일도 없음 */
+   위 줄 제목(h1)을 5초 안에 7번 누르면 열쇠 칸이 나오고 /stats 로 - 맞으면 이 기기는 그 뒤로 방문 수에서 빠짐. 열쇠가 없으면 아무 일도 없음 */
 (function () {
     var h = document.querySelector("h1"), n = 0, t0 = 0;
     if (!h) return;
@@ -69,7 +69,8 @@ if (document.getElementById("support")) fetch("api/partners").then(function (r) 
         i.style.cssText = "width:100%;height:44px;font-size:16px;margin:8px 0;padding:0 10px;border-radius:10px";
         b.type = "submit"; b.textContent = "열기";
         f.appendChild(i); f.appendChild(b);
-        h.parentNode.insertBefore(f, h.nextSibling);
+        var main = document.querySelector("main") || document.body;   // 제목은 위 줄(.rfBar)의 h1 이라 칸은 본문 맨 위에(2026-12-06 - 본문 큰 제목을 뺌)
+        main.insertBefore(f, main.firstChild);
         i.focus();
         f.addEventListener("submit", function (e) {
             e.preventDefault();

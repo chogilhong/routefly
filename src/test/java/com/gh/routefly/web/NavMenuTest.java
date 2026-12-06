@@ -81,6 +81,12 @@ public class NavMenuTest {
         assertTrue("넓은 화면 위 줄 끝까지", hike.contains("  #pick > header { max-width:none; }\n  #pick > header > *:not(.pickTop) { max-width:732px;") && hike.contains("html #recSheet .sbox { max-width:none; }") && hike.contains("#recSheet .sbox > *:not(#recTop) { max-width:728px;"));
         assertTrue("넓은 화면 위 줄 안 제목 · 단추는 공통 메뉴와 같은 가운데 960px(2026-12-06 홍TV님 \"이게 맞아?\")", css.contains(".rfBar, html.rfNavOn #top { padding-left:max(16px, calc((100% - 960px) / 2));")
                 && css.contains("html.rfNavOn #pick .pickTop { padding-left:max(16px, calc((100% + 28px - 960px) / 2));") && css.contains("html.rfNavOn #recTop { padding-left:max(16px, calc((100% + 32px - 960px) / 2));"));
+        // 안내 · 약관 8쪽은 위 줄 제목이 h1, 본문의 같은 큰 제목 · 로고는 뺌(2026-12-06 홍TV님 "그래") - 운영자 7번 누르기는 위 줄 제목, 열쇠 칸은 본문 맨 위
+        for (String f : new String[] {"about.html", "about-en.html", "terms.html", "terms-en.html", "privacy.html", "privacy-en.html", "lbs-terms.html", "lbs-terms-en.html"}) {
+            String h = read(f);
+            assertTrue(f, h.contains("<h1 class=\"rfBarTitle\">") && h.split("<h1", -1).length == 2 && !h.contains("class=\"logo\""));
+        }
+        assertTrue("열쇠 칸은 본문 맨 위", read("js/about.js").contains("main.insertBefore(f, main.firstChild);"));
         String mc = read("css/mountain.css");
         // 코스 찾기 · 산 페이지 · 코스 페이지는 서버가 그리는 위 줄(MountainServlet.topBar → .rfBar, 단추는 nav.js fillBars - 2026-12-06 "산 페이지 · 코스 페이지도 같은 줄로")
         assertTrue("코스 찾기 위 줄", !mc.contains(".topBar") && !read("js/mountain.js").contains("topBar") && !read("js/mountain-en.js").contains("topBar")
