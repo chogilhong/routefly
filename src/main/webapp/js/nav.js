@@ -130,8 +130,18 @@
         var rec = nav.querySelector('[data-k="rec"]');
         if (onHike && rec) rec.addEventListener("click", function (e) { e.preventDefault(); location.hash = "rec"; });
     }
+    /** :has 가 없는 브라우저 - 아래 창 · 손전등이 떠 있는지 보고 html.rfNavCovered(css/nav.css 와 같은 고르기). */
+    var COVER = ".sheet, #safety, #light";
+    function covered() {
+        return Array.prototype.some.call(document.querySelectorAll(COVER), function (el) { var d = el.style.display; return d === "flex" || d === "block"; });
+    }
     function start() {
         build();
+        var hasHas = false;
+        try { hasHas = !!(window.CSS && CSS.supports && CSS.supports("selector(:has(a))")); } catch (e) { /* 없음 */ }
+        if (!hasHas && window.MutationObserver && document.querySelector(COVER))
+            new MutationObserver(function () { html.classList.toggle("rfNavCovered", covered()); })
+                .observe(document.body, { attributes: true, attributeFilter: ["style"], subtree: true });
         // 화면이 뒤에 말을 바꾸면(드론 화면의 한/EN 단추 등 - 2026-12-06 웹에서 그려 보니 영어 화면에 한국어 탭이 남았음) 메뉴도 그 말로 다시 만듦
         if (window.MutationObserver) new MutationObserver(function () {
             if (isEn() === en) return;

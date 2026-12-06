@@ -19,7 +19,7 @@ import com.google.gson.JsonArray;
 public class NavMenuTest {
 
     private static String read(String f) throws Exception {
-        return new String(Files.readAllBytes(Paths.get("src/main/webapp/" + f)), StandardCharsets.UTF_8);
+        return new String(Files.readAllBytes(Paths.get("src/main/webapp/" + f)), StandardCharsets.UTF_8).replace("\r\n", "\n");   // PC 는 autocrlf 라 CRLF(2026-12-06 PC)
     }
 
     @Test
@@ -44,6 +44,9 @@ public class NavMenuTest {
         assertTrue("출조 · 드론 색 이음 · 알림 줄은 탭 위로(2026-12-06 홍TV님 \"출조 · 드론 에도 넣어줘\")", css.contains("html.rfNavTide .rfNav, html.rfNavTide .rfNavMore { --panel:var(--card); --tx:var(--ink); --ln:var(--line); --sky:var(--link); }")
                 && css.contains("html.rfNavTide .alarm { bottom:calc(76px + env(safe-area-inset-bottom)); }"));
         assertTrue("화면이 뒤에 말을 바꾸면 메뉴도 그 말로(드론 한/EN)", read("js/nav.js").contains("}).observe(html, { attributes: true, attributeFilter: [\"lang\"] });"));
+        assertTrue("뜬 창이 있으면 탭을 숨김 - 내 기록 창 닫기 · 손전등 SOS 가 탭 밑에 깔렸음(2026-12-06 PC)",
+                css.contains("html:has(.sheet[style*=\"display: flex\"], .sheet[style*=\"display: block\"], #safety[style*=\"display: flex\"], #light[style*=\"display: flex\"]) .rfNav,\nhtml.rfNavCovered .rfNav { display:none !important; }")
+                && read("js/nav.js").contains("var COVER = \".sheet, #safety, #light\";"));
         String sw = read("sw.js");
         assertTrue("오프라인에도(서비스워커 공통 묶음)", sw.contains("\"js/nav.js\", \"css/nav.css\""));
     }
