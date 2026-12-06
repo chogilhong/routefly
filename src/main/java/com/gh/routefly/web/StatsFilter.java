@@ -67,6 +67,8 @@ public class StatsFilter extends HttpFilter {
         String path = req.getServletPath() + (req.getPathInfo() == null ? "" : req.getPathInfo());
         String page = Stats.pageKey(path);
         if (page == null) return;
+        // 산 페이지는 실제로 연 것(200 · 304)만 - /m/아무글자/ 는 산이 있는지 보기 전에 301 이라 칸이 끝없이 늘 수 있었음(점검 17차 S1, 코스 칸 B2 와 같은 까닭)
+        if ((page.startsWith("/m/") || page.startsWith("/en/m/")) && res.getStatus() != 200 && res.getStatus() != 304) return;
         String ip = SecurityFilter.clientIp(req.getRemoteAddr(), req.getHeader("CF-Connecting-IP"), req.getHeader("X-Forwarded-For"));
         String ua = req.getHeader("User-Agent");
         boolean own = owner(req.getHeader("Cookie")) || selfCheck(ua);   // 운영자 기기 · PC Claude 확인용 접속(이름표 routefly-check)은 방문 수에서 뺌

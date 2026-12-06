@@ -339,7 +339,7 @@ final class Stats {
             }
         } else {
             JsonObject pages = day.getAsJsonObject("pages");
-            pages.addProperty(page, (pages.has(page) ? pages.get(page).getAsInt() : 0) + 1);
+            if (pages.has(page) || pages.size() < PAGES_MAX) pages.addProperty(page, (pages.has(page) ? pages.get(page).getAsInt() : 0) + 1);   // 하루 화면 칸 한도(점검 17차 S1 - /m/아무글자/ 301 로 칸을 끝없이 늘릴 수 있었음)
             String h = hash(ip);
             // 하루 방문자 칸 한도(2026-10-28 보안 점검: 화면은 횟수 제한이 없어 IPv6 주소를 바꿔 가며 수백만 칸을 채울 수 있었음) - 넘으면 방문자 수만 더 세지 않음
             boolean first = seen.size() < SEEN_MAX && seen.add(h);
@@ -379,6 +379,7 @@ final class Stats {
 
     static final int SEEN_MAX = 200_000;
     static final int COURSES_MAX = 5_000;   // 하루 코스 칸 한도(점검 11차 B2 - 2026-11 하루 칸 45 ~ 138)
+    static final int PAGES_MAX = 5_000;   // 하루 화면 칸 한도(점검 17차 S1 - /m/아무글자/ 301 로 칸을 끝없이 늘릴 수 있었음)
 
     /** IPv6 는 /64 로 묶어 셈(한 집 · 한 폰의 주소 바꾸기를 한 사람으로, RateLimiter.group). */
     private static String hash(String ip) {

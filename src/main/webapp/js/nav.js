@@ -195,6 +195,8 @@
                     t.textContent = light ? "🌙" : "☀️";
                     t.title = name;
                     t.setAttribute("aria-label", name);
+                    var meta = document.querySelector("meta[name=theme-color]");   // 폰 상태줄 색도(course-kit paintThemeBtns 와 같은 값 - 점검 17차 S2: 밝은 모드여도 상태줄이 어둡게 남았음)
+                    if (meta) meta.setAttribute("content", light ? "#eef2f6" : "#11161d");
                 };
                 t.addEventListener("click", function () {
                     var n = html.getAttribute("data-theme") === "light" ? "dark" : "light";
