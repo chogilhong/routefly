@@ -20,7 +20,7 @@
     /** 앱(Capacitor)에서 보내나 - 서버가 "10분 소식 없음" 경고를 앱 회원에게만(웹은 화면을 끄면 멈춤, 2026-10-28). */
     function isApp() { return !!(g.Capacitor && (!g.Capacitor.isNativePlatform || g.Capacitor.isNativePlatform())); }
 
-    // 회사 사무실이 "열기" 로 연 방(office:true)은 이 탭에만(sessionStorage, 2026-10-29 홍TV님 - 회사 2곳 · 방 5개를 PC 탭마다 따로 봄).
+    // 산악회 사무실이 "열기" 로 연 방(office:true)은 이 탭에만(sessionStorage, 2026-10-29 홍TV님 - 회사 2곳 · 방 5개를 PC 탭마다 따로 봄).
     // 내가 참가한 방(localStorage)을 덮지 않고, 탭끼리도 섞이지 않음. 탭을 닫으면 잊음(사무실에서 다시 "열기").
     // 사무실 방은 인솔자 화면(party.html)에서만 - 같은 탭으로 따라가기 · 내 참가 링크(?c=)를 열면 내 방으로(2026-10-29 점검: 사무실 자리가 내 위치 · SOS 를 가로채 서버가 버렸음)
     function tab() {
@@ -81,7 +81,7 @@
         }
     }
     /**
-     * 브라우저 폰 · PC 알림 한 벌(점검 16차 J8, 2026-11-29 - 회사 사무실 화면은 아직 new Notification 이라 안드로이드 크롬에서 SOS 알림이 안 떴음).
+     * 브라우저 폰 · PC 알림 한 벌(점검 16차 J8, 2026-11-29 - 산악회 사무실 화면은 아직 new Notification 이라 안드로이드 크롬에서 SOS 알림이 안 떴음).
      * 서비스워커(sw-reg.js)가 있으면 showNotification, 없으면 new Notification. 권한은 부르는 쪽이 확인. tidefly.js 의 출조 알림도 같은 순서(그 화면은 이 파일을 안 받음).
      */
     function phoneNote(title, opt) {

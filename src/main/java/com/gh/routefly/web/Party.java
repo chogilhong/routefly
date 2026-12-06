@@ -111,7 +111,7 @@ final class Party {
         boolean rostered;
         /** 명단에만 있고 아직 이 사람 핸드폰이 들어오지 않음 - 위치 없음. 출발 때 안 탔으면 취소(2026-10-27 홍TV님), 핸드폰 없이 탄 사람은 인솔자가 "탔음". */
         boolean listed;
-        /** 회사 사무실이 방을 보려고 들어온 자리(2026-10-28) - 보조 자리를 쓰지 않고, 위치를 보내지 않음. */
+        /** 산악회 사무실이 방을 보려고 들어온 자리(2026-10-28) - 보조 자리를 쓰지 않고, 위치를 보내지 않음. */
         boolean office;
         /**
          * 사무실 고치기가 켜진 때까지(2026-11-02 홍TV님) - 사무실 자리는 처음에 보기만, "✏️ 고치기 켜기" 를 누르면 OFFICE_EDIT_MS 동안 고칠 수 있음.
@@ -202,10 +202,10 @@ final class Party {
         /** 주 인솔자 "내 폰에서도 보기" 한 번 쓰는 코드(10분) - 같은 사람으로 들어감(보조 자리를 쓰지 않음). 메모리에만. */
         String meCode;
         long meCodeUntil;
-        /** 회사 사무실(회사 코드 · 이름) - 있으면 회사 화면에 올라가고 회원에게도 받는 사람으로 보임(2026-10-28). */
+        /** 산악회 사무실(회사 코드 · 이름) - 있으면 회사 화면에 올라가고 회원에게도 받는 사람으로 보임(2026-10-28). */
         String officeCode, officeName;
         /**
-         * 회사 사무실 승인 기다림(2026-10-28 보안 점검: 회사 코드만 알면 아무나 그 사무실에 가짜 방 · 가짜 SOS 를 올릴 수 있었음).
+         * 산악회 사무실 승인 기다림(2026-10-28 보안 점검: 회사 코드만 알면 아무나 그 사무실에 가짜 방 · 가짜 SOS 를 올릴 수 있었음).
          * 사무실이 "승인" 하기 전에는 사무실 화면 "승인 기다리는 방" 에만(알림 · 열기 · 끝난 산행 요약 없음), 회원 화면에도 사무실 이름 안 보임.
          */
         boolean officePending;
@@ -318,7 +318,7 @@ final class Party {
     /** 회원별 확인자료(철회하면 그 사람 것만 지움, 2026-10-27) - party.json 옆 party-log 폴더, 시험은 메모리. */
     final PartyLog memberLog;
 
-    /** 회사 사무실(2026-10-28) - party.json 옆 office.json, 시험은 메모리. */
+    /** 산악회 사무실(2026-10-28) - party.json 옆 office.json, 시험은 메모리. */
     final PartyOffice offices;
 
     Party(Path file, java.util.function.Consumer<JsonObject> trackSink) {
@@ -1053,7 +1053,7 @@ final class Party {
     /** 위치 - 출발 전이면 버림(false). 취소된 사람은 받지 않음(SOS 는 받음). */
     synchronized boolean loc(Member m, Double lat, Double lon, Double acc, Integer batt, boolean sos, long now) {
         if (!okPos(lat, lon)) throw new IllegalArgumentException("위치가 올바르지 않습니다.");
-        if (m.office) return false;   // 회사 사무실 자리는 위치 · SOS 를 받지 않음
+        if (m.office) return false;   // 산악회 사무실 자리는 위치 · SOS 를 받지 않음
         boolean was = m.sos;
         // SOS 는 출발 전(2026-11-01 홍TV님 - 버스 · 집결지) · 안 탐 · 하산 탑승 · 따로 귀가여도 받음(2026-11-02 홍TV님 점검: 그 회원의 SOS 가 소리 없이 버려졌음).
         // 본인이 누른 동안만 그 위치를 받고, 끄면 바로 지움
@@ -1373,7 +1373,7 @@ final class Party {
         boolean assist = "lead".equals(t.role);
         if (assist && !lead.chief()) throw new SecurityException("보조 인솔자는 주 인솔자만 내보냅니다.");
         if (t.chief()) throw new IllegalArgumentException("주 인솔자는 내보낼 수 없습니다.");
-        if (t.office) throw new IllegalArgumentException("회사 사무실은 내보낼 수 없습니다.");
+        if (t.office) throw new IllegalArgumentException("산악회 사무실은 내보낼 수 없습니다.");
         lead.room.members.remove(t.token);
         byToken.remove(t.token);
         lead.room.trackPts -= t.track.size();
@@ -1446,12 +1446,12 @@ final class Party {
     }
 
     /**
-     * 방 끝내기 · 산행 취소 - 주 인솔자 · 회사 사무실만(2026-10-28).
+     * 방 끝내기 · 산행 취소 - 주 인솔자 · 산악회 사무실만(2026-10-28).
      * 안전(2026-10-28 홍TV님 "모두 구현"): SOS 가 켜진 회원이 있으면 막음. 출발한 뒤 하산 확인이 안 된 회원이 있으면 force 없이는 막음(NotDown - 화면이 한 번 더 묻고 보냄).
      * 끝나면 회사 화면에 요약(누가 · 미확인 몇 명)이 남음.
      */
     synchronized void end(Member lead, boolean cancel, String why, boolean force, long now) {
-        if (!lead.chief() && !lead.office) throw new SecurityException("방은 주 인솔자(또는 회사 사무실)만 끝냅니다.");
+        if (!lead.chief() && !lead.office) throw new SecurityException("방은 주 인솔자(또는 산악회 사무실)만 끝냅니다.");
         Room r = lead.room;
         // 명단에 없는 참가자 · 안 탄 회원의 SOS 는 한 번 더 묻고 force 로 끝낼 수 있음(2026-11-03 홍TV님 보안 점검: 방 코드만 알면 가짜 SOS 로 방을 24시간 붙잡았음)
         List<String> odd = new ArrayList<>();
@@ -1467,7 +1467,7 @@ final class Party {
         r.cancelled = cancel;
         r.cancelWhy = clean(why, 60);
         if (!cancel) keepTracks(r);
-        drop(r, cancel ? "인솔자가 산행을 취소했습니다." : lead.office ? "회사 사무실이 방을 끝냈습니다." : "인솔자가 방을 끝냈습니다. 산행 수고하셨습니다.", now);
+        drop(r, cancel ? "인솔자가 산행을 취소했습니다." : lead.office ? "산악회 사무실이 방을 끝냈습니다." : "인솔자가 방을 끝냈습니다. 산행 수고하셨습니다.", now);
         save();
     }
 
@@ -1500,7 +1500,7 @@ final class Party {
         NotDown(String m) { super(m); }
     }
 
-    // ---- 회사 사무실(2026-10-28)
+    // ---- 산악회 사무실(2026-10-28)
 
     /** 새 사무실 - 돌려줌 [회사 코드, 비밀 열쇠, 이름]. */
     synchronized String[] createOffice(String name, long now) {
@@ -1510,14 +1510,14 @@ final class Party {
         return new String[] {o.code, o.key, o.name};
     }
 
-    /** 주 인솔자 - 이 방을 회사 사무실에 올림(회사 코드). 회원 화면에도 받는 사람으로 보임. */
+    /** 주 인솔자 - 이 방을 산악회 사무실에 올림(회사 코드). 회원 화면에도 받는 사람으로 보임. */
     synchronized void linkOffice(Member lead, String code, long now) {
         if (!lead.chief()) throw new SecurityException("회사 연결은 주 인솔자만 합니다.");
         PartyOffice.Office o = offices.byCode(code);
         if (o == null) throw new IllegalArgumentException("회사 코드를 찾지 못했습니다. 회사에 다시 확인해 주세요.");
         if (!o.code.equals(lead.room.officeCode)) {   // 같은 회사로 다시 넣으면 그대로
             lead.room.officePending = true;
-            // 다른 회사로 바꾸면 옛 회사 사무실 자리를 뺌(2026-11-03 홍TV님 점검: 옛 사무실이 인솔자 권한 · 회원 위치를 계속 봤음)
+            // 다른 회사로 바꾸면 옛 산악회 사무실 자리를 뺌(2026-11-03 홍TV님 점검: 옛 사무실이 인솔자 권한 · 회원 위치를 계속 봤음)
             dropOfficeSeats(lead.room, "회사 연결이 바뀌었습니다. 이 방은 이제 이 사무실에 없습니다.", now);
         }
         lead.room.officeCode = o.code;
@@ -1778,7 +1778,7 @@ final class Party {
             r.officeCode = null;
             r.officePending = false;
             r.officeName = null;
-            dropOfficeSeats(r, "회사 사무실이 없어졌습니다.", now);
+            dropOfficeSeats(r, "산악회 사무실이 없어졌습니다.", now);
         }
         offices.delete(o);
         save();
@@ -2175,7 +2175,7 @@ final class Party {
         o.addProperty("role", me.role);
         o.addProperty("me", me.id);
         if (me.chief()) o.addProperty("chief", true);
-        if (me.office) o.addProperty("officeMe", true);   // 회사 사무실 자리 - 위치를 보내지 않음, 방 끝내기 됨
+        if (me.office) o.addProperty("officeMe", true);   // 산악회 사무실 자리 - 위치를 보내지 않음, 방 끝내기 됨
         if (me.office) {   // 사무실 고치기(2026-11-02 홍TV님) - 꺼져 있으면 화면이 고치는 단추를 막음(서버도 막음)
             o.addProperty("officeEdit", now < me.officeEditUntil);
             if (now < me.officeEditUntil) o.addProperty("officeEditUntil", me.officeEditUntil);
@@ -2254,7 +2254,7 @@ final class Party {
             x.addProperty("id", m.id);
             x.addProperty("nick", m.nick);
             x.addProperty("role", m.role);
-            if (m.office) x.addProperty("office", true);   // 회사 사무실 자리
+            if (m.office) x.addProperty("office", true);   // 산악회 사무실 자리
             if (m.drop != null && (staff || m == me || m.staff())) x.addProperty("drop", m.drop);   // 하차 지점 - 인솔자는 모두, 회원은 자기 것 · 인솔자 것
             if (m.pickup != null && (staff || m == me)) x.addProperty("pickup", m.pickup);   // 하산 탑승지
             if (staff && m.dropHow != null) x.addProperty("dropHow", m.dropHow);   // 실제로 내림: me · auto(위치) · lead

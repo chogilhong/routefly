@@ -2065,7 +2065,7 @@ public class MountainServlet extends HttpServlet {
             }
             b.append("</div></details>");
         }
-        // 2026-12-06 홍TV님 "작업해"(코스 찾기 화면에서 관련 없는 것 정리): 출조 · 드론 줄과 GPX 열기 · 산악회 방 · 회사 사무실 · 오늘의 안부 · 별거 별거 · 게임 카드,
+        // 2026-12-06 홍TV님 "작업해"(코스 찾기 화면에서 관련 없는 것 정리): 출조 · 드론 줄과 GPX 열기 · 산악회 방 · 산악회 사무실 · 오늘의 안부 · 별거 별거 · 게임 카드,
         // 🔮 오늘의 산행 한마디는 뺌 - 공통 메뉴(아래 탭 · 더보기)에 있음(맨 아래 "더 보기" 글 줄도 2026-12-06 홍TV님 "없어도 되겠어"로 뺌). 순서는 산 고르기 → 안전 → 숙소 · 광고(수익 칸은 아래로)
         b.append("</div>").append("<section id=\"weekend\" hidden></section>").append(curiousGroup(curious))   // ☀️ 이번 주말 날씨 좋은 산(/api/weekend) · ▶ 산에서 궁금한 것
                 .append("<section id=\"gearIdx\" hidden></section>")   // 🎒 산행 시 챙길 것(js/mountain.js - 계절 기준, 산 페이지는 그 산 오르막까지 - 2026-10-18 홍TV님)

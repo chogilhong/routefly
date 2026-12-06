@@ -8,7 +8,7 @@ import java.nio.file.Path;
 
 import org.junit.Test;
 
-/** 회사 사무실 영어(2026-10-29 홍TV님 "영어로는 회사 사무실이 없네") - 영어 화면에서 들어가는 길과, 화면 글이 모두 영어 짝을 가졌는지. */
+/** 산악회 사무실 영어(2026-10-29 홍TV님 "영어로는 산악회 사무실이 없네") - 영어 화면에서 들어가는 길과, 화면 글이 모두 영어 짝을 가졌는지. */
 public class OfficeEnglishTest {
 
     private static String read(String p) throws Exception {
@@ -37,6 +37,6 @@ public class OfficeEnglishTest {
         assertTrue("따라가기는 공통 메뉴 더보기(2026-12-06)", read("src/main/webapp/js/nav.js").contains("\"party-office.html\" + q"));
         assertTrue(read("src/main/webapp/party.html").contains("data-en-href=\"party-office.html?lang=en\""));
         assertTrue(read("src/main/webapp/js/party.js").contains("EN ? \"party-office.html?lang=en\""));
-        assertTrue("영어 공통 메뉴 더보기(2026-12-06 - 코스 모음 카드에서 옮김)", read("src/main/webapp/js/nav.js").contains("[\"🏢 회사 사무실\", \"🏢 Club office\", \"party-office.html\" + q]"));
+        assertTrue("영어 공통 메뉴 더보기(2026-12-06 - 코스 모음 카드에서 옮김)", read("src/main/webapp/js/nav.js").contains("[\"🏢 산악회 사무실\", \"🏢 Club office\", \"party-office.html\" + q]"));
     }
 }

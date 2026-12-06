@@ -1,5 +1,5 @@
 /*
- * 회사 사무실 화면(2026-10-28 홍TV님) - 한 회사의 산악회 방을 한눈에. party-office.html 이 씀.
+ * 산악회 사무실 화면(2026-10-28 홍TV님) - 한 회사의 산악회 방을 한눈에. party-office.html 이 씀.
  * 사무실 링크 = party-office.html#k=비밀열쇠 (# 뒤라 서버로 가지 않음 - 카톡에서 크롬으로 넘길 때만 잠깐 ?rfh=, no-kakao.js · 서버 기록은 ? 뒤 없음). 이 기기 localStorage "rf-office-keys"(여러 사무실, 2026-10-29) · 이 탭은 sessionStorage "rf-office-key".
  * 목록은 숫자만(이름 · 위치 없음). "열기" = 그 방에 사무실 자리를 만들어 인솔자 화면(party.html)으로 - 위치는 거기서만 봄.
  */
@@ -7,7 +7,7 @@
     var KEY = "rf-office-key", EVERY_MS = 30000, lastLoad = 0;
     var $ = function (id) { return document.getElementById(id); };
     var key = null, timer = null;
-    // 영어(2026-10-29 홍TV님 "영어로는 회사 사무실이 없네") - ?lang=en. 화면 글은 data-en, 스크립트 글은 T(한국어, 영어)
+    // 영어(2026-10-29 홍TV님 "영어로는 산악회 사무실이 없네") - ?lang=en. 화면 글은 data-en, 스크립트 글은 T(한국어, 영어)
     var EN = /[?&]lang=en\b/.test(location.search);
     function T(ko, en) { return EN ? en : ko; }
     if (EN) {
@@ -276,7 +276,7 @@
             lastRing = Date.now();
             var text = fresh.length || again ? T("🆘 SOS - ", "🆘 SOS - ") + (fresh.length ? fresh : open).join(", ") : T("🕓 승인 기다리는 방이 새로 올라왔습니다.", "🕓 A new room is waiting for approval.");
             if (document.hidden && window.Notification && Notification.permission === "granted" && window.RFParty && RFParty.phoneNote) {
-                RFParty.phoneNote(T("routefly 회사 사무실", "routefly Company office"), { body: text, tag: "rf-office-" + Date.now(), requireInteraction: text.indexOf("🆘") === 0 });
+                RFParty.phoneNote(T("routefly 산악회 사무실", "routefly Company office"), { body: text, tag: "rf-office-" + Date.now(), requireInteraction: text.indexOf("🆘") === 0 });
             }
         }
         seenSos = sos; seenPend = pend.length;
@@ -402,7 +402,7 @@
         var m = /^#k=([A-Za-z0-9_-]{20,64})$/.exec(location.hash || "");
         if (m) {
             try { history.replaceState(null, "", HERE); } catch (e) { /* 그대로 */ }   // 주소창 · 화면 캡처에 열쇠가 남지 않게
-            // 처음 보는 사무실 링크는 이름을 보여 주고 묻고 넣음(2026-10-29 보안 점검: 남이 보낸 링크 하나로 내 사무실 화면이 다른 회사 사무실로 바뀌었음 - 같은 이름으로 꾸며 회사 코드를 받아 갈 수 있었음)
+            // 처음 보는 사무실 링크는 이름을 보여 주고 묻고 넣음(2026-10-29 보안 점검: 남이 보낸 링크 하나로 내 사무실 화면이 다른 산악회 사무실로 바뀌었음 - 같은 이름으로 꾸며 회사 코드를 받아 갈 수 있었음)
             if (!mine().some(function (y) { return y.k === m[1]; })) { confirmNew(m[1]); return; }
             store(m[1]);
         }
@@ -425,7 +425,7 @@
                 else msg(T("바꾸지 않았습니다.", "Not switched."));
                 start();
             });
-            return ask(T("사무실 링크로 들어왔습니다.\n\n🏢 " + j.name + " 사무실 (회사 코드 " + j.code + ")\n\n이 사무실을 이 기기에 추가할까요? 우리 회사 사무실이 맞을 때만 추가하세요.",
+            return ask(T("사무실 링크로 들어왔습니다.\n\n🏢 " + j.name + " 사무실 (회사 코드 " + j.code + ")\n\n이 사무실을 이 기기에 추가할까요? 우리 산악회 사무실이 맞을 때만 추가하세요.",
                 "You opened an office link.\n\n🏢 " + j.name + " office (company code " + j.code + ")\n\nAdd this office to this device? Only add it if it's your company's office."), { ok: T("추가", "Add") }).then(function (ok) {
                 if (ok) {
                     store(k, j.name);
@@ -551,7 +551,7 @@
     function addOne() {
         clearInterval(timer);
         $("offName").value = "";
-        $("title").textContent = T("🏢 회사 사무실", "🏢 Company office");
+        $("title").textContent = T("🏢 산악회 사무실", "🏢 Company office");
         $("updated").textContent = "";
         showOnly("newSec");
         drawMine();
@@ -670,7 +670,7 @@
         }, Promise.resolve()).then(function () {
             if (!got.length) { msg(T("사무실 링크가 맞지 않습니다. 링크를 다시 확인해 주세요.", "The office links are not valid. Please check the link.")); start(); return; }
             var lines = got.map(function (g) { return "🏢 " + g.n + " (" + T("회사 코드 ", "code ") + g.c + ")"; }).join("\n");
-            return ask(T("사무실 링크로 들어왔습니다.\n\n" + lines + "\n\n이 사무실 " + got.length + "개를 이 기기에 추가할까요? 우리 회사 사무실이 맞을 때만 추가하세요.",
+            return ask(T("사무실 링크로 들어왔습니다.\n\n" + lines + "\n\n이 사무실 " + got.length + "개를 이 기기에 추가할까요? 우리 산악회 사무실이 맞을 때만 추가하세요.",
                 "You opened office links.\n\n" + lines + "\n\nAdd these " + got.length + " offices to this device? Only add them if they're your company's offices."), { ok: T("모두 추가", "Add all") }).then(function (ok) {
                 if (ok) {
                     got.forEach(function (g) { store(g.k, g.n); });   // PC 와 같은 차례

@@ -36,7 +36,7 @@ import com.google.gson.JsonParser;
  * POST /api/party/pickup {token, id?, pickup}            하산 탑승지(곳마다 출발 시각 - 하산 마감 알림이 이 시각으로). 방 만들 때 pickups · home(도착 예정(출발지로 돌아오는 시각 - 서울만이 아님))
  * POST /api/party/arrive {token, drop, lat, lon} · /alight {token, yes}  인솔자 - 하차 지점 도착 · 회원 - 여기서 내려요(위치로도 확인)
  * POST /api/party/office-edit {token, on}               사무실 자리 - 고치기 켜기(30분) · 끄기. 꺼져 있으면 OFFICE_EDIT 주소를 막음(2026-11-02 홍TV님)
- * POST /api/party/office/create {name} → {code, key}   회사 사무실 만들기(비밀 링크 = key)
+ * POST /api/party/office/create {name} → {code, key}   산악회 사무실 만들기(비밀 링크 = key)
  * POST /api/party/office/rooms {key} · /office/enter {key, code} · /office/detach {key, code}  사무실 - 방 목록(숫자) · 방 열기(인솔자 화면) · 방 빼기
  * POST /api/party/office/newkey {key} → {key} · /office/delete {key, name}  사무실 링크 바꾸기 · 사무실 없애기(회사 이름을 한 번 더)
  * POST /api/party/office/newcode {key} → {code}         회사 코드 바꾸기(이미 올라온 방은 그대로)
@@ -153,7 +153,7 @@ public class PartyServlet extends HttpServlet {
     static final Quota JOINS = new Quota(120, 3600_000L);
     /** 회사 이름 바꾸기 - IP 마다 1시간에 10번. */
     static final Quota RENAMES = new Quota(10, 3600_000L);
-    /** 회사 사무실 만들기 - IP(IPv6 는 /48) 마다 하루 3곳. */
+    /** 산악회 사무실 만들기 - IP(IPv6 는 /48) 마다 하루 3곳. */
     static final Quota OFFICES = new Quota(3, 24 * 3600_000L);
 
     /** 순수 함수 - 운영자 기기만 부를 수 있는 주소(묶음 만들기 · 넣기 · 빼기 · 링크 바꾸기, 2026-10-30). */
@@ -170,7 +170,7 @@ public class PartyServlet extends HttpServlet {
             if (StatsServlet.OWNER_COOKIE.equals(c.getName()) && java.security.MessageDigest.isEqual(want.getBytes(java.nio.charset.StandardCharsets.UTF_8), c.getValue().getBytes(java.nio.charset.StandardCharsets.UTF_8))) return true;
         return false;
     }
-    /** 회사 사무실 만들기 - 서버 전체 하루 30곳(주소를 바꿔 가며 500곳을 채우기 막기, 2026-10-28 보안 점검). 운영자는 빼고 셈. */
+    /** 산악회 사무실 만들기 - 서버 전체 하루 30곳(주소를 바꿔 가며 500곳을 채우기 막기, 2026-10-28 보안 점검). 운영자는 빼고 셈. */
     static final Quota OFFICES_ALL = new Quota(30, 24 * 3600_000L);
 
     /**

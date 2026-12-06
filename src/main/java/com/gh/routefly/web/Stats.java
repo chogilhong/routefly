@@ -173,7 +173,7 @@ final class Stats {
         if (p.contains("/m/")) return p.endsWith("/m/") ? "코스 모음" : "산 페이지";
         if (p.contains("/c/")) return "코스 페이지";
         String[][] pages = {{"/hike.html", "따라가기 목록"}, {"/trip.html", "기록 보기 카드"}, {"/series.html", "도장"}, {"/tools.html", "별거별거"}, {"/games.html", "게임"},
-            {"/tidefly.html", "출조"}, {"/dronefly.html", "드론"}, {"/party.html", "산악회 방"}, {"/party-office.html", "회사 사무실"}, {"/party-guide.html", "산악회 안내"}, {"/party-guide-en.html", "산악회 안내"}};
+            {"/tidefly.html", "출조"}, {"/dronefly.html", "드론"}, {"/party.html", "산악회 방"}, {"/party-office.html", "산악회 사무실"}, {"/party-guide.html", "산악회 안내"}, {"/party-guide-en.html", "산악회 안내"}};
         for (String[] a : pages) if (p.endsWith(a[0])) return a[1];
         return null;
     }

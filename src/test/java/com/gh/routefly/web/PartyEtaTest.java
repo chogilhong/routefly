@@ -76,6 +76,6 @@ public class PartyEtaTest {
         assertTrue(hike.contains("if (window.RFParty) RFParty.etaNow = partyEta;"));
         assertTrue("인솔자 회원 줄", new String(Files.readAllBytes(Path.of("src/main/webapp/js/party.js")), StandardCharsets.UTF_8).contains("T(\"하산 예상 \", \"ETA \") + clock(m.arr)"));
         String pv = new String(Files.readAllBytes(Path.of("src/main/webapp/privacy.html")), StandardCharsets.UTF_8);
-        assertTrue("개인정보처리방침 받는 것", pv.contains("그 코스의 도착 예상 시각 · 코스 끝 자리(하산 예상 - 인솔자 · 회사 사무실 화면에"));
+        assertTrue("개인정보처리방침 받는 것", pv.contains("그 코스의 도착 예상 시각 · 코스 끝 자리(하산 예상 - 인솔자 · 산악회 사무실 화면에"));
     }
 }

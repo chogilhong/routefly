@@ -679,7 +679,7 @@ public class StatsServlet extends HttpServlet {
             case "/tidefly.html" -> "출조(tidefly)";
             case "/dronefly.html" -> "드론(dronefly)";
             case "/record.html" -> "공개 기록";
-            case "/party-office.html" -> "산악회 회사 사무실";
+            case "/party-office.html" -> "산악회 산악회 사무실";
             case "/root.html" -> "첫 화면(넘김)";
             case "/tide/" -> "출조 포인트 모음";   // 2026-11-02 홍TV님 - 누구나 쓰게 됨
             case "/c/" -> "코스 소개 페이지(검색 손님)";

@@ -20,7 +20,7 @@ assert.strictEqual(N.activeTab("/routefly/trip.html", "", "?c=frst-1&title=x"), 
 assert.strictEqual(N.activeTab("/routefly/tools.html", ""), "", "별거별거는 탭 없음(더보기)");
 assert.strictEqual(N.activeTab("/routefly/m/a/b", ""), "", "m/ 아래 두 칸은 산 페이지 아님");
 assert.strictEqual(N.activeTab("/routefly/party.html", ""), "party", "산악회 방");
-assert.strictEqual(N.activeTab("/routefly/party-office.html", ""), "party", "회사 사무실");
+assert.strictEqual(N.activeTab("/routefly/party-office.html", ""), "party", "산악회 사무실");
 assert.strictEqual(N.activeTab("/routefly/party-guide-en.html", ""), "party", "인솔자 사용법(영어)");
 assert.strictEqual(N.activeTab(null, null), "");
 // 지도 화면(메뉴만큼 줄인 고정 칸) - 따라가기는 아님(코스 목록일 때만 메뉴, 지도면 숨김)
