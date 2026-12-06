@@ -2023,6 +2023,7 @@
 
     function showRecords() {
         if (!/^#rec$/.test(location.hash) && !/^#recdo=/.test(location.hash)) location.hash = "rec";   // 내 기록은 따로 된 화면 - 주소도 #rec(공통 메뉴 탭 밝힘 · 뒤로 가기로 목록, 2026-12-06 홍TV님)
+        recTab("rec");   // 늘 📒 기록 탭부터(2026-12-06 홍TV님 "늘 기록부터 열어")
         recordsReady.then(drawRecords);
     }
 
