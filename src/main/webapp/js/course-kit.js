@@ -6517,8 +6517,13 @@
     }
 
     function foldOne(doc) {
+        // 서버가 처음부터 펴서 그린 칸(근처 숙소 찾기 등)의 첫 toggle 은 손님이 연 것이 아님 - 앱 웹뷰는 이 신호가 늦게 와서(foldMemory 가 되살린 뒤)
+        // 되살린 "등산" 칸을 다시 접었음(2026-12-07 PC 가 앱에서 잼: 22ms 등산 펼침 → 43ms 숙소 칸 첫 toggle → 등산 접힘). 그 첫 신호 하나는 건너뜀
+        var initial = [];
+        try { initial = Array.prototype.slice.call(doc.querySelectorAll("details[open]")); } catch (err) { /* 고르기를 못 하면 예전처럼 */ }
         doc.addEventListener("toggle", function (e) {
-            var d = e.target;
+            var d = e.target, i = initial.indexOf(d);
+            if (i >= 0) { initial.splice(i, 1); return; }
             if (!d || d.tagName !== "DETAILS" || !d.open) return;
             var cls = d.classList.contains("kind") ? "kind" : d.classList.contains("group") ? "group" : d.classList.contains("sec") ? "sec" : null;   // sec - 산 페이지 칸(코스 · 문답 · 안전 팁 …, 2026-11-20 - name="msec" 를 모르는 옛 브라우저도)
             if (!cls) return;

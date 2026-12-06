@@ -2068,6 +2068,17 @@ eq("islands 차도 3km 넘으면 뺌", (function (I) { return [!!I.rejectReason(
     a.open = true; fn({ target: a });
     eq("foldOne 숙소 칸(data-keep)만 펴 두고 나머지(나중에 붙인 주말 칸 포함)는 접음", [stay.open, a.open, b.open, wk.open], [true, true, false, false]);
 })();
+// 처음부터 펴 둔 칸(숙소 · data-keep)의 늦게 온 첫 toggle 은 되살린 칸을 접지 않음(2026-12-07 PC - 앱 웹뷰에서 ‹ 로 돌아오면 등산 칸이 닫혀 있었음)
+(function () {
+    var mk = function (keep, open) { return { tagName: "DETAILS", open: open, keep: keep, classList: { contains: function (c) { return c === "kind"; } } }; };
+    var stay = mk(true, true), hike = mk(false, false), walk = mk(false, false), all = [stay, hike, walk], fn = null;
+    RF.foldOne({ addEventListener: function (t, f) { if (t === "toggle") fn = f; }, querySelectorAll: function (q) { return all.filter(function (o) { return o.open && (q.indexOf(":not([data-keep])") < 0 || !o.keep); }); } });
+    hike.open = true;   // foldMemory 가 되살림
+    fn({ target: stay });   // 서버가 펴 둔 숙소 칸의 첫 toggle 이 늦게 옴
+    eq("foldOne 처음부터 펴 둔 칸의 첫 toggle 은 건너뜀 - 되살린 등산 칸 그대로", [stay.open, hike.open], [true, true]);
+    walk.open = true; fn({ target: walk });
+    eq("foldOne 그 뒤 손님이 편 칸은 예전처럼 다른 칸을 접음", [stay.open, hike.open, walk.open], [true, false, true]);
+})();
 // 바깥 칸(가파른 산 순위 group)을 품은 채 안쪽 표(group)를 펴도 바깥 칸은 접히지 않음 - 옆 칸(100대 명산 group)은 접힘(2026-11-27 홍TV님 "닫혀버려")
 (function () {
     var mk = function (open) { return { tagName: "DETAILS", open: open, kids: [], classList: { contains: function (c) { return c === "group"; } }, contains: function (x) { return x === this || this.kids.indexOf(x) >= 0; } }; };
