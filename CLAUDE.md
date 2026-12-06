@@ -95,6 +95,10 @@ DB 는 routefly-batch 가 채우고, 웹은 읽기만 합니다 - 산악회 방 
 
 ## 7. 관련 저장소
 
+- 이 저장소(routefly2)가 새 판 작업 자리입니다(2026-12-06 홍TV님 "새 버전은 routefly2 로 옮겨서 작업하자"). routefly 저장소는 운영과 같은 v504.19 로 되돌려 둠.
+  이클립스 프로젝트 이름 routefly2 · PC 주소 http://localhost/routefly2/ (pom 의 m2e.wtp.contextRoot). 운영 war 이름은 그대로 routefly.war(finalName) - 운영 주소 /routefly.
+  PC 톰캣에서 routefly 와 같은 설정 파일 · 자료 폴더(party · stats 등) · 로그 파일(routefly.log)을 함께 씁니다.
+
 - routefly-batch: 코스를 만들어 DB 에 담는 배치(fxms 프레임워크 - 클라우드에서는 빌드 안 됨). 표 · 칸 이름을 바꾸면 양쪽을 함께 고칩니다.
 
 ## 8. PC 에서 작업할 때 (PC Claude)

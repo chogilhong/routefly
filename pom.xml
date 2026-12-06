@@ -9,16 +9,16 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>com.gh</groupId>
-    <artifactId>routefly</artifactId>
+    <artifactId>routefly2</artifactId>
     <version>0.1.0</version>
 
     <!-- Web Application -->
     <packaging>war</packaging>
 
-    <name>routefly</name>
+    <name>routefly2</name>
     <description>gh routefly Web Project - 경로를 3D 지형 위에서 따라가며 보여 줍니다</description>
 
-    <url>http://localhost:8080/routefly</url>
+    <url>http://localhost/routefly2</url>
 
 
     <!-- ========================================================= -->
@@ -33,6 +33,10 @@
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+        <!-- 이클립스(m2e-wtp)로 가져오면 톰캣 주소가 /routefly2 (2026-12-06 홍TV님 - 새 판은 routefly2 저장소).
+             운영 war 이름은 아래 finalName 그대로 routefly(운영 주소 /routefly · 배포 열쇠가 routefly.war 를 받음). -->
+        <m2e.wtp.contextRoot>routefly2</m2e.wtp.contextRoot>
 
         <!-- Jakarta -->
         <jakarta.servlet.version>6.1.0</jakarta.servlet.version>
