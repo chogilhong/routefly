@@ -110,3 +110,15 @@ html.rfNavMap.video .rfNav { display:none; } html.rfNavMap.video body { top:0; b
 .rfBtns:empty { display:none; }
 #top:not(.rfBar) > .rfThemeBtn, #top:not(.rfBar) > .rfTextBtn { height:44px; min-width:44px; border-radius:22px; }   /* 안내도 · 노선은 ☀ · 가 를 RF 가 #top 에 바로 붙임 - EN 과 같은 크기로 */
 .rfBar button:focus-visible, .rfBar .rfBarLang:focus-visible, .rfBtns button:focus-visible, .rfBtns .rfBarLang:focus-visible { outline:2px solid var(--sky, #38d9ea); outline-offset:2px; }
+/* 위 줄 단추(☀ · 가 · EN) 한 모양 - 테두리 없이 옅은 바탕(2026-12-06 홍TV님 "전체적으로 화면 디자인 검토" - 화면마다 테두리 · 바탕이 달랐고 제목보다 단추가 무거웠음).
+   화면마다 따로 둔 모양(id 가 붙은 #recTop · #pick .pickTop · party #langBtn 의 style 등)보다 앞서도록 !important 는 테두리 · 바탕 둘만 */
+html .rfBar button, html .rfBar .rfBarLang, html .rfBtns button, html .rfBtns .rfBarLang,
+html #top > .rfThemeBtn, html #top > .rfTextBtn, html #top > #langBtn,
+html #recTop .rfThemeBtn, html #recTop .rfTextBtn, html #recTop .pickLang,
+html #pick .pickTop .rfThemeBtn, html #pick .pickTop .rfTextBtn, html #pick .pickTop .pickLang { border-color:transparent !important; background:rgba(255,255,255,0.08) !important; }
+:root[data-theme="light"] .rfBar button, :root[data-theme="light"] .rfBar .rfBarLang, :root[data-theme="light"] .rfBtns button, :root[data-theme="light"] .rfBtns .rfBarLang,
+:root[data-theme="light"] #top > .rfThemeBtn, :root[data-theme="light"] #top > .rfTextBtn, :root[data-theme="light"] #top > #langBtn,
+:root[data-theme="light"] #recTop .rfThemeBtn, :root[data-theme="light"] #recTop .rfTextBtn, :root[data-theme="light"] #recTop .pickLang,
+:root[data-theme="light"] #pick .pickTop .rfThemeBtn, :root[data-theme="light"] #pick .pickTop .rfTextBtn, :root[data-theme="light"] #pick .pickTop .pickLang { background:rgba(0,0,0,0.06) !important; }
+/* 위 줄 제목은 16px(15 → 16, 2026-12-06 화면 검토 - 단추보다 제목이 먼저 보이게. 산 · 코스 이름이 길면 그대로 … 로 줄임) */
+html .rfBar .rfBarTitle, html #top > #title, html #recTop h2 { font-size:16px; }

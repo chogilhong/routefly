@@ -110,4 +110,18 @@ public class Checkup17Test {
         assertFalse("주소로 보내지 않음", about.contains("stats?key="));
         assertTrue("POST 로 연 통계 화면도 주소를 바꿔 5분 새로 고침이 다시 보내지 않게", read("src/main/webapp/js/stats.js").contains("    if (history.replaceState) history.replaceState(null, \"\", location.pathname + location.hash);"));
     }
+
+    /** D1 - 화면 다듬기(2026-12-06 홍TV님 "전체적으로 화면 디자인 검토"): 위 줄 단추 한 모양 · 제목 16px, 산악회 방 맨 위 링크는 목록 줄 · 사용법은 테두리 단추 · 입력 칸 두 칸씩, 드론 안내 링크 색. */
+    @Test
+    public void 화면_다듬기() throws Exception {
+        String nav = read("src/main/webapp/css/nav.css"), party = read("src/main/webapp/party.html");
+        assertTrue("위 줄 단추 테두리 없이 옅은 바탕", nav.contains("html #pick .pickTop .rfThemeBtn, html #pick .pickTop .rfTextBtn, html #pick .pickTop .pickLang { border-color:transparent !important; background:rgba(255,255,255,0.08) !important; }"));
+        assertTrue("제목 16px", nav.contains("html .rfBar .rfBarTitle, html #top > #title, html #recTop h2 { font-size:16px; }"));
+        assertTrue("사용법 · 영상은 테두리 단추", party.contains("#mkSec > .guideLink, #joinBox > .guideLink { background:transparent; border:1.5px solid rgba(255,212,59,0.75);"));
+        assertTrue("맨 위 링크는 목록 줄 ›", party.contains("#officeGo a::after, #joinShow::after, #mkShow::after { content:\"›\";"));
+        assertFalse("› 는 글에서 뺌(::after 하나)", party.contains("(여러 방을 한 화면에) ›"));
+        String mk = party.substring(party.indexOf("<section id=\"mkSec\">"), party.indexOf("id=\"mkPlates\""));
+        assertTrue("입력 칸은 두 칸씩 - 회사 코드는 차량 수 옆", mk.indexOf("for=\"mkOffice\"") > mk.indexOf("for=\"mkBuses\"") && !mk.contains("<div></div>"));
+        assertTrue("드론 안내 링크 색", read("src/main/webapp/css/tidefly.css").contains(".warn a { color: var(--link); }"));
+    }
 }

@@ -44,6 +44,7 @@ main { padding-top: 14px; padding-bottom: 24px; }
 .lg.care { background: var(--care-bg); } .lg.care b { color: var(--care); }
 .lg.no { background: var(--no-bg); } .lg.no b { color: var(--no); }
 .warn { margin: 8px 2px 0; font-size: .82rem; color: var(--dim); }
+.warn a { color: var(--link); }   /* 안내 줄 링크(드론원스톱) - 기본 보라색은 어두운 바탕에서 안 보였음(2026-12-06 화면 검토) */
 
 .help { margin: 10px 0 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: .88rem; }
 .help summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }   /* 누르기 쉽게(점검 12차 D4) */
