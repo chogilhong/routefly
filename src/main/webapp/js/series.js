@@ -6,6 +6,15 @@
     "use strict";
     var RF = window.RF;
     function $(id) { return document.getElementById(id); }
+    // 내 기록의 🏅 도장 · 완주 칸(hike.html iframe, ?embed=1 - 2026-12-06 홍TV님): 위 줄 · PC 양옆 광고는 숨기고(series.html html.rfEmbed), 링크는 화면 전체가 넘어가게(base target _top)
+    if (/[?&]embed=1\b/.test(location.search) && window.top !== window) {
+        document.documentElement.classList.add("rfEmbed");
+        // 앱(웹뷰) 안의 칸이면 증서 만들기(그림 내려받기)를 숨김 - 칸(iframe) 안에는 앱 공유 기능이 닿지 않아 내려받기가 안 됨(2026-12-06 홍TV님 "앱에서는 안 보이게 해")
+        try { var pc = window.parent.Capacitor; if (pc && pc.isNativePlatform && pc.isNativePlatform()) document.documentElement.classList.add("rfEmbedApp"); } catch (e) { /* 같은 출처라 막히지 않음 */ }
+        var bt = document.createElement("base");
+        bt.target = "_top";
+        document.head.appendChild(bt);
+    }
     // 화면 말(2026-10-17 홍TV님 - 영어): ?lang=en · 따라가기에서 고른 말(rf-lang, 이 기기에 기억)
     var stored = null;
     try { stored = localStorage.getItem("rf-lang"); } catch (e) { /* 없음 */ }

@@ -33,7 +33,7 @@ public class AppStoreLinkTest {
         assertTrue(hike.contains("<script src=\"js/app-store.js\"></script>"));
         // 따라가기 첫 화면 가운데 - 고르기 단추 줄 아래 · 목록 위(2026-11-10 홍TV님 "첫 화면 중간에"), 목록(pickList) 밖이라 검색해도 안 지워짐
         int slot = hike.indexOf("<div data-app-store=\"12px 14px 0\" hidden></div>");
-        assertTrue(slot > hike.indexOf("id=\"nearMe\"") && slot < hike.indexOf("<div id=\"pickList\">") && slot < hike.indexOf("id=\"pickFoot\""));
+        assertTrue(slot > hike.indexOf("id=\"nearMe\"") && slot < hike.indexOf("<div id=\"pickList\">"));   // 아랫줄(pickFoot)은 2026-12-06 뺌
         assertTrue("신호 없을 때도", read("src/main/webapp/sw.js").contains("\"js/app-store.js\""));
         // 코스 모음 · 산 페이지는 첫 화면 쪽 칸이 맨 앞(2026-11-10 홍TV님 "제일 아래에 있네") - js 는 맨 앞 칸 하나만 채움
         String idx = MountainServlet.indexPage(new com.google.gson.JsonArray(), new com.google.gson.JsonArray(), "https://routefly.kr/routefly", false, "", "", new com.google.gson.JsonArray());

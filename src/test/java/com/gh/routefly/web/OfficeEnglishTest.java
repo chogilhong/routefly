@@ -34,9 +34,9 @@ public class OfficeEnglishTest {
                 && read("src/main/java/com/gh/routefly/web/Party.java").contains("\"자동(하산 마감이 지남)\"") && js.contains("RFOfficeCsv.byText(r.by, EN)"));
         assertTrue(read("src/main/webapp/js/course-kit.js").contains("tr(\"지도: 국토교통부 V-World\", \"Map: V-World (Korea MOLIT)\")"));
         // 들어가는 길
-        assertTrue(read("src/main/webapp/hike.html").contains("party-office.html?lang=en"));
+        assertTrue("따라가기는 공통 메뉴 더보기(2026-12-06)", read("src/main/webapp/js/nav.js").contains("\"party-office.html\" + q"));
         assertTrue(read("src/main/webapp/party.html").contains("data-en-href=\"party-office.html?lang=en\""));
         assertTrue(read("src/main/webapp/js/party.js").contains("EN ? \"party-office.html?lang=en\""));
-        assertTrue(read("src/main/java/com/gh/routefly/web/MountainEn.java").contains("/party-office.html?lang=en"));
+        assertTrue("영어 공통 메뉴 더보기(2026-12-06 - 코스 모음 카드에서 옮김)", read("src/main/webapp/js/nav.js").contains("[\"🏢 회사 사무실\", \"🏢 Club office\", \"party-office.html\" + q]"));
     }
 }

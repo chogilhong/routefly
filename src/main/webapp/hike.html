@@ -185,9 +185,6 @@ body.compact #statGrids { display:none; }
 #pick .row a { display:flex; align-items:center; justify-content:center; text-decoration:none; }   /* 🏅 도장(series.html - 도장 · 완주). 두 화면 모두 한 줄에 단추 넷이라 짧은 이름으로 맞춤(2026-10-12) */
 @media (max-width:380px) { #pick .row button, #pick .row a { font-size:13px; } }
 #pickList { flex:1; overflow-y:auto; padding:4px 0; }
-#pickFoot { flex:0 0 auto; padding:8px 14px calc(env(safe-area-inset-bottom) + 8px); border-top:1px solid var(--ln); font-size:12.5px; color:var(--dim); text-align:center; }
-#pickFoot a { color:var(--dim); text-decoration:none; white-space:nowrap; }   /* 초창기 모양으로(2026-11-03 홍TV님 "예전처럼 · 초창기" - 손가락 자리 44px · 32px 은 줄 사이가 벌어졌음) */   /* 좁으면 링크째 다음 줄로(2026-10-15 - 코스 모음 더함) */
-#pickFoot a[data-onboard], #pickFoot a[href="m/"] { color:var(--sky); }
 html.rfwait body { visibility:hidden; }   /* 앱을 처음 열 때 서버에 닿는지 보는 동안(최대 2.5초, js/early.js) */
 #pickList .it { padding:12px 14px; border-bottom:1px solid var(--ln); }
 #pickList .it.offIt { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }   /* 길게 눌러 지우기 - 글자 고르기 · 폰 메뉴가 뜨지 않게(2026-11-01) */
@@ -217,8 +214,16 @@ html.rfwait body { visibility:hidden; }   /* 앱을 처음 열 때 서버에 닿
 /* PC(넓은 화면)는 코스 모음(/m/)처럼 가운데 760px - 2026-11-24 홍TV님 "첫 화면처럼 좌우 사이즈를 줄여줘". 폰은 그대로 */
 @media (min-width:900px) {
   #pick { align-items:center; }
-  #pick > header, #pick > #pickList, #pick > #pickFoot, #pick > [data-app-store] { width:100%; max-width:760px; box-sizing:border-box; }
+  #pick > header, #pick > #pickList, #pick > [data-app-store] { width:100%; max-width:760px; box-sizing:border-box; }
   #pick > #loadFail { width:calc(100% - 28px); max-width:732px; box-sizing:border-box; }
+  /* 위 줄(.pickTop)은 다른 화면처럼 화면 끝까지(2026-12-06 홍TV님 "의견대로 해") - 머리는 넓게, 줄 밖의 찾기 · 단추는 가운데 732px 그대로 */
+  #pick > header { max-width:none; }
+  #pick > header > *:not(.pickTop) { max-width:732px; margin-left:auto; margin-right:auto; box-sizing:border-box; }
+  #pick > header > input { display:block; }
+}
+@media (min-width:761px) {   /* 📒 내 기록도 위 줄은 화면 끝까지, 본문은 가운데 728px(2026-12-06) */
+  html #recSheet .sbox { max-width:none; }   /* 아래 #recSheet .sbox(760px)보다 뒤에 오지 않아 html 을 붙여 이김 */
+  #recSheet .sbox > *:not(#recTop) { max-width:728px; margin-left:auto; margin-right:auto; }
 }
 #pickList .it.guide { display:block; text-decoration:none; color:var(--tx); background:rgba(56,217,234,0.10); border-left:3px solid var(--sky, #38d9ea); }   /* 탐방 안내도 카드 */
 #pickList .easy { display:flex; gap:6px; padding:8px 14px 4px; }   /* 쉬운 코스 거르기(2026-10-15) */
@@ -262,6 +267,24 @@ html.rfwait body { visibility:hidden; }   /* 앱을 처음 열 때 서버에 닿
 .sheet .sbox { width:100%; max-width:520px; max-height:92dvh; overflow-y:auto; background:var(--panel); border-radius:16px 16px 0 0;
                padding:18px 16px calc(env(safe-area-inset-bottom) + 14px); }
 .sheet h2 { margin:0 0 10px; font-size:18px; }
+/* 📒 내 기록은 따라가기 위에 뜬 창이 아니라 따로 된 화면(2026-12-06 홍TV님 "팝업으로 뜨네. 그러지 말고 독립적인 화면으로") -
+   뒤가 비치지 않는 전체 화면 · 가운데 760px(코스 모음 · 따라가기 목록과 같은 넓이) · 공통 메뉴는 그대로(css/nav.css 가 이 창은 덮은 창으로 안 셈) */
+#recSheet { align-items:stretch; background:var(--bg); }
+html.recPage #recSheet { display:flex; }   /* 첫 그림부터(js/early.js) - 닫으면 hike.js 가 recPage 를 뗌 */
+#recSheet .sbox { max-width:760px; max-height:none; height:100%; box-sizing:border-box; border-radius:0; background:var(--bg);
+                  padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 18px); }
+#recSheet .sbox { padding-top:0; }
+#recTop { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:8px; margin:0 -16px 10px; padding:calc(env(safe-area-inset-top) + 8px) 10px 8px 16px;
+          background:var(--panel); border-bottom:1px solid var(--ln); }   /* 산악회 방 #top 과 같은 줄 */
+#recTop h2 { flex:1; min-width:0; margin:0; font-size:15px; font-weight:bold; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#recTop h2:focus { outline:none; }   /* 창이 열릴 때 제목으로 옮기는 자리(읽기 프로그램용)라 테두리를 그리지 않음 */
+#recTop .rfTextBtn, #recTop .rfThemeBtn, #recTop .pickLang { flex:0 0 auto; box-sizing:border-box; min-width:44px; height:44px; padding:0 8px; border-radius:22px; margin:0; float:none; }   /* 산악회 방 위 줄과 같은 44px(줄 높이 61, 2026-12-06 PC 잼) */
+#recTop .rfThemeBtn { min-width:40px; }
+#recSheet .recOnly { margin:0 0 10px; font-size:13px; color:var(--dim); }
+#recTabs { margin:0 0 10px; overflow:visible; }
+#recTabs button { flex:1 1 0; min-width:0; padding:0 6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }   /* 세 칸 같은 폭 */
+#recStampsFrame { display:block; width:100%; height:480px; border:0; background:transparent; }   /* 높이는 js/hike.js 가 안 내용에 맞춤(안쪽 스크롤 없이) */
+html.rfNavHike.picking:not(.partyOn) #recCloseRow { display:none; }   /* 탭이 보이면 "‹ 따라가기 목록으로" 는 겹침 */
 .sheet .big { display:block; text-align:center; text-decoration:none; font-size:18px; font-weight:bold; padding:14px; border-radius:12px; margin-bottom:8px; }
 .sheet .call { background:#e03131; color:#fff; }
 #doneNext { margin:10px 0 0; padding:10px 0 0; border-top:1px solid var(--ln); }
@@ -415,12 +438,16 @@ html.rfwait body { visibility:hidden; }   /* 앱을 처음 열 때 서버에 닿
                border:1px solid var(--ln); background:rgba(255,255,255,0.06);
                color:var(--tx); font-size:13.5px; }
 .tabs button.on { background:var(--sky); border-color:var(--sky); color:var(--onsky,#062b30); font-weight:bold; }
-#pick .pickTop { display:flex; align-items:center; gap:8px; margin:0 0 10px; font-size:19px; }
+/* 위 줄은 산악회 방(#top) · 내 기록(#recTop)과 같은 줄(2026-12-06 홍TV님 "따라가기 상단도 산악회와 같은 디자인") - 머리(#pick header)의 위 · 옆 여백을 덮어 가장자리까지 */
+#pick .pickTop { display:flex; align-items:center; gap:8px; margin:calc(-1 * (env(safe-area-inset-top) + 12px)) -14px 10px; padding:calc(env(safe-area-inset-top) + 8px) 10px 8px 16px;
+                 background:var(--panel); border-bottom:1px solid var(--ln); font-size:15px; }
+#pick .pickTop .rfThemeBtn, #pick .pickTop .rfTextBtn, #pick .pickTop .pickLang { flex:0 0 auto; box-sizing:border-box; min-width:44px; height:44px; padding:0 8px; border-radius:22px; margin:0; }
+#pick .pickTop .rfThemeBtn { min-width:40px; }
 /* 320px 폰에서 "routefly 따…" 로 잘렸음(2026-11-03 홍TV님 점검) - 좁으면 글을 조금 줄이고, 그래도 넘치면 낱말 단위로 다음 줄 */
-#pick .pickTop h1.ttl { flex:1 1 auto; min-width:0; margin:0; font-size:min(1em, 5.6vw); line-height:1.25; word-break:keep-all; overflow-wrap:anywhere; }
-#pick .pickTop .pickNav { flex:0 0 auto; display:flex; align-items:center; height:44px; padding:0 13px; border-radius:22px; box-sizing:border-box;
-                    border:2px dashed var(--sky); background:rgba(56,217,234,0.12); color:var(--sky); font-size:14px; font-weight:bold; text-decoration:none; white-space:nowrap;
-                    box-shadow:0 0 12px rgba(56,217,234,0.30); }   /* 눈에 띄게 - 점선 모양 그대로 하늘색 굵은 점선 · 글씨 · 옅은 바탕 · 빛(2026-11-17 홍TV님, 코스 모음 "따라가기 ›" 와 같게) */   /* ⛰️ 코스 모음 - 제목 옆(2026-10-17 홍TV님), 다른 화면으로 가는 링크라 점선 · › */
+#pick .pickTop h1.ttl { flex:1 1 auto; min-width:0; margin:0; font-size:min(1em, 5.6vw); line-height:1.25; word-break:keep-all; overflow-wrap:anywhere; font-weight:bold; }
+.pickLang { flex:0 0 auto; min-width:44px; height:44px; padding:0 8px; border-radius:22px; border:1px solid rgba(255,255,255,0.18); background:rgba(255,255,255,0.06);
+                         color:var(--tx); font:bold 13px Arial,"Malgun Gothic",sans-serif; cursor:pointer; }   /* 🌐 EN / 한 - 가 단추와 같은 모양(2026-12-06 아랫줄에서 옮김) */
+:root[data-theme="light"] .pickLang { border-color:var(--ln); background:rgba(0,0,0,0.03); }
 /* 코스 없이 열면 첫 그림부터 코스 고르기 - 지도 · 스크립트를 받는 동안 뒤의 코스 화면이 잔상처럼 보였음(2026-10-11 홍TV님, 핸드폰) */
 html.picking #pick { display:flex; }
 /* 처음 안내(js/onboard.js) */
@@ -516,7 +543,7 @@ html.picking #pick { display:flex; }
 <div id="pick">
     <header>
         <!-- 제목(h1)에는 글만 - 링크 · 글자 크기 단추는 옆으로(2026-11-02 홍TV님 점검: 화면 읽기가 제목을 링크 · 단추와 섞어 읽었음) -->
-        <div class="pickTop"><h1 class="ttl" data-en="route&lt;span&gt;fly&lt;/span&gt; Follow">route<span>fly</span> 따라가기</h1><a class="pickNav" href="m/" data-en="⛰️ Trails ›" data-en-title="Hiking · walking · cycling trails - each mountain with trails, weather, air quality" title="등산 · 걷기 · 자전거 코스 모음 - 산마다 코스 · 날씨(10일) · 미세먼지 · 챙길 것">⛰️ 코스 모음 ›</a></div>
+        <div class="pickTop"><!-- "⛰️ 코스 모음 ›" 은 2026-12-06 뺌 - 공통 메뉴 "코스 찾기" 탭과 같은 곳 --><h1 class="ttl" data-en="🥾 Follow a trail">🥾 따라가기</h1></div>
         <input type="search" id="q" aria-label="코스 · 산 이름으로 찾기" placeholder="코스 · 산 이름 (예: 설악산, 둘레길, 국토종주)" autocomplete="off" maxlength="50" data-en-aria-label="Search by trail or mountain name" data-en-placeholder="Mountain or trail (e.g. Seoraksan, Jirisan)">
         <div class="tabs" id="kindTabs" data-en-aria-label="Trail type" role="group" aria-label="코스 종류">
             <button type="button" data-kind="" class="on" aria-pressed="true" data-en="All">전체</button>
@@ -527,7 +554,8 @@ html.picking #pick { display:flex; }
         <div class="row">
             <button type="button" id="nearMe" data-en="📍 Near me">📍 내 주변 코스</button>
             <!-- 📒 내 기록 단추는 공통 메뉴 아래 탭 "내 기록" 하나로(2026-12-06 홍TV님 "하나만 둬" - js/nav.js 가 #rec 로 엶) -->
-            <a href="series.html" data-en="🏅 Stamps" data-en-title="Stamps · completions - bike path checkpoints, forest and dulle trail completions" title="도장 · 완주 - 국토종주 인증센터 도장, 숲길 · 둘레길 코스 완주 모아 보기">🏅 도장</a>
+            <!-- 🏅 도장은 내 기록으로(2026-12-06 홍TV님 "빼줘") -->
+            <button type="button" id="pickHelp" data-onboard data-en="❓ Help" data-en-title="See the first-time guide again" title="처음 안내 다시 보기">❓ 사용법</button>   <!-- 아랫줄에서 옮김(2026-12-06) -->
             <button type="button" id="gpxOpen" data-en="📂 GPX" data-en-title="Open a GPX file from another app or a friend and follow it" title="다른 앱 · 친구가 보내 준 GPX 파일을 열어 그 길을 따라갑니다">📂 GPX 열기</button>
             <!-- GPX 만(2026-10-09 홍TV님 - xml 종류까지 받아 다른 파일이 보이던 것). 핸드폰이 .gpx 의 종류를 모르면 모든 파일을 보여 줄 수 있습니다 -->
             <input type="file" id="gpxFile" accept=".gpx,application/gpx+xml,application/xml,text/xml,application/octet-stream" hidden>
@@ -538,12 +566,11 @@ html.picking #pick { display:flex; }
     <div id="pickStatus" class="vh" role="status" aria-live="polite"></div><!-- 찾은 코스 수 - 화면 읽기(점검 16차 K14) -->
     <div id="pickList"><div class="msg" data-en="Search by mountain name, or tap &quot;Near me&quot; at a trailhead.">산 이름으로 찾거나, 산 입구에서 "내 주변 코스" 를 누르세요.</div></div>
     <!-- ⛰️ 코스 모음(/m/ - 2026-10-15 홍TV님) -->
-    <!-- 늘 보이는 아랫줄(2026-10-11 PC: 사용법 링크가 안내 글 안에만 있어 지난 검색 목록이 떠 있으면 안 보였음) -->
+    <!-- 아랫줄(사용법 · 안전 · 약관 · 산악회 · 의견)은 2026-12-06 홍TV님 "작업해"로 뺌 - 공통 메뉴 더보기 · 산악회 탭과 겹침. ❓ 사용법은 위 단추 줄, 🌐 말 바꾸기는 제목 줄 -->
     <div class="adSpot adRail left" data-where="side"></div><div class="adSpot adRail right" data-where="side"></div>
-    <div id="pickFoot" data-en="&lt;a href=&quot;#&quot; data-onboard&gt;❓ Help&lt;/a&gt; · &lt;a href=&quot;about-en.html&quot;&gt;⚠ Safety · sources&lt;/a&gt; · &lt;a href=&quot;terms-en.html&quot;&gt;Terms&lt;/a&gt; · &lt;a href=&quot;privacy-en.html&quot;&gt;Privacy&lt;/a&gt; · &lt;a href=&quot;lbs-terms-en.html&quot;&gt;Location terms&lt;/a&gt; · &lt;a href=&quot;party.html?lang=en&quot;&gt;🧑‍🤝‍🧑 Hiking club room&lt;/a&gt; · &lt;a href=&quot;party-office.html?lang=en&quot;&gt;🏢 Company office&lt;/a&gt; · &lt;a href=&quot;feedback.html?from=/hike.html&amp;amp;lang=en&quot;&gt;📮 Feedback&lt;/a&gt;"><a href="#" data-onboard>❓ 사용법</a> · <a href="https://youtu.be/nHchQthrvvg" target="_blank" rel="noopener" title="따라가기 사용법 영상(유튜브 - 2026-11-28)">▶ 사용법 영상</a> · <a href="about.html" title="안전 · 출처 안내">⚠ 안전 · 출처</a> · <a href="terms.html">이용약관</a> · <a href="privacy.html">개인정보처리방침</a> · <a href="lbs-terms.html">위치기반서비스 이용약관</a> · <a href="party.html?lang=ko" title="안내 산악회 - 인솔자가 회원 위치 · SOS 를 봄(참가 · 동의한 사람만)">🧑‍🤝‍🧑 산악회 방</a> · <a href="party-office.html" title="안내 산악회 · 여행사 - 여러 방을 한 화면에">🏢 회사 사무실</a> · <a href="feedback.html?from=/hike.html">📮 의견 보내기</a></div>
 </div>
 
-<!-- 처음 안내(2026-10-11 오픈 전) - 처음 한 번, 코스 목록 아래 '❓ 사용법' 으로 다시(js/onboard.js) -->
+<!-- 처음 안내(2026-10-11 오픈 전) - 처음 한 번, 코스 목록 위 단추 줄 '❓ 사용법' 으로 다시(js/onboard.js) -->
 <div id="onboard" role="dialog" aria-modal="true" aria-labelledby="obTitle" hidden>
     <div class="ob-card">
         <div class="ob-page">
@@ -680,21 +707,6 @@ html.picking #pick { display:flex; }
     </div>
 </div>
 
-<!-- 산행 결산(2026-10-15 홍TV님) - js/hike.js drawSummary -->
-<div id="sumSheet" class="sheet">
-    <div class="sbox">
-        <h2 data-en="📊 Hiking summary">📊 산행 결산</h2>
-        <div class="sumBar">
-            <div id="sumKinds" class="easy">
-                <button type="button" data-k="month" data-en="Monthly">월별</button><button type="button" data-k="quarter" data-en="Quarterly">분기별</button><button type="button" data-k="ytd" data-en="This year">올해 누적</button><button type="button" data-k="year" data-en="Yearly">연도별</button>
-            </div>
-            <select id="sumYear" data-en-aria-label="Pick year" aria-label="해 고르기"></select>
-        </div>
-        <div id="sumRows"></div>
-        <p class="tip" id="sumNote"></p>
-        <div class="sbtn"><button type="button" id="sumClose" class="main" data-en="Close">닫기</button></div>
-    </div>
-</div>
 
 <!-- 공유(2026-10-15 홍TV님) - 코스 링크 보내기 · 가족에게 산행 계획 알리기(문자 앱, 서버로 보내지 않음) -->
 <div id="shareSheet" class="sheet">
@@ -801,17 +813,37 @@ html.picking #pick { display:flex; }
 <!-- 내 기록 -->
 <div id="recSheet" class="sheet">
     <div class="sbox">
-        <h2 data-en="📒 My records &lt;small style=&quot;font-size:12px;color:#9aa6b4&quot;&gt;(this phone only)&lt;/small&gt;">📒 내 기록 <small style="font-size:12px;color:#9aa6b4">(이 핸드폰에만 저장)</small></h2>
-        <div id="recStats" class="where" hidden></div>
-        <button type="button" class="big sms" id="sumOpen" style="width:100%;font-family:inherit;cursor:pointer;font-size:15px;padding:10px" data-en="📊 Hiking summary - monthly · quarterly · this year · yearly">📊 산행 결산 - 월별 · 분기별 · 올해 누적 · 연도별</button>
-        <div id="recList"></div>
-        <!-- 2026-10-15 홍TV님: 기록 백업 - 핸드폰을 바꾸거나 앱을 지워도 옮길 수 있게 -->
-        <div class="sbtn"><button type="button" id="backupSave" data-en="💾 Back up">💾 백업 저장</button><button type="button" id="backupLoad" data-en="📂 Restore backup">📂 백업 불러오기</button></div>
-        <input type="file" id="backupFile" accept=".json,application/json" hidden>
-        <!-- 2026-10-28 홍TV님 "qr 로 옮겨줘" - 폰 ↔ PC · 앱 ↔ 크롬 -->
-        <div class="sbtn"><button type="button" id="xferGet" data-en="📲 Get from another device (QR)">📲 다른 기기에서 가져오기 (QR)</button><button type="button" id="xferSend" data-en="📤 Send to another device (code)">📤 다른 기기로 보내기 (코드)</button></div>
-        <p class="tip" data-en="One backup file holds your records, photos, stamps and favorites. &quot;Back up&quot; opens the share window - pick Drive, email, your files or a chat to yourself. On a new phone use &quot;Restore backup&quot; (nothing goes to our server).">백업 파일 하나에 기록 · 사진 · 도장 · 찜이 모두 들어갑니다. "백업 저장" 을 누르면 공유 창이 열립니다 - 드라이브 · 카톡 '나와의 채팅' · 메일 · 내 파일 중 둘 곳을 고르세요. 새 핸드폰에서는 그 파일을 "백업 불러오기" 로(서버로는 가지 않습니다).</p>
-        <div class="sbtn"><button type="button" id="recClose" class="main" data-en="Close">닫기</button></div>
+        <!-- 위 줄은 산악회 방(#top)과 같은 모양 - 제목 · ☀ · 가 · EN(js/hike.js), 2026-12-06 홍TV님 "산악회 방 상단처럼" -->
+        <div id="recTop"><h2 data-en="📒 My records">📒 내 기록</h2></div>
+        <!-- 탭(2026-12-06 홍TV님 "[도장, 완주] [산행 결산] 탭으로 나눠주고 클릭했을 때 그 하단에 상세내용") - 주소는 #rec 그대로, 고른 탭만 바뀜(js/hike.js recTab) -->
+        <div class="tabs" id="recTabs" role="tablist" aria-label="내 기록" data-en-aria-label="My records">
+            <button type="button" role="tab" data-t="rec" class="on" aria-selected="true" data-en="📒 Records">📒 기록</button><button type="button" role="tab" data-t="sum" aria-selected="false" data-en="📊 Summary">📊 산행 결산</button><button type="button" role="tab" data-t="stamps" aria-selected="false" data-en="🏅 Stamps">🏅 도장 · 완주</button>
+        </div>
+        <div id="recPaneRec" role="tabpanel">
+            <p class="recOnly" data-en="Saved on this phone only (not on our server).">이 핸드폰에만 저장됩니다(서버로 가지 않음).</p>
+            <div id="recStats" class="where" hidden></div>
+            <div id="recList"></div>
+            <!-- 2026-10-15 홍TV님: 기록 백업 - 핸드폰을 바꾸거나 앱을 지워도 옮길 수 있게 -->
+            <div class="sbtn"><button type="button" id="backupSave" data-en="💾 Back up">💾 백업 저장</button><button type="button" id="backupLoad" data-en="📂 Restore backup">📂 백업 불러오기</button></div>
+            <input type="file" id="backupFile" accept=".json,application/json" hidden>
+            <!-- 2026-10-28 홍TV님 "qr 로 옮겨줘" - 폰 ↔ PC · 앱 ↔ 크롬 -->
+            <div class="sbtn"><button type="button" id="xferGet" data-en="📲 Get from another device (QR)">📲 다른 기기에서 가져오기 (QR)</button><button type="button" id="xferSend" data-en="📤 Send to another device (code)">📤 다른 기기로 보내기 (코드)</button></div>
+            <p class="tip" data-en="One backup file holds your records, photos, stamps and favorites. &quot;Back up&quot; opens the share window - pick Drive, email, your files or a chat to yourself. On a new phone use &quot;Restore backup&quot; (nothing goes to our server).">백업 파일 하나에 기록 · 사진 · 도장 · 찜이 모두 들어갑니다. "백업 저장" 을 누르면 공유 창이 열립니다 - 드라이브 · 카톡 '나와의 채팅' · 메일 · 내 파일 중 둘 곳을 고르세요. 새 핸드폰에서는 그 파일을 "백업 불러오기" 로(서버로는 가지 않습니다).</p>
+        </div>
+        <div id="recPaneSum" role="tabpanel" hidden>   <!-- 📊 산행 결산 - 예전 따로 뜨던 창(#sumSheet)의 본문 그대로(js/hike.js drawSummary) -->
+            <div class="sumBar">
+                <div id="sumKinds" class="easy">
+                    <button type="button" data-k="month" data-en="Monthly">월별</button><button type="button" data-k="quarter" data-en="Quarterly">분기별</button><button type="button" data-k="ytd" data-en="This year">올해 누적</button><button type="button" data-k="year" data-en="Yearly">연도별</button>
+                </div>
+                <select id="sumYear" data-en-aria-label="Pick year" aria-label="해 고르기"></select>
+            </div>
+            <div id="sumRows"></div>
+            <p class="tip" id="sumNote"></p>
+        </div>
+        <div id="recPaneStamps" role="tabpanel" hidden>   <!-- 🏅 도장 · 완주 - series.html 을 이 칸 안에(처음 열 때 받음, 높이는 안 내용에 맞춤 - js/hike.js stampsFrame) -->
+            <iframe id="recStampsFrame" title="도장 · 완주" data-en-title="Stamps · completions"></iframe>
+        </div>
+        <div class="sbtn" id="recCloseRow"><button type="button" id="recClose" data-en="‹ Back to the trail list">‹ 따라가기 목록으로</button></div>   <!-- 공통 메뉴 탭이 보일 때는 숨김(탭 · 폰 뒤로 가기로) - 코스 지도에서 연 때만(2026-12-06) -->
     </div>
 </div>
 

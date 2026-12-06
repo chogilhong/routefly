@@ -1601,7 +1601,7 @@
 
   var root = document.documentElement;
   var themeBtn = document.getElementById('theme'), sizeBtn = document.getElementById('size');
-  var langBtns = document.querySelectorAll('.lang button');
+  var langOne = document.getElementById('langOne');   // 위 줄 EN / 한 한 글자 단추(2026-12-06 - 두 칸 알약 대신, 다른 화면과 같게)
   var SIZE_NAME = { m: ['보통', 'normal'], l: ['크게', 'large'], xl: ['아주 크게', 'extra large'] };
 
   function paintFixed() {
@@ -1609,10 +1609,12 @@
     var cn = document.querySelector('link[rel="canonical"]');
     if (cn) cn.setAttribute('href', cn.getAttribute('href').split('?')[0] + (lang === 'en' ? '?lang=en' : ''));   // 영어 화면은 영어 주소(?lang=en)가 제 canonical - 검색에 영어 화면도 남게(점검 15차 E11, 머리의 hreflang 짝과 같게)
     document.title = tr('타이드플라이 바다낚시 물때 · 바람 · 파고 - tidefly', 'tidefly - sea fishing tides, wind and waves');   // 코스 모음 "루트플라이 … - routefly" 와 같은 모양(2026-11-17 홍TV님)
-    document.getElementById('back').setAttribute('href', lang === 'en' ? 'en/m/' : 'm/');   // 코스 모음 - 영어는 /en/m/
     fixed.forEach(function (f) { f[0].innerHTML = lang === 'en' ? f[0].getAttribute('data-en') : f[1]; });
     phs.forEach(function (f) { f[0].setAttribute('placeholder', lang === 'en' ? f[0].getAttribute('data-en-ph') : f[1]); });
-    Array.prototype.forEach.call(langBtns, function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-lang') === lang ? 'true' : 'false'); });
+    langOne.textContent = lang === 'en' ? '한' : 'EN';
+    langOne.lang = lang === 'en' ? 'ko' : 'en';
+    langOne.title = lang === 'en' ? '한국어로 보기' : 'View in English';
+    langOne.setAttribute('aria-label', langOne.title);
     paintToday();
     paintOptions();
     paintCatch();   // 조과 일지 글도 말을 따라
@@ -1625,7 +1627,7 @@
       WEEK_EN[today.getUTCDay()] + ', ' + MONTH_EN[today.getUTCMonth()] + ' ' + today.getUTCDate());
   }
 
-  // 다크 · 밝은 모드, 글자 크기 단추(2026-11-15 홍TV님) - 고른 것은 이 기기에 기억(tf-theme · tf-size · tf-lang)
+  // 다크 · 밝은 모드, 글자 크기 단추(2026-11-15 홍TV님) - 고른 것은 이 기기에 기억(모드 rf-theme · 글자 크기 rf-text 는 다른 화면과 같이 - 2026-12-06, 말은 tf-lang)
   function paintOptions() {
     var dark = isDark(root.getAttribute('data-theme'));
     // 글은 빼고 아이콘만(2026-11-17 홍TV님) - 이름은 화면 읽기 · 길게 누름(title)으로
@@ -1642,24 +1644,22 @@
   themeBtn.addEventListener('click', function () {
     var next = isDark(root.getAttribute('data-theme')) ? 'light' : 'dark';
     root.setAttribute('data-theme', next);
-    save('tf-theme', next);
+    save('rf-theme', next);   // 다른 화면과 같은 모드 기억(2026-12-06 홍TV님)
     paintOptions();
   });
   sizeBtn.addEventListener('click', function () {
     var next = nextSize(root.getAttribute('data-size') || 'm');
     if (next === 'm') root.removeAttribute('data-size'); else root.setAttribute('data-size', next);
-    save('tf-size', next);
+    save('rf-text', { m: '1', l: '1.2', xl: '1.4' }[next]);   // 다른 화면과 같은 글자 크기 기억(rf-text 1 · 1.2 · 1.4, 2026-12-06 홍TV님)
     paintOptions();
   });
-  Array.prototype.forEach.call(langBtns, function (b) {
-    b.addEventListener('click', function () {
-      setLang(b.getAttribute('data-lang'));
-      save('tf-lang', lang);
-      stayOut = {};   // 숙소 칸은 만든 때의 말로 남아 있어 새로 만듦(점검 10차 - 말을 바꿔도 숙소 칸은 그대로였음)
-      stays.open = null;
-      paintFixed();
-      draw();
-    });
+  langOne.addEventListener('click', function () {
+    setLang(lang === 'en' ? 'ko' : 'en');
+    save('tf-lang', lang);
+    stayOut = {};   // 숙소 칸은 만든 때의 말로 남아 있어 새로 만듦(점검 10차 - 말을 바꿔도 숙소 칸은 그대로였음)
+    stays.open = null;
+    paintFixed();
+    draw();
   });
   // 찾기는 치기를 멈추고 0.2초 뒤 한 번 그림(점검 10차 C7 - 한 글자마다 카드 수백 장을 다시 그려 폰에서 0.4 ~ 0.6초씩 걸렸음)
   var typing = null;

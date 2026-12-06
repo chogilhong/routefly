@@ -15,11 +15,6 @@
 :root { --bg:#11161d; --panel:#1a212b; --tx:#eef2f7; --dim:#9aa6b4; --ln:rgba(255,255,255,0.12); --sky:#38d9ea; --ok:#4ade80; }
 * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 html, body { margin:0; background:var(--bg); color:var(--tx); font-family:Arial,"Malgun Gothic",sans-serif; }
-#top { position:sticky; top:0; z-index:2; display:flex; align-items:center; gap:8px; padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;
-       background:var(--panel); border-bottom:1px solid var(--ln); }
-#top a { flex:0 0 auto; display:inline-flex; align-items:center; height:40px; padding:0 12px; border-radius:20px; text-decoration:none;
-         background:rgba(56,217,234,0.16); border:1px solid var(--sky); color:var(--sky); font-size:14px; font-weight:bold; }
-#top h1 { flex:1; margin:0; font-size:16px; }
 main { padding:10px 12px calc(env(safe-area-inset-bottom) + 20px); max-width:720px; margin:0 auto; }
 h2 { font-size:15px; margin:16px 0 4px; }
 .sum { font-size:13px; color:var(--dim); margin-bottom:8px; }
@@ -88,11 +83,13 @@ h2 { font-size:15px; margin:16px 0 4px; }
 .badges .certForm { display:flex; gap:6px; margin:10px 0 4px; flex-wrap:wrap; }
 .badges .certForm input { flex:1 1 160px; min-width:0; height:36px; padding:0 10px; border-radius:8px; border:1px solid var(--ln); background:rgba(255,255,255,0.05); color:var(--tx); font:inherit; font-size:14px; }
 .badges .certForm button { height:36px; padding:0 12px; border-radius:8px; border:1px solid #d9a441; background:rgba(217,164,65,0.15); color:var(--tx); font:inherit; font-size:14px; font-weight:bold; cursor:pointer; }
+html.rfEmbed .rfBar, html.rfEmbed .adRail { display:none !important; }
+html.rfEmbedApp .certForm { display:none !important; }   /* 앱 안 내 기록 칸에서는 증서 만들기(내려받기) 숨김(js/series.js, 2026-12-06 홍TV님) */   /* 내 기록 안(iframe ?embed=1, js/series.js) - 위 줄 · PC 양옆 광고 없이 */
 </style>
-<script src="js/rf-theme.js"></script><link rel="stylesheet" href="css/rf-light.css"><!-- 밝은 · 다크 모드(2026-11-21 홍TV님) -->
+<script src="js/rf-theme.js"></script><link rel="stylesheet" href="css/rf-light.css"><link rel="stylesheet" href="css/nav.css"><!-- 밝은 · 다크 모드(2026-11-21 홍TV님) -->
 </head>
 <body>
-<div id="top"><a href="hike.html" data-en="‹ List">‹ 목록</a><h1 data-en="🏅 Stamps · completions">🏅 도장 · 완주</h1></div>
+<div id="top" class="rfBar" data-rfbar="" data-rfbar-lang="query"><!-- ‹ 목록은 뺌 - 공통 메뉴 탭(2026-12-06) --><h1 class="rfBarTitle" data-en="🏅 Stamps · completions">🏅 도장 · 완주</h1></div>
 <main>
     <div id="list" data-en="Loading…">불러오는 중…</div>
     <div class="adSpot" data-where="series"></div><!-- 광고 칸(설정이 있을 때만, 앱에서는 없음 - js/ads.js, 2026-11-01) -->

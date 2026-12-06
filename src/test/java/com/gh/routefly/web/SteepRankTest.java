@@ -131,7 +131,7 @@ public class SteepRankTest {
         assertFalse("영어판에 한국어 설명 없음", en.contains("정상 해발"));
         // 2026-11-27 홍TV님 "이 둘의 위치를 바꾸자" - 등산 칸 안(100대 명산 아래 · 출조 줄 위)에 한 칸으로, 전에는 목록 아래 따로(지금 그 자리는 ▶ 산에서 궁금한 것)
         String idxK = MountainServlet.indexPage(peaks, new JsonArray(), "", false, ko, "", new com.google.gson.JsonArray()), grp = ko.replace("<details class=\"fold kind\" name=\"kind\"", "<details class=\"fold group\" name=\"group\"");
-        assertTrue("등산 칸 안에 끼움", idxK.contains("</ul></details>" + grp + "</div></details>") && idxK.indexOf(grp) < idxK.indexOf("class=\"kindLink\""));
+        assertTrue("등산 칸 안에 끼움", idxK.contains("</ul></details>" + grp + "</div></details>"));   // 출조 줄(kindLink)은 2026-12-06 뺌
         String css = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("src/main/webapp/css/mountain.css")), java.nio.charset.StandardCharsets.UTF_8);
         assertTrue("두 표는 들여 쓰고 └ 표시(2026-11-27 홍TV님 \"하위에 있다는 것을 보여줘\")", css.contains(".fold.kind #steep > .fold > .fb { margin-left:8px; padding-left:10px;") && css.contains(".fold.kind #steep .stF > summary .ft::before { content:\"└ \";"));
         assertFalse("목록 아래에는 없음", idxK.contains("<section id=\"weekend\" hidden></section><section id=\"steep\">"));

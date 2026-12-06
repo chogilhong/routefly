@@ -109,9 +109,9 @@ public class ReviewRound8Test {
         com.google.gson.JsonArray gs = JsonParser.parseString("[{\"kind\":\"hike\",\"title\":\"백두대간 · 정맥\",\"icon\":\"⛰️\",\"series\":[{\"name\":\"설악\",\"prefix\":\"osmh-1-\"}]}]").getAsJsonArray();
         String idx = MountainServlet.indexPage(peaks, gs, "", false, "", "", new com.google.gson.JsonArray());
         int folds = idx.indexOf("<div class=\"folds\">"), stay = idx.indexOf("<section id=\"staySearch\">"), wk = idx.indexOf("<section id=\"weekend\" hidden>");
-        assertTrue(folds > 0 && stay > folds && wk > stay);
+        assertTrue(folds > 0 && wk > folds && stay > wk);   // 2026-12-06 홍TV님 "작업해" - 숙소 찾기는 산 고르기 · 안전 팁 아래로(수익 칸은 아래)
         assertTrue("접힌 줄 짧게", idx.contains("<span class=\"fs\">100대 명산 · 백두대간</span>"));
-        assertTrue(web("games.html").contains("<details id=\"pick\" open>") && web("js/games.js").contains("if (first) $(\"pick\").open = false;"));
+        assertTrue(web("games.html").contains("<details id=\"pick\" open>") && web("js/games.js").contains("if (first) pick(first); else pick(\"tetris\", true);"));   // 2026-12-06: ?g= 로 오면 pick 이 접고, 처음은 목록만(GamesHomeTest)
     }
 
     /** 13: 영어 약관 · 개인정보 화면의 ‹ Back · ✕ 는 앞 화면이 없으면 영어 안내(about-en)로(한국어는 about.html) · 사무실 ‹ 뒤로 는 알약 모양. */
@@ -119,8 +119,8 @@ public class ReviewRound8Test {
     public void englishLegalBackToAbout() throws Exception {
         for (String f : new String[] {"privacy-en.html", "terms-en.html", "lbs-terms-en.html"}) {
             String h = web(f);
-            assertTrue(f, h.contains("<a class=\"back\" id=\"aboutBack\" href=\"about-en.html\">‹ Back</a>") && h.contains("<a class=\"close\" id=\"aboutClose\" href=\"about-en.html\""));
+            assertFalse(f + " - ‹ Back · ✕ 는 2026-12-06 뺌(공통 메뉴 탭)", h.contains("id=\"aboutBack\"") || h.contains("id=\"aboutClose\""));
         }
-        assertTrue(web("party-office.html").contains("#top #backTop { flex:0 0 auto; height:44px;"));
+        assertFalse(web("party-office.html").contains("backTop"));
     }
 }

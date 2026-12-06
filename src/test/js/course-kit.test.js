@@ -1870,8 +1870,8 @@ eq("stayKindEn 카카오 숙소 종류 → 영어", ["호텔", "여관,모텔", 
         eq(b.out + " 에 화면이 쓰는 이름이 다 있고 원본과 같은 함수", [miss, diff], [[], []]);
     });
     var m = sandboxOf("js/kit-m.js");
-    eq("kit-m 으로도 같은 답(오늘의 한마디 · 해 뜨는 때 · 숙소 찾기 칸 있음)", [m.fortuneDay(2026, 10, 30, "ko"), String(m.sunrise(38.1, 128.5, new Date(Date.UTC(2026, 9, 30)))), typeof m.staySearch],
-        [RF.fortuneDay(2026, 10, 30, "ko"), String(RF.sunrise(38.1, 128.5, new Date(Date.UTC(2026, 9, 30)))), "function"]);
+    eq("kit-m 으로도 같은 답(해 뜨는 때 · 숙소 찾기 칸 있음 - 오늘의 한마디는 2026-12-06 코스 모음에서 빼 kit-m 에 없음)", [typeof m.fortuneDay, String(m.sunrise(38.1, 128.5, new Date(Date.UTC(2026, 9, 30)))), typeof m.staySearch],
+        ["undefined", String(RF.sunrise(38.1, 128.5, new Date(Date.UTC(2026, 9, 30)))), "function"]);
     function sandboxOf(f) { var sb = { window: {}, console: console }; vm.createContext(sb); vm.runInContext(fs.readFileSync(path.join(split.WEB, f), "utf8"), sb); return sb.window.RF; }
 })();
 // 시간별 날씨 표 · 기상청 날씨누리 링크(2026-10-30 홍TV님 "참고해")

@@ -31,22 +31,23 @@ public class RevenueA11yTest {
     @Test
     public void touchTargets44() throws Exception {
         String css = read("src/main/webapp/css/mountain.css");
-        for (String sel : new String[] {".days button {", ".cs .go a {", ".rfTextBtn {", ".rfFavBtn {", ".cmpClose {", ".goHike {", ".rfLang {"}) {
+        for (String sel : new String[] {".days button {", ".cs .go a {", ".rfTextBtn {", ".rfFavBtn {", ".cmpClose {"}) {
             String rule = css.substring(css.indexOf(sel), css.indexOf("}", css.indexOf(sel)));
             assertTrue(sel + " 44px", rule.contains("44px"));
         }
         String office = read("src/main/webapp/party-office.html");
-        assertTrue("사무실 뒤로 44px · 글자 크기", office.contains("#top a { display:inline-flex; align-items:center; min-height:44px;") && office.contains(".rfz main { zoom: var(--rfz); }"));
-        assertTrue(read("src/main/webapp/js/party-office.js").contains("localStorage.setItem(\"rf-text\""));
+        // 사무실 위 줄은 2026-12-06 홍TV님 "디자인을 통일하자" - 위 줄은 공통 .rfBar(css/nav.css) - 글자 크기 단추는 js/nav.js 가 붙임(같은 rf-text)
+        assertTrue("사무실 위 줄 · 글자 크기", office.contains("<div id=\"top\" class=\"rfBar\" data-rfbar=\"theme text\" data-rfbar-lang=\"query\">") && office.contains(".rfz main { zoom: var(--rfz); }"));
+        assertTrue(read("src/main/webapp/js/nav.js").contains("try { localStorage.setItem(\"rf-text\", String(n)); }"));
     }
 
     /** 따라가기 첫 화면 아래 링크(사용법 ~ 의견 보내기): 초창기 모양(2026-11-03 홍TV님 "예전처럼 · 초창기" - 44px · 32px 손가락 자리는 줄 사이가 벌어졌음). */
     @Test
     public void hikeFootIsCompact() throws Exception {
         String html = read("src/main/webapp/hike.html");
-        String rule = html.substring(html.indexOf("#pickFoot a {"), html.indexOf("}", html.indexOf("#pickFoot a {")));
-        assertTrue(rule, !rule.contains("min-height") && !rule.contains("padding"));
-        assertTrue(html.contains("#pickFoot { flex:0 0 auto; padding:8px 14px calc(env(safe-area-inset-bottom) + 8px);"));
+        // 2026-12-06 홍TV님 "작업해" - 아랫줄은 뺌(공통 메뉴 더보기 · 산악회 탭과 겹침), ❓ 사용법은 위 단추 줄 · 말 바꾸기는 제목 줄 EN / 한
+        assertFalse(html.contains("id=\"pickFoot\"") || html.contains("#pickFoot"));
+        assertTrue(html.contains("<button type=\"button\" id=\"pickHelp\" data-onboard data-en=\"❓ Help\"") && read("src/main/webapp/js/hike.js").contains("b.className = \"pickLang\";"));
     }
 
     /** 산악회 방 줄이 아래에 붙으면 목록 아래는 그 줄 높이만큼만 비움(2026-11-03 홍TV님: 120px 고정이라 의견 보내기 아래가 많이 비었음). */

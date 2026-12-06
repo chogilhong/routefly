@@ -17,7 +17,8 @@ public class FooterFollowLabelTest {
         String en = Files.readString(Path.of("src/main/java/com/gh/routefly/web/MountainEn.java"), StandardCharsets.UTF_8);
         assertFalse(ko.contains("앱 열기 ›"));
         assertFalse(en.contains("Open app ›"));
-        assertTrue(ko.contains("height=\\\"50\\\"> 🥾 따라가기 ›</a></p>"));
-        assertTrue(en.contains("height=\\\"50\\\"> 🥾 Follow a trail ›</a></p>"));
+        // 2026-12-06 홍TV님 "작업해" - 아래 로고 옆 따라가기는 공통 메뉴 탭과 겹쳐 뺌, 로고만(코스 모음으로)
+        assertFalse(ko.contains("🥾 따라가기 ›</a></p>") || en.contains("🥾 Follow a trail ›</a></p>"));
+        assertTrue(ko.contains("<p class=\\\"brand\\\"><a href=\\\"\" + b + \"/m/\\\"><img") && en.contains("<p class=\\\"brand\\\"><a href=\\\"\" + REL + \"/en/m/\\\"><img"));
     }
 }

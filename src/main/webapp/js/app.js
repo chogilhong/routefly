@@ -737,7 +737,7 @@
         body.textContent = "";
         // 아래 판(버튼 줄) 위에 띄움 - 덮으면 다른 안내 단추를 못 누름
         var bt = $("bottom"), gs = $("guideSheet");
-        gs.style.bottom = (window.innerHeight - bt.getBoundingClientRect().top + 8) + "px";
+        gs.style.bottom = (document.body.getBoundingClientRect().bottom - bt.getBoundingClientRect().top + 8) + "px";   // 화면 끝 대신 body 끝 - 공통 메뉴가 있으면 body 가 메뉴만큼 짧음(css/nav.css html.rfNavMap, 2026-12-06)
         gs.style.maxHeight = Math.max(160, bt.getBoundingClientRect().top - 90) + "px";
         gs.classList.add("open");
         var title = $("guideTitle");

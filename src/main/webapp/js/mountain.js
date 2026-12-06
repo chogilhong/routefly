@@ -142,20 +142,6 @@
             }).catch(function () { nearDone = false; nearList.textContent = "산 목록을 받지 못했습니다."; });
         }, function () { nearDone = false; nearList.textContent = "위치를 받지 못했습니다(핸드폰 위치 · 권한을 확인하세요)."; }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 });
     });
-    // 🔮 재미로 보는 오늘의 산행 한마디(코스 모음 /m/ - 2026-10-17 홍TV님). 날마다 바뀜, 안전 · 날씨 말은 없음(RF.fortune)
-    var fun = document.getElementById("fun");
-    if (fun && window.RF && window.RF.fortune) {
-        var td = new Date();
-        fun.innerHTML = "";
-        var h = document.createElement("div"); h.textContent = "🔮 오늘의 산행 한마디"; h.style.fontWeight = "bold";
-        var l = document.createElement("div"); l.className = "fl"; l.textContent = window.RF.fortuneDay(td.getFullYear(), td.getMonth() + 1, td.getDate(), "ko");
-        var sm = document.createElement("small"); sm.textContent = "재미로 보는 글입니다. 산행 판단은 날씨 · 안전 안내를 따르세요.";
-        fun.appendChild(h); fun.appendChild(l); fun.appendChild(sm);
-        fun.hidden = false;
-    }
-    // 📐 GPX 편집 고리는 운영자 기기만(2026-11-22 홍TV님 "GPX 편집은 나만 보이게") - 서버가 /stats 쿠키로 확인(api/course-upload owner). 편집 화면도 서버가 다시 확인
-    var studioA = document.getElementById("studioLink");
-    if (studioA && window.RF && window.RF.ownerDevice) window.RF.ownerDevice("../").then(function (own) { if (own) studioA.hidden = false; });   // 숨긴 채 - 못 물으면 false
 
     // 제휴 · 후원 링크(api/partners) - 한 번만 받아 ☕ 후원 줄과 🎒 추천 상품(쿠팡)이 함께 씀
     var partnersP = window.rfPartnersP || (window.rfPartnersP = fetch("../api/partners").then(function (r) { return r.json(); }));   // 한 화면에서 한 번 - PC 양옆 쿠팡 카드(ads.js)도 이 약속을 씀(window.rfPartnersP, 점검 15차 D8)
@@ -219,15 +205,7 @@
         wk.appendChild(note);
         document.getElementById("weekend").hidden = false;
     }).catch(function () { /* 없이 */ });
-    var crumb = document.querySelector(".crumb") || document.querySelector("h1.idx + .lead") || document.querySelector("h1");   // 코스 모음은 설명 줄 오른쪽 - 제목이 한 줄에 들게(2026-10-17)
-    if (crumb && window.RF) {   // 오른쪽 위: 한/EN(영어 페이지가 있을 때) · 글자 크기 "가+"
-        var tools = document.createElement("span"), lt = window.RF.langToggle("ko"), tb = window.RF.textButton();
-        tools.className = "rfTools";
-        if (lt) tools.appendChild(lt);
-        if (window.RF.themeButton) tools.appendChild(window.RF.themeButton());   // ☀️ · 🌙 밝은 · 다크 모드(2026-11-21 홍TV님)
-        tools.appendChild(tb);
-        crumb.insertBefore(tools, crumb.firstChild);   // 앞에 두어야 h1 글과 같은 줄 오른쪽(뒤에 두면 다음 줄로 밀림)
-    }
+    // 위 줄(제목 · ☀ · 가 · EN)은 서버가 .rfBar 로 그리고 js/nav.js 가 단추를 붙임(2026-12-06 - 코스 모음 · 산 페이지 · 코스 페이지 한 벌)
     if (window.RF) window.RF.foldOne(document);   // 하나를 펴면 나머지는 접힘(주말 칸 · 등산 · 걷기 · 자전거)
     if (window.RF) window.RF.foldMemory(document, location.pathname);   // 펼친 칸을 기억했다가 산 페이지에서 돌아오면 그대로(2026-11-24 홍TV님)
     // ☆ 찜(2026-10-15) - 코스마다. 따라가기 첫 화면에 모아 보임(이 기기 rf-fav)

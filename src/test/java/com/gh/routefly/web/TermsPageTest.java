@@ -35,7 +35,7 @@ public class TermsPageTest {
         assertTrue("사업자 연락처는 위치 약관 제4조로", t.contains("lbs-terms.html#a4") && read("src/main/webapp/lbs-terms.html").contains("<section id=\"a4\">"));
         assertFalse("전화 · 주소를 적지 않음", t.matches("(?s).*\\b01[016789]-?\\d{3,4}-?\\d{4}\\b.*"));
         // 찾아가는 곳
-        assertTrue(read("src/main/webapp/hike.html").contains("<a href=\"terms.html\">이용약관</a>"));
+        assertTrue("따라가기는 공통 메뉴 더보기(2026-12-06)", read("src/main/webapp/js/nav.js").contains("[\"이용약관\", \"Terms\", en ? \"terms-en.html\" : \"terms.html\"]"));
         assertTrue(read("src/main/webapp/index.html").contains("<a href=\"terms.html\">이용약관</a>"));
         assertTrue(read("src/main/webapp/about.html").contains("<a href=\"terms.html\">이용약관</a>"));
         assertTrue(read("src/main/java/com/gh/routefly/web/MountainServlet.java").contains("/terms.html\\\">이용약관</a>"));

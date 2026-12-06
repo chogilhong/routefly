@@ -17,6 +17,8 @@
 <link rel="stylesheet" href="css/course-kit.css">
 <style>
 :root { --bg:#11161d; --panel:#1a212b; --tx:#eef2f7; --dim:#9aa6b4; --ln:rgba(255,255,255,0.12); --sky:#38d9ea; --pick:#ff8a00; --pin:#8e2bb8; }
+/* 옆 칸(목록 · 카드 · 요약) 색 - 다크가 기본, 밝은 모드는 아래 rf-light 뒤 <style>(2026-12-06 홍TV님 "지도 내부는 그대로 두고 나머지는 달, 별 등이 되어야 해" - 전에는 두 모드 모두 밝은 칸) */
+:root { --sbg:#11161d; --scard:#1a212b; --stx:#eef2f7; --sdim:#9aa6b4; --sline:rgba(255,255,255,0.08); --shl:rgba(255,138,0,0.16); --sbtn:#222a35; --sbtnln:rgba(255,255,255,0.14); --sdg:rgba(255,107,107,0.12); --sdgln:rgba(255,107,107,0.5); --sstrong:#ffffff; --slink:#74c0fc; --shut:#ffb86b; }
 * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 html, body { margin:0; height:100%; background:var(--bg); color:var(--tx); font-family:Arial,"Malgun Gothic",sans-serif; overflow:hidden; }
 body { display:flex; flex-direction:column; height:100dvh; }
@@ -53,49 +55,52 @@ body { display:flex; flex-direction:column; height:100dvh; }
 .placePop .maplibregl-popup-close-button { width:28px; height:28px; font-size:20px; line-height:26px; color:#5b6672; }   /* ✕ 손가락으로도 누르기 쉽게 */
 #stat { position:absolute; left:12px; top:12px; z-index:2; background:rgba(17,22,29,0.82); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); border:1px solid var(--ln); border-radius:20px; padding:7px 14px; font-size:13px; font-weight:bold; max-width:calc(100% - 76px); box-shadow:0 4px 16px rgba(0,0,0,0.3); }
 #stat:empty { display:none; }
-#side { flex:0 0 390px; background:#eef2f6; color:#1b2430; overflow-y:auto; border-left:1px solid var(--ln); padding-bottom:16px; }
-#segs { margin:12px; background:#fff; border-radius:14px; box-shadow:0 2px 10px rgba(16,24,40,0.08); padding:6px 0; overflow:hidden; }   /* 구간 표(2026-11-23) */
-#segs .sh { padding:6px 14px 8px; font-size:13px; font-weight:bold; color:#5b6672; letter-spacing:0.2px; }
-#segs .seg { display:grid; grid-template-columns:14px 1fr; column-gap:8px; width:100%; padding:7px 12px; border:0; border-top:1px solid #eef1f4; background:none; text-align:left; cursor:pointer; font-family:inherit; color:#1b2430; }
-#segs .seg:hover, #segs .seg.on { background:#fff4e6; }
+#side { flex:0 0 390px; background:var(--sbg); color:var(--stx); overflow-y:auto; border-left:1px solid var(--ln); padding-bottom:16px; }
+#segs { margin:12px; background:var(--scard); border-radius:14px; box-shadow:0 2px 10px rgba(16,24,40,0.08); padding:6px 0; overflow:hidden; }   /* 구간 표(2026-11-23) */
+#segs .sh { padding:6px 14px 8px; font-size:13px; font-weight:bold; color:var(--sdim); letter-spacing:0.2px; }
+#segs .seg { display:grid; grid-template-columns:14px 1fr; column-gap:8px; width:100%; padding:7px 12px; border:0; border-top:1px solid var(--sline); background:none; text-align:left; cursor:pointer; font-family:inherit; color:var(--stx)30; }
+#segs .seg:hover, #segs .seg.on { background:var(--shl); }
 #segs .dot { grid-row:1 / span 2; align-self:center; width:12px; height:12px; border-radius:50%; }
 #segs .nm { font-size:13.5px; font-weight:bold; }
-#segs .st { font-size:12.5px; color:#5b6672; }
+#segs .st { font-size:12.5px; color:var(--sdim); }
 .adCard { margin:12px; display:flex; justify-content:center; }   /* 오른쪽 칸 광고 카드(2026-11-24) - 160px 카드를 가운데 */
 .adCard > .adBox { width:180px; }   /* 쿠팡 카드 · 애드센스 칸 폭 */
-.adCard .adNote { color:#5b6672; }
-#cInfo { margin:12px; background:#fff; border-radius:14px; box-shadow:0 2px 10px rgba(16,24,40,0.08); padding:10px 14px; font-size:13.5px; line-height:1.6; }   /* 코스 보기 정보(점검 14차 C3) */
+.adCard .adNote { color:var(--sdim); }
+#cInfo { margin:12px; background:var(--scard); border-radius:14px; box-shadow:0 2px 10px rgba(16,24,40,0.08); padding:10px 14px; font-size:13.5px; line-height:1.6; }   /* 코스 보기 정보(점검 14차 C3) */
 #cInfo .ci { margin:0 0 4px; } #cInfo .wx .src { color:#8a94a0; font-size:11.5px; } #cInfo .ci .lv { margin-left:4px; }
 #cInfo .pts { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
-#cInfo .pts button { min-height:36px; padding:4px 10px; border-radius:16px; border:1px solid #dfe3e8; background:#f7f9fb; color:#1b2430; font-family:inherit; font-size:12.5px; cursor:pointer; }
-#cInfo .pts button.dg { border-color:#ffc9c9; background:#fff5f5; }
+#cInfo .pts button { min-height:36px; padding:4px 10px; border-radius:16px; border:1px solid var(--sbtnln); background:var(--sbtn); color:var(--stx); font-family:inherit; font-size:12.5px; cursor:pointer; }
+#cInfo .pts button.dg { border-color:var(--sdgln); background:var(--sdg); }
 #openBtn[hidden] { display:none; }   /* 내 기록에서 들어오면 숨김 - 위 display 가 hidden 을 덮지 않게 */
 #recBtns { display:flex; gap:6px; flex:0 0 auto; }
 #recBtns[hidden] { display:none; }
 #recBtns button { height:40px; padding:0 10px; border-radius:20px; font-size:13px; font-weight:bold; font-family:inherit; cursor:pointer; white-space:nowrap; background:rgba(255,255,255,0.08); border:1px solid var(--ln); color:var(--tx); }
 #recBtns #rec-del { color:#ff8a8a; }
-@media (max-width: 560px) { #top { flex-wrap:wrap; } #recBtns { flex:1 0 100%; justify-content:flex-end; } }   /* 폰 세로는 단추를 둘째 줄로(제목이 안 가려지게) */
+:root[data-theme="light"] #recBtns #rec-del { color:#c92a2a; }
+:root[data-theme="light"] #top { background:var(--panel); box-shadow:0 2px 10px rgba(0,0,0,0.08); }   /* 위 줄도 밝은 모드(2026-12-06 홍TV님 - 지도만 그대로) */
+@media (max-width: 560px) { #top { flex-wrap:wrap; } #recBtns { flex:1 0 100%; justify-content:flex-end; gap:4px; } #recBtns button { padding:0 8px; } }   /* 폰 세로는 단추를 둘째 줄로(제목이 안 가려지게) */
 /* 기록 요약 표(내 기록 📈 창에서 옮김, 2026-11-23 홍TV님) */
 /* 2026-11-23 홍TV님 "조금 더 이쁘게" - 칸마다 작은 이름 위 · 큰 값 아래 타일(두 줄), 날짜는 한 줄 다 */
 #sumTbl { margin:12px; display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:14px; }
-#sumTbl div { display:flex; flex-direction:column; gap:2px; padding:10px 12px; background:#fff; border-radius:12px; box-shadow:0 2px 10px rgba(16,24,40,0.08); }
+#sumTbl div { display:flex; flex-direction:column; gap:2px; padding:10px 12px; background:var(--scard); border-radius:12px; box-shadow:0 2px 10px rgba(16,24,40,0.08); }
 #sumTbl div:first-child { grid-column:1 / -1; }
-#sumTbl span { color:#6b7684; font-size:12px; }
-#sumTbl b { font-size:17px; color:#111827; letter-spacing:-0.2px; }
-#side .empty { padding:24px 16px; color:#5b6672; font-size:14px; line-height:1.6; }
-.card { margin:12px; background:#fff; border:3px solid transparent; border-radius:14px; overflow:hidden; box-shadow:0 2px 10px rgba(16,24,40,0.08); cursor:pointer; }
+#sumTbl span { color:var(--sdim); font-size:12px; }
+#sumTbl b { font-size:17px; color:var(--sstrong); letter-spacing:-0.2px; }
+#side .empty { padding:24px 16px; color:var(--sdim); font-size:14px; line-height:1.6; }
+#side .empty a { color:var(--slink); }   /* 안내 글 링크 - 다크 옆 칸에서도 읽히게(2026-12-06) */
+.card { margin:12px; background:var(--scard); border:3px solid transparent; border-radius:14px; overflow:hidden; box-shadow:0 2px 10px rgba(16,24,40,0.08); cursor:pointer; }
 .card.on { border-color:var(--pick); }
 .card .ph { position:relative; background:#222; }
 .card .ph img { display:block; width:100%; max-height:260px; object-fit:cover; }
 .hutImg.asis { object-fit:contain !important; background:#222; }   /* CC BY-SA 등 바꿈 금지 사진은 자르지 않고 그대로(2026-11-23) */
 .hutImg.pop { display:block; width:220px; max-height:160px; object-fit:cover; margin:4px 0; border-radius:6px; }
 .maplibregl-popup.placePop { z-index:3; }   /* 말풍선이 위 기록 요약 줄(#stat) 밑에 깔리지 않게 */
-.hutCredit { font-size:11px; color:#5b6672; margin-top:2px; }
-.hutCredit a { color:#1971c2; }
-.card.hut .tm { color:#7a4a1c; font-weight:bold; }
+.hutCredit { font-size:11px; color:var(--sdim); margin-top:2px; }
+.hutCredit a { color:var(--slink); }
+.card.hut .tm { color:var(--shut); font-weight:bold; }
 .card .zoom { position:absolute; left:8px; bottom:8px; width:40px; height:40px; border-radius:50%; border:0; background:rgba(0,0,0,0.55); color:#fff; font-size:20px; cursor:zoom-in; }
 .card .tx { padding:8px 12px 10px; font-size:13px; line-height:1.5; }
-.card .tm { color:#5b6672; font-size:12px; }
+.card .tm { color:var(--sdim); font-size:12px; }
 .pin { width:26px; height:26px; border-radius:6px; background:var(--pin); border:2px solid #fff; color:#fff; font-size:14px; display:flex; align-items:center; justify-content:center; box-shadow:0 1px 4px rgba(0,0,0,0.5); cursor:pointer; }
 .pin.memo { background:#2f6fd1; }
 .pin.on, .pin.hover { width:40px; height:40px; background:var(--pick); font-size:20px; z-index:5; }
@@ -122,14 +127,15 @@ body { display:flex; flex-direction:column; height:100dvh; }
 }
 </style>
 <script src="js/rf-theme.js"></script><link rel="stylesheet" href="css/rf-light.css">
-<!-- 기록 보기는 위 띠 · 지도 위 칸이 어두운 바탕이라(옆 칸은 원래 밝음) 밝은 모드에서도 어두운 글자 색을 쓰지 않게 - 밝은 모드에서 위 띠 · 요약 · 그래프 글자가 안 보였음(점검 14차 A6) -->
-<style>:root[data-theme="light"] { --bg:#11161d; --panel:#1a212b; --tx:#eef2f7; --dim:#9aa6b4; --ln:rgba(255,255,255,0.12); --sky:#38d9ea; --onsky:#062b30; color-scheme:dark; }</style>
+<!-- 지도 위 칸(요약 · 그래프 · 단추)은 어두운 바탕이라 밝은 모드에서도 어두운 글자 색을 쓰지 않게(점검 14차 A6) - 2026-12-06 부터 위 줄 · 옆 칸은 밝은 모드를 따름 -->
+<style>:root[data-theme="light"] #mapWrap, :root[data-theme="light"] #big { --bg:#11161d; --panel:#1a212b; --tx:#eef2f7; --dim:#9aa6b4; --ln:rgba(255,255,255,0.12); --sky:#38d9ea; --onsky:#062b30; color-scheme:dark; }   /* 지도 위 칸 · 사진 크게 보기만 어두운 색 그대로(2026-12-06 - 위 줄 · 옆 칸은 밝은 모드를 따름) */
+:root[data-theme="light"] { --sbg:#eef2f6; --scard:#ffffff; --stx:#1b2430; --sdim:#5b6672; --sline:#eef1f4; --shl:#fff4e6; --sbtn:#f7f9fb; --sbtnln:#dfe3e8; --sdg:#fff5f5; --sdgln:#ffc9c9; --sstrong:#111827; --slink:#1971c2; --shut:#7a4a1c; }</style>
 </head>
 <body>
 <div id="top">
-    <a id="back" href="m/" data-en-href="en/m/" data-en="‹ Trails">‹ 코스 모음</a>
     <h1 id="title" data-en="View record">기록 보기</h1>
     <button type="button" id="openBtn" data-en="📂 Open GPX">📂 GPX 열기</button>
+    <span class="rfBtns" data-rfbar="theme text" data-rfbar-lang="query"></span>   <!-- ☀ · 가 · EN(js/nav.js fillBars) - 다른 화면 위 줄과 같게(2026-12-06 홍TV님 "지도 내부는 그대로 두고 나머지는 달, 별 등이 되어야 해") -->
     <span id="recBtns" hidden><button type="button" id="rec-go" data-en="🥾 Follow" hidden>🥾 따라가기</button><button type="button" id="rec-share" data-en="🔗 Share" hidden>🔗 공유</button><button type="button" id="rec-fly" data-en="🛩 3D video">🛩 3D 영상</button><button type="button" id="rec-save" data-en="💾 Save GPX">💾 GPX 저장</button><button type="button" id="rec-edit" data-en="📐 Edit GPX">📐 GPX 편집</button><button type="button" id="rec-del" data-en-aria-label="Delete this record" aria-label="이 기록 지우기" data-en="✕ Delete">✕ 삭제</button></span>
     <input type="file" id="gpxFile" accept=".gpx,application/gpx+xml,application/xml,text/xml,application/octet-stream" hidden>
 </div>
@@ -159,5 +165,6 @@ body { display:flex; flex-direction:column; height:100dvh; }
 <script src="js/trip.js"></script>
 <script src="js/seen.js"></script>
 <script src="js/ads.js" defer></script><!-- 오른쪽 칸 광고 카드(2026-11-24 홍TV님, PC 넓은 화면만 - trip.js 가 칸을 그릴 때 window.rfAdSpots) -->
+<script src="js/nav.js"></script>   <!-- 공통 메뉴(폰 아래 탭 · 넓은 화면 위쪽 줄 - 2026-12-06 홍TV님 "따라가기 지도 말고 모든 화면에") -->
 </body>
 </html>

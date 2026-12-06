@@ -311,34 +311,13 @@
     }
 
     /**
-     * 순수 함수 - 사무실 · 방 사이 "뒤로" 를 어떻게 갈지(2026-11-02 홍TV님: 사무실 → 방 → ‹ 사무실 → ‹ 뒤로 → 방 … 이 끝없이 돌았음).
-     * from "room"(방의 ‹ 사무실): 바로 앞이 사무실 화면이면 "back"(방 기록을 빼고 그 사무실로), 아니면 "replace"(방 기록을 사무실로 바꿈 - 쌓지 않음).
-     * from "office"(사무실의 ‹ 뒤로): 바로 앞이 산악회 방 화면(party.html)이면 그 방으로 되돌아가므로 "href"(코스 모음 m/), 다른 우리 화면이면 "back".
+     * 순수 함수 - 방의 "‹ 사무실" 을 어떻게 갈지(2026-11-02 홍TV님: 사무실 → 방 → ‹ 사무실 → ‹ 뒤로 → 방 … 이 끝없이 돌았음).
+     * 바로 앞이 사무실 화면이면 "back"(방 기록을 빼고 그 사무실로), 아니면 "replace"(방 기록을 사무실로 바꿈 - 쌓지 않음).
+     * 사무실의 "‹ 뒤로" · 방의 "‹ 뒤로" 는 2026-12-06 뺌(공통 메뉴 탭) - 그 판단(office · roomFrom · roomBackOk)도 함께 뺌.
      */
-    function officeNav(from, ref, origin, histLen) {
+    function officeNav(ref, origin, histLen) {
         var same = !!ref && ref.indexOf(origin + "/") === 0, path = same ? ref.slice(origin.length).split(/[?#]/)[0] : "";
-        if (from === "room") return same && /\/party-office\.html$/.test(path) && histLen > 1 ? "back" : "replace";
-        return same && !/\/party\.html$/.test(path) && histLen > 1 ? "back" : "href";
-    }
-
-    /**
-     * 순수 함수 - 방 위 "‹" 단추가 돌아갈 화면(2026-11-03 홍TV님: 따라가기 → "산악회 방 열기" → "‹ 코스 모음" 이 나왔음).
-     * ref(앞 화면)가 우리 화면이면 그 주소, 방 화면 자신(말 바꾸기 등으로 다시 연 것)이면 saved(처음 적어 둔 주소), 사무실 · 남의 사이트 · 없음은 "".
-     */
-    function roomFrom(ref, origin, saved) {
-        var mine = function (u) { return !!u && u.indexOf(origin + "/") === 0; };
-        if (!mine(ref)) return "";
-        var path = ref.slice(origin.length).split(/[?#]/)[0];
-        if (/\/party\.html$/.test(path)) return mine(saved) ? saved : "";
-        return /\/party-office\.html$/.test(path) ? "" : ref;
-    }
-
-    /**
-     * 순수 함수 - 방 위 "‹ 뒤로" 가 브라우저 뒤로(기록을 쌓지 않음)로 갈 수 있나 = 바로 앞 기록이 연 화면인가.
-     * 처음 열 때는 ref 로, 말 바꾸기(location.replace - 기록 자리 그대로)로 다시 연 뒤에는 앞서 적어 둔 것(saved · prevBack "1")으로(2026-11-03 PC: 한/EN 뒤 ‹ Back 이 기록을 쌓았음).
-     */
-    function roomBackOk(ref, from, saved, prevBack) {
-        return !!from && (ref === from || (from === saved && prevBack === "1"));
+        return same && /\/party-office\.html$/.test(path) && histLen > 1 ? "back" : "replace";
     }
 
     /**
@@ -371,5 +350,5 @@
         bgSave([]);
     }
 
-    g.RFParty = { bgIds: bgIds, bgSave: bgSave, bgStopAll: bgStopAll, qrLib: qrLib, officeNav: officeNav, roomFrom: roomFrom, roomBackOk: roomBackOk, alertsOn: alertsOn, isApp: isApp, dashes: dashes, KEY: KEY, get: get, set: set, clear: clear, post: post, fix: fix, ping: ping, sos: sos, phoneNote: phoneNote, onNotice: null, parseDay: parseDay, parseTime: parseTime };
+    g.RFParty = { bgIds: bgIds, bgSave: bgSave, bgStopAll: bgStopAll, qrLib: qrLib, officeNav: officeNav, alertsOn: alertsOn, isApp: isApp, dashes: dashes, KEY: KEY, get: get, set: set, clear: clear, post: post, fix: fix, ping: ping, sos: sos, phoneNote: phoneNote, onNotice: null, parseDay: parseDay, parseTime: parseTime };
 })(window);

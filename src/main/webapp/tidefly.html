@@ -18,29 +18,18 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="img/tidefly-180.png">
 <script src="js/tidefly-early.js"></script>
-<link rel="stylesheet" href="css/tidefly.css">
+<link rel="stylesheet" href="css/tidefly.css"><link rel="stylesheet" href="css/nav.css">
 </head>
 <body>
-<header class="top"><!-- 코스 모음(/m/)과 같은 모양(2026-11-17 홍TV님 "타이드플라이 상단도 루트플라이처럼") - 로고 줄(🎣 tidefly + 코스 모음 ›), 제목 줄(제목 + 모드 · 한/EN · 가) -->
-  <div class="wrap">
-    <div class="logoRow">
-      <a class="tfLogo" href="tidefly.html" aria-label="tidefly"><span class="ic" aria-hidden="true">🎣</span><span class="wm">tide<span class="fly">fly</span></span></a>
-      <a id="back" class="back" href="m/" data-en="⛰️ Trails ›">⛰️ 코스 모음 ›</a>
-    </div>
-    <div class="crumb"><!-- 모드 · 언어 · 글자 크기는 제목 줄 오른쪽(코스 모음의 한/EN · 가 자리와 같게) -->
-      <h1 data-en="Sea fishing trips">바다낚시 출조</h1>
-      <div class="opts">
-        <button type="button" class="opt" id="theme" aria-label="밝은 모드로" title="밝은 모드로">☀️</button><!-- 글이 누르면 될 모드(aria-pressed 는 뜻이 반대라 뺌 - 점검 10차 D3) -->
-        <div class="lang" role="group" aria-label="언어 / Language">
-          <button type="button" data-lang="ko" lang="ko" aria-label="한국어" aria-pressed="true">한</button><button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="false">EN</button>
-        </div>
-        <button type="button" class="opt size" id="size" aria-label="글자 크기: 보통 (누르면 크게)">가</button>
-      </div>
-    </div>
-    <p class="sub"><span data-en="Tides, wind and waves for sea fishing">바다낚시 물때 · 바람 · 파고</span> <span id="today"></span></p>
-  </div>
+<header class="rfBar"><!-- 위 줄 - 산악회 방 · 따라가기 · 코스 찾기와 같은 줄(2026-12-06 홍TV님 "디자인을 통일하자" - 예전 로고 줄 · 제목 줄 · 한|EN 알약은 뺌) -->
+  <h1 class="rfBarTitle" data-en="🎣 Fishing trips">🎣 출조</h1>
+  <button type="button" id="theme" class="rfBarTheme" aria-label="밝은 모드로" title="밝은 모드로">☀️</button>
+  <button type="button" id="size" aria-label="글자 크기: 보통 (누르면 크게)">가</button>
+  <button type="button" id="langOne" lang="en" aria-label="English" title="View in English">EN</button>
 </header>
 <main class="wrap">
+  <p class="sub tfSub"><span data-en="Tides, wind and waves for sea fishing">바다낚시 물때 · 바람 · 파고</span> <span id="today"></span></p>
+
   <section class="legend" aria-label="표시 뜻">
     <div class="lg ok"><b>○</b><span data-en="No warning<br><small>Swell is low</small>">특보 없음<br><small>너울도 약함</small></span></div>
     <div class="lg care"><b>△</b><span data-en="Caution<br><small>Preliminary warning · swell caution</small>">주의<br><small>예비특보 · 너울 주의</small></span></div>

@@ -253,7 +253,8 @@ pending.push(Promise.all([swInstall(["https://x/routefly/anbu.html"]), swInstall
     $("bottom").getBoundingClientRect = function () { return { top: 500 }; };
     function el(tag, cls, text) { var e = El(tag); e.className = cls || ""; if (text != null) e.textContent = text; e.remove = function () { }; return e; }
     var c = { pois: [], spots: [], ele: [100, 300], course: { kind: "hike" } };
-    var ctx = { guide: { c: c }, anim: { running: false }, stop: function () { }, $: $, el: el, T: function (k) { return k; }, NM: String, EN: false, window: { innerHeight: 800 },
+    var ctx = { guide: { c: c }, anim: { running: false }, stop: function () { }, $: $, el: el, T: function (k) { return k; }, NM: String, EN: false, window: { innerHeight: 800 }, document: { body: { getBoundingClientRect: function () { return { bottom: 800 }; } } },   // body 끝(공통 메뉴가 있으면 메뉴 위, 2026-12-06)
+       
         gRow: function (a) { return el("div", "gRow", a); }, gLink: function (t) { return el("a", "", t); }, encodeURIComponent: encodeURIComponent, Math: Math, String: String,
         RF: { at: function () { return { lat: 37.5, lon: 127, ele: 100 }; }, courseAccess: function () { return null; }, num: String },
         getJson: function (u) { return new Promise(function (res, rej) { waits.push({ u: u, res: res, rej: rej }); }); } };
@@ -431,7 +432,7 @@ function mapEarly(attrs, hash) {
         var asked = [], c = { window: {}, navigator: { userAgent: "x" }, document: { addEventListener: function () { } }, console: console,
             localStorage: { getItem: function (k) { return k === "rf-own-hint" && hint ? "1" : null; } },
             fetch: function (u) { asked.push(u); return Promise.resolve({ ok: true, json: function () { return Promise.resolve({ owner: true }); } }); } };
-        c.window = c; vm.runInNewContext(read("js/kit-m.js"), c);
+        c.window = c; vm.runInNewContext(read("js/kit-hike.js"), c);   // 코스 모음(kit-m)은 2026-12-06 GPX 편집 카드를 빼 ownerDevice 를 안 씀 - 따라가기 것으로
         return (c.RF || c.window.RF).ownerDevice("../").then(function (o) { return [o, asked.length]; });
     }
     pending.push(Promise.all([own(false), own(true)]).then(function (r) {

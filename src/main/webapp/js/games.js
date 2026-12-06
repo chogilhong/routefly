@@ -15,8 +15,6 @@
     if (EN) {
         document.documentElement.lang = "en";
         document.title = "routefly mini games";
-        $("back").textContent = "‹ Trails";   // 코스 모음(m/) - 다른 화면의 "‹ Trails" 와 같게(2026-11-02 점검)
-        $("back").href = "en/m/";
         $("ttl").textContent = "🎮 Mini games";
         // 화면 읽기 이름도 영어로(점검 11차 D8 - 글은 영어인데 aria-label 이 한국어로 남았음)
         [["level", "Difficulty"], ["sound", "Sound"], ["pause", "Pause"]].forEach(function (x) { if ($(x[0])) $(x[0]).setAttribute("aria-label", x[1]); });
@@ -52,6 +50,7 @@
     function press(k) { presses.push(k); }
     var KEYS = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down", " ": "act", Enter: "act", a: "left", d: "right", w: "up", s: "down" };
     document.addEventListener("keydown", function (e) {
+        if (document.getElementById("gm").classList.contains("home")) return;   // 첫 화면(목록만) - Enter · 빈칸은 고르는 단추에(2026-12-06)
         if (e.key === "p" || e.key === "P" || e.key === "Escape") { togglePause(); return; }
         var k = KEYS[e.key];
         if (!k) return;
@@ -213,7 +212,8 @@
     });
     document.addEventListener("visibilitychange", function () { if (document.hidden && running && !paused) togglePause(); });
 
-    function pick(id) {
+    /** quiet - 첫 화면(목록만): 판은 준비만 하고 목록을 접지 않고 주소 · 이름표도 그대로(2026-12-06). */
+    function pick(id, quiet) {
         if (!GAMES[id]) id = "tetris";
         gameId = id;
         game = GAMES[id];
@@ -232,6 +232,8 @@
         game.reset();
         game.draw();
         var nm = document.querySelector("#pick [data-g=" + id + "]"), label = nm.querySelector(".e").textContent + " " + nm.querySelector(".n").textContent;
+        if (quiet) { Array.prototype.forEach.call(document.querySelectorAll("#pick button.on"), function (b) { b.classList.remove("on"); }); return; }   // 아직 고른 게임 없음
+        $("gm").classList.remove("home");
         $("pickNow").textContent = label;
         $("pick").open = false;
         over("<b>" + label + "</b> <small style=\"color:" + ["#4ade80", "#ffa94d", "#ff6b6b"][D] + "\">" + $("level").textContent + "</small><br><small style=\"color:var(--dim)\">" + game.help + "</small>", T("시작", "Start"));
@@ -1085,8 +1087,9 @@
     // ------------------------------------------------------------------ 시작
     window.addEventListener("resize", fit);
     var first = new URLSearchParams(location.search).get("g");
-    pick(first || "tetris");
-    if (first) $("pick").open = false;   // 고른 게임으로 왔으면 접음(처음 오면 html 이 펼쳐 둠 - CLS, 2026-11-03)
+    // 첫 화면은 게임 목록만(2026-12-06 홍TV님 "첫 화면이 나와야지" - 더보기 → 심심풀이 게임). 고른 게임(?g=)으로 오면 그 게임 · 목록 접음
+    if (first) pick(first); else pick("tetris", true);
+    $("pick").querySelector("summary").addEventListener("click", function (e) { if ($("gm").classList.contains("home")) e.preventDefault(); });   // 첫 화면에서 목록을 접으면 빈 화면이 됨
     fit();
     raf = requestAnimationFrame(loop);
 })();

@@ -47,15 +47,6 @@ ul { margin:0; padding:0; list-style:none; }
 .rfz main { zoom: var(--rfz); }
 .rfTextBtn { min-width:44px; height:44px; padding:0 8px; border-radius:22px; border:1px solid var(--ln); background:rgba(255,255,255,0.06); color:var(--tx);
              font:bold 13px var(--font); cursor:pointer; }
-/* 로고(img/logo-dark.svg) - 목록 맨 위 · 페이지 아래 "열기" */
-.logo { display:inline-block; margin:0 0 8px -6px; }
-.logo img { display:block; width:256px; max-width:66vw; height:auto; }
-.logoRow { display:flex; align-items:center; justify-content:space-between; gap:8px; }   /* 로고 + 따라가기 ›(2026-10-17) */
-.logoRow .logo { flex:0 1 auto; min-width:0; }   /* 따라가기 › 자리를 먼저 - 로고가 줄어듦(글자 140% 에서 넘쳤음, 2026-10-17 PC) */
-.logoRow .logo img { display:block; max-width:100%; height:auto; }
-.goHike { flex:0 0 auto; display:inline-flex; align-items:center; height:44px; padding:0 15px; border-radius:22px; box-sizing:border-box;
-          border:2px dashed var(--sky); background:rgba(56,217,234,0.12); color:var(--sky); font-size:15px; font-weight:bold; text-decoration:none; white-space:nowrap;
-          box-shadow:0 0 12px rgba(56,217,234,0.30); }   /* 눈에 띄게 - 점선 모양은 그대로, 하늘색 굵은 점선 · 글씨 · 옅은 바탕 · 빛(2026-11-17 홍TV님 "지금 것도 좋은데 좀 더 눈에 띄게") */
 .brand a { display:inline-flex; align-items:center; gap:6px; text-decoration:none; }
 .brand img { width:160px; height:auto; }
 /* ☆ 찜 · 가까운 산 거리(2026-10-15) */
@@ -71,15 +62,6 @@ ul { margin:0; padding:0; list-style:none; }
 .fold .fa { flex:0 0 auto; color:var(--dim); transition:transform .15s; }
 .fold[open] > summary .fa { transform:rotate(180deg); }
 .fold.kind > summary .ft { font-size:17px; }
-/* 🎣 tidefly(출조) - 접는 칸(.fold.kind > summary)과 같은 줄 모양, 누르면 tidefly.html(2026-11-15 홍TV님) */
-.kindLink { display:flex; align-items:center; gap:8px; padding:12px 4px; border-bottom:1px solid var(--ln); color:inherit; text-decoration:none; }
-.kindLink .ft { flex:0 1 auto; min-width:0; font-weight:bold; font-size:17px; word-break:keep-all; overflow-wrap:anywhere; }
-.kindLink .fly { color:#65c926; }   /* tidefly 의 fly - 로고(img/logo-dark.svg flyGradient)와 같은 초록(2026-11-17 홍TV님) */
-@supports ((-webkit-background-clip:text) or (background-clip:text)) {
-    .kindLink .fly { background:linear-gradient(135deg, #65c926, #078b4a); -webkit-background-clip:text; background-clip:text; color:transparent; }
-}
-.kindLink .fs { flex:1; min-width:0; font-size:12.5px; color:var(--dim); overflow:hidden; line-height:1.35; }   /* 줄바꿈 허용 - 360px 에서 "비행승인 요청" · "특보" 가 잘렸음(점검 12차 D5) */
-.kindLink .fa { flex:0 0 auto; color:var(--dim); }
 .fold.kind > .fb { margin-left:10px; padding-left:12px; border-left:2px solid rgba(56,217,234,0.35); }
 .fold.group > summary { padding:10px 4px; }
 .fold.group > summary .ft { font-size:14.5px; color:#d6dde6; }
@@ -108,18 +90,6 @@ ul { margin:0; padding:0; list-style:none; }
 .cs .sunrise { flex:1 1 100%; color:var(--dim); font-size:12.5px; }
 /* 이번 주말 날씨 좋은 곳(/m/ - 2026-10-15) */
 #weekend { padding:4px 16px; }
-.fun { margin:14px 0 4px; padding:12px 14px; border:1px dashed var(--ln); border-radius:12px; }   /* 🔮 재미로 보는 한마디(2026-10-17) */
-.fun .fl { font-size:16px; margin:4px 0; }
-.fun small { color:var(--dim); }
-.anbuLink { display:block; margin:10px 0 4px; padding:12px 14px; border-radius:12px; background:rgba(74,222,128,0.10); border:1px solid rgba(74,222,128,0.45);
-            color:var(--tx); text-decoration:none; font-weight:bold; font-size:16px; }   /* 🏠 오늘의 안부(2026-10-18) - 한마디 아래 */
-.partyLink { background:rgba(255,183,3,0.10); border-color:rgba(255,183,3,0.45); }
-.anbuLink.studioLink { background:rgba(151,117,250,0.14); border-color:rgba(151,117,250,0.55); }
-.anbuLink.studioLink[hidden] { display:none; }   /* 운영자 기기만(2026-11-22) */
-.anbuLink.gpxOpenLink { background:rgba(56,217,234,0.10); border-color:rgba(56,217,234,0.45); }   /* 📂 GPX 열기 - 기록 보기(2026-11-22) */   /* 📐 GPX 편집(관리자, 2026-10-31 홍TV님 "바탕색을 다르게") */   /* 🧑‍🤝‍🧑 산악회 방(2026-10-20) - 안부 위 */
-.toolLink { background:rgba(56,217,234,0.10); border-color:rgba(56,217,234,0.45); }
-.gameLink { background:rgba(177,151,252,0.10); border-color:rgba(177,151,252,0.45); }   /* 🎮 심심풀이 게임(2026-10-21) - 별거 별거 아래 */   /* 🧰 별거 별거(2026-10-18) - 안부 아래 */
-.anbuLink small { display:block; font-weight:normal; font-size:13px; color:var(--dim); margin-top:2px; }
 #weekend .fb { padding:4px 0 10px; }
 #weekend .wday { margin:10px 0 4px; font-size:14px; }
 #weekend .wreg { margin:6px 0 10px; font-size:13.5px; color:var(--dim); }
@@ -137,11 +107,7 @@ ul { margin:0; padding:0; list-style:none; }
 .tips { margin: 0; padding-left: 1.2em; font-size: 0.92rem; line-height: 1.55; }
 .tips li { margin: 0.35em 0; list-style: disc; }
 /* 오른쪽 위 한/EN · 글자 크기(2026-10-15 홍TV님) */
-.rfTools { float:right; display:inline-flex; gap:6px; align-items:center; margin-left:8px; }
-.rfLang { display:inline-flex; height:44px; border:1px solid rgba(255,255,255,0.45); border-radius:22px; overflow:hidden; text-decoration:none;
           font:bold 13px var(--font); }   /* 타이드플라이 머리 한/EN 과 같은 모양(2026-11-17 홍TV님 "동일하게") - 흰 테두리, 고른 쪽은 흰 바탕 */
-.rfLang span { display:inline-flex; align-items:center; justify-content:center; min-width:44px; padding:0 8px; box-sizing:border-box; color:#fff; background:transparent; }
-.rfLang span.on { color:#08394d; background:#fff; }
 /* 📥 신호 없을 때 보기(오프라인 저장 - 2026-10-15) */
 .offline button { height:44px; padding:0 14px; border-radius:18px; border:1px solid var(--sky); background:rgba(56,217,234,0.12); color:var(--tx); font:bold 14px var(--font); cursor:pointer; }
 .offline button:disabled { opacity:0.6; }
@@ -298,8 +264,6 @@ ol.ms { margin:0; padding:0; list-style:none; }
 .season .wl li { margin:4px 0; }
 .season .now, #season .now { color:var(--sky); font-size:13px; }
 #season ol.ms span { display:inline-block; font-size:14px; padding:6px 11px; border:1px dashed var(--ln); border-radius:16px; }
-/* dronefly 줄의 쿼드콥터 그림(2026-11-17 - 🚁 는 헬리콥터) */
-.kindLink .dIc { width:1.25em; height:1.25em; vertical-align:-0.22em; }
 /* 드론 필기 문항 페이지(/drone-quiz/…, 2026-11-18) - 문제 · 보기만, 문항마다 "풀고 정답 보기" (정답은 dronefly 에서) */
 .cp .dq { padding-left: 1.4em; margin: 14px 0; }
 .cp .dq > li { margin: 0 0 16px; list-style: none; margin-left: -1.4em; }
@@ -336,9 +300,6 @@ ol.ms { margin:0; padding:0; list-style:none; }
 :root[data-theme="light"] .rfFavBtn.on { color:#a87900; border-color:#a87900; }
 :root[data-theme="light"] .fold.group > summary .ft { color:var(--tx); }
 :root[data-theme="light"] .fire { color:#9c3d00; }
-:root[data-theme="light"] .rfLang { border-color:rgba(0,0,0,0.28); }
-:root[data-theme="light"] .rfLang span { color:var(--tx); }
-:root[data-theme="light"] .rfLang span.on { color:#fff; background:var(--sky); }
 :root[data-theme="light"] .stT td.n small.s1 { color:#a15c00; }
 :root[data-theme="light"] #safe .sfl li.bad span, :root[data-theme="light"] .jump a { color:#c92a2a; }
 :root[data-theme="light"] #safe .sfl li.mid span { color:#9a6700; }

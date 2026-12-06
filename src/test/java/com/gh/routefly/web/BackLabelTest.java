@@ -74,13 +74,16 @@ public class BackLabelTest {
         assertTrue("3D 화면", app.contains("T(\"‹ 뒤로\", \"‹ Back\") : T(\"‹ 따라가기\", \"‹ Follow\")"));
         String party = Files.readString(Path.of("src/main/webapp/js/party.js"), StandardCharsets.UTF_8);
         assertTrue("산행 취소 사유 창 - 뒤로가 아니라 \"취소 안 함\"(2026-11-02 홍TV님, 화살표 없이)", party.contains("cancel: T(\"취소 안 함\", \"Don't cancel\")"));
-        for (String f : new String[] {"about.html", "privacy.html", "terms.html", "lbs-terms.html", "feedback.html", "anbu.html", "tools.html", "route.html", "studio.html", "party-office.html"})
+        // 지도 화면의 "‹ 뒤로" 는 그 화면 안 지도 ↔ 목록이라 남김
+        for (String f : new String[] {"route.html", "studio.html"})
             assertTrue(f, Files.readString(Path.of("src/main/webapp", f), StandardCharsets.UTF_8).contains(">‹ 뒤로</a>"));
-        // 2026-11-02 점검: 코스 모음(m/)으로만 가는 단추는 "‹ 코스 모음"(영어 "‹ Trails") - "‹ 산 모음" · "‹ Mountains" 가 섞였음
-        for (String f : new String[] {"party.html", "games.html"})
-            assertTrue(f, Files.readString(Path.of("src/main/webapp", f), StandardCharsets.UTF_8).contains("<a id=\"back\" href=\"m/\">‹ 코스 모음</a>"));
+        // 2026-12-06 홍TV님 "그렇게 해" - 공통 메뉴 탭이 있는 화면의 "‹ 뒤로" · "‹ 코스 모음" · "‹ 목록" · ✕ 는 뺌(산악회 방은 사무실에서 연 방의 "‹ 사무실" 만)
+        for (String f : new String[] {"about.html", "privacy.html", "terms.html", "lbs-terms.html", "feedback.html", "anbu.html", "tools.html", "party-office.html", "party.html", "games.html", "series.html", "tidefly.html", "dronefly.html"}) {
+            String h = Files.readString(Path.of("src/main/webapp", f), StandardCharsets.UTF_8);
+            assertFalse(f, h.contains(">‹ 뒤로</a>") || h.contains(">‹ 코스 모음</a>") || h.contains(">⛰️ 코스 모음 ›</a>") || h.contains(">‹ 목록</a>") || h.contains("id=\"aboutClose\""));
+        }
         for (String f : new String[] {"js/party.js", "js/games.js"})
-            assertTrue(f, Files.readString(Path.of("src/main/webapp", f), StandardCharsets.UTF_8).contains("$(\"back\").textContent = \"‹ Trails\";"));
+            assertFalse(f, Files.readString(Path.of("src/main/webapp", f), StandardCharsets.UTF_8).contains("\"‹ Trails\""));
         List<String> left = new ArrayList<>();
         try (Stream<Path> st = Files.walk(Path.of("src/main/webapp"))) {
             for (Path p : (Iterable<Path>) st.filter(x -> x.toString().matches(".*\\.(html|js)$") && !x.toString().contains("vendor"))::iterator) {

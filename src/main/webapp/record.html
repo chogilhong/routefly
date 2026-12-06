@@ -36,8 +36,8 @@ body { display:flex; flex-direction:column; height:100dvh; }
 </head>
 <body>
 <div id="top">
-    <a id="back" href="m/" data-en-href="en/m/" data-en="‹ Trails">‹ 코스 모음</a>
     <h1 id="title" data-en="Shared record">공개 기록</h1>
+    <span class="rfBtns" data-rfbar="theme text" data-rfbar-lang="query"></span>   <!-- ☀ · 가 · EN(js/nav.js fillBars) - 다른 화면 위 줄과 같게(2026-12-06 홍TV님 "지도 내부는 그대로 두고 나머지는 달, 별 등이 되어야 해") -->
 </div>
 <div id="mapWrap" role="main">
     <div id="map"></div>
@@ -53,5 +53,6 @@ body { display:flex; flex-direction:column; height:100dvh; }
 <script src="js/kit-record.js"></script>
 <script src="js/record.js"></script>
 <script src="js/seen.js"></script>
+<script src="js/nav.js"></script>   <!-- 공통 메뉴(폰 아래 탭 · 넓은 화면 위쪽 줄 - 2026-12-06 홍TV님 "따라가기 지도 말고 모든 화면에") -->
 </body>
 </html>

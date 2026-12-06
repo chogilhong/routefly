@@ -102,10 +102,10 @@ public class StudioPublicTest {
     public void statsNameAndEntry() throws Exception {
         assertEquals("GPX 편집", StatsServlet.pageName("/studio.html"));
         String ms = read("src/main/java/com/gh/routefly/web/MountainServlet.java");
-        // 2026-11-22 홍TV님 "GPX 편집은 나만 보이게" - 숨겨 두고 운영자 기기(api/course-upload owner)만 보임, 위에 📂 GPX 열기(기록 보기 trip.html)
-        assertTrue("코스 모음 GPX 편집 입구는 숨김", ms.contains("id=\\\"studioLink\\\" hidden href="));
-        assertTrue("운영자 기기만 보임", read("src/main/webapp/js/mountain.js").contains("window.RF.ownerDevice(\"../\").then(function (own) { if (own) studioA.hidden = false; });"));   // 물음은 course-kit 한 벌(점검 14차 F2)
-        assertTrue("📂 GPX 열기가 GPX 편집 위", ms.indexOf("/trip.html\\\">📂 GPX 열기") > 0 && ms.indexOf("/trip.html\\\">📂 GPX 열기") < ms.indexOf("id=\\\"studioLink\\\""));
+        // 2026-12-06 홍TV님 "작업해" - 코스 모음 카드(📂 GPX 열기 · 📐 GPX 편집)는 뺌: GPX 편집은 공통 메뉴 더보기의 운영자 묶음(rf-own-hint 기기만, js/nav.js), GPX 열기는 더보기
+        assertFalse("코스 모음 GPX 편집 카드 없음", ms.contains("id=\\\"studioLink\\\""));
+        assertTrue("운영자 묶음에 GPX 편집", read("src/main/webapp/js/nav.js").contains("if (owner) g.push([\"운영자\", \"Operator\", [[\"📐 GPX 편집\", \"📐 GPX editor\", \"studio.html\"]"));
+        assertTrue("GPX 열기는 공통 메뉴 더보기", read("src/main/webapp/js/nav.js").contains("[\"📂 GPX 열기 · 기록 보기\", \"📂 Open a GPX\", \"trip.html\" + q]"));
     }
 
     private static HttpServletRequest req(String method, String path, String id, String body) {

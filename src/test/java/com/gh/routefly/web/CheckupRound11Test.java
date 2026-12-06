@@ -204,7 +204,7 @@ public class CheckupRound11Test {
         assertTrue("D4", hk.contains("hike.lastFix = null; hike.dMaxAt = null; hike.trackFull = false;") && hh.contains(".spot::after { content:\"\"; position:absolute; inset:-14px; }")
                 && hh.contains("prefers-reduced-motion: reduce") && hh.contains("tabindex=\"0\" data-en=\"GPS off\""));
         assertTrue("D5", read(w + "js/park.js").contains("px.x + w > W - 8 - RIGHT_CTRL"));
-        assertTrue("D6", read(w + "studio.html").contains(".b { min-height:44px;") && read(w + "about.html").contains(".back { display:inline-flex; align-items:center; min-height:44px;"));
+        assertTrue("D6", read(w + "studio.html").contains(".b { min-height:44px;") && !read(w + "about.html").contains("id=\"aboutBack\""));   // 안내 ‹ 뒤로 는 2026-12-06 뺌(공통 메뉴 탭)
         assertTrue("D7", read(w + "tools.html").contains(".tip a { color:#38d9ea; }"));
         assertTrue("D8", read(w + "js/games.js").contains("\"Rotate · Up\"") && read(w + "games.html").contains("<h2 id=\"grpA\">") && read(w + "js/tools.js").contains("\"⌫\": [\"한 글자 지우기\", \"Backspace\"]"));
         for (String f : new String[] {"about", "about-en", "privacy", "privacy-en", "terms", "terms-en", "lbs-terms", "lbs-terms-en"})
@@ -312,8 +312,9 @@ public class CheckupRound11Test {
         assertTrue(read("src/main/webapp/js/tidefly.js").contains("var AREAS = ['서해', '남해', '동해', '제주', '그 밖'];"));
         assertTrue("철 칸 높이", read("src/main/webapp/css/mountain.css").contains("#season { padding:4px 16px; }"));
         // 2026-11-17 "루트플라이처럼": 머리 로고 🎣 tide + fly(로고 초록 그러데이션, 어두운 바탕)
-        assertTrue("머리 로고 fly 초록", read("src/main/webapp/tidefly.html").contains("<span class=\"ic\" aria-hidden=\"true\">🎣</span><span class=\"wm\">tide<span class=\"fly\">fly</span></span>")
-                && read("src/main/webapp/css/tidefly.css").contains("background: linear-gradient(135deg, #65c926, #078b4a); -webkit-background-clip: text;"));
+        // 머리 로고 줄은 2026-12-06 홍TV님 "디자인을 통일하자" - 위 줄은 공통 .rfBar(css/nav.css) 로 바뀌어 뺌
+        assertTrue("위 줄", read("src/main/webapp/tidefly.html").contains("<header class=\"rfBar\">") && read("src/main/webapp/tidefly.html").contains("<h1 class=\"rfBarTitle\" data-en=\"🎣 Fishing trips\">🎣 출조</h1>")
+                && !read("src/main/webapp/css/tidefly.css").contains(".tfLogo"));
         assertTrue(read("src/main/java/com/gh/routefly/tidefly/TideflyServlet.java").contains("out.sort((a, b) -> Double.compare(b.get(\"lat\").getAsDouble(), a.get(\"lat\").getAsDouble()));"));
     }
 
@@ -332,15 +333,16 @@ public class CheckupRound11Test {
     @Test
     public void 한_EN_단추_타이드플라이와_같게() throws Exception {
         String m = read("src/main/webapp/css/mountain.css"), t = read("src/main/webapp/css/tidefly.css");
-        assertTrue(t.contains(".lang { display: inline-flex; border: 1px solid rgba(255, 255, 255, .45);") && t.contains(".lang button[aria-pressed=\"true\"] { background: #fff;"));
-        assertTrue(m.contains(".rfLang { display:inline-flex; height:44px; border:1px solid rgba(255,255,255,0.45);")
-                && m.contains("min-width:44px; padding:0 8px; box-sizing:border-box; color:#fff; background:transparent; }") && m.contains(".rfLang span.on { color:#08394d; background:#fff; }"));
+        assertFalse("출조 두 칸 알약은 2026-12-06 한 글자 단추로(공통 위 줄)", t.contains(".lang button"));
+        // 2026-12-06 홍TV님 "산 페이지 · 코스 페이지도 같은 줄로" - 코스 모음 · 산 페이지의 두 칸 알약(.rfLang)도 위 줄(.rfBar)의 한 글자 EN / 한 단추로
+        assertFalse("두 칸 알약 없음", m.contains(".rfLang"));
+        assertTrue(read("src/main/webapp/css/nav.css").contains(".rfBar button, .rfBar .rfBarLang { flex:0 0 auto;"));
     }
 
     /** 타이드플라이 모드 단추는 아이콘만(2026-11-17 홍TV님 "밝은 모드, 다크모드 이름을 빼고 아이콘만 남겨") - 이름은 aria-label · title 로. */
     @Test
     public void 타이드플라이_모드_단추_아이콘만() throws Exception {
-        assertTrue(read("src/main/webapp/tidefly.html").contains("id=\"theme\" aria-label=\"밝은 모드로\" title=\"밝은 모드로\">☀️</button>"));
+        assertTrue(read("src/main/webapp/tidefly.html").contains("id=\"theme\" class=\"rfBarTheme\" aria-label=\"밝은 모드로\" title=\"밝은 모드로\">☀️</button>"));
         String js = read("src/main/webapp/js/tidefly.js");
         assertTrue(js.contains("themeBtn.textContent = dark ? '☀️' : '🌙';") && js.contains("themeBtn.setAttribute('aria-label', themeName);") && !js.contains("'☀ 밝은 모드'"));
     }

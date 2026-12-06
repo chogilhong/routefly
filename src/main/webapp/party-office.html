@@ -17,14 +17,8 @@
 * { box-sizing:border-box; }
 [hidden] { display:none !important; }
 html, body { margin:0; background:var(--bg); color:var(--tx); font-family:Arial,"Malgun Gothic",sans-serif; }
-#top { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:8px; padding:calc(env(safe-area-inset-top) + 8px) 12px 8px; background:var(--panel); border-bottom:1px solid var(--ln); }
-#top a { display:inline-flex; align-items:center; min-height:44px; color:var(--sky); text-decoration:none; font-weight:bold; font-size:15px; }
-/* ‹ 뒤로 - 다른 화면(공원 · 노선 · 산악회 방)과 같은 알약 모양(2026-11-03 홍TV님 점검), 누르는 자리 44px */
-#top #backTop { flex:0 0 auto; height:44px; min-height:0; padding:0 12px; border-radius:22px; background:rgba(56,217,234,0.16); border:1px solid var(--sky); font-size:14px; }
 /* 글자 크기 A · 가(2026-10-29 점검 - 회사 사장님 · 직원도 어르신이 많음, 다른 화면과 같은 rf-text 저장) */
 .rfz main { zoom: var(--rfz); }
-.rfTextBtn { flex:0 0 auto; min-width:44px; height:44px; padding:0 8px; border-radius:22px; border:1px solid var(--ln); background:rgba(255,255,255,0.06); color:var(--tx); font:bold 14px Arial,"Malgun Gothic",sans-serif; cursor:pointer; }
-#title { flex:1; min-width:0; font-size:17px; font-weight:bold; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 main { max-width:760px; margin:0 auto; padding:12px 12px calc(env(safe-area-inset-bottom) + 24px); }   /* 코스 모음(/m/)과 같은 넓이(2026-11-24 홍TV님 "넓이를 통일") */   /* 넓은 표는 .wrap 안에서 옆으로 밀어 봄 */
 section { background:var(--panel); border:1px solid var(--ln); border-radius:12px; padding:14px; margin-bottom:12px; }
 h2 { font-size:19px; margin:0 0 10px; }
@@ -81,11 +75,11 @@ html[lang="en"] #pend td:nth-child(2)::before { content:"Departure"; } html[lang
 :root[data-theme="light"] input[type=text], :root[data-theme="light"] #linkBox, :root[data-theme="light"] #mineSel { background:#fff; color:var(--tx); border-color:rgba(0,0,0,0.45); color-scheme:light; }
 :root[data-theme="light"] input[type=text]::placeholder { color:#6b7684; }
 </style>
-<script src="js/rf-theme.js"></script><link rel="stylesheet" href="css/rf-light.css"><!-- 밝은 · 다크 모드(2026-11-21 홍TV님) -->
+<script src="js/rf-theme.js"></script><link rel="stylesheet" href="css/rf-light.css"><link rel="stylesheet" href="css/nav.css"><!-- 밝은 · 다크 모드(2026-11-21 홍TV님) -->
 </head>
 <body>
 <h1 data-en="routefly Company office" class="vh">routefly 회사 사무실</h1>
-<div id="top"><a data-en="‹ Back" href="m/" id="backTop">‹ 뒤로</a><div data-en="🏢 Company office" id="title">🏢 회사 사무실</div><span id="updated" class="tip" style="margin:0"></span></div>
+<div id="top" class="rfBar" data-rfbar="theme text" data-rfbar-lang="query"><!-- ‹ 뒤로는 뺌 - 공통 메뉴 탭(2026-12-06) --><div data-en="🏢 Company office" id="title" class="rfBarTitle">🏢 회사 사무실</div></div><!-- 받은 시각은 위 줄에서 "지금 산행" 옆으로(2026-12-06 홍TV님 "고쳐" - 위 줄에 "12/6 19:06 기준" 이 길었음) -->
 <main>
     <!-- 내 사무실 여럿(2026-10-29 홍TV님 - 회사 2곳): 이 기기가 연 사무실을 골라 봄. PC 는 탭마다 다른 사무실도 됨 -->
     <!-- 관리자(운영자) 기기에만: 나처럼 / 일반 사용자처럼 보기(2026-10-30 홍TV님 "양쪽을 검토해보게") -->
@@ -127,7 +121,7 @@ html[lang="en"] #pend td:nth-child(2)::before { content:"Departure"; } html[lang
             <p data-en="Rooms where a leader entered your company code. If it is your club&#x27;s room, &lt;b&gt;Approve&lt;/b&gt; - from then on it appears in &quot;Hikes now&quot; below and members&#x27; screens show your office. If you don&#x27;t know the room, &lt;b&gt;Remove&lt;/b&gt; it." class="tip">인솔자가 회사 코드를 넣은 방입니다. 우리 산악회 방이 맞으면 <b>승인</b> - 그때부터 아래 "지금 산행" 에 올라오고, 회원 화면에도 "○○ 사무실" 이 보입니다. 모르는 방이면 <b>빼기</b>.</p>
         </section>
         <section id="liveSec">
-            <h2 data-en="Hikes now &lt;span id=&quot;liveCount&quot; class=&quot;tip&quot;&gt;&lt;/span&gt;">지금 산행 <span id="liveCount" class="tip"></span></h2>
+            <h2 data-en="Hikes now &lt;span id=&quot;liveCount&quot; class=&quot;tip&quot;&gt;&lt;/span&gt;&lt;span id=&quot;updated&quot; class=&quot;tip&quot;&gt;&lt;/span&gt;">지금 산행 <span id="liveCount" class="tip"></span><span id="updated" class="tip"></span></h2>
             <div class="wrap" tabindex="0"><table><thead data-en="&lt;tr&gt;&lt;th&gt;Hike&lt;/th&gt;&lt;th&gt;Status&lt;/th&gt;&lt;th&gt;Boarded&lt;/th&gt;&lt;th&gt;Back on bus&lt;/th&gt;&lt;th&gt;SOS&lt;/th&gt;&lt;th&gt;Silent 10 min&lt;/th&gt;&lt;th&gt;Last update&lt;/th&gt;&lt;th&gt;Leader&lt;/th&gt;&lt;th&gt;&lt;/th&gt;&lt;/tr&gt;"><tr><th>산행</th><th>상태</th><th>출발 탑승</th><th>하산 탑승</th><th>SOS</th><th>10분 소식 없음</th><th>마지막 소식</th><th>인솔자</th><th></th></tr></thead>
                 <tbody id="live"></tbody></table></div>
             <p><button id="alertOn" type="button" hidden data-en="🔔 Turn on SOS alerts (even in other tabs)">🔔 SOS 알림 켜기 (다른 탭을 볼 때도)</button></p>
@@ -181,5 +175,6 @@ html[lang="en"] #pend td:nth-child(2)::before { content:"Departure"; } html[lang
 <script src="js/app-perm.js"></script>   <!-- 앱 접근권한 사전 안내(앱 안에서만 처음 한 번, 2026-11-10 원스토어 검증 의견) -->
 <div class="adSpot adRail left" data-where="side"></div><div class="adSpot adRail right" data-where="side"></div><!-- PC 넓은 화면 양옆 광고(2026-11-24 홍TV님 "산악회 화면도 /m/ 처럼 넓이를 통일하고 광고", 승인 전 쿠팡 · 뒤 애드센스 - js/ads.js, 폰 · 앱은 없음) -->
 <script src="js/ads.js" defer></script>
+<script src="js/nav.js"></script>   <!-- 공통 메뉴(폰 아래 탭 · 넓은 화면 위쪽 줄 - 2026-12-06 홍TV님 "따라가기 지도 말고 모든 화면에") -->
 </body>
 </html>

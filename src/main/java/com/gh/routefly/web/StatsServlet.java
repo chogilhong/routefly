@@ -35,31 +35,62 @@ public class StatsServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         // 열쇠 넣는 칸(15차 B5) - 쿠키가 없을 때 /stats?login=1 로 열어 POST 로 한 번만 보냄. 칸만 있어 열쇠 없이는 아무것도 안 보임
-        if (req.getParameter("login") != null && req.getParameter("key") == null) { loginPage(resp); return; }
+        // 2026-12-06 홍TV님 "앱에서 통계나 목소리 만들기를 누르면 늘 없는 화면" - 앱(웹뷰)은 브라우저와 쿠키가 따로라 보기 쿠키가 없거나 30일이 지나면 404 였음.
+        // 공통 메뉴 운영자 묶음은 ?login=1(목소리는 &to=voice)로 옴: 보기 쿠키가 맞으면 바로 그 화면, 아니면 열쇠 칸(맞는 열쇠를 넣으면 그 화면으로)
+        if (req.getParameter("login") != null && req.getParameter("key") == null) {
+            String want = RouteflyConfig.get("stats.key");
+            boolean seen = want != null && allowed(seeToken(want), cookie(req, SEE_COOKIE));
+            if (!seen) { loginPage(resp, voiceWanted(req)); return; }
+            if (voiceWanted(req)) { goVoice(resp); return; }
+        }
         show(req, resp);
     }
 
-    /** 열쇠 칸에서 보낸 것(application/x-www-form-urlencoded 의 key) - GET ?key= 와 같게 쿠키를 주고 통계를 보임. */
+    /** 열쇠 칸에서 보낸 것(application/x-www-form-urlencoded 의 key) - GET ?key= 와 같게 쿠키를 주고 통계를 보임(to=voice 면 목소리 만들기로). */
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         show(req, resp);
     }
 
-    /** 순수 함수 - 열쇠 넣는 칸(같은 주소로 POST, 자동 완성 끔). */
-    static String loginHtml() {
-        return "<!DOCTYPE html><html lang=\"ko\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">"
-                + "<meta name=\"robots\" content=\"noindex\"><title>routefly 통계</title><link rel=\"stylesheet\" href=\"" + AssetVersion.of("css/mountain.css") + "\"></head>"
-                + "<body><main><h1>통계</h1><form method=\"post\" action=\"stats\"><p><label>열쇠 <input type=\"password\" name=\"key\" autocomplete=\"off\" required></label></p>"
-                + "<p><button type=\"submit\">열기</button></p></form></main></body></html>";
+    /** 순수 함수 - 목소리 만들기로 가려고 온 것인가(to=voice - 공통 메뉴 운영자 묶음 "🎙 목소리 만들기"). */
+    static boolean voiceWanted(HttpServletRequest req) {
+        return "voice".equals(req.getParameter("to"));
     }
 
-    private static void loginPage(HttpServletResponse resp) throws IOException {
+    /** 순수 함수 - 목소리 만들기로 넘기는 작은 화면. 302 는 앱(Capacitor)이 바깥 크롬으로 넘겨(2026-10-21 PC) meta refresh 로 - 앱 안에 머묾. */
+    static String goVoiceHtml() {
+        return "<!DOCTYPE html><html lang=\"ko\"><head><meta charset=\"UTF-8\"><meta name=\"robots\" content=\"noindex\"><meta http-equiv=\"refresh\" content=\"0;url=check/voice\">"
+                + "<title>routefly 목소리 만들기</title></head><body><p><a href=\"check/voice\">목소리 만들기로 ›</a></p></body></html>";
+    }
+
+    private static void goVoice(HttpServletResponse resp) throws IOException {
+        resp.setContentType("text/html");
+        resp.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        resp.setHeader("Cache-Control", "no-store");
+        resp.setHeader("X-Robots-Tag", "noindex");
+        resp.getWriter().print(goVoiceHtml());
+    }
+
+    /** 순수 함수 - 열쇠 넣는 칸(같은 주소로 POST, 자동 완성 끔). */
+    static String loginHtml() {
+        return loginHtml(false);
+    }
+
+    /** voice - 열쇠를 넣은 뒤 목소리 만들기로(숨은 칸 to=voice). */
+    static String loginHtml(boolean voice) {
+        return "<!DOCTYPE html><html lang=\"ko\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">"
+                + "<meta name=\"robots\" content=\"noindex\"><title>routefly 통계</title><link rel=\"stylesheet\" href=\"" + AssetVersion.of("css/mountain.css") + "\"><link rel=\"stylesheet\" href=\"" + AssetVersion.of("css/nav.css") + "\"></head>"
+                + "<body><main><h1>통계</h1><form method=\"post\" action=\"stats\"><p><label>열쇠 <input type=\"password\" name=\"key\" autocomplete=\"off\" required></label></p>"
+                + "" + (voice ? "<input type=\"hidden\" name=\"to\" value=\"voice\">" : "") + "<p><button type=\"submit\">열기</button></p></form></main><script src=\"" + AssetVersion.of("js/nav.js") + "\"></script></body></html>";
+    }
+
+    private static void loginPage(HttpServletResponse resp, boolean voice) throws IOException {
         resp.setContentType("text/html");
         resp.setCharacterEncoding(StandardCharsets.UTF_8.name());
         resp.setHeader("Cache-Control", "no-store");
         resp.setHeader("X-Robots-Tag", "noindex");
         resp.setHeader("Referrer-Policy", "no-referrer");
-        resp.getWriter().print(loginHtml());
+        resp.getWriter().print(loginHtml(voice));
     }
 
     private void show(HttpServletRequest req, HttpServletResponse resp) throws IOException {
@@ -76,6 +107,7 @@ public class StatsServlet extends HttpServlet {
         // 운영자 기기 표시(2026-10-20 홍TV님 "우리가 접속한 것도 잡히지?") - 이 기기의 방문은 그 뒤로 세지 않음(StatsFilter). 2년.
         resp.addHeader("Set-Cookie", OWNER_COOKIE + "=" + ownerToken(want) + "; Max-Age=" + (2 * 365 * 24 * 3600) + "; Path=" + (req.getContextPath().isEmpty() ? "/" : req.getContextPath())
                 + "; HttpOnly; SameSite=Lax" + secure);
+        if (voiceWanted(req)) { goVoice(resp); return; }   // 열쇠 칸에서 목소리 만들기로 온 것 - 쿠키는 위에서 줌
         resp.setContentType("text/html");
         resp.setCharacterEncoding(StandardCharsets.UTF_8.name());
         resp.setHeader("Cache-Control", "no-store");
@@ -230,7 +262,7 @@ public class StatsServlet extends HttpServlet {
                     .append("</td><td class=\"num\">").append(n(views)).append("</td><td class=\"num\">").append(n(b)).append("</td></tr>");
         }
         StringBuilder out = new StringBuilder("<!DOCTYPE html><html lang=\"ko\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">"
-                + "<meta name=\"robots\" content=\"noindex\"><title>routefly 통계</title>" + MountainServlet.icons(".") + "<link rel=\"stylesheet\" href=\"" + AssetVersion.of("css/mountain.css") + "\">"
+                + "<meta name=\"robots\" content=\"noindex\"><title>routefly 통계</title>" + MountainServlet.icons(".") + "<link rel=\"stylesheet\" href=\"" + AssetVersion.of("css/mountain.css") + "\"><link rel=\"stylesheet\" href=\"" + AssetVersion.of("css/nav.css") + "\">"
                 // 통계 화면만 글씨 · 간격을 작게(2026-10-21 홍TV님 "전체적으로 폰트가 너무 커") - 산 페이지(mountain.css)는 그대로
                 + "<style>main{font-size:13px;line-height:1.5}h1{font-size:19px;margin:0 0 4px}h2{font-size:14.5px;margin:0 0 6px}.lead{font-size:12.5px;margin:0 0 10px}"
                 + "section{padding:10px 12px;margin-bottom:10px}.st{font-size:12.5px}.st th,.st td{padding:3px 6px}.st th{font-weight:normal;color:var(--dim)}"
@@ -241,9 +273,8 @@ public class StatsServlet extends HttpServlet {
                 + "details.fold>summary h2{display:inline;margin:0}details.fold>summary::before{content:'▶';display:inline-block;width:16px;color:var(--sky);font-size:11px}details.fold[open]>summary::before{content:'▼'}"
                 + ".pgc td{vertical-align:middle}.pgc td.bar{width:28%;min-width:60px}.pgc td.bar i{display:block;height:10px;border-radius:5px;background:#38d9ea;opacity:.75}.pgc .spk{display:block}"
                 + "details.fold[open]>summary{margin-bottom:6px}.statLogo{display:flex;align-items:center;gap:10px;margin:0 0 4px}.statLogo img{height:34px;width:auto}"
-                + ".statBack{display:inline-block;margin:0 0 8px;padding:8px 14px;border:1px solid var(--sky);border-radius:10px;color:var(--sky);text-decoration:none;font-size:14px}"
-                // 앱(웹뷰)은 주소창이 없어 뒤로 가기를 누르면 앱이 닫혔음(2026-10-30 홍TV님 "뒤로 가기 버튼 달아줘") - 통계는 "안내" 에서 들어오므로 그리로
-                + "</style></head><body><main><a class=\"statBack\" href=\"about.html\">‹ 뒤로</a><h1 class=\"statLogo\"><img src=\"img/logo-dark.svg\" alt=\"routefly\" width=\"110\" height=\"34\">통계</h1>"
+                // 앱(웹뷰)에서 길을 잃지 않게: 예전 "‹ 뒤로"(안내로, 2026-10-30) 대신 공통 메뉴(js/nav.js) - 2026-12-06 홍TV님 "뒤로 넣어주던가 하단에 메뉴 넣어 줘", 탭이 있는 화면은 ‹ 뒤로 를 뺌
+                + "</style></head><body><main><h1 class=\"statLogo\"><img src=\"img/logo-dark.svg\" alt=\"routefly\" width=\"110\" height=\"34\">통계</h1>"
                 + "<p class=\"lead\">최근 " + last.size() + "일 · 방문자(하루마다 센 수의 합) " + String.format(Locale.KOREA, "%,d", tu) + " · 화면 " + String.format(Locale.KOREA, "%,d", tp)
                 + " · 로봇 " + String.format(Locale.KOREA, "%,d", tb) + botLine(bots) + "</p>");
         out.append(trend(days, n));
@@ -268,7 +299,7 @@ public class StatsServlet extends HttpServlet {
                 .append(top("들어온 곳(" + last.size() + "일 - 바깥에서 처음 들어온 화면 수)", refs, 20))
                 .append(botTable(bots, engines))
                 .append(GUIDE);
-        out.append("<p class=\"dim\">숫자만 셉니다 - 방문자는 그 날만 쓰는 해시로 겹침만 걸러 내고 IP 는 남기지 않습니다. 이 화면을 연 기기(브라우저)는 운영자로 보고 방문 수에서 뺍니다(2년, 사이트 데이터를 지우면 다시 셈). 앱은 안내 화면 \"안내\" 제목을 7번 누르고 열쇠를 넣으면 빠집니다.</p></main><script src=\"" + AssetVersion.of("js/stats.js") + "\"></script></body></html>");
+        out.append("<p class=\"dim\">숫자만 셉니다 - 방문자는 그 날만 쓰는 해시로 겹침만 걸러 내고 IP 는 남기지 않습니다. 이 화면을 연 기기(브라우저)는 운영자로 보고 방문 수에서 뺍니다(2년, 사이트 데이터를 지우면 다시 셈). 앱은 안내 화면 \"안내\" 제목을 7번 누르고 열쇠를 넣으면 빠집니다.</p></main><script src=\"" + AssetVersion.of("js/stats.js") + "\"></script><script src=\"" + AssetVersion.of("js/nav.js") + "\"></script></body></html>");
         return fold(out.toString());
     }
 

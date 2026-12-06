@@ -312,7 +312,7 @@ public class VoiceServlet extends HttpServlet {
         return "<!DOCTYPE html><html lang=\"ko\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">"
                 + "<meta name=\"robots\" content=\"noindex\"><title>목소리 만들기 - routefly</title>" + MountainServlet.icons("..")
                 + "<script src=\"../" + AssetVersion.of("js/rf-theme.js") + "\"></script>"   // 그리기 전에 밝은 · 어두운 화면(2026-12-02)
-                + "<link rel=\"stylesheet\" href=\"../" + AssetVersion.of("css/mountain.css") + "\">"
+                + "<link rel=\"stylesheet\" href=\"../" + AssetVersion.of("css/mountain.css") + "\"><link rel=\"stylesheet\" href=\"../" + AssetVersion.of("css/nav.css") + "\">"
                 + "<style>"
                 + "main.vc{max-width:880px;margin:0 auto;padding:18px 16px 120px;font-size:14px}"
                 + ".vc-hd{display:flex;align-items:center;gap:12px;margin:4px 0 14px}.vc-hd .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:24px;background:linear-gradient(135deg,#7ED321,#0E9F57)}"
@@ -335,6 +335,7 @@ public class VoiceServlet extends HttpServlet {
                 + ".vc-open{display:flex;gap:8px;align-items:center;margin-bottom:8px}.vc-open select{flex:1;min-width:0}"
                 + ".vc button.pri{background:var(--sky);border-color:var(--sky);color:#06222a;font-weight:700}"
                 + ".vc-bar{position:sticky;bottom:0;z-index:5;margin:0 -16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--ln);box-shadow:0 -6px 18px rgba(0,0,0,.18)}"
+                + "@media (max-width:767px){html.rfNavOn .vc-bar{bottom:calc(64px + env(safe-area-inset-bottom))}}"   // 폰 폭은 공통 메뉴 아래 탭(64px, css/nav.css) 위로 - 단추 줄이 탭 밑에 깔리지 않게(2026-12-06)
                 + ".vc-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.vc-btns .sp{flex:1}"
                 + ".vc-en{margin-top:10px;font-size:13px;color:var(--dim)}.vc-en summary{cursor:pointer;padding:4px 0}.vc-en textarea{margin-top:6px;min-height:140px}"   // 🌐 영어 자막 글(2026-11-28)
                 + ".vc-from{display:inline-flex;gap:6px;align-items:center;color:var(--dim)}.vc-from input{width:64px;min-width:0}"   // ▶ 이어 듣기 [n]번(2026-11-28)
@@ -380,7 +381,7 @@ public class VoiceServlet extends HttpServlet {
                 + "<button id=\"vcRestart\" hidden title=\"처음부터 듣기\">⏮ 처음부터</button>"
                 + "<span class=\"vc-from\"><button id=\"vcFrom\" title=\"적은 번호 줄부터 듣기\">▶ 이어 듣기</button><input id=\"vcFromNo\" type=\"number\" min=\"1\" step=\"1\" inputmode=\"numeric\" aria-label=\"몇 번 줄부터\" placeholder=\"17\">번</span><button id=\"vcToText\" title=\"위 해설 칸으로 올라가 고치기\">✎ 해설로</button><span class=\"sp\"></span><button id=\"vcWav\">⬇ wav</button><button id=\"vcSrt\">⬇ srt</button><button id=\"vcSrtEn\" title=\"지금 만든 소리의 줄 시각 그대로 영어 글로 - 🌐 영어 자막 글 칸\">⬇ 영어 srt</button></div>"
                 + "<div class=\"vc-prog\"><i id=\"vcProg\"></i></div><span id=\"vcInfo\" class=\"dim\"></span></div>"
-                + "</main><script src=\"../" + AssetVersion.of("js/kit-voice.js") + "\"></script><script src=\"../" + AssetVersion.of("js/voice.js") + "\"></script></body></html>";
+                + "</main><script src=\"../" + AssetVersion.of("js/kit-voice.js") + "\"></script><script src=\"../" + AssetVersion.of("js/voice.js") + "\"></script><script src=\"../" + AssetVersion.of("js/nav.js") + "\"></script></body></html>";   // 공통 메뉴(2026-12-06 홍TV님 "뒤로 넣어주던가 하단에 메뉴 넣어 줘")
     }
 
     private static boolean blank(String s) {

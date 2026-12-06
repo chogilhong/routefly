@@ -754,8 +754,7 @@
     // 📒 내 기록의 🗺 지도로 들어옴(?rec=시작 시각|코스 - 따라가기 recKey, 2026-11-22 홍TV님): 이 기기의 기록 · 사진으로 그림, 뒤로는 따라가기 내 기록
     var recParam = new URLSearchParams(location.search).get("rec");
     if (recParam) {
-        $("back").href = (EN ? "hike.html?lang=en" : "hike.html") + "#rec";   // 따라가기의 📒 내 기록 창을 열어 둠(2026-11-23 홍TV님 - 따라가기 첫 화면만 나왔음)
-        $("back").textContent = T("‹ 내 기록", "‹ My records");
+        // 위 "‹ 내 기록" 은 뺌 - 아래 탭 📒 내 기록이 밝고 그리로 감(2026-12-06 홍TV님 "상단에 코스 모음으로 가기 필요해?" → "정부 수정해 줘")
         // 내 기록에서 들어오면 📂 GPX 열기 대신 🛩 3D 영상 · 💾 GPX 저장 · 📐 GPX 편집 · ✕ 삭제(2026-11-23 홍TV님 - 📤 GPX 보내기 창의 두 가지를 단추로) - 하는 일은 따라가기 내 기록이 함(hike.html#recdo=무엇:기록 열쇠)
         // 📐 GPX 편집(2026-11-24 홍TV님 "'등록 요청'을 'GPX 편집' 으로 바꾸고") - 이 기록을 GPX 편집에서 열어 고친 뒤 운영자는 ⬆ 코스로 올리기, 다른 사람은 📮 등록 요청
         $("openBtn").hidden = true;
@@ -783,8 +782,6 @@
     if (courseParam) {
         // 주소의 title 은 60자까지 · 줄바꿈 없이(아무 글이나 우리 화면 제목으로 길게 띄우지 못하게 - 점검 14차 B3). 이름은 서버 코스 이름이 먼저
         var cTitle = String(new URLSearchParams(location.search).get("title") || "").replace(/[\u0000-\u001f]/g, " ").slice(0, 60), cQ = "#c=" + encodeURIComponent(courseParam) + (cTitle ? "&title=" + encodeURIComponent(cTitle) : "");
-        $("back").href = EN ? "hike.html?lang=en" : "hike.html";
-        $("back").textContent = T("‹ 코스 목록", "‹ Courses");
         $("openBtn").hidden = true;
         $("rec-del").hidden = $("rec-save").hidden = $("rec-edit").hidden = true;   // 운영자 · 받아도 되는지 안 뒤에 보임
         $("recBtns").hidden = false;

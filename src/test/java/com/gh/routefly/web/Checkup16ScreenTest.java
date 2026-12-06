@@ -64,7 +64,7 @@ public class Checkup16ScreenTest {
             assertTrue("15차 E11 " + p + " hreflang 짝", h.contains("<link rel=\"alternate\" hreflang=\"en\" href=\"https://routefly.kr/routefly/" + p + ".html?lang=en\">")
                     && h.contains("<link rel=\"alternate\" hreflang=\"ko\" href=\"https://routefly.kr/routefly/" + p + ".html\">"));
             assertTrue("15차 E11 " + p + " 영어 화면은 제 주소가 canonical", js.contains("cn.setAttribute('href', cn.getAttribute('href').split('?')[0] + (lang === 'en' ? '?lang=en' : ''));"));
-            assertTrue("15차 E12 " + p + " 한/EN 이름", h.contains("data-lang=\"ko\" lang=\"ko\" aria-label=\"한국어\"") && h.contains("data-lang=\"en\" lang=\"en\" aria-label=\"English\""));
+            assertTrue("15차 E12 " + p + " EN / 한 이름(2026-12-06 한 글자 단추)", h.contains("id=\"langOne\" lang=\"en\" aria-label=\"English\"") && js.contains("langOne.setAttribute('aria-label', langOne.title);"));
         }
     }
 }

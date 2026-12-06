@@ -40,9 +40,8 @@ public class RouteflyThemeTest {
         assertTrue(css.contains(".rfThemeBtn {"));
         String kit = read("src/main/webapp/js/course-kit.js");
         assertTrue(kit.contains("themeButton: themeButton") && kit.contains("var THEME_KEY = \"rf-theme\""));
-        assertTrue("산 페이지 kit 에도", read("src/main/webapp/js/kit-m.js").contains("function themeButton("));
-        assertTrue(read("src/main/webapp/js/mountain.js").contains("tools.appendChild(window.RF.themeButton())"));
-        assertTrue(read("src/main/webapp/js/mountain-en.js").contains("tools.appendChild(RF.themeButton())"));
+        // 산 · 코스 페이지의 ☀ 는 2026-12-06 부터 위 줄(.rfBar)에 nav.js fillBars 가 붙임(같은 rf-theme)
+        assertTrue("산 페이지 위 줄 ☀", read("src/main/webapp/js/nav.js").contains("try { localStorage.setItem(\"rf-theme\", n); }") && MountainServlet.topBar("x", null).contains("data-rfbar=\"theme text\""));
         // 다음 모드(순수 함수) - 다크 → 밝게 → 다크, 모르는 값은 다크로 보고 밝게
         String fn = kit.substring(kit.indexOf("function nextTheme("), kit.indexOf("function paintThemeBtns("));
         assertTrue(fn.contains("return t === \"light\" ? \"dark\" : \"light\";"));

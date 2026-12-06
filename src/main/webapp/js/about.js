@@ -1,12 +1,3 @@
-/* 안내 화면 '‹ 뒤로' · 오른쪽 위 '✕' - 앞 화면이 있으면 그곳, 없으면 따라가기 첫 화면. javascript: 주소 대신(CSP script-src 'self'). */
-["aboutBack", "aboutClose"].forEach(function (id) {
-    var a = document.getElementById(id);
-    if (a) a.addEventListener("click", function (e) {
-        // 이 사이트 화면에서 왔을 때만 뒤로 - 새 탭에서 about.html 만 열면 history 에 빈 첫 화면이 있어 back 이 아무 일도 안 했음(2026-10-13 PC)
-        if (document.referrer && document.referrer.indexOf(location.origin + "/") === 0 && history.length > 1) { e.preventDefault(); history.back(); }
-    });
-});
-
 /* 목차 · 위 목록(#a1 · #safety 등) - 누를 때마다 기록이 쌓여 ✕ · 돌아가기가 앞 조로 한 칸씩 돌아가던 것(2026-10-29 PC). 주소의 # 만 바꾸고 기록은 늘리지 않음 */
 document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest("a[href^='#']");
@@ -20,28 +11,7 @@ document.addEventListener("click", function (e) {
 
 var ABOUT_EN = document.documentElement.lang === "en";   // 영어판(about-en · privacy-en · terms-en · lbs-terms-en, 2026-10-29)
 
-/* 글자 크기 "가+"(course-kit.js textButton 과 같은 저장 rf-text - 2026-10-14 홍TV님). 오른쪽 위 ✕ 왼쪽 */
-(function () {
-    var STEPS = [1, 1.2, 1.4], b = document.createElement("button");
-    function get() { try { var v = +localStorage.getItem("rf-text"); return STEPS.indexOf(v) >= 0 ? v : 1; } catch (e) { return 1; } }
-    function apply(v) {
-        document.documentElement.style.setProperty("--rfz", String(v));
-        document.documentElement.classList.toggle("rfz", v !== 1);
-        var g = ABOUT_EN ? "A" : "가";   // 영어판은 A(2026-10-29 홍TV님 - course-kit.js textLabel 과 같게)
-        b.textContent = v >= 1.4 ? g + "++" : v >= 1.2 ? g + "+" : g;
-        b.title = ABOUT_EN ? "Text size " + Math.round(v * 100) + "% - each tap 100 → 120 → 140%" : "글자 크기 " + Math.round(v * 100) + "% - 누를 때마다 100 → 120 → 140%";
-    }
-    b.type = "button";
-    b.className = "rfTextBtn";
-    b.title = ABOUT_EN ? "Text size (each tap 100 → 120 → 140%)" : "글자 크기(누를 때마다 100 → 120 → 140%)";
-    b.addEventListener("click", function () {
-        var n = STEPS[(STEPS.indexOf(get()) + 1) % STEPS.length];
-        try { localStorage.setItem("rf-text", String(n)); } catch (e) { /* 이번 화면만 */ }
-        apply(n);
-    });
-    document.body.appendChild(b);
-    apply(get());
-})();
+/* 글자 크기 "가+" · ☀ 는 위 줄(.rfBar)에서 js/nav.js 가 붙임(2026-12-06 - 다른 화면과 같은 줄) */
 
 /* 제휴 · 후원(2026-10-15 홍TV님) - 설정(api/partners)에 링크가 있을 때만 '💚 routefly 응원하기' 를 보임 */
 if (document.getElementById("support")) fetch("api/partners").then(function (r) { return r.json(); }).then(function (p) {   // 응원 칸이 있는 안내 화면만(약관 · 방침 6개는 묻지 않음, 2026-10-29 점검)
@@ -82,7 +52,7 @@ if (document.getElementById("support")) fetch("api/partners").then(function (r) 
 }).catch(function () { /* 없이 */ });
 
 /* 운영자 기기 표시(2026-10-21 PC: 홍TV님 앱(웹뷰)의 방문이 통계에 섞임 - 앱은 브라우저와 쿠키가 따로라 /stats 를 열 길이 없었음).
-   "안내" 제목을 5초 안에 7번 누르면 열쇠 칸이 나오고 /stats 로 - 맞으면 이 기기는 그 뒤로 방문 수에서 빠짐. 열쇠가 없으면 아무 일도 없음 */
+   위 줄 제목(h1)을 5초 안에 7번 누르면 열쇠 칸이 나오고 /stats 로 - 맞으면 이 기기는 그 뒤로 방문 수에서 빠짐. 열쇠가 없으면 아무 일도 없음 */
 (function () {
     var h = document.querySelector("h1"), n = 0, t0 = 0;
     if (!h) return;
@@ -99,7 +69,8 @@ if (document.getElementById("support")) fetch("api/partners").then(function (r) 
         i.style.cssText = "width:100%;height:44px;font-size:16px;margin:8px 0;padding:0 10px;border-radius:10px";
         b.type = "submit"; b.textContent = "열기";
         f.appendChild(i); f.appendChild(b);
-        h.parentNode.insertBefore(f, h.nextSibling);
+        var main = document.querySelector("main") || document.body;   // 제목은 위 줄(.rfBar)의 h1 이라 칸은 본문 맨 위에(2026-12-06 - 본문 큰 제목을 뺌)
+        main.insertBefore(f, main.firstChild);
         i.focus();
         f.addEventListener("submit", function (e) {
             e.preventDefault();

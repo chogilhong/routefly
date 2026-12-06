@@ -17,11 +17,12 @@ public class PartyLangLinkTest {
     @Test
     public void koreanPagesLinkKoreanPartyRoom() throws Exception {
         String hike = Files.readString(Path.of("src/main/webapp/hike.html"), StandardCharsets.UTF_8);
-        assertTrue("따라가기 한국어 링크", hike.contains("<a href=\"party.html?lang=ko\""));
-        assertTrue("따라가기 영어 링크(data-en)", hike.contains("party.html?lang=en&quot;"));
+        // 따라가기 아랫줄은 2026-12-06 뺌 - 공통 메뉴 산악회 탭(party.html?lang=ko · en, nav.test.js), 회원이면 산악회 띠로 안내하는 것은 탭에도(hike.js)
+        assertTrue("회원 안내는 공통 메뉴 탭에도", Files.readString(Path.of("src/main/webapp/js/hike.js"), StandardCharsets.UTF_8).contains("var l = e.target.closest && e.target.closest(\"a[href*='party.html']\")"));
         assertFalse("말 없는 링크 없음", hike.contains("href=\"party.html\"") || hike.contains("party.html&quot;"));
         String ms = Files.readString(Path.of("src/main/java/com/gh/routefly/web/MountainServlet.java"), StandardCharsets.UTF_8);
-        assertTrue("한국어 산 페이지", ms.contains("/party.html?lang=ko"));
+        // 2026-12-06 코스 모음 카드는 뺌 - 입구는 공통 메뉴(산악회 탭 · 더보기), 한국어 화면은 ?lang=ko
+        assertTrue("공통 메뉴 산악회 탭", Files.readString(Path.of("src/main/webapp/js/nav.js"), StandardCharsets.UTF_8).contains("[\"party\", \"산악회\", \"Group\", \"party.html\" + q,"));
         assertFalse(ms.contains("/party.html\\\""));
     }
 
@@ -29,7 +30,7 @@ public class PartyLangLinkTest {
     @Test
     public void feedbackEnglishFromEnglishPages() throws Exception {
         String hike = Files.readString(Path.of("src/main/webapp/hike.html"), StandardCharsets.UTF_8);
-        assertTrue("따라가기 영어 줄의 의견 보내기", hike.contains("feedback.html?from=/hike.html&amp;amp;lang=en"));
+        assertTrue("영어 화면의 의견 보내기(공통 메뉴 더보기, 2026-12-06)", Files.readString(Path.of("src/main/webapp/js/nav.js"), StandardCharsets.UTF_8).contains("[\"📮 의견 보내기\", \"📮 Feedback\", \"feedback.html\" + q]"));
         assertTrue("산악회 방 영어", Files.readString(Path.of("src/main/webapp/js/party.js"), StandardCharsets.UTF_8).contains("feedback.html?from=/party.html&lang=en"));
         String fb = Files.readString(Path.of("src/main/webapp/js/feedback.js"), StandardCharsets.UTF_8);
         assertTrue(fb.contains("Send feedback") && fb.contains("/[?&]lang=en\\b/"));

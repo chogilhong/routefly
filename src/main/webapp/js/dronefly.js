@@ -1091,14 +1091,14 @@
     sizeBtn.addEventListener('click', function () {
       var next = nextSize(rootEl.getAttribute('data-size') || 'm');
       if (next === 'm') rootEl.removeAttribute('data-size'); else rootEl.setAttribute('data-size', next);
-      save('tf-size', next);
+      save('rf-text', { m: '1', l: '1.2', xl: '1.4' }[next]);   // 다른 화면과 같은 글자 크기 기억(2026-12-06 홍TV님)
       paintTheme();
     });
     // 고정 글: data-en 에 영어, 처음 한국어는 기억(타이드플라이와 같은 방식)
     var fixed = Array.prototype.map.call(document.querySelectorAll('[data-en]'), function (e) { return [e, e.innerHTML]; });
     var phs = Array.prototype.map.call(document.querySelectorAll('[data-en-ph]'), function (e) { return [e, e.getAttribute('placeholder')]; });
     var arias = Array.prototype.map.call(document.querySelectorAll('[data-en-aria]'), function (e) { return [e, e.getAttribute('aria-label')]; });
-    var langBtns = document.querySelectorAll('.lang button');
+    var langOne = $('langOne');   // 위 줄 EN / 한 한 글자 단추(2026-12-06 - 두 칸 알약 대신, 다른 화면과 같게)
     function paintSrc() {
       if (data) $('srcDate').textContent = tr(data.src + ', ' + data.date + ' 받음', 'V-World aviation layers (MOLIT), received ' + data.date);
     }
@@ -1107,11 +1107,13 @@
       var cn = document.querySelector('link[rel="canonical"]');
       if (cn) cn.setAttribute('href', cn.getAttribute('href').split('?')[0] + (lang === 'en' ? '?lang=en' : ''));   // 영어 화면은 영어 주소(?lang=en)가 제 canonical - 검색에 영어 화면도 남게(점검 15차 E11, 머리의 hreflang 짝과 같게)
       document.title = tr('드론플라이 비행금지 · 허용구역 · 비행승인 - dronefly', 'dronefly - drone no-fly zones, UA airspace and flight approval');
-      $('back').setAttribute('href', lang === 'en' ? 'en/m/' : 'm/');
       fixed.forEach(function (f) { f[0].innerHTML = lang === 'en' ? f[0].getAttribute('data-en') : f[1]; });
       phs.forEach(function (f) { f[0].setAttribute('placeholder', lang === 'en' ? f[0].getAttribute('data-en-ph') : f[1]); });
       arias.forEach(function (f) { f[0].setAttribute('aria-label', lang === 'en' ? f[0].getAttribute('data-en-aria') : f[1]); });   // 화면 읽기 이름도(점검 12차 D8)
-      Array.prototype.forEach.call(langBtns, function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-lang') === lang ? 'true' : 'false'); });
+      langOne.textContent = lang === 'en' ? '한' : 'EN';
+      langOne.lang = lang === 'en' ? 'ko' : 'en';
+      langOne.title = lang === 'en' ? '한국어로 보기' : 'View in English';
+      langOne.setAttribute('aria-label', langOne.title);
       paintSrc();
       paintTheme();
       paintCheck();
@@ -1119,13 +1121,11 @@
       paintWrongBtn();
       draw();
     }
-    Array.prototype.forEach.call(langBtns, function (b) {
-      b.addEventListener('click', function () { setLang(b.getAttribute('data-lang')); save('tf-lang', lang); paintLang(); });
-    });
+    langOne.addEventListener('click', function () { setLang(lang === 'en' ? 'ko' : 'en'); save('tf-lang', lang); paintLang(); });
     themeBtn.addEventListener('click', function () {
       var next = rootEl.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
       rootEl.setAttribute('data-theme', next);
-      save('tf-theme', next);
+      save('rf-theme', next);   // 다른 화면과 같은 모드 기억(2026-12-06 홍TV님)
       paintTheme();
     });
     // 처음 말: 주소(?lang=) → 고른 것(tf-lang, 타이드플라이와 같이 씀) → 브라우저 말

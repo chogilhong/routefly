@@ -2022,6 +2022,8 @@
     }
 
     function showRecords() {
+        if (!/^#rec$/.test(location.hash) && !/^#recdo=/.test(location.hash)) location.hash = "rec";   // 내 기록은 따로 된 화면 - 주소도 #rec(공통 메뉴 탭 밝힘 · 뒤로 가기로 목록, 2026-12-06 홍TV님)
+        recTab("rec");   // 늘 📒 기록 탭부터(2026-12-06 홍TV님 "늘 기록부터 열어")
         recordsReady.then(drawRecords);
     }
 
@@ -2719,7 +2721,7 @@
             }
             $("recClear").style.display = "block";
         });
-        $("recSheet").style.display = "none";
+        hideRecPage();
         $("notesSheet").style.display = "none";
         hidePick();   // 코스를 고르기 전(내 기록으로 바로 온 때)에도 지도가 보이게
     }
@@ -4222,7 +4224,7 @@
      * 닫히면 연 단추로 되돌림. Esc 는 그 창의 닫기 단추를 누른 것과 같음 - SOS 창은 닫기가 인솔자 SOS 를 끌지 묻고(말없이 끄지 않음),
      * 움직임 없음(stillSheet)은 "괜찮아요" 를 대신 누르지 않게 Esc 로 닫지 않음.
      */
-    var SHEET_ESC = { sosSheet: "sosClose", summitSheet: "summitClose", doneSheet: "doneClose", boardSheet: "boardClose", sumSheet: "sumClose", shareSheet: "shareClose",
+    var SHEET_ESC = { sosSheet: "sosClose", summitSheet: "summitClose", doneSheet: "doneClose", boardSheet: "boardClose", shareSheet: "shareClose",
         checkSheet: "checkNo", endSheet: "endNo", navSheet: "navClose", saveSheet: "saveClose", noteSheet: "noteCancel", notesSheet: "notesClose",
         recSheet: "recClose", safety: "safetyNo" };
     var sheetStack = [];   // 열린 창 [{el, back}] - 맨 뒤가 맨 위
@@ -4287,32 +4289,40 @@
         if (h1) h1.appendChild(RF.textButton());
         Array.prototype.forEach.call(document.querySelectorAll(".sheet .sbox > h2, #safety .sbox > h2"), function (h) { h.appendChild(RF.textButton()); });
     })();
-    // 🌐 한국어 · English(2026-10-17 홍TV님 - 따라가기 영어) - 첫 화면 아랫줄. 고른 말은 이 기기에 기억
+    // 🌐 한국어 · English(2026-10-17 홍TV님 - 따라가기 영어) - 제목 줄 ☀ · 가 옆 "EN" / "한"(2026-12-06 아랫줄을 빼며 옮김). 고른 말은 이 기기에 기억
     (function () {
-        // 아래 "산악회 방" - 참가한 회원은 방 화면이 없어(인솔자만) 열자마자 이 화면으로 돌아왔음(2026-10-29 홍TV님 "회원이면?") → 위 산악회 띠로 안내
-        $("pickFoot").addEventListener("click", function (e) {
-            var l = e.target.closest && e.target.closest("a[href^='party.html']"), p = window.RFParty && RFParty.get();
+        // 산악회 방 링크(공통 메뉴 산악회 탭) - 참가한 회원은 방 화면이 없어(인솔자만) 열자마자 이 화면으로 돌아왔음(2026-10-29 홍TV님 "회원이면?") → 위 산악회 띠로 안내
+        document.addEventListener("click", function (e) {
+            var l = e.target.closest && e.target.closest("a[href*='party.html']"), p = window.RFParty && RFParty.get();
             if (!l || !p || p.role === "lead") return;   // 방이 없으면 참가 · 만들기 화면, 인솔자는 인솔자 화면 그대로
             e.preventDefault();
             var bar = $("partyBar");
             if (bar && !bar.hidden) bar.scrollIntoView({ behavior: "smooth", block: "nearest" });
             toast(T("참가한 산악회 방은 이 화면 아래 산악회 띠에서 봅니다(하산 탑승 · 인솔자에게 · 탑승 카드).", "Your club room is the club bar on this screen (back on bus · message leader · boarding card)."), 6000);
         });
-        var foot = $("pickFoot"), a = document.createElement("a");
-        a.href = "#";
-        a.textContent = EN ? "🌐 한국어" : "🌐 English";
-        a.lang = EN ? "ko" : "en";   // 화면 읽기가 그 말로 읽게(2026-11-03 홍TV님 점검)
-        a.addEventListener("click", function (e) {
-            e.preventDefault();
-            var to = EN ? "ko" : "en";
-            try { localStorage.setItem("rf-lang", to); } catch (err) { /* 주소로 */ }
-            location.replace(location.pathname + "?lang=" + to + location.hash);   // 기록을 쌓지 않음(산악회 방 말 바꾸기와 같게, 2026-11-03)
-        });
-        foot.appendChild(document.createTextNode(" · "));
-        foot.appendChild(a);
-        if (EN) document.querySelector("#pick .pickNav").setAttribute("href", "en/m/");   // 영어 코스 모음
+        /** 🌐 EN / 한 단추 - 따라가기 제목 줄 · 내 기록 위 줄 두 곳(같은 모양 .pickLang). */
+        function langButton() {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "pickLang";   // rfTextBtn 이 아님 - 글자 크기를 바꾸면 RF 가 .rfTextBtn 글을 모두 "가" 로 바꿈
+            b.textContent = EN ? "한" : "EN";
+            b.lang = EN ? "ko" : "en";   // 화면 읽기가 그 말로 읽게(2026-11-03 홍TV님 점검)
+            b.title = EN ? "한국어로 보기" : "View in English";
+            b.setAttribute("aria-label", b.title);
+            b.addEventListener("click", function () {
+                var to = EN ? "ko" : "en";
+                try { localStorage.setItem("rf-lang", to); } catch (err) { /* 주소로 */ }
+                location.replace(location.pathname + "?lang=" + to + location.hash);   // 기록을 쌓지 않음(산악회 방 말 바꾸기와 같게, 2026-11-03)
+            });
+            return b;
+        }
+        var top = document.querySelector("#pick .pickTop");
+        if (top) top.appendChild(langButton());
+        // 📒 내 기록 위 줄 - 산악회 방 위 줄처럼 ☀ · 가 · EN(2026-12-06 홍TV님 "산악회 방 상단처럼")
+        var rt = $("recTop");
+        if (rt) { if (RF.themeButton) rt.appendChild(RF.themeButton()); rt.appendChild(RF.textButton()); rt.appendChild(langButton()); }
         // 한국어가 아닌 폰에서 처음 열면 한 번 알려 줌
-        if (!EN && !lsGet("rf-lang") && !/^ko/i.test(navigator.language || "ko")) setTimeout(function () { toast("View in English? Tap 🌐 English at the bottom.", 7000); }, 1500);
+        if (!EN && !lsGet("rf-lang") && !/^ko/i.test(navigator.language || "ko")) setTimeout(function () { toast("View in English? Tap EN at the top.", 7000); }, 1500);
     })();
     // 도장 · 완주 화면의 따라가기로 들어왔으면(#c=…&from=series) "‹ 도장 · 완주" 로 그 화면에 돌아감(2026-10-13 홍TV님)
     var fromSeries = /[#&]from=series(&|$)/.test(location.hash);
@@ -4828,11 +4838,22 @@
         });
     });
     // 📒 내 기록 - 공통 메뉴 "내 기록" 탭(js/nav.js)이 주소를 #rec 로 바꾸면 엶(2026-12-06 홍TV님 "하나만 둬" - 목록 위 단추는 뺌)
-    window.addEventListener("hashchange", function () { if (/^#rec$/.test(location.hash)) showRecords(); });
-    $("recClose").addEventListener("click", function () {
+    window.addEventListener("hashchange", function () {
+        if (/^#rec$/.test(location.hash)) showRecords();
+        else if (!location.hash && ($("recSheet").style.display === "flex" || document.documentElement.classList.contains("recPage"))) hideRecPage();   // 뒤로 가기 - 내 기록 화면에서 따라가기 목록으로
+    });
+    /** 내 기록 화면을 닫음 - 첫 그림 표시(html.recPage, js/early.js)도 뗌. */
+    function hideRecPage() {
         $("recSheet").style.display = "none";
+        document.documentElement.classList.remove("recPage");
+    }
+    $("recClose").addEventListener("click", function () {
+        hideRecPage();
         // 주소의 #rec(기록 보기 "‹ 내 기록" · 코스 미리보기 "📒 내 기록" 으로 들어올 때 붙음)도 지움 - 새로 고침 · 북마크 · 보낸 주소에서 내 기록 창이 다시 뜨지 않게(2026-11-24 홍TV님). 다른 # 은 그대로
-        if (/^#rec$/.test(location.hash)) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* 주소만 못 지움 */ } }
+        if (/^#rec$/.test(location.hash)) {
+            try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* 주소만 못 지움 */ }
+            try { window.dispatchEvent(new HashChangeEvent("hashchange")); } catch (e) { /* 옛 브라우저 - 탭 밝힘만 그대로 */ }   // replaceState 는 hashchange 를 안 내 공통 메뉴 탭이 "내 기록" 에 남았음(2026-12-06)
+        }
     });
     $("backupSave").addEventListener("click", backupSave);
     $("xferGet").addEventListener("click", xferReceive);
@@ -4853,8 +4874,29 @@
         }, 800);
     })();
     // 결산은 내 기록 창 대신 띄우고, 닫으면 내 기록으로 돌아감(두 창이 겹쳐 결산이 뒤에 가려졌음)
-    $("sumOpen").addEventListener("click", function () { peakPts = null; drawSummary(); $("recSheet").style.display = "none"; $("sumSheet").style.display = "flex"; });
-    $("sumClose").addEventListener("click", function () { $("sumSheet").style.display = "none"; $("recSheet").style.display = "flex"; });
+    /** 📒 내 기록 탭(2026-12-06 홍TV님 "[도장, 완주] [산행 결산] 탭으로 나눠주고 클릭했을 때 그 하단에 상세내용") - 📒 기록 · 📊 산행 결산 · 🏅 도장 · 완주. */
+    function recTab(t) {
+        Array.prototype.forEach.call($("recTabs").children, function (b) { var on = b.getAttribute("data-t") === t; b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false"); });
+        $("recPaneRec").hidden = t !== "rec";
+        $("recPaneSum").hidden = t !== "sum";
+        $("recPaneStamps").hidden = t !== "stamps";
+        if (t === "sum") { peakPts = null; drawSummary(); }   // 예전 "📊 산행 결산" 창을 열 때와 같게 - 도장 그림은 새로 셈
+        if (t === "stamps") stampsFrame();
+    }
+    /** 🏅 도장 · 완주 칸 - series.html?embed=1 을 처음 열 때만 받고, 높이를 안 내용에 맞춰(같은 출처) 안쪽 스크롤 없이 내 기록 화면이 한 번에 스크롤되게. */
+    function stampsFrame() {
+        var f = $("recStampsFrame");
+        if (f.getAttribute("src")) return;
+        function fit() {
+            try { var b = f.contentDocument && f.contentDocument.body; if (b && b.offsetHeight) f.style.height = Math.ceil(b.getBoundingClientRect().height) + "px"; } catch (e) { /* 다른 출처가 될 일은 없음 */ }
+        }
+        f.addEventListener("load", function () {
+            fit();
+            try { if (window.ResizeObserver) new ResizeObserver(fit).observe(f.contentDocument.body); else setInterval(fit, 2000); } catch (e) { setInterval(fit, 2000); }
+        });
+        f.setAttribute("src", "series.html?embed=1&lang=" + (EN ? "en" : "ko"));
+    }
+    Array.prototype.forEach.call($("recTabs").children, function (b) { b.addEventListener("click", function () { recTab(b.getAttribute("data-t")); }); });
     $("sumYear").addEventListener("change", function () { sumYear = +this.value; drawSummary(); });
     Array.prototype.forEach.call($("sumKinds").children, function (b) { b.addEventListener("click", function () { sumKind = b.getAttribute("data-k"); drawSummary(); }); });
     $("backupLoad").addEventListener("click", function () { $("backupFile").value = ""; $("backupFile").click(); });

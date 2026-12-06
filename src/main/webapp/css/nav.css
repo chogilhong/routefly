@@ -5,7 +5,7 @@
  * 색은 화면마다 같은 이름의 색(--panel · --tx · --dim · --ln · --sky)을 써서 밝은 · 어두운 화면을 따라감(rf-light.css · mountain.css).
  * 따라가기(hike.html)는 코스 목록(html.picking)일 때만 - 지도 · 산행 중 · 산악회 방 줄(partyOn)이면 숨김.
  */
-.rfNav { box-sizing:border-box; z-index:40; font-family:inherit; color:var(--tx, #e9eef4); background:var(--panel, #1a212b); }
+.rfNav { box-sizing:border-box; z-index:40; margin:0; font-family:inherit; color:var(--tx, #e9eef4); background:var(--panel, #1a212b); }   /* margin:0 - 화면 안 "nav { margin-bottom:18px }"(about · party-guide)가 먹어 탭이 바닥에서 떴음(2026-12-06 PC) */
 .rfNav[hidden], .rfNavMore[hidden] { display:none !important; }
 .rfNav a, .rfNav button, .rfNavMore a, .rfNavMore button { -webkit-tap-highlight-color:transparent; }
 .rfNavLogo { display:none; }
@@ -19,15 +19,16 @@
 .rfNavTab:focus-visible { outline:2px solid var(--sky, #38d9ea); outline-offset:-4px; border-radius:12px; }
 
 @media (max-width:767px) {
-    .rfNav { position:fixed; left:0; right:0; bottom:0; border-top:1px solid var(--ln, rgba(255,255,255,0.12)); padding-bottom:env(safe-area-inset-bottom);
+    .rfNav { display:block; position:fixed; left:0; right:0; bottom:0; border-top:1px solid var(--ln, rgba(255,255,255,0.12)); padding-bottom:env(safe-area-inset-bottom);
         box-shadow:0 -8px 24px rgba(0, 0, 0, 0.22); }
-    html.rfNavOn:not(.rfNavHike) body { padding-bottom:calc(64px + env(safe-area-inset-bottom)); }
+    html.rfNavOn:not(.rfNavHike):not(.rfNavMap) body { padding-bottom:calc(64px + env(safe-area-inset-bottom)); }
     html.rfNavHike.picking:not(.partyOn) #pick { padding-bottom:calc(64px + env(safe-area-inset-bottom)); box-sizing:border-box; }
+    html.rfNavHike.picking:not(.partyOn) #recSheet .sbox { padding-bottom:calc(80px + env(safe-area-inset-bottom)); }   /* 내 기록 화면 끝 단추가 탭 밑에 안 깔리게 */
     html.rfNavOn #toast { bottom:calc(84px + env(safe-area-inset-bottom)) !important; }   /* 별거별거 · 안부 알림 글이 탭 밑에 숨지 않게 */
 }
 @media (min-width:768px) {
     .rfNav { display:flex; align-items:center; gap:16px; padding:8px max(16px, calc((100% - 960px) / 2)); border-bottom:1px solid var(--ln, rgba(255,255,255,0.12)); }
-    .rfNavLogo { display:block; line-height:0; margin-right:auto; border-radius:8px; }
+    .rfNavLogo { display:block; line-height:0; margin-right:auto; padding:0; border:0; border-radius:8px; }   /* 화면 안 "nav a { padding · border }"(안내 · 인솔자 사용법)가 먹어 메뉴 줄이 66 이 됐음(2026-12-06) */
     .rfNavLogo img { height:35px; width:auto; }
     .rfNavTabs { display:flex; gap:4px; }
     .rfNavTab { flex-direction:row; gap:7px; min-height:44px; padding:0 14px; border-radius:22px; font-size:14.5px; font-weight:600; color:var(--tx, #e9eef4); }
@@ -35,16 +36,22 @@
     .rfNavTab:hover { background:rgba(127, 127, 127, 0.12); }
     .rfNavTab.on { color:var(--sky, #38d9ea); background:rgba(56, 217, 234, 0.14); background:color-mix(in srgb, var(--sky, #38d9ea) 15%, transparent); }
     html.rfNavHike .rfNav { position:fixed; top:0; left:0; right:0; }
-    html.rfNavHike.picking:not(.partyOn) #pick { top:61px; }
+    html.rfNavHike.picking:not(.partyOn) #pick, html.rfNavHike.picking:not(.partyOn) #recSheet { top:61px; }
 }
 html.rfNavHike:not(.picking) .rfNav, html.rfNavHike.partyOn .rfNav { display:none; }
 /* 화면 위에 뜬 창이 있으면 탭을 숨김(2026-12-06 PC 확인: 내 기록 창 "닫기" · 별거별거 손전등 SOS · 끄기 단추가 탭 밑에 깔렸음) -
-   따라가기의 아래 창(.sheet 15개 · 안전 안내 #safety) · 손전등(#light). :has 가 없는 브라우저는 js/nav.js 가 html.rfNavCovered 로 */
-html:has(.sheet[style*="display: flex"], .sheet[style*="display: block"], #safety[style*="display: flex"], #light[style*="display: flex"]) .rfNav,
+   따라가기의 아래 창(.sheet 15개 · 안전 안내 #safety) · 손전등(#light). 내 기록(#recSheet)은 따로 된 화면이라 탭을 그대로 둠(2026-12-06 홍TV님). :has 가 없는 브라우저는 js/nav.js 가 html.rfNavCovered 로 */
+html:has(.sheet:not(#recSheet)[style*="display: flex"], .sheet:not(#recSheet)[style*="display: block"], #safety[style*="display: flex"], #light[style*="display: flex"]) .rfNav,
 html.rfNavCovered .rfNav { display:none !important; }
 /* 출조 · 드론(tidefly.css 색 이름) - 같은 모양에 그 화면 색을 이어 줌(밝은 · 어두운 화면 모두) */
 html.rfNavTide .rfNav, html.rfNavTide .rfNavMore { --panel:var(--card); --tx:var(--ink); --ln:var(--line); --sky:var(--link); }
 @media (max-width:767px) { html.rfNavTide .alarm { bottom:calc(76px + env(safe-area-inset-bottom)); } }   /* 출조 아래 알림 줄은 탭 위로 */   /* 지도 · 산행 중 · 산악회 방 줄 - 탭 없음(안전) */
+/* 지도 화면(3D · 안내도 · 노선 · GPX 편집 · 기록 보기 · 공개 기록, 2026-12-06 홍TV님 "모든 화면에") - body 를 메뉴 높이(--rfNavH, js/nav.js 가 잼)만큼 줄인 고정 칸으로.
+   transform 이 있는 body 는 그 안의 고정(fixed) · 절대(absolute) 판의 기준이 되어 지도 위 단추 · 아래 판이 모두 메뉴 위로 올라옴. 메뉴는 body 밖(html)에 있음. */
+html.rfNavMap body { position:fixed !important; left:0; right:0; top:0; bottom:0; height:auto !important; margin:0; overflow:hidden; transform:translateZ(0); }
+@media (max-width:767px) { html.rfNavMap body { bottom:var(--rfNavH, calc(59px + env(safe-area-inset-bottom))); } }
+@media (min-width:768px) { html.rfNavMap .rfNav { position:fixed; top:0; left:0; right:0; } html.rfNavMap body { top:var(--rfNavH, 61px); } }
+html.rfNavMap.video .rfNav { display:none; } html.rfNavMap.video body { top:0; bottom:0; }   /* 3D 영상 찍기는 화면 가득 */
 @media print { .rfNav, .rfNavMore { display:none !important; } html.rfNavOn body { padding-bottom:0 !important; } }
 
 /* 더보기 - 폰은 아래에서 올라오는 판, 넓은 화면은 메뉴 줄 오른쪽 아래로 펼침 */
@@ -76,3 +83,30 @@ html.rfNavTide .rfNav, html.rfNavTide .rfNavMore { --panel:var(--card); --tx:var
 }
 @media (prefers-reduced-motion:reduce) { .rfNavPanel, .rfNavBack, .rfNavTab svg { transition:none; } }
 :root[data-theme="light"] .rfNavLogo img { content:url(../img/logo.svg); }   /* 밝은 화면은 글자가 어두운 로고(rf-light.css · mountain.css 와 같은 규칙) */
+
+
+/* 화면 위 줄(.rfBar) - 산악회 방 #top · 내 기록 #recTop · 따라가기 .pickTop · 코스 찾기 .topBar 와 같은 줄(2026-12-06 홍TV님 "디자인을 통일하자" - A 줄 모양).
+   높이 61(위 · 아래 8 + 단추 44 + 선 1), 왼쪽 제목(15px), 오른쪽 ☀(40) · 가 · EN(44). 화면 안 class 로만(화면의 nav · button 모양이 먹지 않게 줄 안에서 못박음) */
+.rfBar { position:sticky; top:0; z-index:30; display:flex; align-items:center; gap:8px; box-sizing:border-box; margin:0; min-height:61px;
+    padding:calc(env(safe-area-inset-top) + 8px) 10px 8px 16px; background:var(--panel, #1a212b); color:var(--tx, #e9eef4); border-bottom:1px solid var(--ln, rgba(255,255,255,0.12)); }
+/* 넓은 화면(768px 넘음): 위 줄 바탕은 화면 끝까지, 제목 · 단추는 공통 메뉴 줄과 같은 가운데 960px 안에(2026-12-06 홍TV님 "이게 맞아?" - 1920 화면에서 제목이 왼쪽 끝 · 단추가 오른쪽 끝으로 벌어졌음).
+   왼쪽 · 오른쪽 여백 = 공통 메뉴 줄(.rfNav)의 max(16px, (폭 - 960px) / 2). 내 기록 · 따라가기 줄은 부모 칸 안쪽 여백(32 · 28px)만큼 더해 셈 */
+@media (min-width:768px) {
+    .rfBar, html.rfNavOn #top { padding-left:max(16px, calc((100% - 960px) / 2)); padding-right:max(16px, calc((100% - 960px) / 2)); }
+    html.rfNavOn #recTop { padding-left:max(16px, calc((100% + 32px - 960px) / 2)); padding-right:max(16px, calc((100% + 32px - 960px) / 2)); }
+    html.rfNavOn #pick .pickTop { padding-left:max(16px, calc((100% + 28px - 960px) / 2)); padding-right:max(16px, calc((100% + 28px - 960px) / 2)); }
+}
+.rfBar .rfBarTitle { flex:1 1 auto; min-width:0; margin:0; padding:0; font-size:15px; font-weight:bold; line-height:1.3; letter-spacing:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rfBar .rfBarTitle img { width:20px; height:20px; vertical-align:-4px; }
+.rfBar button, .rfBar .rfBarLang { flex:0 0 auto; box-sizing:border-box; position:static; min-width:44px; width:auto; height:44px; min-height:0; margin:0; padding:0 8px; border-radius:22px;
+    border:1px solid var(--ln, rgba(255,255,255,0.18)); background:transparent; color:inherit; font-family:inherit; font-size:13px; font-weight:bold; line-height:1;
+    display:inline-flex; align-items:center; justify-content:center; text-decoration:none; cursor:pointer; box-shadow:none; }
+.rfBar .rfThemeBtn, .rfBar .rfBarTheme, .rfBtns .rfThemeBtn { min-width:40px; font-size:16px; font-weight:normal; }
+/* 지도 화면 위 줄(#top - 기록 보기 · 공개 기록 · GPX 편집 · 안내도 · 노선)의 ☀ · 가 · EN 묶음(js/nav.js fillBars, 2026-12-06 홍TV님 "지도 내부는 그대로 두고 나머지는 달, 별 등이 되어야 해") */
+.rfBtns { flex:0 0 auto; display:inline-flex; align-items:center; gap:6px; }
+.rfBtns button, .rfBtns .rfBarLang { flex:0 0 auto; box-sizing:border-box; position:static; min-width:44px; width:auto; height:44px; min-height:0; margin:0; padding:0 8px; border-radius:22px;
+    border:1px solid var(--ln, rgba(255,255,255,0.18)); background:transparent; color:inherit; font-family:inherit; font-size:13px; font-weight:bold; line-height:1;
+    display:inline-flex; align-items:center; justify-content:center; text-decoration:none; cursor:pointer; box-shadow:none; }   /* .rfBar button 과 같은 모양 */
+.rfBtns:empty { display:none; }
+#top:not(.rfBar) > .rfThemeBtn, #top:not(.rfBar) > .rfTextBtn { height:44px; min-width:44px; border-radius:22px; }   /* 안내도 · 노선은 ☀ · 가 를 RF 가 #top 에 바로 붙임 - EN 과 같은 크기로 */
+.rfBar button:focus-visible, .rfBar .rfBarLang:focus-visible, .rfBtns button:focus-visible, .rfBtns .rfBarLang:focus-visible { outline:2px solid var(--sky, #38d9ea); outline-offset:2px; }

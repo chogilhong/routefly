@@ -542,10 +542,9 @@ public class CoursePageServlet extends HttpServlet {
         b.append(peakId != null
                 ? MountainServlet.breadcrumb(new String[][] {{MountainServlet.isMore(peak) ? "등산 코스" : "100대 명산 코스", base + "/m/"}, {peakId, base + "/m/" + MountainServlet.enc(peakId)}, {name, url}})
                 : MountainServlet.breadcrumb(new String[][] {{"코스 모음", base + "/m/"}, {name, url}}));
-        b.append("<main class=\"cp\"><p class=\"crumb\"><a href=\"").append(REL)
-                .append(peakId != null ? "/m/" + esc(MountainServlet.enc(peakId)) + "\">‹ " + esc(peakId) : "/m/\">‹ 코스 모음").append("</a></p>");
+        b.append(MountainServlet.topBar("🥾 " + esc(name), null)).append("<main class=\"cp\">");   // 위 줄(2026-12-06 홍TV님) - "‹ 산 · ‹ 코스 모음" 대신 아래 설명 줄의 산 이름이 그 산 페이지로
         b.append("<h1>").append(esc(name)).append("</h1>");
-        b.append("<p class=\"lead\">").append(kl).append(" 코스").append(peakId != null ? (MountainServlet.isMore(peak) ? " · " : " · 100대 명산 ") + esc(peakId) : "").append("</p>");
+        b.append("<p class=\"lead\">").append(kl).append(" 코스").append(peakId != null ? (MountainServlet.isMore(peak) ? " · " : " · 100대 명산 ") + "<a href=\"" + REL + "/m/" + esc(MountainServlet.enc(peakId)) + "\">" + esc(peakId) + "</a>" : "").append("</p>");
         String made = CourseSource.line(CourseSource.of(id), false);   // 출처 · 만든 이(2026-11-01 홍TV님 - 이름에 넣지 않고 따로 한 줄)
         if (!made.isEmpty()) b.append("<p class=\"dim made\">").append(esc(made)).append("</p>");
 

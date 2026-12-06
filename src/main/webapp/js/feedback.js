@@ -22,16 +22,11 @@
         $("fbReply").placeholder = "Leave empty if you don't need a reply";
         $("fbNote").innerHTML = "We don't send your location or device info - only which page you came from. Your message and email are used only to reply and improve the service, and deleted after 1 year. <a href=\"privacy-en.html#feedback\">Details</a>";
         $("fbSend").textContent = "Send";
-        $("fbBack").textContent = "‹ Back";
     }
     /** 답장 메일 - 서버 Feedback.reply 와 같은 모양(영문 주소 · 80자까지, 2026-11-03 홍TV님 점검: 한글 주소 · 긴 주소가 화면은 지나고 서버에서 막혔음). */
     function replyOk(s) { return s.length <= 80 && /^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$/.test(s); }
     function msg(t, ok) { $("msg").textContent = t || ""; $("msg").className = ok ? "ok" : ""; }
     $("fbText").addEventListener("input", function () { $("fbCount").textContent = $("fbText").value.length; });
-    $("fbBack").addEventListener("click", function (e) {
-        e.preventDefault();
-        if (history.length > 1) history.back(); else location.href = "hike.html";
-    });
     $("fbSend").addEventListener("click", function () {
         var text = $("fbText").value.trim(), reply = $("fbReply").value.trim();
         if (text.length < 2) { msg(T("내용을 적어 주세요.", "Please write a message.")); return; }
