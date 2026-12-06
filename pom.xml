@@ -34,9 +34,8 @@
         <maven.compiler.target>17</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
-        <!-- 이클립스(m2e-wtp)로 가져오면 톰캣 주소가 /routefly2 (2026-12-06 홍TV님 - 새 판은 routefly2 저장소).
-             운영 war 이름은 아래 finalName 그대로 routefly(운영 주소 /routefly · 배포 열쇠가 routefly.war 를 받음). -->
-        <m2e.wtp.contextRoot>routefly2</m2e.wtp.contextRoot>
+        <!-- 이클립스 주소 /routefly2 는 가져온 뒤 .settings/org.eclipse.wst.common.component 에서 정함(CLAUDE.md 7장 -
+             m2e.wtp.contextRoot 는 finalName 에 져서 안 먹음, 2026-12-06 PC). 운영 war 이름은 아래 finalName 그대로 routefly. -->
 
         <!-- Jakarta -->
         <jakarta.servlet.version>6.1.0</jakarta.servlet.version>
