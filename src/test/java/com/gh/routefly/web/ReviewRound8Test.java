@@ -111,7 +111,7 @@ public class ReviewRound8Test {
         int folds = idx.indexOf("<div class=\"folds\">"), stay = idx.indexOf("<section id=\"staySearch\">"), wk = idx.indexOf("<section id=\"weekend\" hidden>");
         assertTrue(folds > 0 && wk > folds && stay > wk);   // 2026-12-06 홍TV님 "작업해" - 숙소 찾기는 산 고르기 · 안전 팁 아래로(수익 칸은 아래)
         assertTrue("접힌 줄 짧게", idx.contains("<span class=\"fs\">100대 명산 · 백두대간</span>"));
-        assertTrue(web("games.html").contains("<details id=\"pick\" open>") && web("js/games.js").contains("if (first) $(\"pick\").open = false;"));
+        assertTrue(web("games.html").contains("<details id=\"pick\" open>") && web("js/games.js").contains("if (first) pick(first); else pick(\"tetris\", true);"));   // 2026-12-06: ?g= 로 오면 pick 이 접고, 처음은 목록만(GamesHomeTest)
     }
 
     /** 13: 영어 약관 · 개인정보 화면의 ‹ Back · ✕ 는 앞 화면이 없으면 영어 안내(about-en)로(한국어는 about.html) · 사무실 ‹ 뒤로 는 알약 모양. */
