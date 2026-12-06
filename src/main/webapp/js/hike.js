@@ -4827,8 +4827,7 @@
             var ev = document.createEvent("Event"); ev.initEvent("input", true, true); $("q").dispatchEvent(ev);
         });
     });
-    // 📒 내 기록 - 공통 메뉴 "내 기록" 탭(js/nav.js)이 주소를 #rec 로 바꾸면 엶(2026-12-06 홍TV님 "하나만 둬" - 목록 위 단추는 뺌)
-    window.addEventListener("hashchange", function () { if (/^#rec$/.test(location.hash)) showRecords(); });
+    $("myRecords").addEventListener("click", showRecords);
     $("recClose").addEventListener("click", function () {
         $("recSheet").style.display = "none";
         // 주소의 #rec(기록 보기 "‹ 내 기록" · 코스 미리보기 "📒 내 기록" 으로 들어올 때 붙음)도 지움 - 새로 고침 · 북마크 · 보낸 주소에서 내 기록 창이 다시 뜨지 않게(2026-11-24 홍TV님). 다른 # 은 그대로

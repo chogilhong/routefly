@@ -7,7 +7,7 @@
  *   - MapLibre(vendor): 바뀌지 않으므로 받아 둔 것 먼저
  *   - 판 붙은 js · css(js/x.js?v=내용 해시 - war 만들 때 tools/minify/version.js 가 붙임, 2026-11-01): 내용이 바뀌면 주소가 바뀌므로 받아 둔 것 먼저
  */
-var SHELL = "rf-shell-v443", API = "rf-api-v1", TILES = "rf-tiles-rt-v1", OFFLINE = "rf-offline-v1";
+var SHELL = "rf-shell-v439", API = "rf-api-v1", TILES = "rf-tiles-rt-v1", OFFLINE = "rf-offline-v1";
 var TILE_KEEP = 1500;   // 지나가며 본 타일은 이만큼만 남깁니다(저장 공간)
 // 2026-10-09 점검: API 캐시도 한도 - 지도를 움직일 때마다 목록 주소(bbox)가 하나씩 늘어 끝없이 커졌습니다.
 // 오프라인 저장한 코스는 OFFLINE 캐시에 따로 있어 지워지지 않습니다.
@@ -17,7 +17,7 @@ var API_KEEP = 300;
 // 2026-11-02 홍TV님 속도 점검: 첫 주소("./")는 이제 작은 넘김 화면(root.html)이라, 예전 공유 링크(…/routefly/#c=)가 신호 없을 때도 3D 화면으로 열리게 index.html 도 담음
 // 점검 15차 D5(2026-11-29): 설치 때 57개 3.7MB 를 모두 받던 것 - 이제 서비스워커를 깐 화면(SHELL_BY_PAGE)에 드는 묶음만 받음. 3D · 안부 · 별거별거만 본 사람은
 // 따라가기 · 산악회 · 기록 보기 파일을 받지 않음. 그 밖의 화면은 처음 열 때 networkFirst 가 담음. 새 판으로 바뀔 때는 예전 rf-shell 에 있던 화면의 묶음도 다시 받음(wantedUrls).
-var SHELL_COMMON = ["favicon.svg", "manifest.json", "img/icon-192.png", "js/rf-dialog.js", "js/rf-theme.js", "css/rf-light.css", "css/course-kit.css", "js/seen.js", "js/sw-reg.js", "js/no-kakao.js", "js/app-perm.js", "js/app-store.js", "js/onboard.js", "js/ads.js", "js/nav.js", "css/nav.css", "privacy.html"];
+var SHELL_COMMON = ["favicon.svg", "manifest.json", "img/icon-192.png", "js/rf-dialog.js", "js/rf-theme.js", "css/rf-light.css", "css/course-kit.css", "js/seen.js", "js/sw-reg.js", "js/no-kakao.js", "js/app-perm.js", "js/app-store.js", "js/onboard.js", "js/ads.js", "privacy.html"];
 var SHELL_SETS = {
     map: ["js/map-early.js", "vendor/maplibre-gl-5.24.0/maplibre-gl.js", "vendor/maplibre-gl-5.24.0/maplibre-gl.css", "vendor/rfmap-1.1.8/rfmap.js"],
     app: ["./", "index.html", "js/root-go.js", "js/kit-app.js", "js/app.js", "vendor/pmtiles-4.5.0/pmtiles.js", "data/mountains100.json", "data/park-notes.json"],
