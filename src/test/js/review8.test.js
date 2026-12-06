@@ -169,7 +169,7 @@ var RF = kit();
     has("🌐 한국어 는 ko", HIKE, 'b.lang = EN ? "ko" : "en";');
 })();
 
-// ---- 10: 산악회 방 만들기 - 시각 안내는 한 꼴 "예: 07:00"(0700 도 받음), 회사 코드 설명, 이름 · 연락처 자동 채움
+// ---- 10: 산악회 방 만들기 - 시각 안내는 한 꼴 "예: 07:00"(0700 도 받음), 사무실 코드 설명, 이름 · 연락처 자동 채움
 (function () {
     var html = read("party.html"), P = read("js/party.js"), K = read("js/party-kit.js");
     var parse = function (t) { return vm.runInNewContext(fn(K, "parseTime") + " parseTime(" + JSON.stringify(t) + ");", {}); };
@@ -177,7 +177,7 @@ var RF = kit();
     eq("시각 칸 안내에 숫자만 꼴(0700 · 1600) 없음", /placeholder="예: (0700|1600)"/.test(html) || /e\.g\. (0700|1600)\b/.test(P), false);
     has("출발 시각", html, 'placeholder="예: 07:00" data-en-placeholder="e.g. 07:00"');
     has("하산 마감", html, 'placeholder="예: 16:00" data-en-placeholder="e.g. 16:00"');
-    has("회사 코드 설명", html, '회사 코드는 산악회 사무실에서 받은 코드(없으면 비움).');
+    has("사무실 코드 설명", html, '사무실 코드는 산악회 사무실에서 받은 코드(없으면 비움).');
     has("이름 자동 채움", html, 'id="mkLead" type="text" maxlength="12" autocomplete="name"');
     has("연락처 자동 채움", html, 'id="mkPhone" type="tel" maxlength="20" autocomplete="tel"');
 })();
@@ -268,7 +268,7 @@ var RF = kit();
 // ---- P2 · P3 · P6: 서비스 워커 - 판 붙은 미리 담기(이미 있으면 건너뜀 · ?없는 주소도) · icon-512 뺌 · 가벼운 화면은 등록 안 함 · 못 받은 타일은 잠시 다시 안 물음
 (function () {
     var SW = read("sw.js");
-    has("SHELL 번호", SW, 'var SHELL = "rf-shell-v466"');
+    has("SHELL 번호", SW, 'var SHELL = "rf-shell-v467"');
     eq("icon-512 뺌", SW.indexOf('"img/icon-512.png"'), -1);
     eq("별거 별거 · GPX 편집은 서비스 워커를 등록하지 않음", [read("tools.html").indexOf("js/sw-reg.js\""), read("studio.html").indexOf("js/sw-reg.js\"")], [-1, -1]);
     has("따라가기는 그대로 등록", read("hike.html"), '<script src="js/sw-reg.js"></script>');

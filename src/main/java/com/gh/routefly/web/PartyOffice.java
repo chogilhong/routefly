@@ -21,7 +21,7 @@ import com.google.gson.JsonParser;
 /**
  * 산악회 사무실(2026-10-28 홍TV님 "회사는 이 전체를 모니터링 가능해?" - 한라산 · 지리산 · 설악산 여러 방을 한 화면에).
  * 아이디 · 비밀번호 없이 비밀 사무실 링크(key)로 들어옴 - 예전 산악회 계정을 "번거롭다"고 뺀 것(c010921)과 같은 생각.
- * 회사 코드(code, 6글자)는 인솔자에게 주는 것: 방을 만들 때 넣으면 그 방이 회사 화면에 올라감.
+ * 사무실 코드(code, 6글자)는 인솔자에게 주는 것: 방을 만들 때 넣으면 그 방이 회사 화면에 올라감.
  * 끝난 산행은 요약만(이름 · 좌표 없음) 200일 남김(취소 사유 글은 30일). 파일은 party.json 옆 office.json(권한 600), dir 이 null 이면 메모리(시험).
  */
 final class PartyOffice {
@@ -40,7 +40,7 @@ final class PartyOffice {
     static final long UNUSED_MS = 30L * 24 * 3600_000L;
 
     static final class Office {
-        String code;   // 회사 코드 바꾸기로 바뀜
+        String code;   // 사무실 코드 바꾸기로 바뀜
         String name;   // 이름 바꾸기로 바뀜(2026-10-29)
         String key;   // 사무실 링크 바꾸기로 바뀜
         final long created;
@@ -59,7 +59,7 @@ final class PartyOffice {
     private final Map<String, Office> byCode = new LinkedHashMap<>();
 
     // ---- 내 사무실 묶음(2026-10-30 홍TV님 "② 내 사무실 묶음 링크로 해줘") - PC · 폰 · 직원 기기가 같은 사무실 목록을 씀.
-    // 묶음 열쇠(비밀) → 회사 코드 목록. 사무실 열쇠가 아니라 코드를 두어 사무실 링크 · 회사 코드를 바꿔도 묶음은 그대로(코드 바꾸기는 묶음도 고침).
+    // 묶음 열쇠(비밀) → 사무실 코드 목록. 사무실 열쇠가 아니라 코드를 두어 사무실 링크 · 사무실 코드를 바꿔도 묶음은 그대로(코드 바꾸기는 묶음도 고침).
     // 없앤 사무실은 묶음을 읽을 때 뺌. 파일은 office.json 옆 office-bundle.json(600).
     static final int MAX_BUNDLES = 2000, BUNDLE_MAX = 20;
 
@@ -179,7 +179,7 @@ final class PartyOffice {
         return o.key;
     }
 
-    /** 회사 코드 바꾸기 - 새 코드로(이미 올라온 방은 Party 가 새 코드로 옮김). */
+    /** 사무실 코드 바꾸기 - 새 코드로(이미 올라온 방은 Party 가 새 코드로 옮김). */
     synchronized void newCode(Office o, String code) {
         byCode.remove(o.code);
         boolean inBundle = false;
@@ -191,7 +191,7 @@ final class PartyOffice {
         o.code = code;
         byCode.put(code, o);
         save();
-        log.info("[OFFICE] 회사 코드 바꿈");
+        log.info("[OFFICE] 사무실 코드 바꿈");
     }
 
     /** 이름 바꾸기(2026-10-29 홍TV님 "만들어줘" - 오타 · 상호 변경). 코드 · 링크는 그대로. */
@@ -215,7 +215,7 @@ final class PartyOffice {
         save();
     }
 
-    /** 오래 안 쓴 빈 사무실 지우기 - linked: 지금 방이 올라온 회사 코드. 돌려줌: 지운 수. */
+    /** 오래 안 쓴 빈 사무실 지우기 - linked: 지금 방이 올라온 사무실 코드. 돌려줌: 지운 수. */
     synchronized int sweepIdle(long now, java.util.Set<String> linked) {
         int n = 0;
         boolean changed = false;

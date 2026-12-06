@@ -94,7 +94,7 @@ html[lang="en"] #pend td:nth-child(2)::before { content:"Departure"; } html[lang
         <h2 data-en="🏢 Create a company office">🏢 산악회 사무실 만들기</h2>
         <p data-en="See several hiking club rooms (Hallasan, Jirisan, Seoraksan etc.) on one screen. No ID or password - you enter with the &lt;b&gt;office link&lt;/b&gt; shown when you create it. A lost link cannot be recovered, so be sure to bookmark it on your office PC." class="tip">여러 산악회 방(한라산 · 지리산 · 설악산 등)을 한 화면에서 봅니다. 아이디 · 비밀번호 없이, 만들 때 나오는 <b>사무실 링크</b>로 들어옵니다.
             링크를 잃어버리면 다시 찾을 수 없으니 사무실 PC 즐겨찾기 등에 꼭 남겨 두세요.</p>
-        <label data-en="Company name" for="offName">회사 이름</label>
+        <label data-en="Company name" for="offName">산악회 이름</label>
         <input data-en-placeholder="e.g. Test Hiking Club" id="offName" type="text" maxlength="30" placeholder="예: 시험산악회">
         <p data-en="&lt;button id=&quot;offCreate&quot; class=&quot;main&quot;&gt;Create office&lt;/button&gt;"><button id="offCreate" class="main">사무실 만들기</button></p>
         <p data-en="If you already have an office link, open it instead." class="tip">이미 사무실 링크가 있으면 그 링크로 들어오세요.</p>
@@ -110,15 +110,15 @@ html[lang="en"] #pend td:nth-child(2)::before { content:"Departure"; } html[lang
     <div id="officeSec" hidden>
         <section>
             <h2 id="offTitle"></h2>
-            <p data-en="🧭 &lt;b&gt;Company code&lt;/b&gt; to give your leaders: &lt;span id=&quot;offCode&quot; class=&quot;code&quot;&gt;&lt;/span&gt; - when they enter it in the &quot;Company code&quot; field while creating a room, or with &quot;🏢 Link to company office&quot; on the room screen, the room appears here. Members&#x27; screens show &quot;Sharing your location with ... office&quot;." class="tip">🧭 인솔자에게 줄 <b>회사 코드</b>: <span id="offCode" class="code"></span> - 방을 만들 때 "회사 코드" 칸에 넣거나, 방 화면의 "🏢 산악회 사무실에 올리기"로 넣으면 이 화면에 올라옵니다.
+            <p data-en="🧭 &lt;b&gt;Company code&lt;/b&gt; to give your leaders: &lt;span id=&quot;offCode&quot; class=&quot;code&quot;&gt;&lt;/span&gt; - when they enter it in the &quot;Company code&quot; field while creating a room, or with &quot;🏢 Link to company office&quot; on the room screen, the room appears here. Members&#x27; screens show &quot;Sharing your location with ... office&quot;." class="tip">🧭 인솔자에게 줄 <b>사무실 코드</b>: <span id="offCode" class="code"></span> - 방을 만들 때 "사무실 코드" 칸에 넣거나, 방 화면의 "🏢 산악회 사무실에 올리기"로 넣으면 이 화면에 올라옵니다.
                 회원 화면에는 "○○ 사무실에게 위치 제공 중"으로 보입니다.</p>
         </section>
-        <!-- 승인 기다리는 방(2026-10-28 - 회사 코드만 알면 아무나 방을 올릴 수 있어, 우리 방이 맞는지 사무실이 승인) -->
+        <!-- 승인 기다리는 방(2026-10-28 - 사무실 코드만 알면 아무나 방을 올릴 수 있어, 우리 방이 맞는지 사무실이 승인) -->
         <section id="pendSec" hidden>
             <h2 data-en="🕓 Rooms waiting for approval &lt;span id=&quot;pendCount&quot; class=&quot;tip&quot;&gt;&lt;/span&gt;">🕓 승인 기다리는 방 <span id="pendCount" class="tip"></span></h2>
             <div class="wrap" tabindex="0"><table><thead data-en="&lt;tr&gt;&lt;th&gt;Hike&lt;/th&gt;&lt;th&gt;Departure&lt;/th&gt;&lt;th&gt;Leader&lt;/th&gt;&lt;th&gt;Members&lt;/th&gt;&lt;th&gt;&lt;/th&gt;&lt;/tr&gt;"><tr><th>산행</th><th>출발</th><th>인솔자</th><th>회원</th><th></th></tr></thead>
                 <tbody id="pend"></tbody></table></div>
-            <p data-en="Rooms where a leader entered your company code. If it is your club&#x27;s room, &lt;b&gt;Approve&lt;/b&gt; - from then on it appears in &quot;Hikes now&quot; below and members&#x27; screens show your office. If you don&#x27;t know the room, &lt;b&gt;Remove&lt;/b&gt; it." class="tip">인솔자가 회사 코드를 넣은 방입니다. 우리 산악회 방이 맞으면 <b>승인</b> - 그때부터 아래 "지금 산행" 에 올라오고, 회원 화면에도 "○○ 사무실" 이 보입니다. 모르는 방이면 <b>빼기</b>.</p>
+            <p data-en="Rooms where a leader entered your company code. If it is your club&#x27;s room, &lt;b&gt;Approve&lt;/b&gt; - from then on it appears in &quot;Hikes now&quot; below and members&#x27; screens show your office. If you don&#x27;t know the room, &lt;b&gt;Remove&lt;/b&gt; it." class="tip">인솔자가 사무실 코드를 넣은 방입니다. 우리 산악회 방이 맞으면 <b>승인</b> - 그때부터 아래 "지금 산행" 에 올라오고, 회원 화면에도 "○○ 사무실" 이 보입니다. 모르는 방이면 <b>빼기</b>.</p>
         </section>
         <section id="liveSec">
             <h2 data-en="Hikes now &lt;span id=&quot;liveCount&quot; class=&quot;tip&quot;&gt;&lt;/span&gt;&lt;span id=&quot;updated&quot; class=&quot;tip&quot;&gt;&lt;/span&gt;">지금 산행 <span id="liveCount" class="tip"></span><span id="updated" class="tip"></span></h2>
@@ -156,14 +156,14 @@ html[lang="en"] #pend td:nth-child(2)::before { content:"Departure"; } html[lang
                 <p data-en="&lt;button id=&quot;qrCopy&quot;&gt;📋 Copy QR image&lt;/button&gt; &lt;button id=&quot;qrSave&quot;&gt;💾 Save QR image&lt;/button&gt;"><button id="qrCopy">📋 QR 그림 복사</button> <button id="qrSave">💾 QR 그림 저장</button></p>
                 <p id="qrTip" data-en="Scan with a phone camera to open this office. Anyone with the QR can open the office - show it only to your staff." class="tip">폰 카메라로 비추면 이 사무실이 열립니다. QR 을 가진 사람은 누구나 사무실을 열 수 있으니 우리 직원에게만 보여 주세요.</p>
             </div>
-            <p data-en="&lt;button id=&quot;rename&quot;&gt;✏️ Rename company&lt;/button&gt;"><button id="rename">✏️ 회사 이름 바꾸기</button></p>
-            <p data-en="For typos or a new business name. The company code and office link stay, and members&#x27; screens of linked rooms show the new name too. Tap &quot;Open&quot; again for room screens opened from the office." class="tip">오타 · 상호가 바뀌었을 때. 회사 코드 · 사무실 링크는 그대로이고, 이미 올라온 방의 회원 화면에도 새 이름으로 보입니다. 사무실에서 열어 둔 방 화면은 "열기" 를 다시 눌러 주세요.</p>
+            <p data-en="&lt;button id=&quot;rename&quot;&gt;✏️ Rename company&lt;/button&gt;"><button id="rename">✏️ 산악회 이름 바꾸기</button></p>
+            <p data-en="For typos or a new business name. The company code and office link stay, and members&#x27; screens of linked rooms show the new name too. Tap &quot;Open&quot; again for room screens opened from the office." class="tip">오타 · 상호가 바뀌었을 때. 사무실 코드 · 사무실 링크는 그대로이고, 이미 올라온 방의 회원 화면에도 새 이름으로 보입니다. 사무실에서 열어 둔 방 화면은 "열기" 를 다시 눌러 주세요.</p>
             <p data-en="&lt;button id=&quot;newKey&quot;&gt;🔄 Change office link&lt;/button&gt;"><button id="newKey">🔄 사무실 링크 바꾸기</button></p>
-            <p data-en="If the link may have leaked. You get a new link and the old one stops working at once (send the new link to other staff). The company code stays." class="tip">링크가 샌 것 같을 때. 새 링크가 나오고 옛 링크는 바로 안 됩니다(다른 직원에게 새 링크를 다시 알려 주세요). 회사 코드는 그대로입니다.</p>
-            <p data-en="&lt;button id=&quot;newCode&quot;&gt;🔄 Change company code&lt;/button&gt;"><button id="newCode">🔄 회사 코드 바꾸기</button></p>
-            <p data-en="If the company code spread to the wrong people. New rooms cannot be linked with the old code; linked rooms stay. Send the new code to your leaders." class="tip">회사 코드가 엉뚱한 사람에게 퍼졌을 때. 옛 코드로는 새 방을 올릴 수 없고, 이미 올라온 방은 그대로입니다. 인솔자들에게 새 코드를 다시 알려 주세요.</p>
+            <p data-en="If the link may have leaked. You get a new link and the old one stops working at once (send the new link to other staff). The company code stays." class="tip">링크가 샌 것 같을 때. 새 링크가 나오고 옛 링크는 바로 안 됩니다(다른 직원에게 새 링크를 다시 알려 주세요). 사무실 코드는 그대로입니다.</p>
+            <p data-en="&lt;button id=&quot;newCode&quot;&gt;🔄 Change company code&lt;/button&gt;"><button id="newCode">🔄 사무실 코드 바꾸기</button></p>
+            <p data-en="If the company code spread to the wrong people. New rooms cannot be linked with the old code; linked rooms stay. Send the new code to your leaders." class="tip">사무실 코드가 엉뚱한 사람에게 퍼졌을 때. 옛 코드로는 새 방을 올릴 수 없고, 이미 올라온 방은 그대로입니다. 인솔자들에게 새 코드를 다시 알려 주세요.</p>
             <p data-en="&lt;button id=&quot;delOffice&quot; class=&quot;danger&quot;&gt;Delete office (leave)&lt;/button&gt;"><button id="delOffice" class="danger">사무실 없애기 (탈퇴)</button></p>
-            <p data-en="The company code and office link stop working and all finished hike summaries are deleted. Rooms in progress stay; only the company link is cut. This cannot be undone." class="tip">회사 코드 · 사무실 링크가 더는 안 되고, 끝난 산행 요약을 모두 지웁니다. 진행 중인 방은 그대로 두고 회사 연결만 끊습니다. 되돌릴 수 없습니다.</p>
+            <p data-en="The company code and office link stop working and all finished hike summaries are deleted. Rooms in progress stay; only the company link is cut. This cannot be undone." class="tip">사무실 코드 · 사무실 링크가 더는 안 되고, 끝난 산행 요약을 모두 지웁니다. 진행 중인 방은 그대로 두고 회사 연결만 끊습니다. 되돌릴 수 없습니다.</p>
         </section>
     </div>
     <div id="msg" role="status" aria-live="polite"></div>

@@ -25,7 +25,7 @@ public class OfficeBundleTest {
         assertNotEquals(oldKey, a.key);
         assertEquals("사무실 링크를 바꿔도 묶음은 새 열쇠를 줌", a.key, po.bundleOffices(bk, 0).get(0).key);
         po.newCode(a, "CCCCCC");
-        assertEquals("회사 코드를 바꿔도 묶음에 남음", "CCCCCC", po.bundleOffices(bk, 0).get(0).code);
+        assertEquals("사무실 코드를 바꿔도 묶음에 남음", "CCCCCC", po.bundleOffices(bk, 0).get(0).code);
         po.delete(b);
         assertEquals("없앤 사무실은 묶음에서 빠짐", 1, po.bundleOffices(bk, 0).size());
         po.bundleRemove(bk, a);

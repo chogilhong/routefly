@@ -202,10 +202,10 @@ final class Party {
         /** 주 인솔자 "내 폰에서도 보기" 한 번 쓰는 코드(10분) - 같은 사람으로 들어감(보조 자리를 쓰지 않음). 메모리에만. */
         String meCode;
         long meCodeUntil;
-        /** 산악회 사무실(회사 코드 · 이름) - 있으면 회사 화면에 올라가고 회원에게도 받는 사람으로 보임(2026-10-28). */
+        /** 산악회 사무실(사무실 코드 · 이름) - 있으면 회사 화면에 올라가고 회원에게도 받는 사람으로 보임(2026-10-28). */
         String officeCode, officeName;
         /**
-         * 산악회 사무실 승인 기다림(2026-10-28 보안 점검: 회사 코드만 알면 아무나 그 사무실에 가짜 방 · 가짜 SOS 를 올릴 수 있었음).
+         * 산악회 사무실 승인 기다림(2026-10-28 보안 점검: 사무실 코드만 알면 아무나 그 사무실에 가짜 방 · 가짜 SOS 를 올릴 수 있었음).
          * 사무실이 "승인" 하기 전에는 사무실 화면 "승인 기다리는 방" 에만(알림 · 열기 · 끝난 산행 요약 없음), 회원 화면에도 사무실 이름 안 보임.
          */
         boolean officePending;
@@ -1502,19 +1502,19 @@ final class Party {
 
     // ---- 산악회 사무실(2026-10-28)
 
-    /** 새 사무실 - 돌려줌 [회사 코드, 비밀 열쇠, 이름]. */
+    /** 새 사무실 - 돌려줌 [사무실 코드, 비밀 열쇠, 이름]. */
     synchronized String[] createOffice(String name, long now) {
         String n = clean(name, 30);
-        if (n == null) throw new IllegalArgumentException("회사 이름을 적어 주세요.");
+        if (n == null) throw new IllegalArgumentException("산악회 이름을 적어 주세요.");
         PartyOffice.Office o = offices.create(n, newCode(), now);
         return new String[] {o.code, o.key, o.name};
     }
 
-    /** 주 인솔자 - 이 방을 산악회 사무실에 올림(회사 코드). 회원 화면에도 받는 사람으로 보임. */
+    /** 주 인솔자 - 이 방을 산악회 사무실에 올림(사무실 코드). 회원 화면에도 받는 사람으로 보임. */
     synchronized void linkOffice(Member lead, String code, long now) {
         if (!lead.chief()) throw new SecurityException("회사 연결은 주 인솔자만 합니다.");
         PartyOffice.Office o = offices.byCode(code);
-        if (o == null) throw new IllegalArgumentException("회사 코드를 찾지 못했습니다. 회사에 다시 확인해 주세요.");
+        if (o == null) throw new IllegalArgumentException("사무실 코드를 찾지 못했습니다. 회사에 다시 확인해 주세요.");
         if (!o.code.equals(lead.room.officeCode)) {   // 같은 회사로 다시 넣으면 그대로
             lead.room.officePending = true;
             // 다른 회사로 바꾸면 옛 산악회 사무실 자리를 뺌(2026-11-03 홍TV님 점검: 옛 사무실이 인솔자 권한 · 회원 위치를 계속 봤음)
@@ -1716,7 +1716,7 @@ final class Party {
     }
 
     /**
-     * 사무실 - 회사 코드 바꾸기(2026-10-28 홍TV님 "넣어 줘"): 옛 코드로는 새 방을 못 올림. 이미 올라온 방은 그대로 이 사무실에(새 코드로 옮김). 돌려줌: 새 코드.
+     * 사무실 - 사무실 코드 바꾸기(2026-10-28 홍TV님 "넣어 줘"): 옛 코드로는 새 방을 못 올림. 이미 올라온 방은 그대로 이 사무실에(새 코드로 옮김). 돌려줌: 새 코드.
      */
     synchronized String officeNewCode(String key) {
         PartyOffice.Office o = offices.byKey(key);
@@ -1727,17 +1727,17 @@ final class Party {
         return c;
     }
 
-    /** 사무실 - 이름 바꾸기. 이미 올라온 방(승인 기다림 포함)의 회사 이름도 함께 - 회원 화면 "○○ 사무실" 이 바로 새 이름. 돌려줌: 새 이름. */
+    /** 사무실 - 이름 바꾸기. 이미 올라온 방(승인 기다림 포함)의 산악회 이름도 함께 - 회원 화면 "○○ 사무실" 이 바로 새 이름. 돌려줌: 새 이름. */
     synchronized String officeRename(String key, String name, long now) {
         PartyOffice.Office o = offices.byKey(key);
         String n = clean(name, 30);
-        if (n == null) throw new IllegalArgumentException("회사 이름을 적어 주세요.");
+        if (n == null) throw new IllegalArgumentException("산악회 이름을 적어 주세요.");
         offices.rename(o, n);
         for (Room r : rooms.values()) {
             if (!o.code.equals(r.officeCode)) continue;
             r.officeName = n;
             // 사무실 자리 이름("○○ 사무실")은 바꿀 수 없어 자리를 뺌 - 다음 "열기" 때 새 이름으로(사무실은 위치를 보내지 않아 잃는 것 없음)
-            dropOfficeSeats(r, "회사 이름이 바뀌었습니다. 사무실 화면에서 이 방을 다시 열어 주세요.", now);
+            dropOfficeSeats(r, "산악회 이름이 바뀌었습니다. 사무실 화면에서 이 방을 다시 열어 주세요.", now);
         }
         save();
         return n;
@@ -1767,12 +1767,12 @@ final class Party {
     }
 
     /**
-     * 사무실 없애기(탈퇴, 2026-10-28 홍TV님 "만들어") - 회사 이름을 한 번 더 적어야 함. 사무실 · 끝난 산행 요약을 지우고,
+     * 사무실 없애기(탈퇴, 2026-10-28 홍TV님 "만들어") - 산악회 이름을 한 번 더 적어야 함. 사무실 · 끝난 산행 요약을 지우고,
      * 진행 중인 방은 그대로 두되 회사 연결 · 사무실 자리만 뺌(회원 화면의 "○○ 사무실" 도 빠짐).
      */
     synchronized void officeDelete(String key, String name, long now) {
         PartyOffice.Office o = offices.byKey(key);
-        if (name == null || !name.trim().equals(o.name)) throw new IllegalArgumentException("회사 이름이 맞지 않습니다. 없애려면 회사 이름을 그대로 적어 주세요.");
+        if (name == null || !name.trim().equals(o.name)) throw new IllegalArgumentException("산악회 이름이 맞지 않습니다. 없애려면 산악회 이름을 그대로 적어 주세요.");
         for (Room r : rooms.values()) {
             if (!o.code.equals(r.officeCode)) continue;
             r.officeCode = null;
