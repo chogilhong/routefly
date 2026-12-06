@@ -55,7 +55,21 @@
     /** 순수 함수 - 지도 화면(메뉴만큼 줄인 고정 칸)인가. */
     function mapPage(path) { return /\/(index|park|route|studio|trip|record)\.html$/.test(String(path || "")); }
 
-    var RFNav = { activeTab: activeTab, tabs: tabs, moreGroups: moreGroups, mapPage: mapPage };
+    /** 순수 함수 - 글자 크기 단추 글(course-kit textLabel 과 같음): 가 · 가+ · 가++ (영어 A). */
+    function textLabel(v, en) { var a = en ? "A" : "가"; return v >= 1.4 ? a + "++" : v >= 1.2 ? a + "+" : a; }
+
+    /**
+     * 순수 함수 - 위 줄 EN / 한 단추가 갈 주소. spec 가 "query" 면 이 주소의 ?lang= 만 바꾸고(# 는 그대로), 아니면 spec 가 짝 문서 주소.
+     * path · search · hash - location 그대로, en - 지금 영어 화면인가.
+     */
+    function langHref(spec, path, search, hash, en) {
+        if (spec !== "query") return spec;
+        var q = String(search || "").replace(/^\?/, "").split("&").filter(function (x) { return x && !/^lang=/.test(x); });
+        q.push("lang=" + (en ? "ko" : "en"));
+        return path + "?" + q.join("&") + (hash || "");
+    }
+
+    var RFNav = { activeTab: activeTab, tabs: tabs, moreGroups: moreGroups, mapPage: mapPage, textLabel: textLabel, langHref: langHref };
     if (typeof module !== "undefined" && module.exports) { module.exports = RFNav; return; }   // node 테스트(nav.test.js)
     window.RFNav = RFNav;
 
@@ -69,11 +83,14 @@
     var svg = function (d) { return '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="' + d + '"/></svg>'; };
     var onHike = /\/hike\.html$/.test(location.pathname), onMap = mapPage(location.pathname);
 
-    var css = document.createElement("link");
-    css.rel = "stylesheet";
-    css.href = root + "css/nav.css";
-    document.head.appendChild(css);
-    var cssReady = false;
+    // 위 줄(.rfBar)이 있는 화면은 머리에 css/nav.css 를 미리 둠(줄 모양이 늦게 붙지 않게) - 있으면 그것을 씀
+    var css = document.querySelector('link[rel="stylesheet"][href$="css/nav.css"]'), cssReady = !!(css && css.sheet);
+    if (!css) {
+        css = document.createElement("link");
+        css.rel = "stylesheet";
+        css.href = root + "css/nav.css";
+        document.head.appendChild(css);
+    }
     css.addEventListener("load", function () { cssReady = true; });
 
     function build() {
@@ -156,7 +173,69 @@
     function covered() {
         return Array.prototype.some.call(document.querySelectorAll(COVER), function (el) { var d = el.style.display; return d === "flex" || d === "block"; });
     }
+    /**
+     * 화면 위 줄(.rfBar - 산악회 방 · 내 기록 · 따라가기 · 코스 찾기와 같은 줄, 2026-12-06 홍TV님 "디자인을 통일하자")의 단추 채우기.
+     * data-rfbar="theme text" 에 적은 것만 ☀ · 가 차례로 붙이고, data-rfbar-lang(짝 문서 주소 또는 "query")가 있으면 EN / 한 을 마지막에.
+     * RF(course-kit)가 없는 화면(안내 · 약관 · 의견 · 인솔자 사용법 · 사무실 · 게임)용 - RF 가 있는 화면은 RF.themeButton · textButton 을 그 화면 스크립트가 붙임.
+     */
+    function fillBars() {
+        Array.prototype.forEach.call(document.querySelectorAll("[data-rfbar]"), function (box) {
+            var want = " " + box.getAttribute("data-rfbar") + " ", en = isEn(), STEPS = [1, 1.2, 1.4];
+            function scale() { try { var v = +localStorage.getItem("rf-text"); return STEPS.indexOf(v) >= 0 ? v : 1; } catch (e) { return 1; } }
+            if (want.indexOf(" theme ") >= 0) {
+                var t = document.createElement("button");
+                t.type = "button";
+                t.className = "rfThemeBtn";
+                var paint = function () {
+                    var light = html.getAttribute("data-theme") === "light", name = light ? (en ? "Dark mode" : "다크 모드로") : (en ? "Light mode" : "밝은 모드로");
+                    t.textContent = light ? "🌙" : "☀️";
+                    t.title = name;
+                    t.setAttribute("aria-label", name);
+                };
+                t.addEventListener("click", function () {
+                    var n = html.getAttribute("data-theme") === "light" ? "dark" : "light";
+                    html.setAttribute("data-theme", n);
+                    try { localStorage.setItem("rf-theme", n); } catch (e) { /* 이번만 */ }
+                    paint();
+                });
+                paint();
+                box.appendChild(t);
+            }
+            if (want.indexOf(" text ") >= 0) {
+                var z = document.createElement("button");
+                z.type = "button";
+                z.className = "rfTextBtn";
+                var apply = function (v) {
+                    html.style.setProperty("--rfz", String(v));
+                    html.classList.toggle("rfz", v !== 1);
+                    z.textContent = textLabel(v, en);
+                    z.title = en ? "Text size " + Math.round(v * 100) + "% - each tap 100 → 120 → 140%" : "글자 크기 " + Math.round(v * 100) + "% - 누를 때마다 100 → 120 → 140%";
+                    z.setAttribute("aria-label", z.title);
+                };
+                z.addEventListener("click", function () {
+                    var n = STEPS[(STEPS.indexOf(scale()) + 1) % STEPS.length];
+                    try { localStorage.setItem("rf-text", String(n)); } catch (e) { /* 이번만 */ }
+                    apply(n);
+                });
+                apply(scale());
+                box.appendChild(z);
+            }
+            var spec = box.getAttribute("data-rfbar-lang");
+            if (spec) {
+                var l = document.createElement("a");
+                l.className = "rfBarLang";
+                l.href = langHref(spec, location.pathname, location.search, location.hash, en);
+                l.textContent = en ? "한" : "EN";
+                l.lang = en ? "ko" : "en";
+                l.title = en ? "한국어로 보기" : "View in English";
+                l.setAttribute("aria-label", l.title);
+                if (spec === "query") l.addEventListener("click", function (e) { e.preventDefault(); location.replace(l.href); });   // 같은 화면 말 바꾸기는 기록을 쌓지 않음(따라가기 · 산악회와 같게)
+                box.appendChild(l);
+            }
+        });
+    }
     function start() {
+        fillBars();
         build();
         var hasHas = false;
         try { hasHas = !!(window.CSS && CSS.supports && CSS.supports("selector(:has(a))")); } catch (e) { /* 없음 */ }

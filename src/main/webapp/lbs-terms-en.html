@@ -14,7 +14,7 @@
 :root { --bg:#11161d; --panel:#1a212b; --tx:#e9eef4; --dim:#9aa6b4; --ln:rgba(255,255,255,0.12); --sky:#38d9ea; --fill:#ffd166; }
 * { box-sizing:border-box; }
 html, body { margin:0; background:var(--bg); color:var(--tx); font-family:Arial,"Malgun Gothic",sans-serif; line-height:1.65; }
-main { max-width:760px; margin:0 auto; padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 40px); }
+main { max-width:760px; margin:0 auto; padding:18px 16px calc(env(safe-area-inset-bottom) + 40px); }
 h1 { font-size:22px; margin:0 0 4px; }
 h1 span { color:#ffb703; }
 .lead { color:var(--dim); font-size:14px; margin:0 0 18px; }
@@ -34,15 +34,13 @@ th { color:var(--dim); font-weight:normal; width:30%; }
 h1 { padding-right:46px; }   /* 제목이 닫기 단추 밑으로 들어가지 않게 */
 /* 글자 크기 "가+"(js/about.js) - ✕ 왼쪽 */
 .rfz main { zoom: var(--rfz); }
-.rfTextBtn { position:fixed; top:calc(env(safe-area-inset-top) + 13px); right:60px; z-index:5; min-width:44px; height:34px; padding:0 8px; border-radius:17px;
-             border:1px solid var(--ln); background:var(--panel); color:var(--tx); font:bold 13px Arial,"Malgun Gothic",sans-serif; cursor:pointer; }
 h1 { padding-right:110px; }
-.rfz h1 { padding-right:calc(110px / var(--rfz)); }   /* zoom 이 여백도 키우므로 */
 </style>
-<script src="js/rf-theme.js"></script><link rel="stylesheet" href="css/rf-light.css"><!-- 밝은 · 다크 모드(2026-11-21 홍TV님) -->
+<script src="js/rf-theme.js"></script><link rel="stylesheet" href="css/rf-light.css"><link rel="stylesheet" href="css/nav.css"><!-- 밝은 · 다크 모드(2026-11-21 홍TV님) -->
 
 <body>
 <!-- back / close links removed - common menu tabs and the phone back button (2026-12-06) -->
+<header class="rfBar" data-rfbar="theme text" data-rfbar-lang="lbs-terms.html"><div class="rfBarTitle">📍 Location-Based Service Terms</div></header><!-- top bar: same as the other screens (2026-12-06) -->
 <main>
     <h1>route<span>fly</span> Location-Based Service Terms</h1>
     <p class="lead">Effective: October 27, 2026 · Published under Articles 12 and 19 of the Location Information Act (following the reference terms of the Location Information Support Center). For personal information in general, see the <a href="privacy-en.html">Privacy Policy</a>.

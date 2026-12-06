@@ -149,9 +149,11 @@ public class CheckupRound10Test {
         assertTrue("D1", js.contains("var fa = document.activeElement, fk = fa && listEl.contains(fa) && fa.getAttribute && fa.getAttribute('data-fk');"));
         assertTrue("D2 밝은 모드 색", css.contains("--ok: #17744a;") && css.contains("--care: #9a5d00;") && css.contains("--none: #5f6c74;") && css.contains("background: #b3261e;"));
         assertFalse("D3", html.contains("id=\"theme\" aria-pressed") || js.contains("themeBtn.setAttribute('aria-pressed'"));
-        for (String sel : new String[] {".lang button { min-height: 44px", ".top .opt { display: inline-flex; align-items: center; gap: 3px; min-height: 44px", ".pick select { font: inherit; min-height: 44px", ".stay-btn { flex: 1; min-height: 44px"}) {
+        for (String sel : new String[] {".pick select { font: inherit; min-height: 44px", ".stay-btn { flex: 1; min-height: 44px"}) {
             assertTrue("D4 " + sel, css.contains(sel));
         }
+        // 머리 단추(☀ · 가 · 한/EN)는 2026-12-06 홍TV님 "디자인을 통일하자" - 위 줄은 공통 .rfBar(css/nav.css) 의 44px
+        assertTrue("D4 위 줄 단추 44px", read("src/main/webapp/css/nav.css").contains(".rfBar button, .rfBar .rfBarLang { flex:0 0 auto; box-sizing:border-box; position:static; min-width:44px; width:auto; height:44px;"));
         assertTrue("D5", js.contains("var hh = el('h3', 'card-h');") && !js.contains("el('h3', 'name'") && js.contains("sym.setAttribute('aria-hidden', 'true');"));
         assertTrue("D7", html.contains("<button type=\"button\" class=\"x\"") && js.contains("e.key === 'Escape'"));
         assertTrue("D8 물때표 단추가 숙소 칸 앞", js.indexOf("li.appendChild(more);") < js.indexOf("li.appendChild(stayBox(p, sec));"));

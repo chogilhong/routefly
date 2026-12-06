@@ -93,7 +93,7 @@ public class CheckupRound12Test {
     public void 단계4_화면() throws Exception {
         String js = read("src/main/webapp/js/dronefly.js"), h = read("src/main/webapp/dronefly.html"), css = read("src/main/webapp/css/dronefly.css"), tf = read("src/main/webapp/css/tidefly.css");
         assertTrue("D1", js.contains("if (!fromMap) showResult();") && js.contains("$('result').scrollIntoView({ behavior: 'smooth', block: 'start' })"));
-        assertTrue("D2", tf.contains(".top .tfLogo .wm { font: 800 min(2.1rem, 9vw)/1") && css.contains(".top .tfLogo .ic .dIc { width: min(2.6rem, 11vw);"));
+        assertTrue("D2 - 큰 로고 줄은 2026-12-06 공통 위 줄(.rfBar)로 바뀌어 겹칠 일이 없음", !tf.contains(".tfLogo") && !css.contains(".tfLogo"));
         assertTrue("D3", css.contains("color: var(--care);") && css.contains(".due.ok { background: rgba(30, 142, 62, .12); color: var(--ok); }") && css.contains(".btn.go { border: 2px dashed #38d9ea; color: #0b6f7c;"));
         assertTrue("D4", tf.contains(".help summary { cursor: pointer; font-weight: 600; min-height: 44px;"));
         assertFalse("D5 - 출조 · 드론 줄(.kindLink)은 2026-12-06 코스 모음에서 뺌(공통 메뉴 · 맨 아래 더 보기 줄)", read("src/main/webapp/css/mountain.css").contains(".kindLink"));

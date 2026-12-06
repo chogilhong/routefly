@@ -36,8 +36,9 @@ public class RevenueA11yTest {
             assertTrue(sel + " 44px", rule.contains("44px"));
         }
         String office = read("src/main/webapp/party-office.html");
-        assertTrue("사무실 뒤로 44px · 글자 크기", office.contains("#top a { display:inline-flex; align-items:center; min-height:44px;") && office.contains(".rfz main { zoom: var(--rfz); }"));
-        assertTrue(read("src/main/webapp/js/party-office.js").contains("localStorage.setItem(\"rf-text\""));
+        // 사무실 위 줄은 2026-12-06 홍TV님 "디자인을 통일하자" - 위 줄은 공통 .rfBar(css/nav.css) - 글자 크기 단추는 js/nav.js 가 붙임(같은 rf-text)
+        assertTrue("사무실 위 줄 · 글자 크기", office.contains("<div id=\"top\" class=\"rfBar\" data-rfbar=\"theme text\" data-rfbar-lang=\"query\">") && office.contains(".rfz main { zoom: var(--rfz); }"));
+        assertTrue(read("src/main/webapp/js/nav.js").contains("try { localStorage.setItem(\"rf-text\", String(n)); }"));
     }
 
     /** 따라가기 첫 화면 아래 링크(사용법 ~ 의견 보내기): 초창기 모양(2026-11-03 홍TV님 "예전처럼 · 초창기" - 44px · 32px 손가락 자리는 줄 사이가 벌어졌음). */

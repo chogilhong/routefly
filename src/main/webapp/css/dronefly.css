@@ -74,8 +74,6 @@ details.fold > summary h2 { margin: 0; }
 .due.ok { background: rgba(30, 142, 62, .12); color: var(--ok); }   /* 밝은 · 다크 모두 대비 4.5 넘게 tidefly 색으로(점검 12차 D3) */
 .foot { margin: 16px auto 24px; font-size: .8rem; color: var(--dim); }
 .foot a { color: inherit; }
-.top .tfLogo .ic .dIc { display: block; width: 2.6rem; height: 2.6rem; }   /* 쿼드콥터 그림(드론 이모지가 없어 img/dronefly.svg) */
-.top .tfLogo .ic .dIc { width: min(2.6rem, 11vw); height: min(2.6rem, 11vw); }   /* 큰 글자에서 코스 모음 단추와 겹치지 않게(점검 12차 D2) */
 /* 비행 날씨 · 날 수 있는 시간 · 점검표 · 기록장(2026-11-18 홍TV님 "1~8 전부") */
 .sunLine { margin: 6px 0; font-weight: 700; }
 .sunLine.night { color: var(--care); }

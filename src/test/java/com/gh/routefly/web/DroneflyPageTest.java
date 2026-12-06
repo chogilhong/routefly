@@ -40,16 +40,17 @@ public class DroneflyPageTest {
     @Test
     public void 드론_그림은_헬리콥터가_아님() throws Exception {
         String h = read("src/main/webapp/dronefly.html");
-        assertTrue(h.contains("<img class=\"dIc\" src=\"img/dronefly.svg\"") && !h.contains("🚁") && read("src/main/webapp/img/dronefly.svg").contains("<ellipse"));
+        assertTrue(h.contains("<img src=\"img/dronefly.svg\" width=\"20\" height=\"20\"") && !h.contains("🚁") && read("src/main/webapp/img/dronefly.svg").contains("<ellipse"));
     }
 
     /** 한/EN · 가(2026-11-17 홍TV님 "한/영, 가 도 넣어줘") - 타이드플라이와 같은 단추 · 같은 기억(tf-lang · tf-size). */
     @Test
     public void 한_EN_가_단추() throws Exception {
         String h = read("src/main/webapp/dronefly.html"), js = read("src/main/webapp/js/dronefly.js");
-        int theme = h.indexOf("id=\"theme\""), lang = h.indexOf("<button type=\"button\" data-lang=\"ko\" lang=\"ko\" aria-label=\"한국어\" aria-pressed=\"true\">한</button><button type=\"button\" data-lang=\"en\" lang=\"en\" aria-label=\"English\" aria-pressed=\"false\">EN</button>"), size = h.indexOf("id=\"size\"");
-        assertTrue("모드 · 한/EN · 가 차례", theme > 0 && lang > theme && size > lang);
-        assertTrue(h.contains("<h1 data-en=\"Before you fly\">드론 비행 전 확인</h1>") && js.contains("save('tf-lang', lang)") && js.contains("save('tf-size', next)"));
+        // 2026-12-06 홍TV님 "디자인을 통일하자" - 위 줄은 공통 .rfBar(css/nav.css) - 다른 화면과 같은 차례 ☀ · 가 · EN(한 글자 단추)
+        int theme = h.indexOf("id=\"theme\""), size = h.indexOf("id=\"size\""), lang = h.indexOf("id=\"langOne\"");
+        assertTrue("모드 · 가 · EN 차례", theme > 0 && size > theme && lang > size);
+        assertTrue(h.contains("<span data-en=\"Drones\">드론</span></h1>") && js.contains("save('tf-lang', lang)") && js.contains("save('tf-size', next)"));
     }
 
     /** 허용구역 줄: 🗺 지도 · 🧭 길찾기(카카오맵) · 휴대폰이면 🚗 티맵 - 산 페이지와 같은 RF.tmapHref(2026-11-17 홍TV님 "길찾기, 티맵 연결해줘"). */

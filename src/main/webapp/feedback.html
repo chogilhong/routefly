@@ -13,7 +13,7 @@
 * { box-sizing:border-box; }
 [hidden] { display:none !important; }
 html, body { margin:0; background:var(--bg); color:var(--tx); font-family:Arial,"Malgun Gothic",sans-serif; line-height:1.6; }
-main { max-width:640px; margin:0 auto; padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 40px); }
+main { max-width:640px; margin:0 auto; padding:18px 16px calc(env(safe-area-inset-bottom) + 40px); }
 h1 { font-size:21px; margin:0 0 6px; }
 .lead { color:var(--dim); font-size:14px; margin:0 0 16px; }
 section { background:var(--panel); border:1px solid var(--ln); border-radius:12px; padding:14px 16px; margin-bottom:14px; }
@@ -27,12 +27,13 @@ button:disabled { opacity:0.5; }
 #msg { margin-top:10px; font-size:14.5px; }
 #msg.ok { color:#8ce99a; }
 a { color:var(--sky); }
+.rfz main { zoom: var(--rfz); }   /* 글자 크기(위 줄 가 - js/nav.js) */
 </style>
-<script src="js/rf-theme.js"></script><link rel="stylesheet" href="css/rf-light.css"><!-- 밝은 · 다크 모드(2026-11-21 홍TV님) -->
+<script src="js/rf-theme.js"></script><link rel="stylesheet" href="css/rf-light.css"><link rel="stylesheet" href="css/nav.css"><!-- 밝은 · 다크 모드(2026-11-21 홍TV님) -->
 </head>
 <body>
+<header class="rfBar" data-rfbar="theme text" data-rfbar-lang="query"><h1 id="fbTitle" class="rfBarTitle">📮 의견 보내기</h1></header>   <!-- 위 줄 - 다른 화면과 같은 줄(2026-12-06 홍TV님 "디자인을 통일하자"), ☀ · EN 은 js/nav.js -->
 <main>
-    <h1 id="fbTitle">📮 의견 보내기</h1>
     <p class="lead" id="fbLead">고칠 곳, 틀린 자료, 바라는 기능을 적어 주세요. 운영자에게 메일로 바로 갑니다.</p>
     <section id="form">
         <label for="fbText" id="fbTextL">내용</label>

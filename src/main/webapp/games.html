@@ -13,11 +13,6 @@
 :root { --bg:#11161d; --panel:#1a212b; --tx:#eef2f7; --dim:#9aa6b4; --ln:rgba(255,255,255,0.12); --sky:#38d9ea; --ok:#4ade80; }
 * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 html, body { margin:0; background:var(--bg); color:var(--tx); font-family:Arial,"Malgun Gothic",sans-serif; overscroll-behavior:none; }
-#top { position:sticky; top:0; z-index:2; display:flex; align-items:center; gap:8px; padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;
-       background:var(--panel); border-bottom:1px solid var(--ln); }
-#top a { flex:0 0 auto; display:inline-flex; align-items:center; height:40px; padding:0 12px; border-radius:20px; text-decoration:none;
-         background:rgba(56,217,234,0.16); border:1px solid var(--sky); color:var(--sky); font-size:14px; font-weight:bold; }
-#top h1 { flex:1; margin:0; font-size:17px; }
 main { padding:8px 10px calc(env(safe-area-inset-bottom) + 20px); max-width:520px; margin:0 auto; }
 #pick { background:var(--panel); border:1px solid var(--ln); border-radius:14px; }
 #pick summary { list-style:none; display:flex; align-items:center; gap:8px; min-height:48px; padding:0 14px; cursor:pointer; font-size:17px; font-weight:bold; }
@@ -53,9 +48,10 @@ canvas { display:block; background:#0b0f14; border:1px solid var(--ln); border-r
 #pad button[hidden] { visibility:hidden; display:block; }
 .tip { font-size:13px; color:var(--dim); line-height:1.55; margin:10px 2px 0; word-break:keep-all; }
 </style>
+<link rel="stylesheet" href="css/nav.css">
 </head>
 <body>
-<div id="top"><!-- ‹ 코스 모음은 뺌 - 공통 메뉴 탭(2026-12-06) --><h1 id="ttl">🎮 심심풀이 게임</h1></div>
+<div id="top" class="rfBar" data-rfbar="" data-rfbar-lang="query"><!-- ‹ 코스 모음은 뺌 - 공통 메뉴 탭(2026-12-06) --><h1 class="rfBarTitle" id="ttl">🎮 심심풀이 게임</h1></div>
 <main>
     <!-- 게임 고르기 - 한 줄로 접어 두고 누르면 두 묶음(2026-10-21 홍TV님: 10개가 위를 다 차지) -->
     <details id="pick" open>   <!-- 처음엔 펼친 채로 그림 - 불러온 뒤 펼치면 아래 게임판이 밀렸음(2026-11-03 홍TV님 점검, CLS). 고른 게임(?g=)으로 오면 js 가 접음 -->

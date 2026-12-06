@@ -43,4 +43,10 @@ assert.ok(all(N.moreGroups(true, false)).indexOf("en/m/?open=peaks") >= 0, "영�
 assert.ok(guest.indexOf("studio.html") < 0 && guest.indexOf("stats") < 0, "손님은 운영자 묶음 없음");
 assert.deepStrictEqual(N.moreGroups(false, true).pop()[2].map(function (it) { return it[2]; }), ["studio.html", "stats", "check/voice"]);
 assert.ok(all(N.moreGroups(true, false)).indexOf("about-en.html") >= 0 && all(N.moreGroups(true, false)).indexOf("tools.html?lang=en") >= 0, "영어 화면은 영어 주소");
+// 위 줄 글자 단추 · EN / 한 주소(2026-12-06 위 줄 통일)
+assert.deepStrictEqual([1, 1.2, 1.4].map(function (v) { return N.textLabel(v, false); }), ["가", "가+", "가++"]);
+assert.strictEqual(N.textLabel(1.4, true), "A++");
+assert.strictEqual(N.langHref("about-en.html", "/r/about.html", "", "", false), "about-en.html", "짝 문서");
+assert.strictEqual(N.langHref("query", "/r/tools.html", "?lang=en&open=t-x", "#a", true), "/r/tools.html?open=t-x&lang=ko#a", "같은 화면 ?lang= 만 바꿈");
+assert.strictEqual(N.langHref("query", "/r/feedback.html", "", "", false), "/r/feedback.html?lang=en");
 console.log("OK nav");

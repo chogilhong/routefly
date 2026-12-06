@@ -20,28 +20,18 @@
 <link rel="preload" href="api/airspace" as="fetch" crossorigin><!-- 판정에 쓰는 공역 자료를 지도 프로그램(1MB)과 함께 받기 시작(점검 12차 C1) - 2026-11-18 부터 서버가 하루 한 번 새로 받은 것(없으면 화면이 data/drone-airspace.json) -->
 <link rel="stylesheet" href="vendor/maplibre-gl-5.24.0/maplibre-gl.css">
 <link rel="stylesheet" href="css/tidefly.css">
-<link rel="stylesheet" href="css/dronefly.css">
+<link rel="stylesheet" href="css/dronefly.css"><link rel="stylesheet" href="css/nav.css">
 </head>
 <body>
-<header class="top"><!-- 타이드플라이 머리와 같은 모양 -->
-  <div class="wrap">
-    <div class="logoRow">
-      <a class="tfLogo" href="dronefly.html" aria-label="dronefly"><span class="ic"><img class="dIc" src="img/dronefly.svg" width="40" height="40" alt="" aria-hidden="true"></span><!-- 드론 이모지가 없어 그린 쿼드콥터(헬리콥터 이모지 대신 - 2026-11-17 홍TV님) --><span class="wm">drone<span class="fly">fly</span></span></a>
-    </div>
-    <div class="crumb">
-      <h1 data-en="Before you fly">드론 비행 전 확인</h1>
-      <div class="opts">
-        <button type="button" class="opt" id="theme" aria-label="밝은 모드로" title="밝은 모드로">☀️</button>
-        <div class="lang" role="group" aria-label="언어 / Language"><!-- 한/EN · 가(2026-11-17 홍TV님 "한/영, 가 도 넣어줘") - 타이드플라이와 같은 단추 -->
-          <button type="button" data-lang="ko" lang="ko" aria-label="한국어" aria-pressed="true">한</button><button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="false">EN</button>
-        </div>
-        <button type="button" class="opt size" id="size" aria-label="글자 크기: 보통 (누르면 크게)">가</button>
-      </div>
-    </div>
-    <p class="sub" data-en="Prohibited areas · UA airspace · flight approval">비행금지 · 허용구역(UA) · 비행승인</p>
-  </div>
+<header class="rfBar"><!-- 위 줄 - 타이드플라이 · 산악회 방과 같은 줄(2026-12-06 홍TV님 "디자인을 통일하자") -->
+  <h1 class="rfBarTitle"><img src="img/dronefly.svg" width="20" height="20" alt="" aria-hidden="true"> <span data-en="Drones">드론</span></h1>
+  <button type="button" id="theme" class="rfBarTheme" aria-label="밝은 모드로" title="밝은 모드로">☀️</button>
+  <button type="button" id="size" aria-label="글자 크기: 보통 (누르면 크게)">가</button>
+  <button type="button" id="langOne" lang="en" aria-label="English" title="View in English">EN</button>
 </header>
 <main class="wrap">
+  <p class="sub tfSub" data-en="Prohibited areas · UA airspace · flight approval">비행금지 · 허용구역(UA) · 비행승인</p>
+
   <p class="warn" data-en="For reference only. Airspace can change, so always check again on &lt;a href=&quot;https://drone.onestop.go.kr/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Drone One-stop&lt;/a&gt; before you fly.">참고용입니다. 공역은 바뀔 수 있으니 비행 전 <a href="https://drone.onestop.go.kr/" target="_blank" rel="noopener">드론원스톱</a>에서 꼭 다시 확인하세요.</p>
 
   <section class="dcard dpick" aria-label="자리 고르기" data-en-aria="Choose a spot">

@@ -519,25 +519,7 @@
     // 사무실 화면이 보일 때마다(처음 · 방에서 뒤로 돌아온 때) 이 탭에 남은 "사무실이 연 방" 을 지움 - 산악회 탭(공통 메뉴)으로 가도 그 방이 다시 뜨지 않게.
     // 전에는 사무실 "‹ 뒤로" 를 누를 때 지웠음(2026-11-02 홍TV님) - 그 단추는 2026-12-06 뺌. 서버의 사무실 자리 · 내가 참가한 방(localStorage)은 그대로, "열기" 는 누를 때 다시 적음
     window.addEventListener("pageshow", function () { try { sessionStorage.removeItem(RFParty.KEY); } catch (e2) { /* 없음 */ } });
-    (function () {   // 글자 크기 단추(about.js · course-kit 과 같은 rf-text: 1 → 1.2 → 1.4)
-        var STEPS = [1, 1.2, 1.4], b = document.createElement("button");
-        function cur() { try { var v = +localStorage.getItem("rf-text"); return STEPS.indexOf(v) >= 0 ? v : 1; } catch (e) { return 1; } }
-        function apply(v) {
-            document.documentElement.style.setProperty("--rfz", String(v));
-            document.documentElement.classList.toggle("rfz", v !== 1);
-            var g = EN ? "A" : "가";
-            b.textContent = v >= 1.4 ? g + "++" : v >= 1.2 ? g + "+" : g;
-            b.setAttribute("aria-label", T("글자 크기 ", "Text size ") + Math.round(v * 100) + "%");
-        }
-        b.type = "button"; b.className = "rfTextBtn";
-        b.addEventListener("click", function () {
-            var n = STEPS[(STEPS.indexOf(cur()) + 1) % STEPS.length];
-            try { localStorage.setItem("rf-text", String(n)); } catch (e) { /* 이번만 */ }
-            apply(n);
-        });
-        $("top").insertBefore(b, $("updated"));
-        apply(cur());
-    })();
+    // 글자 크기 · ☀ · EN 은 위 줄(.rfBar)에서 js/nav.js 가 붙임(2026-12-06 - 다른 화면과 같은 줄)
     document.addEventListener("visibilitychange", function () {   // 탭으로 돌아오면 바로 새로 받기
         if (!document.hidden && key && !$("officeSec").hidden && Date.now() - lastLoad > 5000) { lastLoad = Date.now(); load(); }
     });

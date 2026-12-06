@@ -1098,7 +1098,7 @@
     var fixed = Array.prototype.map.call(document.querySelectorAll('[data-en]'), function (e) { return [e, e.innerHTML]; });
     var phs = Array.prototype.map.call(document.querySelectorAll('[data-en-ph]'), function (e) { return [e, e.getAttribute('placeholder')]; });
     var arias = Array.prototype.map.call(document.querySelectorAll('[data-en-aria]'), function (e) { return [e, e.getAttribute('aria-label')]; });
-    var langBtns = document.querySelectorAll('.lang button');
+    var langOne = $('langOne');   // 위 줄 EN / 한 한 글자 단추(2026-12-06 - 두 칸 알약 대신, 다른 화면과 같게)
     function paintSrc() {
       if (data) $('srcDate').textContent = tr(data.src + ', ' + data.date + ' 받음', 'V-World aviation layers (MOLIT), received ' + data.date);
     }
@@ -1110,7 +1110,10 @@
       fixed.forEach(function (f) { f[0].innerHTML = lang === 'en' ? f[0].getAttribute('data-en') : f[1]; });
       phs.forEach(function (f) { f[0].setAttribute('placeholder', lang === 'en' ? f[0].getAttribute('data-en-ph') : f[1]); });
       arias.forEach(function (f) { f[0].setAttribute('aria-label', lang === 'en' ? f[0].getAttribute('data-en-aria') : f[1]); });   // 화면 읽기 이름도(점검 12차 D8)
-      Array.prototype.forEach.call(langBtns, function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-lang') === lang ? 'true' : 'false'); });
+      langOne.textContent = lang === 'en' ? '한' : 'EN';
+      langOne.lang = lang === 'en' ? 'ko' : 'en';
+      langOne.title = lang === 'en' ? '한국어로 보기' : 'View in English';
+      langOne.setAttribute('aria-label', langOne.title);
       paintSrc();
       paintTheme();
       paintCheck();
@@ -1118,9 +1121,7 @@
       paintWrongBtn();
       draw();
     }
-    Array.prototype.forEach.call(langBtns, function (b) {
-      b.addEventListener('click', function () { setLang(b.getAttribute('data-lang')); save('tf-lang', lang); paintLang(); });
-    });
+    langOne.addEventListener('click', function () { setLang(lang === 'en' ? 'ko' : 'en'); save('tf-lang', lang); paintLang(); });
     themeBtn.addEventListener('click', function () {
       var next = rootEl.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
       rootEl.setAttribute('data-theme', next);

@@ -12,7 +12,7 @@
 :root { --bg:#11161d; --panel:#1a212b; --tx:#e9eef4; --dim:#9aa6b4; --ln:rgba(255,255,255,0.12); --sky:#38d9ea; --yel:#ffd43b; }
 * { box-sizing:border-box; }
 html, body { margin:0; background:var(--bg); color:var(--tx); font-family:Arial,"Malgun Gothic",sans-serif; line-height:1.65; }
-main { max-width:760px; margin:0 auto; padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 40px); }   /* 코스 모음(/m/)과 같은 넓이(2026-11-24 홍TV님 "넓이를 통일") */
+main { max-width:760px; margin:0 auto; padding:16px 16px calc(env(safe-area-inset-bottom) + 40px); }   /* 코스 모음(/m/)과 같은 넓이(2026-11-24 홍TV님 "넓이를 통일") */
 h1 { font-size:21px; margin:0 0 4px; }
 .lead { color:var(--dim); font-size:14px; margin:0 0 14px; }
 nav { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 14px; }
@@ -30,12 +30,13 @@ td, th { border-top:1px solid var(--ln); padding:6px 4px; vertical-align:top; te
 .c { display:inline-block; padding:1px 7px; border-radius:6px; font-size:12px; white-space:nowrap; }
 .rsv { border:1.5px dashed #ffa94d; color:#ffa94d; } .join { border:1.5px solid var(--sky); } .board { background:var(--sky); color:#062026; font-weight:bold; }
 .old { border:2px solid #ffa94d; } .sos { background:#e03131; color:#fff; } .back { background:#51cf66; color:#0b2e13; }
+.rfz main { zoom: var(--rfz); }   /* 글자 크기(위 줄 가 - js/nav.js) */
 </style>
-<script src="js/rf-theme.js"></script><link rel="stylesheet" href="css/rf-light.css"><!-- 밝은 · 다크 모드(2026-11-21 홍TV님) -->
+<script src="js/rf-theme.js"></script><link rel="stylesheet" href="css/rf-light.css"><link rel="stylesheet" href="css/nav.css"><!-- 밝은 · 다크 모드(2026-11-21 홍TV님) -->
 </head>
 <body>
+<header class="rfBar" data-rfbar="theme text" data-rfbar-lang="party-guide-en.html"><h1 class="rfBarTitle">📖 인솔자 사용법 - 산악회 방</h1></header>   <!-- 위 줄 - 다른 화면과 같은 줄(2026-12-06), ☀ · EN 은 js/nav.js -->
 <main>
-    <h1>📖 산악회 방 - 인솔자 사용법</h1>
     <p class="lead">방 만들기부터 하산까지 차례대로입니다. 출발 전날 한 번 읽어 두세요. · <a href="party-guide-en.html" hreflang="en" lang="en">English</a></p>
     <nav>
         <a href="#make">1. 방 만들기</a><a href="#invite">2. 회원 부르기</a><a href="#seat">3. 좌석표</a>

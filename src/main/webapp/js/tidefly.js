@@ -1601,7 +1601,7 @@
 
   var root = document.documentElement;
   var themeBtn = document.getElementById('theme'), sizeBtn = document.getElementById('size');
-  var langBtns = document.querySelectorAll('.lang button');
+  var langOne = document.getElementById('langOne');   // 위 줄 EN / 한 한 글자 단추(2026-12-06 - 두 칸 알약 대신, 다른 화면과 같게)
   var SIZE_NAME = { m: ['보통', 'normal'], l: ['크게', 'large'], xl: ['아주 크게', 'extra large'] };
 
   function paintFixed() {
@@ -1611,7 +1611,10 @@
     document.title = tr('타이드플라이 바다낚시 물때 · 바람 · 파고 - tidefly', 'tidefly - sea fishing tides, wind and waves');   // 코스 모음 "루트플라이 … - routefly" 와 같은 모양(2026-11-17 홍TV님)
     fixed.forEach(function (f) { f[0].innerHTML = lang === 'en' ? f[0].getAttribute('data-en') : f[1]; });
     phs.forEach(function (f) { f[0].setAttribute('placeholder', lang === 'en' ? f[0].getAttribute('data-en-ph') : f[1]); });
-    Array.prototype.forEach.call(langBtns, function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-lang') === lang ? 'true' : 'false'); });
+    langOne.textContent = lang === 'en' ? '한' : 'EN';
+    langOne.lang = lang === 'en' ? 'ko' : 'en';
+    langOne.title = lang === 'en' ? '한국어로 보기' : 'View in English';
+    langOne.setAttribute('aria-label', langOne.title);
     paintToday();
     paintOptions();
     paintCatch();   // 조과 일지 글도 말을 따라
@@ -1650,15 +1653,13 @@
     save('tf-size', next);
     paintOptions();
   });
-  Array.prototype.forEach.call(langBtns, function (b) {
-    b.addEventListener('click', function () {
-      setLang(b.getAttribute('data-lang'));
-      save('tf-lang', lang);
-      stayOut = {};   // 숙소 칸은 만든 때의 말로 남아 있어 새로 만듦(점검 10차 - 말을 바꿔도 숙소 칸은 그대로였음)
-      stays.open = null;
-      paintFixed();
-      draw();
-    });
+  langOne.addEventListener('click', function () {
+    setLang(lang === 'en' ? 'ko' : 'en');
+    save('tf-lang', lang);
+    stayOut = {};   // 숙소 칸은 만든 때의 말로 남아 있어 새로 만듦(점검 10차 - 말을 바꿔도 숙소 칸은 그대로였음)
+    stays.open = null;
+    paintFixed();
+    draw();
   });
   // 찾기는 치기를 멈추고 0.2초 뒤 한 번 그림(점검 10차 C7 - 한 글자마다 카드 수백 장을 다시 그려 폰에서 0.4 ~ 0.6초씩 걸렸음)
   var typing = null;

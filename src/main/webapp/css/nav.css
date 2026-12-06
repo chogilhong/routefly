@@ -28,7 +28,7 @@
 }
 @media (min-width:768px) {
     .rfNav { display:flex; align-items:center; gap:16px; padding:8px max(16px, calc((100% - 960px) / 2)); border-bottom:1px solid var(--ln, rgba(255,255,255,0.12)); }
-    .rfNavLogo { display:block; line-height:0; margin-right:auto; border-radius:8px; }
+    .rfNavLogo { display:block; line-height:0; margin-right:auto; padding:0; border:0; border-radius:8px; }   /* 화면 안 "nav a { padding · border }"(안내 · 인솔자 사용법)가 먹어 메뉴 줄이 66 이 됐음(2026-12-06) */
     .rfNavLogo img { height:35px; width:auto; }
     .rfNavTabs { display:flex; gap:4px; }
     .rfNavTab { flex-direction:row; gap:7px; min-height:44px; padding:0 14px; border-radius:22px; font-size:14.5px; font-weight:600; color:var(--tx, #e9eef4); }
@@ -83,3 +83,16 @@ html.rfNavMap.video .rfNav { display:none; } html.rfNavMap.video body { top:0; b
 }
 @media (prefers-reduced-motion:reduce) { .rfNavPanel, .rfNavBack, .rfNavTab svg { transition:none; } }
 :root[data-theme="light"] .rfNavLogo img { content:url(../img/logo.svg); }   /* 밝은 화면은 글자가 어두운 로고(rf-light.css · mountain.css 와 같은 규칙) */
+
+
+/* 화면 위 줄(.rfBar) - 산악회 방 #top · 내 기록 #recTop · 따라가기 .pickTop · 코스 찾기 .topBar 와 같은 줄(2026-12-06 홍TV님 "디자인을 통일하자" - A 줄 모양).
+   높이 61(위 · 아래 8 + 단추 44 + 선 1), 왼쪽 제목(15px), 오른쪽 ☀(40) · 가 · EN(44). 화면 안 class 로만(화면의 nav · button 모양이 먹지 않게 줄 안에서 못박음) */
+.rfBar { position:sticky; top:0; z-index:30; display:flex; align-items:center; gap:8px; box-sizing:border-box; margin:0; min-height:61px;
+    padding:calc(env(safe-area-inset-top) + 8px) 10px 8px 16px; background:var(--panel, #1a212b); color:var(--tx, #e9eef4); border-bottom:1px solid var(--ln, rgba(255,255,255,0.12)); }
+.rfBar .rfBarTitle { flex:1 1 auto; min-width:0; margin:0; padding:0; font-size:15px; font-weight:bold; line-height:1.3; letter-spacing:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rfBar .rfBarTitle img { width:20px; height:20px; vertical-align:-4px; }
+.rfBar button, .rfBar .rfBarLang { flex:0 0 auto; box-sizing:border-box; position:static; min-width:44px; width:auto; height:44px; min-height:0; margin:0; padding:0 8px; border-radius:22px;
+    border:1px solid var(--ln, rgba(255,255,255,0.18)); background:transparent; color:inherit; font-family:inherit; font-size:13px; font-weight:bold; line-height:1;
+    display:inline-flex; align-items:center; justify-content:center; text-decoration:none; cursor:pointer; box-shadow:none; }
+.rfBar .rfThemeBtn, .rfBar .rfBarTheme { min-width:40px; font-size:16px; font-weight:normal; }
+.rfBar button:focus-visible, .rfBar .rfBarLang:focus-visible { outline:2px solid var(--sky, #38d9ea); outline-offset:2px; }
