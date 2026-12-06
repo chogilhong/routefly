@@ -17,7 +17,13 @@ assert.strictEqual(N.activeTab("/routefly/hike.html", "#rec"), "rec", "따라가
 assert.strictEqual(N.activeTab("/routefly/trip.html", ""), "rec", "기록 보기 = 내 기록");
 assert.strictEqual(N.activeTab("/routefly/tools.html", ""), "", "별거별거는 탭 없음(더보기)");
 assert.strictEqual(N.activeTab("/routefly/m/a/b", ""), "", "m/ 아래 두 칸은 산 페이지 아님");
+assert.strictEqual(N.activeTab("/routefly/party.html", ""), "party", "산악회 방");
+assert.strictEqual(N.activeTab("/routefly/party-office.html", ""), "party", "회사 사무실");
+assert.strictEqual(N.activeTab("/routefly/party-guide-en.html", ""), "party", "인솔자 사용법(영어)");
 assert.strictEqual(N.activeTab(null, null), "");
+// 지도 화면(메뉴만큼 줄인 고정 칸) - 따라가기는 아님(코스 목록일 때만 메뉴, 지도면 숨김)
+assert.deepStrictEqual(["index", "park", "route", "studio", "trip", "record", "hike", "party", "tools"].map(function (f) { return N.mapPage("/routefly/" + f + ".html"); }),
+    [true, true, true, true, true, true, false, false, false]);
 
 // 탭 5칸 - 순서 · 주소(산악회는 더보기 바로 왼쪽)
 assert.deepStrictEqual(N.tabs(false).map(function (t) { return t[0] + "=" + t[3]; }),

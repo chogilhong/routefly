@@ -18,6 +18,6 @@ public class HikeRecHashTest {
         assertTrue("닫기 단추", at > 0);
         String body = js.substring(at, js.indexOf("\n    });", at));
         assertTrue("창을 숨기고 #rec 만 지움(다른 # 은 그대로 · 새로 읽지 않음)", body.contains("$(\"recSheet\").style.display = \"none\";")
-                && body.contains("if (/^#rec$/.test(location.hash)) { try { history.replaceState(null, \"\", location.pathname + location.search); }"));
+                && body.contains("if (/^#rec$/.test(location.hash)) {\n            try { history.replaceState(null, \"\", location.pathname + location.search); }"));   // 2026-12-06 닫은 뒤 공통 메뉴 탭도 따라가기로(hashchange 알림)
     }
 }

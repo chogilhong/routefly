@@ -31,15 +31,24 @@ public class NavMenuTest {
         assertTrue("영어 산 페이지", en.contains("AssetVersion.of(\"js/nav.js\")"));
         for (String f : new String[] {"hike.html", "series.html", "tools.html", "anbu.html", "games.html", "feedback.html", "tidefly.html", "dronefly.html"})
             assertTrue("붙인 화면 " + f, read(f).contains("<script src=\"js/nav.js\"></script>"));
-        for (String f : new String[] {"index.html", "park.html", "route.html", "studio.html", "trip.html", "party.html"})
-            assertFalse("지도 · 자기 아래 줄이 있는 화면은 없음 " + f, read(f).contains("js/nav.js"));
         String css = read("css/nav.css");
+        // 2026-12-06 홍TV님 "하단 메뉴는 두 번째 화면(따라가기 지도)은 제외하고 모든 화면에 다 넣어줘" - 넘기기만 하는 root.html 밖에는 모두
+        for (String f : new String[] {"index.html", "park.html", "route.html", "studio.html", "trip.html", "record.html", "party.html", "party-office.html", "party-guide.html", "party-guide-en.html",
+                "about.html", "about-en.html", "terms.html", "terms-en.html", "privacy.html", "privacy-en.html", "lbs-terms.html", "lbs-terms-en.html"})
+            assertTrue("붙인 화면 " + f, read(f).contains("<script src=\"js/nav.js\"></script>"));
+        assertFalse("첫 주소(넘기기만)", read("root.html").contains("js/nav.js"));
+        assertTrue("지도 화면은 body 를 메뉴만큼 줄인 고정 칸 - 지도 위 단추 · 아래 판이 메뉴 밑에 깔리지 않게",
+                css.contains("html.rfNavMap body { position:fixed !important; left:0; right:0; top:0; bottom:0; height:auto !important; margin:0; overflow:hidden; transform:translateZ(0); }")
+                && css.contains("@media (max-width:767px) { html.rfNavMap body { bottom:var(--rfNavH,")
+                && read("js/nav.js").contains("if (onMap) { html.appendChild(nav); html.appendChild(sheet); html.classList.add(\"rfNavMap\"); }"));
+        assertTrue("3D 안내 판은 body 끝 기준", read("js/app.js").contains("gs.style.bottom = (document.body.getBoundingClientRect().bottom - bt.getBoundingClientRect().top + 8) + \"px\";"));
+        assertTrue("3D 영상 찍기는 메뉴 없음", css.contains("html.rfNavMap.video .rfNav { display:none; }"));
         assertTrue("폰은 아래 고정", css.contains("@media (max-width:767px) {\n    .rfNav { position:fixed; left:0; right:0; bottom:0;"));
         assertTrue("넓은 화면은 위쪽 줄", css.contains("@media (min-width:768px) {\n    .rfNav { display:flex;"));
         assertTrue("따라가기 지도 · 산악회 줄에서는 숨김", css.contains("html.rfNavHike:not(.picking) .rfNav, html.rfNavHike.partyOn .rfNav { display:none; }"));
         assertTrue("손가락 자리", css.contains("min-height:58px") && css.contains(".rfNavGrid a { display:flex; align-items:center; min-height:48px;"));
         assertFalse("따라가기 목록의 📒 내 기록 단추는 뺌 - 탭 하나로(2026-12-06 홍TV님 \"하나만 둬\")", read("hike.html").contains("id=\"myRecords\""));
-        assertTrue("탭이 #rec 로 바꾸면 따라가기가 내 기록 창을 엶", read("js/hike.js").contains("window.addEventListener(\"hashchange\", function () { if (/^#rec$/.test(location.hash)) showRecords(); });")
+        assertTrue("탭이 #rec 로 바꾸면 따라가기가 내 기록 창을 엶", read("js/hike.js").contains("window.addEventListener(\"hashchange\", function () {\n        if (/^#rec$/.test(location.hash)) showRecords();")
                 && read("js/nav.js").contains("if (onHike && rec) rec.addEventListener(\"click\", function (e) { e.preventDefault(); location.hash = \"rec\"; });"));
         assertTrue("내 기록 창을 닫아 # 가 바뀌면 밝힌 탭도 따라가기로(2026-12-06 홍TV님 화면 - 목록에 내 기록이 밝게 남았음)",
                 read("js/nav.js").contains("if (onHike) window.addEventListener(\"hashchange\", function () {\n            var k = activeTab(location.pathname, location.hash);"));
@@ -47,8 +56,16 @@ public class NavMenuTest {
                 && css.contains("html.rfNavTide .alarm { bottom:calc(76px + env(safe-area-inset-bottom)); }"));
         assertTrue("화면이 뒤에 말을 바꾸면 메뉴도 그 말로(드론 한/EN)", read("js/nav.js").contains("}).observe(html, { attributes: true, attributeFilter: [\"lang\"] });"));
         assertTrue("뜬 창이 있으면 탭을 숨김 - 내 기록 창 닫기 · 손전등 SOS 가 탭 밑에 깔렸음(2026-12-06 PC)",
-                css.contains("html:has(.sheet[style*=\"display: flex\"], .sheet[style*=\"display: block\"], #safety[style*=\"display: flex\"], #light[style*=\"display: flex\"]) .rfNav,\nhtml.rfNavCovered .rfNav { display:none !important; }")
-                && read("js/nav.js").contains("var COVER = \".sheet, #safety, #light\";"));
+                css.contains("html:has(.sheet:not(#recSheet)[style*=\"display: flex\"], .sheet:not(#recSheet)[style*=\"display: block\"], #safety[style*=\"display: flex\"], #light[style*=\"display: flex\"]) .rfNav,\nhtml.rfNavCovered .rfNav { display:none !important; }")
+                && read("js/nav.js").contains("var COVER = \".sheet:not(#recSheet), #safety, #light\";"));
+        // 2026-12-06 홍TV님 "내 기록을 클릭했더니 따라가기 화면 위에 팝업으로 뜨네. 독립적인 화면으로" - 뒤가 비치지 않는 전체 화면 · 탭은 그대로 · 주소 #rec · 뒤로 가기로 목록
+        String hike = read("hike.html"), hj = read("js/hike.js");
+        assertTrue("내 기록 전체 화면", hike.contains("#recSheet { align-items:stretch; background:var(--bg); }") && hike.contains("#recSheet .sbox { max-width:760px; max-height:none; height:100%;"));
+        assertTrue("돌아갈 곳 단추", hike.contains("id=\"recClose\" data-en=\"‹ Back to the trail list\">‹ 따라가기 목록으로</button>"));
+        assertTrue("넓은 화면은 위쪽 메뉴 줄 아래부터", css.contains("html.rfNavHike.picking:not(.partyOn) #pick, html.rfNavHike.picking:not(.partyOn) #recSheet { top:61px; }"));
+        assertTrue("열면 주소 #rec(탭 밝힘)", hj.contains("if (!/^#rec$/.test(location.hash) && !/^#recdo=/.test(location.hash)) location.hash = \"rec\";"));
+        assertTrue("닫으면 탭도 따라가기로(replaceState 는 hashchange 를 안 냄)", hj.contains("window.dispatchEvent(new HashChangeEvent(\"hashchange\"))"));
+        assertTrue("뒤로 가기로 목록", hj.contains("else if (!location.hash && $(\"recSheet\").style.display === \"flex\") $(\"recSheet\").style.display = \"none\";"));
         String sw = read("sw.js");
         assertTrue("오프라인에도(서비스워커 공통 묶음)", sw.contains("\"js/nav.js\", \"css/nav.css\""));
     }

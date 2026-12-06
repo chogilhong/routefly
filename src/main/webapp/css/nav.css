@@ -21,8 +21,9 @@
 @media (max-width:767px) {
     .rfNav { position:fixed; left:0; right:0; bottom:0; border-top:1px solid var(--ln, rgba(255,255,255,0.12)); padding-bottom:env(safe-area-inset-bottom);
         box-shadow:0 -8px 24px rgba(0, 0, 0, 0.22); }
-    html.rfNavOn:not(.rfNavHike) body { padding-bottom:calc(64px + env(safe-area-inset-bottom)); }
+    html.rfNavOn:not(.rfNavHike):not(.rfNavMap) body { padding-bottom:calc(64px + env(safe-area-inset-bottom)); }
     html.rfNavHike.picking:not(.partyOn) #pick { padding-bottom:calc(64px + env(safe-area-inset-bottom)); box-sizing:border-box; }
+    html.rfNavHike.picking:not(.partyOn) #recSheet .sbox { padding-bottom:calc(80px + env(safe-area-inset-bottom)); }   /* 내 기록 화면 끝 단추가 탭 밑에 안 깔리게 */
     html.rfNavOn #toast { bottom:calc(84px + env(safe-area-inset-bottom)) !important; }   /* 별거별거 · 안부 알림 글이 탭 밑에 숨지 않게 */
 }
 @media (min-width:768px) {
@@ -35,16 +36,22 @@
     .rfNavTab:hover { background:rgba(127, 127, 127, 0.12); }
     .rfNavTab.on { color:var(--sky, #38d9ea); background:rgba(56, 217, 234, 0.14); background:color-mix(in srgb, var(--sky, #38d9ea) 15%, transparent); }
     html.rfNavHike .rfNav { position:fixed; top:0; left:0; right:0; }
-    html.rfNavHike.picking:not(.partyOn) #pick { top:61px; }
+    html.rfNavHike.picking:not(.partyOn) #pick, html.rfNavHike.picking:not(.partyOn) #recSheet { top:61px; }
 }
 html.rfNavHike:not(.picking) .rfNav, html.rfNavHike.partyOn .rfNav { display:none; }
 /* 화면 위에 뜬 창이 있으면 탭을 숨김(2026-12-06 PC 확인: 내 기록 창 "닫기" · 별거별거 손전등 SOS · 끄기 단추가 탭 밑에 깔렸음) -
-   따라가기의 아래 창(.sheet 15개 · 안전 안내 #safety) · 손전등(#light). :has 가 없는 브라우저는 js/nav.js 가 html.rfNavCovered 로 */
-html:has(.sheet[style*="display: flex"], .sheet[style*="display: block"], #safety[style*="display: flex"], #light[style*="display: flex"]) .rfNav,
+   따라가기의 아래 창(.sheet 15개 · 안전 안내 #safety) · 손전등(#light). 내 기록(#recSheet)은 따로 된 화면이라 탭을 그대로 둠(2026-12-06 홍TV님). :has 가 없는 브라우저는 js/nav.js 가 html.rfNavCovered 로 */
+html:has(.sheet:not(#recSheet)[style*="display: flex"], .sheet:not(#recSheet)[style*="display: block"], #safety[style*="display: flex"], #light[style*="display: flex"]) .rfNav,
 html.rfNavCovered .rfNav { display:none !important; }
 /* 출조 · 드론(tidefly.css 색 이름) - 같은 모양에 그 화면 색을 이어 줌(밝은 · 어두운 화면 모두) */
 html.rfNavTide .rfNav, html.rfNavTide .rfNavMore { --panel:var(--card); --tx:var(--ink); --ln:var(--line); --sky:var(--link); }
 @media (max-width:767px) { html.rfNavTide .alarm { bottom:calc(76px + env(safe-area-inset-bottom)); } }   /* 출조 아래 알림 줄은 탭 위로 */   /* 지도 · 산행 중 · 산악회 방 줄 - 탭 없음(안전) */
+/* 지도 화면(3D · 안내도 · 노선 · GPX 편집 · 기록 보기 · 공개 기록, 2026-12-06 홍TV님 "모든 화면에") - body 를 메뉴 높이(--rfNavH, js/nav.js 가 잼)만큼 줄인 고정 칸으로.
+   transform 이 있는 body 는 그 안의 고정(fixed) · 절대(absolute) 판의 기준이 되어 지도 위 단추 · 아래 판이 모두 메뉴 위로 올라옴. 메뉴는 body 밖(html)에 있음. */
+html.rfNavMap body { position:fixed !important; left:0; right:0; top:0; bottom:0; height:auto !important; margin:0; overflow:hidden; transform:translateZ(0); }
+@media (max-width:767px) { html.rfNavMap body { bottom:var(--rfNavH, calc(59px + env(safe-area-inset-bottom))); } }
+@media (min-width:768px) { html.rfNavMap .rfNav { position:fixed; top:0; left:0; right:0; } html.rfNavMap body { top:var(--rfNavH, 61px); } }
+html.rfNavMap.video .rfNav { display:none; } html.rfNavMap.video body { top:0; bottom:0; }   /* 3D 영상 찍기는 화면 가득 */
 @media print { .rfNav, .rfNavMore { display:none !important; } html.rfNavOn body { padding-bottom:0 !important; } }
 
 /* 더보기 - 폰은 아래에서 올라오는 판, 넓은 화면은 메뉴 줄 오른쪽 아래로 펼침 */

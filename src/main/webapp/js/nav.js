@@ -7,16 +7,20 @@
  * 따라가기(hike.html)는 코스 목록(html.picking)일 때만 보이고, 코스를 연 지도 · 산행 중 · 산악회 방 줄(html.partyOn)일 때는 숨김(안전 - 장갑 낀 손으로 잘못 누르지 않게).
  * 운영자 기기(rf-own-hint - /stats 를 연 기기)만 더보기에 운영자 묶음(GPX 편집 · 통계 · 목소리 만들기). 서버도 따로 막음(StudioFilter · /stats 열쇠).
  * 붙이는 곳: 서버 화면(코스 모음 · 산 페이지 · 코스 페이지 · 영어 산 페이지 - MountainServlet.foot · MountainEn), hike · series · tools · anbu · games · feedback.
- * 출조 · 드론도(2026-12-06 홍TV님 "출조 · 드론 에도 넣어줘" - 아래 알림 줄은 탭 위로). 지도 화면(3D · 안내도 · 노선 · GPX 편집 · 기록 보기) · 산악회 방(자기 아래 줄)에는 붙이지 않음.
+ * 출조 · 드론도(2026-12-06 홍TV님 "출조 · 드론 에도 넣어줘" - 아래 알림 줄은 탭 위로).
+ * 2026-12-06 홍TV님 "하단 메뉴는 두 번째 화면(따라가기 지도)은 제외하고 모든 화면에 다 넣어줘" - 산악회 · 회사 사무실 · 인솔자 사용법 · 안내 · 약관 화면과
+ * 지도 화면(3D index · 안내도 park · 노선 route · GPX 편집 studio · 기록 보기 trip · 공개 기록 record)에도. 지도 화면은 html.rfNavMap - body 를 메뉴만큼 줄인 고정 칸으로
+ * (css/nav.css, 지도 위 단추가 메뉴 밑에 깔리지 않게), 메뉴는 body 밖(html)에 둠. 따라가기 지도 · 산행 중 · 3D 영상 찍기(html.video)는 메뉴 없음.
  */
 (function () {
     "use strict";
 
-    /** 순수 함수 - 이 화면에서 밝힐 탭 열쇠(find · hike · rec) 또는 ""(없음). path - location.pathname, hash 그대로. 산악회 화면은 자기 아래 줄이 있어 이 메뉴를 붙이지 않음. */
+    /** 순수 함수 - 이 화면에서 밝힐 탭 열쇠(find · hike · rec · party) 또는 ""(없음). path - location.pathname, hash 그대로. */
     function activeTab(path, hash) {
         path = String(path || ""); hash = String(hash || "");
         if (/\/hike\.html$/.test(path)) return /^#rec\b/.test(hash) ? "rec" : "hike";
         if (/\/trip\.html$/.test(path)) return "rec";
+        if (/\/party(-office|-guide|-guide-en)?\.html$/.test(path)) return "party";
         if (/\/(en\/)?m\/([^/]+)?$/.test(path) || /\/c\/[^/]+$/.test(path)) return "find";   // 코스 모음 · 산 페이지 · 코스 페이지
         return "";
     }
@@ -48,7 +52,10 @@
         return g;
     }
 
-    var RFNav = { activeTab: activeTab, tabs: tabs, moreGroups: moreGroups };
+    /** 순수 함수 - 지도 화면(메뉴만큼 줄인 고정 칸)인가. */
+    function mapPage(path) { return /\/(index|park|route|studio|trip|record)\.html$/.test(String(path || "")); }
+
+    var RFNav = { activeTab: activeTab, tabs: tabs, moreGroups: moreGroups, mapPage: mapPage };
     if (typeof module !== "undefined" && module.exports) { module.exports = RFNav; return; }   // node 테스트(nav.test.js)
     window.RFNav = RFNav;
 
@@ -60,7 +67,7 @@
     try { owner = localStorage.getItem("rf-own-hint") === "1"; } catch (e) { /* 저장소를 못 쓰면 운영자 묶음만 안 보임 */ }
     var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]; }); };
     var svg = function (d) { return '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="' + d + '"/></svg>'; };
-    var onHike = /\/hike\.html$/.test(location.pathname);
+    var onHike = /\/hike\.html$/.test(location.pathname), onMap = mapPage(location.pathname);
 
     var css = document.createElement("link");
     css.rel = "stylesheet";
@@ -100,9 +107,15 @@
             css.addEventListener("load", function () { nav.hidden = false; });
             setTimeout(function () { nav.hidden = false; }, 2500);   // css 를 못 받아도 메뉴는 남김
         }
-        document.body.insertBefore(nav, document.body.firstChild);
-        document.body.appendChild(sheet);
+        if (onMap) { html.appendChild(nav); html.appendChild(sheet); html.classList.add("rfNavMap"); }   // body 가 메뉴만큼 줄인 칸이라 메뉴는 그 밖에
+        else { document.body.insertBefore(nav, document.body.firstChild); document.body.appendChild(sheet); }
         html.classList.add("rfNavOn");
+        if (onMap) {   // 메뉴 높이(폰 아래 탭 · 넓은 화면 위쪽 줄 - 글자 크기 · 아래 안전 여백에 따라 다름)를 --rfNavH 로 - 지도 칸이 꼭 그만큼만 줄게
+            var fit = function () { if (nav.offsetHeight) html.style.setProperty("--rfNavH", nav.offsetHeight + "px"); window.dispatchEvent(new Event("rfnavfit")); };
+            if (window.ResizeObserver) new ResizeObserver(fit).observe(nav); else window.addEventListener("resize", fit);
+            css.addEventListener("load", fit);
+            fit();
+        }
         if (onHike) html.classList.add("rfNavHike");
         if (/\/(tidefly|dronefly)\.html$/.test(location.pathname)) html.classList.add("rfNavTide");   // 출조 · 드론은 색 이름이 달라(--card · --ink · --line · --link) nav.css 가 이어 줌
 
@@ -139,7 +152,7 @@
         });
     }
     /** :has 가 없는 브라우저 - 아래 창 · 손전등이 떠 있는지 보고 html.rfNavCovered(css/nav.css 와 같은 고르기). */
-    var COVER = ".sheet, #safety, #light";
+    var COVER = ".sheet:not(#recSheet), #safety, #light";   // 내 기록은 따로 된 화면 - 탭을 그대로(2026-12-06 홍TV님)
     function covered() {
         return Array.prototype.some.call(document.querySelectorAll(COVER), function (el) { var d = el.style.display; return d === "flex" || d === "block"; });
     }

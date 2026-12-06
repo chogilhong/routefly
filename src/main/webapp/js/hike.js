@@ -2022,6 +2022,7 @@
     }
 
     function showRecords() {
+        if (!/^#rec$/.test(location.hash) && !/^#recdo=/.test(location.hash)) location.hash = "rec";   // 내 기록은 따로 된 화면 - 주소도 #rec(공통 메뉴 탭 밝힘 · 뒤로 가기로 목록, 2026-12-06 홍TV님)
         recordsReady.then(drawRecords);
     }
 
@@ -4828,11 +4829,17 @@
         });
     });
     // 📒 내 기록 - 공통 메뉴 "내 기록" 탭(js/nav.js)이 주소를 #rec 로 바꾸면 엶(2026-12-06 홍TV님 "하나만 둬" - 목록 위 단추는 뺌)
-    window.addEventListener("hashchange", function () { if (/^#rec$/.test(location.hash)) showRecords(); });
+    window.addEventListener("hashchange", function () {
+        if (/^#rec$/.test(location.hash)) showRecords();
+        else if (!location.hash && $("recSheet").style.display === "flex") $("recSheet").style.display = "none";   // 뒤로 가기 - 내 기록 화면에서 따라가기 목록으로
+    });
     $("recClose").addEventListener("click", function () {
         $("recSheet").style.display = "none";
         // 주소의 #rec(기록 보기 "‹ 내 기록" · 코스 미리보기 "📒 내 기록" 으로 들어올 때 붙음)도 지움 - 새로 고침 · 북마크 · 보낸 주소에서 내 기록 창이 다시 뜨지 않게(2026-11-24 홍TV님). 다른 # 은 그대로
-        if (/^#rec$/.test(location.hash)) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* 주소만 못 지움 */ } }
+        if (/^#rec$/.test(location.hash)) {
+            try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* 주소만 못 지움 */ }
+            try { window.dispatchEvent(new HashChangeEvent("hashchange")); } catch (e) { /* 옛 브라우저 - 탭 밝힘만 그대로 */ }   // replaceState 는 hashchange 를 안 내 공통 메뉴 탭이 "내 기록" 에 남았음(2026-12-06)
+        }
     });
     $("backupSave").addEventListener("click", backupSave);
     $("xferGet").addEventListener("click", xferReceive);

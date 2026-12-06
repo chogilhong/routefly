@@ -253,7 +253,8 @@ pending.push(Promise.all([swInstall(["https://x/routefly/anbu.html"]), swInstall
     $("bottom").getBoundingClientRect = function () { return { top: 500 }; };
     function el(tag, cls, text) { var e = El(tag); e.className = cls || ""; if (text != null) e.textContent = text; e.remove = function () { }; return e; }
     var c = { pois: [], spots: [], ele: [100, 300], course: { kind: "hike" } };
-    var ctx = { guide: { c: c }, anim: { running: false }, stop: function () { }, $: $, el: el, T: function (k) { return k; }, NM: String, EN: false, window: { innerHeight: 800 },
+    var ctx = { guide: { c: c }, anim: { running: false }, stop: function () { }, $: $, el: el, T: function (k) { return k; }, NM: String, EN: false, window: { innerHeight: 800 }, document: { body: { getBoundingClientRect: function () { return { bottom: 800 }; } } },   // body 끝(공통 메뉴가 있으면 메뉴 위, 2026-12-06)
+       
         gRow: function (a) { return el("div", "gRow", a); }, gLink: function (t) { return el("a", "", t); }, encodeURIComponent: encodeURIComponent, Math: Math, String: String,
         RF: { at: function () { return { lat: 37.5, lon: 127, ele: 100 }; }, courseAccess: function () { return null; }, num: String },
         getJson: function (u) { return new Promise(function (res, rej) { waits.push({ u: u, res: res, rej: rej }); }); } };
