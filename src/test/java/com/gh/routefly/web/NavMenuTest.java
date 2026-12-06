@@ -87,6 +87,13 @@ public class NavMenuTest {
             assertTrue(f, h.contains("<h1 class=\"rfBarTitle\">") && h.split("<h1", -1).length == 2 && !h.contains("class=\"logo\""));
         }
         assertTrue("열쇠 칸은 본문 맨 위", read("js/about.js").contains("main.insertBefore(f, main.firstChild);"));
+        // 2026-12-06 홍TV님 "그래": 별거별거 · 안부 가 단추는 어르신용으로 크게(58 · 18px), 출조 · 드론 모드 · 글자 크기는 다른 화면과 같이 기억(rf-theme · rf-text)
+        for (String f : new String[] {"tools.html", "anbu.html"}) assertTrue(f, read(f).contains("html .rfBar .rfTextBtn, html #top.rfBar > .rfTextBtn { min-width:58px; font-size:18px; }"));
+        assertTrue("id 가 top 인 위 줄도 ☀ 40", css.contains("#top:not(.rfBar) > .rfThemeBtn, #top:not(.rfBar) > .rfTextBtn { height:44px;"));
+        assertTrue("출조 · 드론 같이 기억", read("js/tidefly-early.js").contains("localStorage.getItem('rf-theme') || localStorage.getItem('tf-theme')")
+                && read("js/tidefly.js").contains("save('rf-theme', next);") && read("js/tidefly.js").contains("save('rf-text', { m: '1', l: '1.2', xl: '1.4' }[next]);")
+                && read("js/dronefly.js").contains("save('rf-theme', next);") && read("js/dronefly.js").contains("save('rf-text', { m: '1', l: '1.2', xl: '1.4' }[next]);")
+                && !read("js/tidefly.js").contains("save('tf-theme'") && !read("js/dronefly.js").contains("save('tf-size'"));
         String mc = read("css/mountain.css");
         // 코스 찾기 · 산 페이지 · 코스 페이지는 서버가 그리는 위 줄(MountainServlet.topBar → .rfBar, 단추는 nav.js fillBars - 2026-12-06 "산 페이지 · 코스 페이지도 같은 줄로")
         assertTrue("코스 찾기 위 줄", !mc.contains(".topBar") && !read("js/mountain.js").contains("topBar") && !read("js/mountain-en.js").contains("topBar")

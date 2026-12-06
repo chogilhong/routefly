@@ -1091,7 +1091,7 @@
     sizeBtn.addEventListener('click', function () {
       var next = nextSize(rootEl.getAttribute('data-size') || 'm');
       if (next === 'm') rootEl.removeAttribute('data-size'); else rootEl.setAttribute('data-size', next);
-      save('tf-size', next);
+      save('rf-text', { m: '1', l: '1.2', xl: '1.4' }[next]);   // 다른 화면과 같은 글자 크기 기억(2026-12-06 홍TV님)
       paintTheme();
     });
     // 고정 글: data-en 에 영어, 처음 한국어는 기억(타이드플라이와 같은 방식)
@@ -1125,7 +1125,7 @@
     themeBtn.addEventListener('click', function () {
       var next = rootEl.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
       rootEl.setAttribute('data-theme', next);
-      save('tf-theme', next);
+      save('rf-theme', next);   // 다른 화면과 같은 모드 기억(2026-12-06 홍TV님)
       paintTheme();
     });
     // 처음 말: 주소(?lang=) → 고른 것(tf-lang, 타이드플라이와 같이 씀) → 브라우저 말

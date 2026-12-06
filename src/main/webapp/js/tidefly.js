@@ -1627,7 +1627,7 @@
       WEEK_EN[today.getUTCDay()] + ', ' + MONTH_EN[today.getUTCMonth()] + ' ' + today.getUTCDate());
   }
 
-  // 다크 · 밝은 모드, 글자 크기 단추(2026-11-15 홍TV님) - 고른 것은 이 기기에 기억(tf-theme · tf-size · tf-lang)
+  // 다크 · 밝은 모드, 글자 크기 단추(2026-11-15 홍TV님) - 고른 것은 이 기기에 기억(모드 rf-theme · 글자 크기 rf-text 는 다른 화면과 같이 - 2026-12-06, 말은 tf-lang)
   function paintOptions() {
     var dark = isDark(root.getAttribute('data-theme'));
     // 글은 빼고 아이콘만(2026-11-17 홍TV님) - 이름은 화면 읽기 · 길게 누름(title)으로
@@ -1644,13 +1644,13 @@
   themeBtn.addEventListener('click', function () {
     var next = isDark(root.getAttribute('data-theme')) ? 'light' : 'dark';
     root.setAttribute('data-theme', next);
-    save('tf-theme', next);
+    save('rf-theme', next);   // 다른 화면과 같은 모드 기억(2026-12-06 홍TV님)
     paintOptions();
   });
   sizeBtn.addEventListener('click', function () {
     var next = nextSize(root.getAttribute('data-size') || 'm');
     if (next === 'm') root.removeAttribute('data-size'); else root.setAttribute('data-size', next);
-    save('tf-size', next);
+    save('rf-text', { m: '1', l: '1.2', xl: '1.4' }[next]);   // 다른 화면과 같은 글자 크기 기억(rf-text 1 · 1.2 · 1.4, 2026-12-06 홍TV님)
     paintOptions();
   });
   langOne.addEventListener('click', function () {

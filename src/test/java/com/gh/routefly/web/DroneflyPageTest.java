@@ -50,7 +50,7 @@ public class DroneflyPageTest {
         // 2026-12-06 홍TV님 "디자인을 통일하자" - 위 줄은 공통 .rfBar(css/nav.css) - 다른 화면과 같은 차례 ☀ · 가 · EN(한 글자 단추)
         int theme = h.indexOf("id=\"theme\""), size = h.indexOf("id=\"size\""), lang = h.indexOf("id=\"langOne\"");
         assertTrue("모드 · 가 · EN 차례", theme > 0 && size > theme && lang > size);
-        assertTrue(h.contains("<span data-en=\"Drones\">드론</span></h1>") && js.contains("save('tf-lang', lang)") && js.contains("save('tf-size', next)"));
+        assertTrue(h.contains("<span data-en=\"Drones\">드론</span></h1>") && js.contains("save('tf-lang', lang)") && js.contains("save('rf-text', "));   // 글자 크기는 2026-12-06 부터 다른 화면과 같은 rf-text
     }
 
     /** 허용구역 줄: 🗺 지도 · 🧭 길찾기(카카오맵) · 휴대폰이면 🚗 티맵 - 산 페이지와 같은 RF.tmapHref(2026-11-17 홍TV님 "길찾기, 티맵 연결해줘"). */

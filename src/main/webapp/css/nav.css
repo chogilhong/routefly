@@ -108,5 +108,5 @@ html.rfNavMap.video .rfNav { display:none; } html.rfNavMap.video body { top:0; b
     border:1px solid var(--ln, rgba(255,255,255,0.18)); background:transparent; color:inherit; font-family:inherit; font-size:13px; font-weight:bold; line-height:1;
     display:inline-flex; align-items:center; justify-content:center; text-decoration:none; cursor:pointer; box-shadow:none; }   /* .rfBar button 과 같은 모양 */
 .rfBtns:empty { display:none; }
-#top > .rfThemeBtn, #top > .rfTextBtn { height:44px; min-width:44px; border-radius:22px; }   /* 안내도 · 노선은 ☀ · 가 를 RF 가 #top 에 바로 붙임 - EN 과 같은 크기로 */
+#top:not(.rfBar) > .rfThemeBtn, #top:not(.rfBar) > .rfTextBtn { height:44px; min-width:44px; border-radius:22px; }   /* 안내도 · 노선은 ☀ · 가 를 RF 가 #top 에 바로 붙임 - EN 과 같은 크기로 */
 .rfBar button:focus-visible, .rfBar .rfBarLang:focus-visible, .rfBtns button:focus-visible, .rfBtns .rfBarLang:focus-visible { outline:2px solid var(--sky, #38d9ea); outline-offset:2px; }
