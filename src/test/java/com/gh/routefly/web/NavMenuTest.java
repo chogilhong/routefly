@@ -13,7 +13,7 @@ import com.google.gson.JsonArray;
 
 /**
  * 공통 메뉴(2026-12-06 홍TV님 "1, A 로 해서 작업해 줘" · "디자인 신경써서" - 시안 1 반응형 + A안): js/nav.js · css/nav.css.
- * 폰 폭은 아래 탭 5칸(코스 찾기 · 100대 명산 · 따라가기 · 내 기록 · 더보기), 넓은 화면은 위쪽 줄. 따라가기는 코스 목록일 때만(지도 · 산행 중 · 산악회 줄은 숨김).
+ * 폰 폭은 아래 탭 5칸(코스 찾기 · 따라가기 · 내 기록 · 산악회 · 더보기 - 2026-12-06 홍TV님 "100대 명산 빼고 더보기 바로 왼쪽에 산악회"), 넓은 화면은 위쪽 줄. 따라가기는 코스 목록일 때만(지도 · 산행 중 · 산악회 줄은 숨김).
  * 순수 함수는 src/test/js/nav.test.js(node, 없으면 그 부분만 건너뜀).
  */
 public class NavMenuTest {
@@ -41,6 +41,8 @@ public class NavMenuTest {
         assertFalse("따라가기 목록의 📒 내 기록 단추는 뺌 - 탭 하나로(2026-12-06 홍TV님 \"하나만 둬\")", read("hike.html").contains("id=\"myRecords\""));
         assertTrue("탭이 #rec 로 바꾸면 따라가기가 내 기록 창을 엶", read("js/hike.js").contains("window.addEventListener(\"hashchange\", function () { if (/^#rec$/.test(location.hash)) showRecords(); });")
                 && read("js/nav.js").contains("if (onHike && rec) rec.addEventListener(\"click\", function (e) { e.preventDefault(); location.hash = \"rec\"; });"));
+        assertTrue("내 기록 창을 닫아 # 가 바뀌면 밝힌 탭도 따라가기로(2026-12-06 홍TV님 화면 - 목록에 내 기록이 밝게 남았음)",
+                read("js/nav.js").contains("if (onHike) window.addEventListener(\"hashchange\", function () {\n            var k = activeTab(location.pathname, location.hash);"));
         assertTrue("출조 · 드론 색 이음 · 알림 줄은 탭 위로(2026-12-06 홍TV님 \"출조 · 드론 에도 넣어줘\")", css.contains("html.rfNavTide .rfNav, html.rfNavTide .rfNavMore { --panel:var(--card); --tx:var(--ink); --ln:var(--line); --sky:var(--link); }")
                 && css.contains("html.rfNavTide .alarm { bottom:calc(76px + env(safe-area-inset-bottom)); }"));
         assertTrue("화면이 뒤에 말을 바꾸면 메뉴도 그 말로(드론 한/EN)", read("js/nav.js").contains("}).observe(html, { attributes: true, attributeFilter: [\"lang\"] });"));

@@ -1,8 +1,9 @@
 /*
  * routefly 공통 메뉴(2026-12-06 홍TV님 "1, A 로 해서 작업해 줘" · "디자인 신경써서" - 시안 https://claude.ai/artifact/LDLLpvqkLZ8cLT4LGPrt2n 1번 반응형 + A안).
  * 폰 폭(767px 까지)은 아래 탭 5칸, 넓은 화면은 위쪽 메뉴 줄 - 같은 메뉴 · 같은 코드(이 파일 하나, 모양만 css/nav.css 의 미디어 쿼리).
- * 탭: 코스 찾기(m/) · 100대 명산(m/?open=peaks) · 따라가기(hike.html) · 내 기록(hike.html#rec) · 더보기(묶음 5개 - 지도 · 코스 / 함께 · 기록 / 바다 · 하늘 / 생활 / 안내).
- * 통계(2026-11-26 ~ 12-06 사람 확인): 코스 페이지 509 · 산 페이지 약 65 · 따라가기 59 · 3D 17 · 탐방 안내도 10 … 산악회 2 · 도장 1 · 출조 · 드론 0 - 그래서 탭 4칸이 이것.
+ * 탭: 코스 찾기(m/) · 따라가기(hike.html) · 내 기록(hike.html#rec) · 산악회(party.html) · 더보기(묶음 5개 - 지도 · 코스 / 함께 / 바다 · 하늘 / 생활 / 안내).
+ * 2026-12-06 홍TV님 "100대 명산 빼고 더보기 바로 왼쪽에 산악회 넣어줘" - 100대 명산은 더보기 지도 · 코스 첫 줄로, 산 페이지는 코스 찾기를 밝힘.
+ * 통계(2026-11-26 ~ 12-06 사람 확인): 코스 페이지 509 · 산 페이지 약 65 · 따라가기 59 · 3D 17 · 탐방 안내도 10 … 산악회 2 · 도장 1 · 출조 · 드론 0.
  * 따라가기(hike.html)는 코스 목록(html.picking)일 때만 보이고, 코스를 연 지도 · 산행 중 · 산악회 방 줄(html.partyOn)일 때는 숨김(안전 - 장갑 낀 손으로 잘못 누르지 않게).
  * 운영자 기기(rf-own-hint - /stats 를 연 기기)만 더보기에 운영자 묶음(GPX 편집 · 통계 · 목소리 만들기). 서버도 따로 막음(StudioFilter · /stats 열쇠).
  * 붙이는 곳: 서버 화면(코스 모음 · 산 페이지 · 코스 페이지 · 영어 산 페이지 - MountainServlet.foot · MountainEn), hike · series · tools · anbu · games · feedback.
@@ -11,14 +12,12 @@
 (function () {
     "use strict";
 
-    /** 순수 함수 - 이 화면에서 밝힐 탭 열쇠(find · peaks · hike · rec) 또는 ""(없음). path - location.pathname, search · hash 그대로. */
-    function activeTab(path, search, hash) {
-        path = String(path || ""); search = String(search || ""); hash = String(hash || "");
+    /** 순수 함수 - 이 화면에서 밝힐 탭 열쇠(find · hike · rec) 또는 ""(없음). path - location.pathname, hash 그대로. 산악회 화면은 자기 아래 줄이 있어 이 메뉴를 붙이지 않음. */
+    function activeTab(path, hash) {
+        path = String(path || ""); hash = String(hash || "");
         if (/\/hike\.html$/.test(path)) return /^#rec\b/.test(hash) ? "rec" : "hike";
         if (/\/trip\.html$/.test(path)) return "rec";
-        if (/\/(en\/)?m\/?$/.test(path)) return /[?&]open=peaks(&|$)/.test(search) ? "peaks" : "find";
-        if (/\/(en\/)?m\/[^/]+$/.test(path)) return "peaks";
-        if (/\/c\/[^/]+$/.test(path)) return "find";
+        if (/\/(en\/)?m\/([^/]+)?$/.test(path) || /\/c\/[^/]+$/.test(path)) return "find";   // 코스 모음 · 산 페이지 · 코스 페이지
         return "";
     }
 
@@ -27,9 +26,9 @@
         var m = en ? "en/m/" : "m/", q = en ? "?lang=en" : "";
         return [
             ["find", "코스 찾기", "Find", m, "M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM20 20l-4.6-4.6"],
-            ["peaks", "100대 명산", "Top 100", m + "?open=peaks", "M2.5 19.5l6.5-12 4 7 2.5-4 6 9z"],
             ["hike", "따라가기", "Follow", "hike.html" + q, "M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21zM12 8.2a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6z"],
             ["rec", "내 기록", "Records", "hike.html" + q + "#rec", "M6 3.5h9l3.5 3.5v13.5H6zM9.5 11h6M9.5 15h6"],
+            ["party", "산악회", "Group", "party.html" + q, "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3.5 19.5c0-3.3 2.5-5.5 5.5-5.5s5.5 2.2 5.5 5.5M15.5 5.2a3 3 0 0 1 0 5.6M17 14.2c2.2.6 3.5 2.6 3.5 5.3"],
             ["more", "더보기", "More", "", "M4.5 6.5h15M4.5 12h15M4.5 17.5h15"]
         ];
     }
@@ -38,8 +37,8 @@
     function moreGroups(en, owner) {
         var q = en ? "?lang=en" : "";
         var g = [
-            ["지도 · 코스", "Maps · trails", [["🏞 국립공원 탐방 안내도", "🏞 National park trail maps", "park.html" + q], ["📂 GPX 열기 · 기록 보기", "📂 Open a GPX", "trip.html" + q], ["🏅 도장 · 완주 · 노선 안내도", "🏅 Stamps · routes", "series.html" + q]]],
-            ["함께", "Together", [["👥 산악회 방", "👥 Group room", "party.html" + q], ["🏢 회사 사무실", "🏢 Club office", "party-office.html" + q], ["📘 인솔자 사용법", "📘 Leader guide", en ? "party-guide-en.html" : "party-guide.html"]]],
+            ["지도 · 코스", "Maps · trails", [["⛰ 100대 명산", "⛰ Top 100 mountains", (en ? "en/m/" : "m/") + "?open=peaks"], ["🏞 국립공원 탐방 안내도", "🏞 National park trail maps", "park.html" + q], ["📂 GPX 열기 · 기록 보기", "📂 Open a GPX", "trip.html" + q], ["🏅 도장 · 완주 · 노선 안내도", "🏅 Stamps · routes", "series.html" + q]]],
+            ["함께", "Together", [["🏢 회사 사무실", "🏢 Club office", "party-office.html" + q], ["📘 인솔자 사용법", "📘 Leader guide", en ? "party-guide-en.html" : "party-guide.html"]]],
             ["바다 · 하늘", "Sea · sky", [["🎣 출조(물때 · 바람 · 파고)", "🎣 Tides · fishing", "tidefly.html" + q], ["🛸 드론 비행 정보", "🛸 Drone airspace", "dronefly.html" + q]]],
             ["생활", "Everyday", [["🧰 별거별거", "🧰 Handy tools", "tools.html" + q], ["☀️ 오늘의 안부", "☀️ Daily check-in", "anbu.html" + q], ["🎲 심심풀이 게임", "🎲 Games", "games.html" + q]]],
             ["안내", "About", [["▶ 사용자 매뉴얼 영상", "▶ Video guides", (en ? "en/m/" : "m/") + "#vids"], ["📮 의견 보내기", "📮 Feedback", "feedback.html" + q], ["ℹ️ 안전 · 출처 안내", "ℹ️ Safety · sources", en ? "about-en.html" : "about.html"],
@@ -71,7 +70,7 @@
     css.addEventListener("load", function () { cssReady = true; });
 
     function build() {
-        var now = activeTab(location.pathname, location.search, location.hash);
+        var now = activeTab(location.pathname, location.hash);
         var nav = document.createElement("nav");
         nav.className = "rfNav";
         nav.setAttribute("aria-label", en ? "Menu" : "메뉴");
@@ -129,6 +128,15 @@
         // 따라가기 화면에서 📒 내 기록 - 같은 화면이라 주소 # 만 바꾸면 hike.js 가 hashchange 로 내 기록 창을 엶(창을 닫으면 #rec 를 지우므로 다시 눌러도 열림)
         var rec = nav.querySelector('[data-k="rec"]');
         if (onHike && rec) rec.addEventListener("click", function (e) { e.preventDefault(); location.hash = "rec"; });
+        // 따라가기 ↔ 내 기록은 같은 화면이라 # 가 바뀔 때 밝힌 탭도 다시(2026-12-06 홍TV님 화면 - 내 기록을 닫은 목록에 "내 기록" 이 밝게 남았음)
+        if (onHike) window.addEventListener("hashchange", function () {
+            var k = activeTab(location.pathname, location.hash);
+            Array.prototype.forEach.call(nav.querySelectorAll("a.rfNavTab"), function (a) {
+                var on = a.getAttribute("data-k") === k;
+                a.classList.toggle("on", on);
+                if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+            });
+        });
     }
     /** :has 가 없는 브라우저 - 아래 창 · 손전등이 떠 있는지 보고 html.rfNavCovered(css/nav.css 와 같은 고르기). */
     var COVER = ".sheet, #safety, #light";
