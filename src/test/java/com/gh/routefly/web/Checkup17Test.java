@@ -24,14 +24,26 @@ public class Checkup17Test {
     @Test
     public void 통계_화면_칸_한도() throws Exception {
         String ip = "192.0.2.78";
-        for (int i = 0; i < Stats.PAGES_MAX + 50; i++) Stats.hit("/m/x" + i, null, ip, null, null, null, "PC", null);
-        Stats.hit("/m/x0", null, ip, null, null, null, "PC", null);
-        com.google.gson.JsonObject today = null;
-        for (com.google.gson.JsonObject d : Stats.days().values()) today = d;
-        com.google.gson.JsonObject pages = today.getAsJsonObject("pages");
-        assertTrue("한도 안", pages.size() <= Stats.PAGES_MAX);
-        assertFalse("한도 넘은 새 칸은 안 생김", pages.has("/m/x" + (Stats.PAGES_MAX + 10)));
-        assertEquals("있는 칸은 계속 셈", 2, pages.get("/m/x0").getAsInt());
+        try {
+            for (int i = 0; i < Stats.PAGES_MAX + 50; i++) Stats.hit("/m/x" + i, null, ip, null, null, null, "PC", null);
+            Stats.hit("/m/x0", null, ip, null, null, null, "PC", null);
+            com.google.gson.JsonObject today = null;
+            for (com.google.gson.JsonObject d : Stats.days().values()) today = d;
+            com.google.gson.JsonObject pages = today.getAsJsonObject("pages");
+            assertTrue("한도 안", pages.size() <= Stats.PAGES_MAX);
+            assertFalse("한도 넘은 새 칸은 안 생김", pages.has("/m/x" + (Stats.PAGES_MAX + 10)));
+            assertEquals("있는 칸은 계속 셈", 2, pages.get("/m/x0").getAsInt());
+        } finally {
+            // 채운 칸을 치움 - 같은 JVM 의 다음 테스트(JsRankTest 의 "/c/" 칸)가 한도에 막히지 않게(2026-12-07 PC: 함께 돌리면 JsRankTest 실패)
+            java.lang.reflect.Field f = Stats.class.getDeclaredField("DAYS");
+            f.setAccessible(true);
+            synchronized (Stats.class) {
+                for (Object day : ((java.util.Map<?, ?>) f.get(null)).values()) {
+                    com.google.gson.JsonObject pages = ((com.google.gson.JsonObject) day).getAsJsonObject("pages");
+                    if (pages != null) new java.util.ArrayList<>(pages.keySet()).stream().filter(k -> k.matches("/m/x\\d+")).forEach(pages::remove);
+                }
+            }
+        }
         assertTrue(read("src/main/java/com/gh/routefly/web/StatsFilter.java").contains(
                 "if ((page.startsWith(\"/m/\") || page.startsWith(\"/en/m/\")) && res.getStatus() != 200 && res.getStatus() != 304) return;"));
     }
