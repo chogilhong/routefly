@@ -264,7 +264,14 @@ html.rfwait body { visibility:hidden; }   /* 앱을 처음 열 때 서버에 닿
 #recSheet { align-items:stretch; background:var(--bg); }
 #recSheet .sbox { max-width:760px; max-height:none; height:100%; box-sizing:border-box; border-radius:0; background:var(--bg);
                   padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 18px); }
-#recSheet h2 { font-size:22px; margin-bottom:14px; }
+#recSheet .sbox { padding-top:0; }
+#recTop { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:8px; margin:0 -16px 10px; padding:calc(env(safe-area-inset-top) + 8px) 10px 8px 16px;
+          background:var(--panel); border-bottom:1px solid var(--ln); }   /* 산악회 방 #top 과 같은 줄 */
+#recTop h2 { flex:1; min-width:0; margin:0; font-size:15px; font-weight:bold; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#recTop h2:focus { outline:none; }   /* 창이 열릴 때 제목으로 옮기는 자리(읽기 프로그램용)라 테두리를 그리지 않음 */
+#recTop .rfTextBtn, #recTop .rfThemeBtn, #recTop .pickLang { flex:0 0 auto; box-sizing:border-box; min-width:44px; height:40px; padding:0 8px; border-radius:20px; margin:0; float:none; }   /* 세 단추 같은 크기 */
+#recSheet .recOnly { margin:0 0 10px; font-size:13px; color:var(--dim); }
+html.rfNavHike.picking:not(.partyOn) #recCloseRow { display:none; }   /* 탭이 보이면 "‹ 따라가기 목록으로" 는 겹침 */
 .sheet .big { display:block; text-align:center; text-decoration:none; font-size:18px; font-weight:bold; padding:14px; border-radius:12px; margin-bottom:8px; }
 .sheet .call { background:#e03131; color:#fff; }
 #doneNext { margin:10px 0 0; padding:10px 0 0; border-top:1px solid var(--ln); }
@@ -421,9 +428,9 @@ html.rfwait body { visibility:hidden; }   /* 앱을 처음 열 때 서버에 닿
 #pick .pickTop { display:flex; align-items:center; gap:8px; margin:0 0 10px; font-size:19px; }
 /* 320px 폰에서 "routefly 따…" 로 잘렸음(2026-11-03 홍TV님 점검) - 좁으면 글을 조금 줄이고, 그래도 넘치면 낱말 단위로 다음 줄 */
 #pick .pickTop h1.ttl { flex:1 1 auto; min-width:0; margin:0; font-size:min(1em, 5.6vw); line-height:1.25; word-break:keep-all; overflow-wrap:anywhere; }
-#pick .pickTop .pickLang { flex:0 0 auto; min-width:44px; height:44px; padding:0 8px; border-radius:22px; border:1px solid rgba(255,255,255,0.18); background:rgba(255,255,255,0.06);
+.pickLang { flex:0 0 auto; min-width:44px; height:44px; padding:0 8px; border-radius:22px; border:1px solid rgba(255,255,255,0.18); background:rgba(255,255,255,0.06);
                          color:var(--tx); font:bold 13px Arial,"Malgun Gothic",sans-serif; cursor:pointer; }   /* 🌐 EN / 한 - 가 단추와 같은 모양(2026-12-06 아랫줄에서 옮김) */
-:root[data-theme="light"] #pick .pickTop .pickLang { border-color:var(--ln); background:rgba(0,0,0,0.03); }
+:root[data-theme="light"] .pickLang { border-color:var(--ln); background:rgba(0,0,0,0.03); }
 /* 코스 없이 열면 첫 그림부터 코스 고르기 - 지도 · 스크립트를 받는 동안 뒤의 코스 화면이 잔상처럼 보였음(2026-10-11 홍TV님, 핸드폰) */
 html.picking #pick { display:flex; }
 /* 처음 안내(js/onboard.js) */
@@ -804,7 +811,9 @@ html.picking #pick { display:flex; }
 <!-- 내 기록 -->
 <div id="recSheet" class="sheet">
     <div class="sbox">
-        <h2 data-en="📒 My records &lt;small style=&quot;font-size:12px;color:#9aa6b4&quot;&gt;(this phone only)&lt;/small&gt;">📒 내 기록 <small style="font-size:12px;color:#9aa6b4">(이 핸드폰에만 저장)</small></h2>
+        <!-- 위 줄은 산악회 방(#top)과 같은 모양 - 제목 · ☀ · 가 · EN(js/hike.js), 2026-12-06 홍TV님 "산악회 방 상단처럼" -->
+        <div id="recTop"><h2 data-en="📒 My records">📒 내 기록</h2></div>
+        <p class="recOnly" data-en="Saved on this phone only (not on our server).">이 핸드폰에만 저장됩니다(서버로 가지 않음).</p>
         <div id="recStats" class="where" hidden></div>
         <button type="button" class="big sms" id="sumOpen" style="width:100%;font-family:inherit;cursor:pointer;font-size:15px;padding:10px" data-en="📊 Hiking summary - monthly · quarterly · this year · yearly">📊 산행 결산 - 월별 · 분기별 · 올해 누적 · 연도별</button>
         <div id="recList"></div>
@@ -814,7 +823,7 @@ html.picking #pick { display:flex; }
         <!-- 2026-10-28 홍TV님 "qr 로 옮겨줘" - 폰 ↔ PC · 앱 ↔ 크롬 -->
         <div class="sbtn"><button type="button" id="xferGet" data-en="📲 Get from another device (QR)">📲 다른 기기에서 가져오기 (QR)</button><button type="button" id="xferSend" data-en="📤 Send to another device (code)">📤 다른 기기로 보내기 (코드)</button></div>
         <p class="tip" data-en="One backup file holds your records, photos, stamps and favorites. &quot;Back up&quot; opens the share window - pick Drive, email, your files or a chat to yourself. On a new phone use &quot;Restore backup&quot; (nothing goes to our server).">백업 파일 하나에 기록 · 사진 · 도장 · 찜이 모두 들어갑니다. "백업 저장" 을 누르면 공유 창이 열립니다 - 드라이브 · 카톡 '나와의 채팅' · 메일 · 내 파일 중 둘 곳을 고르세요. 새 핸드폰에서는 그 파일을 "백업 불러오기" 로(서버로는 가지 않습니다).</p>
-        <div class="sbtn"><button type="button" id="recClose" data-en="‹ Back to the trail list">‹ 따라가기 목록으로</button></div>   <!-- 따로 된 화면이라 "닫기" 대신 돌아갈 곳(2026-12-06) -->
+        <div class="sbtn" id="recCloseRow"><button type="button" id="recClose" data-en="‹ Back to the trail list">‹ 따라가기 목록으로</button></div>   <!-- 공통 메뉴 탭이 보일 때는 숨김(탭 · 폰 뒤로 가기로) - 코스 지도에서 연 때만(2026-12-06) -->
     </div>
 </div>
 

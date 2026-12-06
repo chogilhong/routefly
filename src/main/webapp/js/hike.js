@@ -4299,19 +4299,27 @@
             if (bar && !bar.hidden) bar.scrollIntoView({ behavior: "smooth", block: "nearest" });
             toast(T("참가한 산악회 방은 이 화면 아래 산악회 띠에서 봅니다(하산 탑승 · 인솔자에게 · 탑승 카드).", "Your club room is the club bar on this screen (back on bus · message leader · boarding card)."), 6000);
         });
-        var top = document.querySelector("#pick .pickTop"), b = document.createElement("button");
-        b.type = "button";
-        b.className = "pickLang";   // rfTextBtn 이 아님 - 글자 크기를 바꾸면 RF 가 .rfTextBtn 글을 모두 "가" 로 바꿈
-        b.textContent = EN ? "한" : "EN";
-        b.lang = EN ? "ko" : "en";   // 화면 읽기가 그 말로 읽게(2026-11-03 홍TV님 점검)
-        b.title = EN ? "한국어로 보기" : "View in English";
-        b.setAttribute("aria-label", b.title);
-        b.addEventListener("click", function () {
-            var to = EN ? "ko" : "en";
-            try { localStorage.setItem("rf-lang", to); } catch (err) { /* 주소로 */ }
-            location.replace(location.pathname + "?lang=" + to + location.hash);   // 기록을 쌓지 않음(산악회 방 말 바꾸기와 같게, 2026-11-03)
-        });
-        if (top) top.appendChild(b);
+        /** 🌐 EN / 한 단추 - 따라가기 제목 줄 · 내 기록 위 줄 두 곳(같은 모양 .pickLang). */
+        function langButton() {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "pickLang";   // rfTextBtn 이 아님 - 글자 크기를 바꾸면 RF 가 .rfTextBtn 글을 모두 "가" 로 바꿈
+            b.textContent = EN ? "한" : "EN";
+            b.lang = EN ? "ko" : "en";   // 화면 읽기가 그 말로 읽게(2026-11-03 홍TV님 점검)
+            b.title = EN ? "한국어로 보기" : "View in English";
+            b.setAttribute("aria-label", b.title);
+            b.addEventListener("click", function () {
+                var to = EN ? "ko" : "en";
+                try { localStorage.setItem("rf-lang", to); } catch (err) { /* 주소로 */ }
+                location.replace(location.pathname + "?lang=" + to + location.hash);   // 기록을 쌓지 않음(산악회 방 말 바꾸기와 같게, 2026-11-03)
+            });
+            return b;
+        }
+        var top = document.querySelector("#pick .pickTop");
+        if (top) top.appendChild(langButton());
+        // 📒 내 기록 위 줄 - 산악회 방 위 줄처럼 ☀ · 가 · EN(2026-12-06 홍TV님 "산악회 방 상단처럼")
+        var rt = $("recTop");
+        if (rt) { if (RF.themeButton) rt.appendChild(RF.themeButton()); rt.appendChild(RF.textButton()); rt.appendChild(langButton()); }
         // 한국어가 아닌 폰에서 처음 열면 한 번 알려 줌
         if (!EN && !lsGet("rf-lang") && !/^ko/i.test(navigator.language || "ko")) setTimeout(function () { toast("View in English? Tap EN at the top.", 7000); }, 1500);
     })();

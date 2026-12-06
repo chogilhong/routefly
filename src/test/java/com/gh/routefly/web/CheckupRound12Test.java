@@ -98,7 +98,7 @@ public class CheckupRound12Test {
         assertTrue("D4", tf.contains(".help summary { cursor: pointer; font-weight: 600; min-height: 44px;"));
         assertFalse("D5 - 출조 · 드론 줄(.kindLink)은 2026-12-06 코스 모음에서 뺌(공통 메뉴 · 맨 아래 더 보기 줄)", read("src/main/webapp/css/mountain.css").contains(".kindLink"));
         assertTrue("D6", h.contains("<button type=\"submit\" class=\"findBtn\" data-en=\"Search\">찾기</button>") && js.contains("tr('두 글자 이상 적어 주세요.'"));
-        assertTrue("D7 - 코스 모음 단추는 2026-12-06 뺌, EN 단추도 44px", read("src/main/webapp/hike.html").contains("#pick .pickTop .pickLang { flex:0 0 auto; min-width:44px; height:44px;") && read("src/main/webapp/css/course-kit.css").contains("#pick .pickTop .rfTextBtn { flex:0 0 auto; height:44px;"));
+        assertTrue("D7 - 코스 모음 단추는 2026-12-06 뺌, EN 단추도 44px", read("src/main/webapp/hike.html").contains(".pickLang { flex:0 0 auto; min-width:44px; height:44px;") && read("src/main/webapp/css/course-kit.css").contains("#pick .pickTop .rfTextBtn { flex:0 0 auto; height:44px;"));
         assertTrue("D8", h.contains("<option value=\"취미 · 레저\" data-en=\"Hobby · leisure\">") && js.contains("f[0].setAttribute('aria-label', lang === 'en' ? f[0].getAttribute('data-en-aria') : f[1]);"));
         assertTrue("D9", js.contains("150m 아래 · 낮에는 승인 없이, 관할 부대 확인") && !js.contains("낮은 승인"));
     }

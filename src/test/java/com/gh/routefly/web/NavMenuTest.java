@@ -62,7 +62,11 @@ public class NavMenuTest {
         // 2026-12-06 홍TV님 "내 기록을 클릭했더니 따라가기 화면 위에 팝업으로 뜨네. 독립적인 화면으로" - 뒤가 비치지 않는 전체 화면 · 탭은 그대로 · 주소 #rec · 뒤로 가기로 목록
         String hike = read("hike.html"), hj = read("js/hike.js");
         assertTrue("내 기록 전체 화면", hike.contains("#recSheet { align-items:stretch; background:var(--bg); }") && hike.contains("#recSheet .sbox { max-width:760px; max-height:none; height:100%;"));
-        assertTrue("돌아갈 곳 단추", hike.contains("id=\"recClose\" data-en=\"‹ Back to the trail list\">‹ 따라가기 목록으로</button>"));
+        assertTrue("돌아갈 곳 단추 - 탭이 보이면 숨김(코스 지도에서 연 때만)", hike.contains("id=\"recClose\" data-en=\"‹ Back to the trail list\">‹ 따라가기 목록으로</button>") && hike.contains("html.rfNavHike.picking:not(.partyOn) #recCloseRow { display:none; }"));
+        // 2026-12-06 홍TV님 "내 기록은 왜 이래? 산악회 방 상단처럼" - 위 줄(제목 · ☀ · 가 · EN), 제목 둘레 파란 테두리 없음
+        assertTrue("산악회 방 #top 같은 위 줄", hike.contains("<div id=\"recTop\"><h2 data-en=\"📒 My records\">📒 내 기록</h2></div>")
+                && hike.contains("#recTop { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:8px;") && hike.contains("#recTop h2:focus { outline:none; }")
+                && hj.contains("if (rt) { if (RF.themeButton) rt.appendChild(RF.themeButton()); rt.appendChild(RF.textButton()); rt.appendChild(langButton()); }"));
         assertTrue("넓은 화면은 위쪽 메뉴 줄 아래부터", css.contains("html.rfNavHike.picking:not(.partyOn) #pick, html.rfNavHike.picking:not(.partyOn) #recSheet { top:61px; }"));
         assertTrue("열면 주소 #rec(탭 밝힘)", hj.contains("if (!/^#rec$/.test(location.hash) && !/^#recdo=/.test(location.hash)) location.hash = \"rec\";"));
         assertTrue("닫으면 탭도 따라가기로(replaceState 는 hashchange 를 안 냄)", hj.contains("window.dispatchEvent(new HashChangeEvent(\"hashchange\"))"));
