@@ -15,11 +15,11 @@
 (function () {
     "use strict";
 
-    /** 순수 함수 - 이 화면에서 밝힐 탭 열쇠(find · hike · rec · party) 또는 ""(없음). path - location.pathname, hash 그대로. */
-    function activeTab(path, hash) {
+    /** 순수 함수 - 이 화면에서 밝힐 탭 열쇠(find · hike · rec · party) 또는 ""(없음). path - location.pathname, hash · search 그대로. */
+    function activeTab(path, hash, search) {
         path = String(path || ""); hash = String(hash || "");
         if (/\/hike\.html$/.test(path)) return /^#rec\b/.test(hash) ? "rec" : "hike";
-        if (/\/trip\.html$/.test(path)) return "rec";
+        if (/\/trip\.html$/.test(path)) return /[?&]rec=/.test(String(search || "")) ? "rec" : "";   // 내 기록에서 연 기록만(?rec=) - 더보기 📂 GPX 열기 · 코스 기록 보기(?c=)는 밝히지 않음(2026-12-06 홍TV님)
         if (/\/party(-office|-guide|-guide-en)?\.html$/.test(path)) return "party";
         if (/\/(en\/)?m\/([^/]+)?$/.test(path) || /\/c\/[^/]+$/.test(path)) return "find";   // 코스 모음 · 산 페이지 · 코스 페이지
         return "";
@@ -94,7 +94,7 @@
     css.addEventListener("load", function () { cssReady = true; });
 
     function build() {
-        var now = activeTab(location.pathname, location.hash);
+        var now = activeTab(location.pathname, location.hash, location.search);
         var nav = document.createElement("nav");
         nav.className = "rfNav";
         nav.setAttribute("aria-label", en ? "Menu" : "메뉴");

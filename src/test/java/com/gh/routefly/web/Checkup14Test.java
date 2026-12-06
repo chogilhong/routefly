@@ -38,7 +38,7 @@ public class Checkup14Test {
                 && read("src/main/webapp/js/hike.js").contains("Promise.all([RF.courseFetch(id, getJson), ownerDevice()])")
                 && read("src/main/webapp/js/studio.js").contains("RF.courseFetch(id, json).then(function (c) {"));
         // A6 밝은 모드에서 어두운 칸 글자
-        assertTrue(read("src/main/webapp/trip.html").contains("<style>:root[data-theme=\"light\"] { --bg:#11161d;"));
+        assertTrue(read("src/main/webapp/trip.html").contains("<style>:root[data-theme=\"light\"] #mapWrap, :root[data-theme=\"light\"] #big { --bg:#11161d;"));   // 2026-12-06: 지도 위 칸만(위 줄 · 옆 칸은 밝은 모드 - MapTopBarsTest)
         assertTrue(read("src/main/webapp/studio.html").contains(":root[data-theme=\"light\"] #findQ { background:var(--panel); color:var(--tx); }"));
         // F3 부르는 곳 없는 함수 · F2 같은 식 한 곳
         String st = read("src/main/webapp/js/studio.js");

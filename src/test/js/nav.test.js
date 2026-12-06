@@ -14,7 +14,9 @@ assert.strictEqual(N.activeTab("/routefly/en/m/", ""), "find", "영어 산 모�
 assert.strictEqual(N.activeTab("/routefly/c/kmf-9900000003-14", ""), "find", "코스 페이지 = 코스 찾기");
 assert.strictEqual(N.activeTab("/routefly/hike.html", ""), "hike");
 assert.strictEqual(N.activeTab("/routefly/hike.html", "#rec"), "rec", "따라가기 #rec = 내 기록");
-assert.strictEqual(N.activeTab("/routefly/trip.html", ""), "rec", "기록 보기 = 내 기록");
+assert.strictEqual(N.activeTab("/routefly/trip.html", "", "?rec=1700000000000%7Cc1"), "rec", "내 기록에서 연 기록 보기 = 내 기록");
+assert.strictEqual(N.activeTab("/routefly/trip.html", "", ""), "", "더보기 📂 GPX 열기 · 기록 보기는 탭을 밝히지 않음(2026-12-06)");
+assert.strictEqual(N.activeTab("/routefly/trip.html", "", "?c=frst-1&title=x"), "", "코스 기록 보기도 밝히지 않음");
 assert.strictEqual(N.activeTab("/routefly/tools.html", ""), "", "별거별거는 탭 없음(더보기)");
 assert.strictEqual(N.activeTab("/routefly/m/a/b", ""), "", "m/ 아래 두 칸은 산 페이지 아님");
 assert.strictEqual(N.activeTab("/routefly/party.html", ""), "party", "산악회 방");
