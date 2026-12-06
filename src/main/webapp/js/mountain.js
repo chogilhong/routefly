@@ -205,7 +205,23 @@
         wk.appendChild(note);
         document.getElementById("weekend").hidden = false;
     }).catch(function () { /* 없이 */ });
-    var crumb = document.querySelector(".crumb") || document.querySelector("h1.idx + .lead") || document.querySelector("h1");   // 코스 모음은 설명 줄 오른쪽 - 제목이 한 줄에 들게(2026-10-17)
+    var topBar = document.getElementById("topBar");
+    if (topBar && window.RF) {   // 코스 모음 위 줄(2026-12-06 홍TV님 "다른 화면들처럼") - 산악회 방 · 따라가기와 같은 차례 ☀ · 가 · EN
+        var olt = window.RF.langToggle("ko");
+        if (window.RF.themeButton) topBar.appendChild(window.RF.themeButton());
+        topBar.appendChild(window.RF.textButton());
+        if (olt) {   // 두 칸 알약(한 | EN) 대신 다른 화면처럼 한 글자 단추 - 주소는 langToggle 이 찾은 다른 말 페이지
+            var lb = document.createElement("a");
+            lb.className = "tbLang";
+            lb.href = olt.getAttribute("href");
+            lb.textContent = "EN";
+            lb.lang = "en";
+            lb.title = olt.title;
+            lb.setAttribute("aria-label", olt.title);
+            topBar.appendChild(lb);
+        }
+    }
+    var crumb = topBar ? null : (document.querySelector(".crumb") || document.querySelector("h1.idx + .lead") || document.querySelector("h1"));   // 코스 모음은 설명 줄 오른쪽 - 제목이 한 줄에 들게(2026-10-17)
     if (crumb && window.RF) {   // 오른쪽 위: 한/EN(영어 페이지가 있을 때) · 글자 크기 "가+"
         var tools = document.createElement("span"), lt = window.RF.langToggle("ko"), tb = window.RF.textButton();
         tools.className = "rfTools";

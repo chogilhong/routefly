@@ -3,6 +3,9 @@
  * 화면 안 스크립트(inline)를 없애 CSP script-src 'self' 로 막을 수 있게 따로 둡니다(2026-10-11 오픈 전 점검).
  */
 if (!/[#&]c=/.test(location.hash)) document.documentElement.className += " picking";
+// 📒 내 기록(공통 메뉴 탭 → hike.html#rec)은 첫 그림부터 내 기록 화면 - 따라가기 목록이 잠깐 비쳤다가 바뀌었음(2026-12-06 홍TV님 "단독 화면이야").
+// hike.html 의 html.recPage #recSheet 가 바로 보이게 하고, 내 기록을 닫으면(js/hike.js) 이 표시를 뗌
+if (/^#rec$/.test(location.hash)) document.documentElement.className += " recPage";
 
 /*
  * 지도 설정(api/map-config)은 여기서 미리 묻기 시작(2026-11-02 홍TV님 속도 점검) - hike.js 는 맨 아래 스크립트라 MapLibre(약 330KB)까지

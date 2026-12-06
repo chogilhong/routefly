@@ -71,7 +71,16 @@ public class NavMenuTest {
         assertTrue("넓은 화면은 위쪽 메뉴 줄 아래부터", css.contains("html.rfNavHike.picking:not(.partyOn) #pick, html.rfNavHike.picking:not(.partyOn) #recSheet { top:61px; }"));
         assertTrue("열면 주소 #rec(탭 밝힘)", hj.contains("if (!/^#rec$/.test(location.hash) && !/^#recdo=/.test(location.hash)) location.hash = \"rec\";"));
         assertTrue("닫으면 탭도 따라가기로(replaceState 는 hashchange 를 안 냄)", hj.contains("window.dispatchEvent(new HashChangeEvent(\"hashchange\"))"));
-        assertTrue("뒤로 가기로 목록", hj.contains("else if (!location.hash && $(\"recSheet\").style.display === \"flex\") $(\"recSheet\").style.display = \"none\";"));
+        assertTrue("뒤로 가기로 목록", hj.contains("else if (!location.hash && ($(\"recSheet\").style.display === \"flex\" || document.documentElement.classList.contains(\"recPage\"))) hideRecPage();"));
+        // 2026-12-06 홍TV님 "내 기록은 다른 화면을 갔다가 열리나? 단독 화면이야" - #rec 로 열면 첫 그림부터 내 기록(따라가기 목록이 비치지 않게)
+        assertTrue("첫 그림부터 내 기록", read("js/early.js").contains("if (/^#rec$/.test(location.hash)) document.documentElement.className += \" recPage\";")
+                && hike.contains("html.recPage #recSheet { display:flex; }") && hj.contains("document.documentElement.classList.remove(\"recPage\");"));
+        // 따라가기 · 코스 찾기 위 줄도 산악회 방과 같은 줄(높이 61 · ☀ 40 · 가 · EN 44, 2026-12-06 홍TV님)
+        assertTrue("따라가기 위 줄", hike.contains("<h1 class=\"ttl\" data-en=\"🥾 Follow a trail\">🥾 따라가기</h1>") && hike.contains("background:var(--panel); border-bottom:1px solid var(--ln); font-size:15px; }"));
+        String mc = read("css/mountain.css");
+        assertTrue("코스 찾기 위 줄", mc.contains(".topBar { position:sticky; top:0; z-index:5; display:flex;") && mc.contains(".topBar .rfThemeBtn { min-width:40px; }")
+                && read("js/mountain.js").contains("lb.className = \"tbLang\";") && read("js/mountain-en.js").contains("lb.className = \"tbLang\";")
+                && MountainServlet.indexPage(new com.google.gson.JsonArray(), new com.google.gson.JsonArray(), "", false, "", "", new com.google.gson.JsonArray()).contains("<main><div class=\"topBar\" id=\"topBar\"><span class=\"tbTitle\">🔍 코스 찾기</span></div>"));
         String sw = read("sw.js");
         assertTrue("오프라인에도(서비스워커 공통 묶음)", sw.contains("\"js/nav.js\", \"css/nav.css\""));
     }

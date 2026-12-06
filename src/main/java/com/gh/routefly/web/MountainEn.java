@@ -269,8 +269,7 @@ final class MountainEn {
                 + "Seoraksan, Jirisan, Hallasan, Bukhansan and more. Preview trails in 3D and follow them on your phone.";
         StringBuilder b = new StringBuilder(head("Korea's 100 Famous Mountains - Hiking Trails", desc, base + "/en/m/", base + "/m/", base));
         b.append(MountainServlet.orgLd(base));   // 공식 계정(페이스북) - 한국어 코스 모음과 같게(2026-11-24)
-        b.append("<main><div class=\"logoRow\"><a class=\"logo\" href=\"").append(REL).append("/hike.html?lang=en\"><img src=\"").append(REL)
-                .append("/img/logo-dark.svg\" alt=\"routefly\" width=\"256\" height=\"80\"></a></div>")   // "🥾 Follow a trail ›" 는 뺌 - 공통 메뉴 탭과 겹침(2026-12-06 홍TV님, 한국어 /m/ 과 같게)
+        b.append("<main><div class=\"topBar\" id=\"topBar\"><span class=\"tbTitle\">🔍 Find trails</span></div>")   // 위 줄 - 한국어 /m/ 과 같게(2026-12-06 홍TV님), ☀ · A · 한 은 js/mountain-en.js
                 .append("<h1 class=\"idx\">Hiking · Walking · Cycling</h1>")   // 한국어 제목과 같게(2026-10-17 홍TV님)
                 .append("<p class=\"lead\">Pick a mountain to see its trails to the summit, the weather, air quality and sunrise time - or pick a walking trail or bike path to see its route map.</p>")
                 .append(MountainServlet.searchForm(true))

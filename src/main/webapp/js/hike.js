@@ -2720,7 +2720,7 @@
             }
             $("recClear").style.display = "block";
         });
-        $("recSheet").style.display = "none";
+        hideRecPage();
         $("notesSheet").style.display = "none";
         hidePick();   // 코스를 고르기 전(내 기록으로 바로 온 때)에도 지도가 보이게
     }
@@ -4839,10 +4839,15 @@
     // 📒 내 기록 - 공통 메뉴 "내 기록" 탭(js/nav.js)이 주소를 #rec 로 바꾸면 엶(2026-12-06 홍TV님 "하나만 둬" - 목록 위 단추는 뺌)
     window.addEventListener("hashchange", function () {
         if (/^#rec$/.test(location.hash)) showRecords();
-        else if (!location.hash && $("recSheet").style.display === "flex") $("recSheet").style.display = "none";   // 뒤로 가기 - 내 기록 화면에서 따라가기 목록으로
+        else if (!location.hash && ($("recSheet").style.display === "flex" || document.documentElement.classList.contains("recPage"))) hideRecPage();   // 뒤로 가기 - 내 기록 화면에서 따라가기 목록으로
     });
-    $("recClose").addEventListener("click", function () {
+    /** 내 기록 화면을 닫음 - 첫 그림 표시(html.recPage, js/early.js)도 뗌. */
+    function hideRecPage() {
         $("recSheet").style.display = "none";
+        document.documentElement.classList.remove("recPage");
+    }
+    $("recClose").addEventListener("click", function () {
+        hideRecPage();
         // 주소의 #rec(기록 보기 "‹ 내 기록" · 코스 미리보기 "📒 내 기록" 으로 들어올 때 붙음)도 지움 - 새로 고침 · 북마크 · 보낸 주소에서 내 기록 창이 다시 뜨지 않게(2026-11-24 홍TV님). 다른 # 은 그대로
         if (/^#rec$/.test(location.hash)) {
             try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* 주소만 못 지움 */ }

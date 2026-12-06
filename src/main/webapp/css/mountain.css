@@ -47,12 +47,14 @@ ul { margin:0; padding:0; list-style:none; }
 .rfz main { zoom: var(--rfz); }
 .rfTextBtn { min-width:44px; height:44px; padding:0 8px; border-radius:22px; border:1px solid var(--ln); background:rgba(255,255,255,0.06); color:var(--tx);
              font:bold 13px var(--font); cursor:pointer; }
-/* 로고(img/logo-dark.svg) - 목록 맨 위 · 페이지 아래 "열기" */
-.logo { display:inline-block; margin:0 0 8px -6px; }
-.logo img { display:block; width:256px; max-width:66vw; height:auto; }
-.logoRow { display:flex; align-items:center; justify-content:space-between; gap:8px; }   /* 로고 + 따라가기 ›(2026-10-17) */
-.logoRow .logo { flex:0 1 auto; min-width:0; }   /* 따라가기 › 자리를 먼저 - 로고가 줄어듦(글자 140% 에서 넘쳤음, 2026-10-17 PC) */
-.logoRow .logo img { display:block; max-width:100%; height:auto; }
+/* 코스 모음 위 줄(2026-12-06 홍TV님 "다른 화면들처럼") - 산악회 방 #top · 따라가기 · 내 기록과 같은 줄: 높이 61, ☀ 40 · 가 · EN 44 */
+.topBar { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:8px; margin:calc(-1 * (env(safe-area-inset-top) + 18px)) -16px 14px;
+          padding:calc(env(safe-area-inset-top) + 8px) 10px 8px 16px; background:var(--panel); border-bottom:1px solid var(--ln); }
+.topBar .tbTitle { flex:1; min-width:0; font-size:15px; font-weight:bold; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.topBar .rfThemeBtn, .topBar .rfTextBtn, .topBar .tbLang { flex:0 0 auto; box-sizing:border-box; min-width:44px; height:44px; padding:0 8px; border-radius:22px; margin:0;
+          display:inline-flex; align-items:center; justify-content:center; }
+.topBar .rfThemeBtn { min-width:40px; }
+.tbLang { border:1px solid var(--ln); background:transparent; color:var(--tx); font-size:13px; font-weight:bold; text-decoration:none; }
 .brand a { display:inline-flex; align-items:center; gap:6px; text-decoration:none; }
 .brand img { width:160px; height:auto; }
 /* ☆ 찜 · 가까운 산 거리(2026-10-15) */

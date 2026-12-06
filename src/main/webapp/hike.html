@@ -262,6 +262,7 @@ html.rfwait body { visibility:hidden; }   /* 앱을 처음 열 때 서버에 닿
 /* 📒 내 기록은 따라가기 위에 뜬 창이 아니라 따로 된 화면(2026-12-06 홍TV님 "팝업으로 뜨네. 그러지 말고 독립적인 화면으로") -
    뒤가 비치지 않는 전체 화면 · 가운데 760px(코스 모음 · 따라가기 목록과 같은 넓이) · 공통 메뉴는 그대로(css/nav.css 가 이 창은 덮은 창으로 안 셈) */
 #recSheet { align-items:stretch; background:var(--bg); }
+html.recPage #recSheet { display:flex; }   /* 첫 그림부터(js/early.js) - 닫으면 hike.js 가 recPage 를 뗌 */
 #recSheet .sbox { max-width:760px; max-height:none; height:100%; box-sizing:border-box; border-radius:0; background:var(--bg);
                   padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 18px); }
 #recSheet .sbox { padding-top:0; }
@@ -426,9 +427,13 @@ html.rfNavHike.picking:not(.partyOn) #recCloseRow { display:none; }   /* 탭이 
                border:1px solid var(--ln); background:rgba(255,255,255,0.06);
                color:var(--tx); font-size:13.5px; }
 .tabs button.on { background:var(--sky); border-color:var(--sky); color:var(--onsky,#062b30); font-weight:bold; }
-#pick .pickTop { display:flex; align-items:center; gap:8px; margin:0 0 10px; font-size:19px; }
+/* 위 줄은 산악회 방(#top) · 내 기록(#recTop)과 같은 줄(2026-12-06 홍TV님 "따라가기 상단도 산악회와 같은 디자인") - 머리(#pick header)의 위 · 옆 여백을 덮어 가장자리까지 */
+#pick .pickTop { display:flex; align-items:center; gap:8px; margin:calc(-1 * (env(safe-area-inset-top) + 12px)) -14px 10px; padding:calc(env(safe-area-inset-top) + 8px) 10px 8px 16px;
+                 background:var(--panel); border-bottom:1px solid var(--ln); font-size:15px; }
+#pick .pickTop .rfThemeBtn, #pick .pickTop .rfTextBtn, #pick .pickTop .pickLang { flex:0 0 auto; box-sizing:border-box; min-width:44px; height:44px; padding:0 8px; border-radius:22px; margin:0; }
+#pick .pickTop .rfThemeBtn { min-width:40px; }
 /* 320px 폰에서 "routefly 따…" 로 잘렸음(2026-11-03 홍TV님 점검) - 좁으면 글을 조금 줄이고, 그래도 넘치면 낱말 단위로 다음 줄 */
-#pick .pickTop h1.ttl { flex:1 1 auto; min-width:0; margin:0; font-size:min(1em, 5.6vw); line-height:1.25; word-break:keep-all; overflow-wrap:anywhere; }
+#pick .pickTop h1.ttl { flex:1 1 auto; min-width:0; margin:0; font-size:min(1em, 5.6vw); line-height:1.25; word-break:keep-all; overflow-wrap:anywhere; font-weight:bold; }
 .pickLang { flex:0 0 auto; min-width:44px; height:44px; padding:0 8px; border-radius:22px; border:1px solid rgba(255,255,255,0.18); background:rgba(255,255,255,0.06);
                          color:var(--tx); font:bold 13px Arial,"Malgun Gothic",sans-serif; cursor:pointer; }   /* 🌐 EN / 한 - 가 단추와 같은 모양(2026-12-06 아랫줄에서 옮김) */
 :root[data-theme="light"] .pickLang { border-color:var(--ln); background:rgba(0,0,0,0.03); }
@@ -527,7 +532,7 @@ html.picking #pick { display:flex; }
 <div id="pick">
     <header>
         <!-- 제목(h1)에는 글만 - 링크 · 글자 크기 단추는 옆으로(2026-11-02 홍TV님 점검: 화면 읽기가 제목을 링크 · 단추와 섞어 읽었음) -->
-        <div class="pickTop"><!-- "⛰️ 코스 모음 ›" 은 2026-12-06 뺌 - 공통 메뉴 "코스 찾기" 탭과 같은 곳 --><h1 class="ttl" data-en="route&lt;span&gt;fly&lt;/span&gt; Follow">route<span>fly</span> 따라가기</h1></div>
+        <div class="pickTop"><!-- "⛰️ 코스 모음 ›" 은 2026-12-06 뺌 - 공통 메뉴 "코스 찾기" 탭과 같은 곳 --><h1 class="ttl" data-en="🥾 Follow a trail">🥾 따라가기</h1></div>
         <input type="search" id="q" aria-label="코스 · 산 이름으로 찾기" placeholder="코스 · 산 이름 (예: 설악산, 둘레길, 국토종주)" autocomplete="off" maxlength="50" data-en-aria-label="Search by trail or mountain name" data-en-placeholder="Mountain or trail (e.g. Seoraksan, Jirisan)">
         <div class="tabs" id="kindTabs" data-en-aria-label="Trail type" role="group" aria-label="코스 종류">
             <button type="button" data-kind="" class="on" aria-pressed="true" data-en="All">전체</button>

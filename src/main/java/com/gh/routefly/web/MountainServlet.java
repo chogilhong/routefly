@@ -1990,9 +1990,9 @@ public class MountainServlet extends HttpServlet {
         StringBuilder b = new StringBuilder(head("루트플라이 100대 명산 · 둘레길 · 자전거길 코스", "routefly(루트플라이) - 산림청 100대 명산 " + peaks.size()
                 + "곳의 등산코스 · 날씨 · 일출 일몰과 백두대간 · 국가숲길 · 코리아둘레길 · 국토종주 자전거길 노선. 3D 지형 위로 미리 날아 보고 핸드폰으로 따라 걷기.", base + "/m/", base, base + "/en/m/"));
         b.append(orgLd(base));   // 공식 계정(페이스북) - 검색 엔진용(2026-11-24)
-        // 맨 위 로고(img/logo-dark.svg - 2026-10-14 홍TV님), 누르면 따라가기
-        b.append("<main><div class=\"logoRow\"><a class=\"logo\" href=\"").append(REL).append("/hike.html?lang=ko\"><img src=\"").append(REL)
-                .append("/img/logo-dark.svg\" alt=\"routefly\" width=\"256\" height=\"80\"></a></div>")   // 오른쪽 "🥾 따라가기 ›" 는 뺌 - 공통 메뉴 탭과 겹침(2026-12-06 홍TV님 "작업해")
+        // 위 줄은 산악회 방 · 따라가기 · 내 기록과 같은 줄(2026-12-06 홍TV님 "코스 찾기 화면도 다른 화면들처럼") - 제목 + ☀ · 가 · EN(js/mountain.js 가 붙임).
+        // 예전 맨 위 큰 로고(2026-10-14)는 뺌 - 넓은 화면은 공통 메뉴 줄에 로고, 맨 아래에도 로고
+        b.append("<main><div class=\"topBar\" id=\"topBar\"><span class=\"tbTitle\">🔍 코스 찾기</span></div>")
                 .append("<h1 class=\"idx\">등산 · 걷기 · 자전거</h1>")   // "코스" 는 뺌(2026-10-17 홍TV님 - 줄바꿈 없이 한 줄)
                 .append("<p class=\"lead\">코스를 3D 지형 위로 미리 날아 보고, 핸드폰 GPS 로 따라 걷는 무료 서비스(회원 가입 없음). 산을 고르면 정상까지 가는 코스와 오늘 날씨 · 미세먼지 · 일출 · 일몰을, 길을 고르면 노선 안내도를 봅니다.</p>")   // 처음 온 사람이 무엇을 하는 곳인지(2026-11-12 점검 - root.html 첫 글과 같은 사실만). 끝의 영어 산 목록 링크는 2026-11-18 홍TV님 "이제는 필요없잖아"로 뺌 - 위 한/EN 단추로 감
                 .append(GUIDE_VIDEOS)   // 설명(.lead) 아래 · 산불 안내(withFire 가 .lead 바로 뒤에 넣음) 아래 - 사용자 매뉴얼 · 산악회 방 매뉴얼 영상(2026-11-25 홍TV님 "그림 아래에")
