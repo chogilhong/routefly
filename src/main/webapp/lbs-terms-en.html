@@ -30,11 +30,7 @@ table { width:100%; border-collapse:collapse; font-size:13.5px; }
 td, th { border-top:1px solid var(--ln); padding:7px 4px; vertical-align:top; text-align:left; }
 th { color:var(--dim); font-weight:normal; width:30%; }
 .key { background:rgba(56,217,234,0.10); border:1px solid rgba(56,217,234,0.35); border-radius:10px; padding:10px 12px; font-size:14.5px; }
-.back { display:inline-flex; align-items:center; min-height:44px; margin-top:6px; }   /* 누르는 자리 44px(점검 11차 D6) */
 /* 오른쪽 위 닫기 - 아래 '‹ 뒤로' 와 같음(앞 화면으로, about.html 과 같은 모양 - 2026-10-14 홍TV님) */
-.close { position:fixed; top:calc(env(safe-area-inset-top) + 10px); right:12px; z-index:5; width:44px; height:44px; border-radius:50%;
-         display:flex; align-items:center; justify-content:center; font-size:20px; text-decoration:none; color:var(--tx);
-         background:var(--panel); border:1px solid var(--ln); box-shadow:0 2px 6px rgba(0,0,0,0.4); }
 h1 { padding-right:46px; }   /* 제목이 닫기 단추 밑으로 들어가지 않게 */
 /* 글자 크기 "가+"(js/about.js) - ✕ 왼쪽 */
 .rfz main { zoom: var(--rfz); }
@@ -46,7 +42,7 @@ h1 { padding-right:110px; }
 <script src="js/rf-theme.js"></script><link rel="stylesheet" href="css/rf-light.css"><!-- 밝은 · 다크 모드(2026-11-21 홍TV님) -->
 
 <body>
-<a class="close" id="aboutClose" href="about-en.html" aria-label="Close" title="Close (back to the previous screen)">✕</a>
+<!-- back / close links removed - common menu tabs and the phone back button (2026-12-06) -->
 <main>
     <h1>route<span>fly</span> Location-Based Service Terms</h1>
     <p class="lead">Effective: October 27, 2026 · Published under Articles 12 and 19 of the Location Information Act (following the reference terms of the Location Information Support Center). For personal information in general, see the <a href="privacy-en.html">Privacy Policy</a>.
@@ -164,7 +160,6 @@ h1 { padding-right:110px; }
         <p>Revised October 28, 2026: the leaders who receive locations are limited to the chief leader and as many assistant leaders as there are buses, and members' screens show the names of all receiving leaders. Rooms linked by the chief leader also make the hiking club's company office a recipient (shown on members' screens); when a room ends, locations are deleted and only a numeric summary remains.</p>
     </section>
 
-    <a class="back" id="aboutBack" href="about-en.html">‹ Back</a>
 </main>
 <script src="js/lbs-terms.js"></script>
 <script src="js/about.js"></script>

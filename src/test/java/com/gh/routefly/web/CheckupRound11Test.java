@@ -204,7 +204,7 @@ public class CheckupRound11Test {
         assertTrue("D4", hk.contains("hike.lastFix = null; hike.dMaxAt = null; hike.trackFull = false;") && hh.contains(".spot::after { content:\"\"; position:absolute; inset:-14px; }")
                 && hh.contains("prefers-reduced-motion: reduce") && hh.contains("tabindex=\"0\" data-en=\"GPS off\""));
         assertTrue("D5", read(w + "js/park.js").contains("px.x + w > W - 8 - RIGHT_CTRL"));
-        assertTrue("D6", read(w + "studio.html").contains(".b { min-height:44px;") && read(w + "about.html").contains(".back { display:inline-flex; align-items:center; min-height:44px;"));
+        assertTrue("D6", read(w + "studio.html").contains(".b { min-height:44px;") && !read(w + "about.html").contains("id=\"aboutBack\""));   // 안내 ‹ 뒤로 는 2026-12-06 뺌(공통 메뉴 탭)
         assertTrue("D7", read(w + "tools.html").contains(".tip a { color:#38d9ea; }"));
         assertTrue("D8", read(w + "js/games.js").contains("\"Rotate · Up\"") && read(w + "games.html").contains("<h2 id=\"grpA\">") && read(w + "js/tools.js").contains("\"⌫\": [\"한 글자 지우기\", \"Backspace\"]"));
         for (String f : new String[] {"about", "about-en", "privacy", "privacy-en", "terms", "terms-en", "lbs-terms", "lbs-terms-en"})

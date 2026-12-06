@@ -34,10 +34,6 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
   .top .fly { background: linear-gradient(135deg, #65c926, #078b4a); -webkit-background-clip: text; background-clip: text; color: transparent; }
 }
-.top .back { flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 22px; box-sizing: border-box;
-             border: 2px dashed #38d9ea; background: rgba(56, 217, 234, .12); color: #38d9ea; font-size: .9rem; font-weight: 700; text-decoration: none; white-space: nowrap;
-             box-shadow: 0 0 12px rgba(56, 217, 234, .30); }   /* 코스 모음 "🥾 따라가기 ›" 와 같은 하늘색 점선 단추 */
-.top .back:hover, .top .back:focus-visible { background: rgba(56, 217, 234, .22); }
 .top h1 { margin: 0; font-size: 1.35rem; letter-spacing: -.01em; white-space: nowrap; }
 .top .opts { display: flex; align-items: center; gap: 5px; margin-left: auto; }
 .top .opt { display: inline-flex; align-items: center; gap: 3px; min-height: 44px; min-width: 44px; justify-content: center; padding: 4px 9px; border: 1px solid rgba(255, 255, 255, .45);

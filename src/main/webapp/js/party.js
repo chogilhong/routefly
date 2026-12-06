@@ -20,8 +20,6 @@
         document.documentElement.lang = "en";
         document.title = "routefly Hiking club room";
         if (window.RF && RF.applyEn) RF.applyEn(document);
-        $("back").href = EXIT;
-        $("back").textContent = "‹ Trails";   // 코스 모음(m/) - 영어 목록 제목 "Hiking · Walking · Cycling", 다른 화면의 "‹ Trails" 와 같게(2026-11-02 점검)
         if ($("fbLink")) { $("fbLink").href = "feedback.html?from=/party.html&lang=en"; $("fbLink").textContent = "📮 Feedback (English OK)"; }
     }
     var OFFICE_HOME = EN ? "party-office.html?lang=en" : "party-office.html";   // 사무실 화면(열쇠는 그 탭 · 기기에 남아 있어 # 없이 열림)
@@ -29,30 +27,14 @@
     // 앞이 사무실이면 되돌아가고(방 기록을 빼서 사무실 ‹ 뒤로 가 방으로 돌아오지 않게), 아니면 이 방 기록을 사무실로 바꿈(쌓지 않음) - 아래 "‹ 사무실 화면으로" 도 같음
     function toOffice(e) {
         e.preventDefault();
-        if (RFParty.officeNav("room", document.referrer, location.origin, history.length) === "back") history.back();
+        if (RFParty.officeNav(document.referrer, location.origin, history.length) === "back") history.back();
         else location.replace(OFFICE_HOME);
     }
-    if ((RFParty.get() || {}).office) {
+    if ((RFParty.get() || {}).office) {   // 위 단추는 사무실에서 연 방에만(2026-12-06 홍TV님 - 그 밖의 "‹ 뒤로" 는 공통 메뉴 탭 · 폰 뒤로 가기로)
         $("back").href = OFFICE_HOME;
         $("back").textContent = T("‹ 사무실", "‹ Office");
+        $("back").hidden = false;
         $("back").addEventListener("click", toOffice);
-    } else {
-        // 따라가기 · 3D 등 우리 화면에서 열었으면 "‹ 뒤로" 로 그 화면으로(2026-11-03 홍TV님 - "‹ 코스 모음" 이 나왔음)
-        var FROM_KEY = "rf-party-from", BACK_KEY = "rf-party-from-back", saved = null, prevBack = null;
-        try { saved = sessionStorage.getItem(FROM_KEY); prevBack = sessionStorage.getItem(BACK_KEY); } catch (e) {}
-        var from = RFParty.roomFrom(document.referrer, location.origin, saved);
-        var backOk = RFParty.roomBackOk(document.referrer, from, saved, prevBack);
-        try {
-            if (from) { sessionStorage.setItem(FROM_KEY, from); sessionStorage.setItem(BACK_KEY, backOk ? "1" : "0"); }
-            else { sessionStorage.removeItem(FROM_KEY); sessionStorage.removeItem(BACK_KEY); }
-        } catch (e) {}
-        if (from) {
-            $("back").href = from;
-            $("back").textContent = T("‹ 뒤로", "‹ Back");   // 이름은 늘 "‹ 뒤로" - 연 화면(따라가기 등)으로(2026-11-03 홍TV님)
-            $("back").addEventListener("click", function (e) {   // 바로 앞이 그 화면이면 되돌아가 기록을 쌓지 않음(따라가기 화면 자리 그대로)
-                if (backOk && history.length > 1) { e.preventDefault(); history.back(); }
-            });
-        }
     }
     if ($("officeBack")) $("officeBack").querySelector("a").addEventListener("click", toOffice);
     /** 서버 · 오류 글(한국어)을 영어로 - 영어 화면만. 모르는 글은 한국어 그대로 + " (Korean message)". */

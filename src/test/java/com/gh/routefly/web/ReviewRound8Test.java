@@ -119,8 +119,8 @@ public class ReviewRound8Test {
     public void englishLegalBackToAbout() throws Exception {
         for (String f : new String[] {"privacy-en.html", "terms-en.html", "lbs-terms-en.html"}) {
             String h = web(f);
-            assertTrue(f, h.contains("<a class=\"back\" id=\"aboutBack\" href=\"about-en.html\">‹ Back</a>") && h.contains("<a class=\"close\" id=\"aboutClose\" href=\"about-en.html\""));
+            assertFalse(f + " - ‹ Back · ✕ 는 2026-12-06 뺌(공통 메뉴 탭)", h.contains("id=\"aboutBack\"") || h.contains("id=\"aboutClose\""));
         }
-        assertTrue(web("party-office.html").contains("#top #backTop { flex:0 0 auto; height:44px;"));
+        assertFalse(web("party-office.html").contains("backTop"));
     }
 }

@@ -33,11 +33,7 @@ table { width:100%; border-collapse:collapse; font-size:13.5px; }
 td, th { border-top:1px solid var(--ln); padding:7px 4px; vertical-align:top; text-align:left; }
 th { color:var(--dim); font-weight:normal; width:30%; }
 .key { background:rgba(56,217,234,0.10); border:1px solid rgba(56,217,234,0.35); border-radius:10px; padding:10px 12px; font-size:14.5px; }
-.back { display:inline-flex; align-items:center; min-height:44px; margin-top:6px; }   /* 누르는 자리 44px(점검 11차 D6) */
 /* 오른쪽 위 닫기 - 아래 '‹ 뒤로' 와 같음(앞 화면으로, about.html 과 같은 모양 - 2026-10-14 홍TV님) */
-.close { position:fixed; top:calc(env(safe-area-inset-top) + 10px); right:12px; z-index:5; width:44px; height:44px; border-radius:50%;
-         display:flex; align-items:center; justify-content:center; font-size:20px; text-decoration:none; color:var(--tx);
-         background:var(--panel); border:1px solid var(--ln); box-shadow:0 2px 6px rgba(0,0,0,0.4); }
 h1 { padding-right:46px; }   /* 제목이 닫기 단추 밑으로 들어가지 않게 */
 /* 글자 크기 "가+"(js/about.js) - ✕ 왼쪽 */
 .rfz main { zoom: var(--rfz); }
@@ -49,7 +45,7 @@ h1 { padding-right:110px; }
 <script src="js/rf-theme.js"></script><link rel="stylesheet" href="css/rf-light.css"><!-- 밝은 · 다크 모드(2026-11-21 홍TV님) -->
 </head>
 <body>
-<a class="close" id="aboutClose" href="about.html" aria-label="닫기" title="닫기(앞 화면으로)">✕</a>
+<!-- ‹ 뒤로 · ✕ 는 뺌 - 공통 메뉴 탭과 폰 뒤로 가기로(2026-12-06 홍TV님 "그렇게 해") -->
 <main>
     <h1>route<span>fly</span> 개인정보처리방침</h1>
     <p class="lead">시행일: 2026년 10월 21일 · <a href="privacy-en.html" hreflang="en" lang="en">English</a></p>
@@ -280,7 +276,6 @@ h1 { padding-right:110px; }
         <p>2026년 11월 16일 고침: 내 브라우저가 바로 묻는 곳(카카오 우편번호 · Frankfurter 환율 · OpenStreetMap Overpass)과 기기 안에만 두는 것(GPX 편집 작업 · 도구 설정 등)을 빠짐없이 적었습니다(새로 모으는 정보는 없음).</p>
     </section>
 
-    <a class="back" id="aboutBack" href="about.html">‹ 뒤로</a>
 </main>
 <script src="js/about.js"></script>
 <script src="js/seen.js"></script>

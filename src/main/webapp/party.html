@@ -27,6 +27,7 @@
 html, body { margin:0; background:var(--bg); color:var(--tx); font-family:Arial,"Malgun Gothic",sans-serif; }
 #top { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:8px; padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;
        background:var(--panel); border-bottom:1px solid var(--ln); }
+#back[hidden] { display:none; }
 #back { flex:0 0 auto; display:inline-flex; align-items:center; height:40px; padding:0 12px; border-radius:20px; text-decoration:none;
         background:rgba(56,217,234,0.16); border:1px solid var(--sky); color:var(--sky); font-size:14px; font-weight:bold; }
 #title { flex:1; min-width:0; font-size:15px; font-weight:bold; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -163,7 +164,7 @@ a.tel { color:var(--sky); }
 <body>
 <h1 class="vh" data-en="routefly hiking club room">routefly 산악회 방</h1>
 <div id="top">
-    <a id="back" href="m/">‹ 코스 모음</a>
+    <a id="back" href="party-office.html" hidden>‹ 사무실</a>   <!-- 사무실에서 연 방만(party.js 가 보임) - 그 밖의 ‹ 뒤로 · ‹ 코스 모음은 공통 메뉴 탭으로(2026-12-06 홍TV님 "그렇게 해") -->
     <div id="title" data-en="🧑‍🤝‍🧑 Hiking club room">🧑‍🤝‍🧑 산악회 방</div>
 </div>
 <main>

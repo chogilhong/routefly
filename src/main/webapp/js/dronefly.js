@@ -1107,7 +1107,6 @@
       var cn = document.querySelector('link[rel="canonical"]');
       if (cn) cn.setAttribute('href', cn.getAttribute('href').split('?')[0] + (lang === 'en' ? '?lang=en' : ''));   // 영어 화면은 영어 주소(?lang=en)가 제 canonical - 검색에 영어 화면도 남게(점검 15차 E11, 머리의 hreflang 짝과 같게)
       document.title = tr('드론플라이 비행금지 · 허용구역 · 비행승인 - dronefly', 'dronefly - drone no-fly zones, UA airspace and flight approval');
-      $('back').setAttribute('href', lang === 'en' ? 'en/m/' : 'm/');
       fixed.forEach(function (f) { f[0].innerHTML = lang === 'en' ? f[0].getAttribute('data-en') : f[1]; });
       phs.forEach(function (f) { f[0].setAttribute('placeholder', lang === 'en' ? f[0].getAttribute('data-en-ph') : f[1]); });
       arias.forEach(function (f) { f[0].setAttribute('aria-label', lang === 'en' ? f[0].getAttribute('data-en-aria') : f[1]); });   // 화면 읽기 이름도(점검 12차 D8)

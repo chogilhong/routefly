@@ -36,6 +36,6 @@ public class TideflyEntryTest {
         assertTrue("탭 아이콘은 머리와 같은 🎣(2026-11-17 홍TV님)", h.contains("<link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" href=\"img/tidefly-32.png\"><link rel=\"icon\" type=\"image/png\" sizes=\"192x192\" href=\"img/tidefly-192.png\">") && !h.contains("favicon.svg"));
         for (String f : new String[] {"tidefly-32.png", "tidefly-192.png", "tidefly-180.png"}) assertTrue(f, java.nio.file.Files.size(java.nio.file.Path.of("src/main/webapp/img", f)) > 1000);
         assertTrue(h.contains("<link rel=\"manifest\" href=\"manifest.json\">") && h.contains("<link rel=\"apple-touch-icon\" href=\"img/tidefly-180.png\">"));
-        assertTrue("로고 줄 오른쪽 하늘색 점선 단추(따라가기 › 모양, 2026-11-17)", h.contains("<a id=\"back\" class=\"back\" href=\"m/\" data-en=\"⛰️ Trails ›\">⛰️ 코스 모음 ›</a>"));
+        assertFalse("로고 줄 오른쪽 \"⛰️ 코스 모음 ›\" 은 2026-12-06 뺌(공통 메뉴 코스 찾기 탭)", h.contains("⛰️ 코스 모음 ›"));
     }
 }
