@@ -24,6 +24,6 @@ public class VideoSaveChoiceTest {
         assertTrue(read("src/main/webapp/js/trip.js").contains("RFDialog.confirm(t, { ok: ok, cancel: no })"));
         assertTrue(read("src/main/webapp/js/hike.js").contains("hAsk(t, { ok: ok, cancel: no })"));
         assertTrue("만든 파일에도", read("src/main/webapp/js/kit-trip.js").contains("if (yes !== false) videoSave(") && read("src/main/webapp/js/kit-hike.js").contains("if (yes !== false) videoSave("));
-        assertTrue("서비스워커 캐시 이름을 올림", read("src/main/webapp/sw.js").contains("var SHELL = \"rf-shell-v439\""));
+        assertTrue("서비스워커 캐시 이름을 올림", read("src/main/webapp/sw.js").contains("var SHELL = \"rf-shell-v443\""));
     }
 }

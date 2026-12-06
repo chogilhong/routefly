@@ -237,11 +237,11 @@ function swInstall(pages, oldKeys) {
 pending.push(Promise.all([swInstall(["https://x/routefly/anbu.html"]), swInstall(["https://x/routefly/index.html#c=1"]), swInstall(["https://x/routefly/hike.html"]),
     swInstall(["https://x/routefly/anbu.html"], ["https://x/routefly/hike.html", "https://x/routefly/js/hike.js"]), swInstall([])]).then(function (r) {
     var has = function (x, f) { return x.files.indexOf(f) >= 0; };
-    eq("안부 화면이 깔면 공통만 - 따라가기 · 3D 파일 안 받음(15차 D5)", [has(r[0], "js/hike.js"), has(r[0], "js/kit-app.js"), has(r[0], "js/rf-theme.js"), r[0].files.length], [false, false, true, 15]);
+    eq("안부 화면이 깔면 공통만 - 따라가기 · 3D 파일 안 받음(15차 D5)", [has(r[0], "js/hike.js"), has(r[0], "js/kit-app.js"), has(r[0], "js/rf-theme.js"), r[0].files.length], [false, false, true, 17]);   // + 공통 메뉴 js/nav.js · css/nav.css(2026-12-06)
     eq("3D 화면이 깔면 3D 묶음 · 따라가기 · 산악회는 안 받음", [has(r[1], "js/kit-app.js"), has(r[1], "./"), has(r[1], "js/hike.js"), has(r[1], "js/party.js")], [true, true, false, false]);
-    eq("따라가기가 깔면 예전처럼 모두(산속에서 여는 화면)", [r[2].files.length, has(r[2], "js/party.js"), has(r[2], "park.html"), has(r[2], "js/map-early.js")], [58, true, true, true]);
+    eq("따라가기가 깔면 예전처럼 모두(산속에서 여는 화면)", [r[2].files.length, has(r[2], "js/party.js"), has(r[2], "park.html"), has(r[2], "js/map-early.js")], [60, true, true, true]);   // + js/nav.js · css/nav.css(2026-12-06)
     eq("새 판으로 바뀔 때 예전 rf-shell 에 따라가기가 있었으면 그 묶음도 다시", [has(r[3], "js/hike.js"), has(r[3], "js/kit-hike.js")], [true, true]);
-    eq("아는 화면이 없으면 모두(예전 57개 + 머리 스크립트 map-early.js)", r[4].files.length, 58);
+    eq("아는 화면이 없으면 모두(예전 57개 + 머리 스크립트 map-early.js)", r[4].files.length, 60);   // + js/nav.js · css/nav.css(2026-12-06)
     eq("미리 받기도 브라우저 캐시를 거치지 않음(15차 C10)", r[2].cache.every(function (c) { return c === "no-cache"; }), true);
 }));
 
