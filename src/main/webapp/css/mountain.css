@@ -185,6 +185,9 @@ ul { margin:0; padding:0; list-style:none; }
 .jump { margin:-4px 0 14px; }   /* 🥾 코스 N개 바로 보기(2026-11-02) */
 .jump a { display:inline-flex; align-items:center; min-height:44px; padding:0 14px; border-radius:22px; border:1px solid rgba(255,135,135,0.5); background:rgba(232,80,91,0.12); color:#ff8787; text-decoration:none; font-weight:bold; font-size:14.5px; }   /* 빨강 계열(2026-11-20 홍TV님 "파란색이 많이 보이는 것 같아" → 초록 → "빨강색 계통으로", 처음에는 하늘색 --sky) - 안전 칸 경고 글 #ff8787 · 숙소 번호 #e8505b 와 같은 빨강 */
 #trails { scroll-margin-top:8px; }
+/* 코스 칸도 "🥾 코스 N개 바로 보기" 단추와 같은 색(2026-12-07 홍TV님 "코스 30개 바탕색처럼 아래에 있는 코스 30 개에도 같은 색으로") - 테두리 · 옅은 붉은 바탕 · 제목 글자색 */
+section#trails { border-color:rgba(255,135,135,0.5); background:rgba(232,80,91,0.12); }
+#trails .fold.sec > summary h2.ft, #trails .fold.sec > summary .fa { color:#ff8787; }
 .closedNote { margin:8px 0 12px; padding:10px 12px; border-radius:10px; background:rgba(255,135,135,0.10); border:1px solid rgba(255,135,135,0.45); font-size:14.5px; }
 #gearIdx .fb { padding:4px 0 10px; }   /* 🎒 추천 상품(/m/ - 2026-10-18, 2026-11-03 상품 하나만) */
 /* 코스 소개 페이지(/c/ - CoursePageServlet, 2026-10-19). 산 페이지 코스 이름은 그 페이지로 가는 링크 */
@@ -301,7 +304,7 @@ ol.ms { margin:0; padding:0; list-style:none; }
 :root[data-theme="light"] .fold.group > summary .ft { color:var(--tx); }
 :root[data-theme="light"] .fire { color:#9c3d00; }
 :root[data-theme="light"] .stT td.n small.s1 { color:#a15c00; }
-:root[data-theme="light"] #safe .sfl li.bad span, :root[data-theme="light"] .jump a { color:#c92a2a; }
+:root[data-theme="light"] #safe .sfl li.bad span, :root[data-theme="light"] .jump a, :root[data-theme="light"] #trails .fold.sec > summary h2.ft, :root[data-theme="light"] #trails .fold.sec > summary .fa { color:#c92a2a; }
 :root[data-theme="light"] #safe .sfl li.mid span { color:#9a6700; }
 :root[data-theme="light"] .ssForm input, :root[data-theme="light"] form.mSearch input[type=search] { background:#fff; border-color:rgba(0,0,0,0.25); }
 :root[data-theme="light"] .ssForm input::placeholder, :root[data-theme="light"] form.mSearch input[type=search]::placeholder { color:#6b7684; }

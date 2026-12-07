@@ -180,4 +180,14 @@ public class Checkup17Test {
                 && kit.contains("if (store.getItem(\"rf-fold-home\") === \"1\") { store.removeItem(\"rf-fold-home\"); store.removeItem(k); store.removeItem(\"rf-fold-y:\" + key); saved = null; fresh = false; }"));
         assertTrue(read("src/main/webapp/css/nav.css").contains("html #pick .pickTop h1.ttl { font-size:min(16px, 5.6vw); }"));
     }
+
+    /** M1 - 산 페이지 코스 칸도 "🥾 코스 N개 바로 보기" 단추와 같은 색(2026-12-07 홍TV님). */
+    @Test
+    public void 코스_칸_바로_보기_색() throws Exception {
+        String css = read("src/main/webapp/css/mountain.css");
+        assertTrue(css.contains(".jump a { display:inline-flex;") && css.contains("border:1px solid rgba(255,135,135,0.5); background:rgba(232,80,91,0.12); color:#ff8787;"));
+        assertTrue(css.contains("section#trails { border-color:rgba(255,135,135,0.5); background:rgba(232,80,91,0.12); }"));
+        assertTrue(css.contains("#trails .fold.sec > summary h2.ft, #trails .fold.sec > summary .fa { color:#ff8787; }"));
+        assertTrue("밝은 모드도 단추와 같은 글자색", css.contains(":root[data-theme=\"light\"] .jump a, :root[data-theme=\"light\"] #trails .fold.sec > summary h2.ft"));
+    }
 }
