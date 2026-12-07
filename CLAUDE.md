@@ -84,6 +84,7 @@ DB 는 routefly-batch 가 채우고, 웹은 읽기만 합니다 - 산악회 방 
 
 - DB · 톰캣은 웹에서 닿지 않습니다. 코드 수정과 테스트까지 하고 커밋 · push 합니다.
 - 배포(홍TV님 PC 에서 pull → 이클립스 F5, http://localhost:8080/routefly/)와 화면 · 로그 확인은 홍TV님 PC 의 Claude 가 합니다.
+  로컬 배포는 PC 가 작업을 받으면 저절로, "배포해" 는 운영 배포(2026-12-07 홍TV님 - 8장 "로컬 배포는 저절로").
   마지막에 "홍TV님 PC 의 Claude 가 할 것" 으로 무엇을 확인하면 되는지 적어 둡니다.
   제목 줄까지 코드 블록 안에 넣어 한 번에 복사되게 합니다(2026-10-12 홍TV님).
 - DB 표를 바꾸면 routefly-batch 의 `sql/route_ddl.sql` 에 남기고 "홍TV님이 실행할 것" 으로 적습니다.
@@ -117,6 +118,9 @@ DB 는 routefly-batch 가 채우고, 웹은 읽기만 합니다 - 산악회 방 
 ### 승인 · 금지
 - 명령은 묶어 써도 됩니다(반복문 · 파이프 · ; 이음 - 2026-11-07 홍TV님 "묶어서 작업 해. 승인할게"). 승인 창은 홍TV님이 누릅니다.
   다만 서버 배포 · push · 서버 설정 바꾸기는 따로 떼어, "배포해" 같은 허락 뒤에만 합니다.
+- 로컬 배포는 저절로(2026-12-07 홍TV님 "앞으로 작업을 하면 로컬은 자동으로 배포를 해야지. 그래야 내가 보고 운영에 배포하든 말든 하지"):
+  웹 Claude 가 보낸 작업(커밋)을 받으면 PC Claude 는 pull → 테스트 → 로컬 톰캣(wtpwebapps\routefly) 복사 배포 · 확인까지 허락 없이 바로 합니다.
+  홍TV님 "배포해" 는 운영 서버 배포를 뜻합니다(운영 배포 때도 로컬 복사를 함께 - 아래 "배포" 줄). 웹 Claude 의 "할 것" 코드 블록도 이 뜻으로 씁니다.
 - 접근할 수 있는 폴더: `C:\GH\workspace`, `C:\GH\tomcat`, `D:\nginx-1.30.5\conf`, Claude 메모 폴더.
   그 밖은 guard.ps1 훅이 막습니다(`C:\GH\config`, 배치 `deploy\conf` 의 batch.properties · databases.xml, tomcat-users.xml, Temp · AppData 등). 밖이 꼭 필요할 때만 승인을 요청합니다.
   허락 받은 폴더 밖은 이름 검색(Get-ChildItem -Recurse 등)도 하지 않습니다. 필요하면 어느 폴더를 볼지 홍TV님께 먼저 묻습니다
