@@ -36,6 +36,10 @@
     .rfNavTab:hover { background:rgba(127, 127, 127, 0.12); }
     .rfNavTab.on { color:var(--sky, #38d9ea); background:rgba(56, 217, 234, 0.14); background:color-mix(in srgb, var(--sky, #38d9ea) 15%, transparent); }
     html.rfNavHike .rfNav { position:fixed; top:0; left:0; right:0; }
+    /* 다른 화면도 위쪽 메뉴 줄을 붙박이로(2026-12-08 홍TV님 "상단 메뉴는 고정해 줘") - 스크롤해도 맨 위에 남고, 화면 제목 줄(.rfBar · 산악회 방 #top)은 그 바로 밑에 붙음 */
+    html.rfNavOn:not(.rfNavHike):not(.rfNavMap) .rfNav { position:sticky; top:0; }
+    html.rfNavOn:not(.rfNavHike):not(.rfNavMap) .rfBar, html.rfNavOn:not(.rfNavHike):not(.rfNavMap) #top { top:61px; }
+    html.rfNavOn:not(.rfNavHike):not(.rfNavMap) { scroll-padding-top:130px; }   /* "코스 N개 바로 보기" 같은 # 링크로 갈 때 두 줄 밑에 가리지 않게 */
     html.rfNavHike.picking:not(.partyOn) #pick, html.rfNavHike.picking:not(.partyOn) #recSheet { top:61px; }
 }
 html.rfNavHike:not(.picking) .rfNav, html.rfNavHike.partyOn .rfNav { display:none; }

@@ -190,4 +190,15 @@ public class Checkup17Test {
         assertTrue(css.contains("#trails .fold.sec > summary h2.ft, #trails .fold.sec > summary .fa { color:#ff8787; }"));
         assertTrue("밝은 모드도 단추와 같은 글자색", css.contains(":root[data-theme=\"light\"] .jump a, :root[data-theme=\"light\"] #trails .fold.sec > summary h2.ft"));
     }
+
+    /** N2 - 넓은 화면 위쪽 메뉴 줄은 붙박이, 화면 제목 줄은 그 밑(61px)에 붙음(2026-12-08 홍TV님 "상단 메뉴는 고정해 줘"). 폰 폭은 아래 탭 그대로. */
+    @Test
+    public void 넓은_화면_위쪽_메뉴_고정() throws Exception {
+        String css = read("src/main/webapp/css/nav.css");
+        int wide = css.indexOf("@media (min-width:768px) {"), end = css.indexOf("\n}", wide);
+        String w = css.substring(wide, end);
+        assertTrue(w.contains("html.rfNavOn:not(.rfNavHike):not(.rfNavMap) .rfNav { position:sticky; top:0; }"));
+        assertTrue(w.contains("html.rfNavOn:not(.rfNavHike):not(.rfNavMap) .rfBar, html.rfNavOn:not(.rfNavHike):not(.rfNavMap) #top { top:61px; }"));
+        assertTrue("# 링크가 두 줄 밑에 가리지 않게", w.contains("scroll-padding-top:130px;"));
+    }
 }
