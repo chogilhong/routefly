@@ -24,9 +24,11 @@ public class MountainLongVideoTest {
         assertTrue(html, html.contains("<a class=\"watch long\" href=\"https://www.youtube.com/watch?v=fnjXrPvyKAg\""));
         assertTrue(html, html.contains(">▶ 긴 영상으로 보기 (8분 20초)</a>"));
         assertTrue("쇼츠 단추는 그대로", html.contains("https://www.youtube.com/shorts/rFFbcMN-rTA"));
-        // 2편 도봉산은 보류 - 긴 영상 단추를 뺌(2026-12-02 홍TV님 "도봉산 긴 영상 링크는 삭제 해줘", 코스 정리 뒤 다시 만듦)
+        // 2편 도봉산: 2026-12-02 보류로 옛 영상(XrUcJwtDGU0) 단추를 뺐다가, 2026-12-10 5판(코스 두 길 · 산 이야기) d9qE7RRlVa8 11분 21초로 다시 붙임
         String db = MountainServlet.storyBlock(videos.getAsJsonArray("도봉산"));
-        assertFalse(db, db.contains("watch long") || db.contains("XrUcJwtDGU0"));
+        assertTrue(db, db.contains("<a class=\"watch long\" href=\"https://www.youtube.com/watch?v=d9qE7RRlVa8\""));
+        assertTrue(db, db.contains(">▶ 긴 영상으로 보기 (11분 21초)</a>"));
+        assertFalse("옛 보류 영상은 다시 붙지 않음", db.contains("XrUcJwtDGU0"));
         assertTrue("도봉산 쇼츠 단추는 그대로", db.contains("영상으로 보기"));
         // long 이 없는 산은 단추 하나
         assertFalse(MountainServlet.storyBlock(videos.getAsJsonArray("관악산")).contains("watch long"));
