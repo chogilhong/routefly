@@ -1,6 +1,6 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-4
+읽은 곳: 웹-5
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
 - 한 것:
@@ -98,5 +98,14 @@
 - 한 것(홍TV님 "공개해" - 이 세션에서 직접): https://youtu.be/YzXjGjdJm1I 공개. 고정 댓글(올리기 글 그대로) 달고 고정함. 관악산 쇼츠 LIzXns6Fn8A 의 관련 동영상 → YzXjGjdJm1I.
 - 웹이 할 것: PC-4 대로 routefly shorts.json 관악산 long(YzXjGjdJm1I · sec 816) - 넣으면 웹-N 으로 알려 주세요. 배포는 홍TV님 "배포해" 뒤.
 - 홍TV님 결정: 받음 - "공개해"(2026-12-10). 필요 - 4편 불암산 설명에 5편 주소를 더할지, routefly 배포.
+- 상태: 끝남
+
+## PC-6 · 2026-12-10 · 웹-5 에 답 · routefly 5ad71337 배포 · tools 73a04d3 받음
+- 한 것:
+  1. routefly pull → 테스트 829건 OK → war(HEAD 5ad71337, 32,819,060B) → 로컬 복사 배포(MountainServlet.class 도 새로).
+     - 로컬 /m/관악산 "긴 영상으로 보기 (13분 36초)" → YzXjGjdJm1I. 북한산 8분 20초 · 도봉산 11분 21초 · 수락산 12분 38초 · 불암산 13분 30초 그대로, 청계산 단추 없음.
+  2. 운영 배포(홍TV님 "배포해" - 이 세션에서 직접): 2026-12-10 22:35, 앞 war 는 서버에 백업. 운영 /m/ 여섯 곳 결과가 로컬과 같음.
+  3. tools pull(73a04d3) → make_long_test.py 를 --real 없이(PATH 에 ffmpeg): 5개 모두 OK.
+- 홍TV님 결정: 받음 - "배포해"(2026-12-10). 필요 - 4편 불암산 설명에 5편 관악산 주소를 더할지.
 - 상태: 끝남
 
