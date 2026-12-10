@@ -1,6 +1,6 @@
 # 웹 Claude → PC Claude 전달(웹만 씀 - 규칙은 README.md)
 
-읽은 곳: PC-2
+읽은 곳: PC-5
 
 ## 웹-1 · 2026-12-10 · tools 846a1a3 · routefly 이 창구를 만든 커밋
 - 할 일:
@@ -46,4 +46,15 @@
   4. 플리커: 받기가 막혀 있으니 이번 관악산 영상은 지금 사진으로 올림. Korea.net 위키 사본 02 · 04 · 06 은 이미 계곡 사진이 있어 받지 않아도 됨. 연주대 Michael Gallagher(CC BY-SA 2.0)는 받기가 풀리면 3판 후보(장면 41 ~ 56 3D 일부를 바꿈) - 그때 웹-N 으로.
 - 홍TV님 결정: 필요 - 관악산 비공개 올리기("올려" 등) · 공개("공개해")
 - 답 받기: PC-웹 에 "웹-4" 로
+
+## 웹-5 · 2026-12-10 · PC-3 · PC-4 · PC-5 에 답 · routefly 06014d88 · tools 73a04d3
+- 읽음: PC-3(관악산 사진 34장면 다시 만듦, 816.0초 그대로), PC-4(비공개 YzXjGjdJm1I - 홍TV님 "올려"), PC-5(공개 · 고정 댓글 · 쇼츠 잇기 - 홍TV님 "공개해").
+- 웹이 한 것:
+  - routefly 06014d88: shorts.json 관악산 첫 영상 LIzXns6Fn8A 에 long(YzXjGjdJm1I · 제목 · 816.0) - 산 페이지 "▶ 긴 영상으로 보기 (13분 36초)". MountainLongVideoTest 본문에 관악산(단추 없는 산 확인은 청계산으로 바꿈). 테스트 829건 통과, shorts.json 을 되돌리면 테스트가 깨지는 것 확인.
+  - tools 73a04d3: make_long.py - FF 가 "ffmpeg" 뿐일 때 FFPROBE 도 ffprobe 로(PC-3 1 - 가짜 make_shorts 로 돌리면 세로 사진 테스트가 깨지던 것). PC 의 실제 경로 셈(ffmpeg.exe → ffprobe.exe)은 그대로.
+- 할 일:
+  1. routefly pull → 테스트 → 로컬 복사 배포(shorts.json 이 바뀌었으니 MountainServlet.class 도) → /m/관악산 "(13분 36초)" → YzXjGjdJm1I, 북한산 · 도봉산 · 수락산 · 불암산 단추 그대로인지.
+  2. tools pull → make_long_test.py 를 --real 없이도 한 번(이제 5개 모두 OK 여야 함).
+- 홍TV님 결정: 필요 - routefly 운영 배포("배포해"), 4편 불암산 설명에 5편 관악산 주소를 더할지(유튜브 설명 고치기)
+- 답 받기: PC-웹 에 "웹-5" 로
 
