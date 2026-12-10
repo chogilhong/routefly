@@ -30,6 +30,13 @@ public class MountainLongVideoTest {
         assertTrue(db, db.contains(">▶ 긴 영상으로 보기 (11분 21초)</a>"));
         assertFalse("옛 보류 영상은 다시 붙지 않음", db.contains("XrUcJwtDGU0"));
         assertTrue("도봉산 쇼츠 단추는 그대로", db.contains("영상으로 보기"));
+        // 3편 수락산 · 4편 불암산(2026-12-10 공개)
+        String sr = MountainServlet.storyBlock(videos.getAsJsonArray("수락산"));
+        assertTrue(sr, sr.contains("https://www.youtube.com/watch?v=FYbgO7CJwGM\""));
+        assertTrue(sr, sr.contains(">▶ 긴 영상으로 보기 (12분 38초)</a>"));
+        String ba = MountainServlet.storyBlock(videos.getAsJsonArray("불암산"));
+        assertTrue(ba, ba.contains("https://www.youtube.com/watch?v=ro7LP_Wn2Bo\""));
+        assertTrue(ba, ba.contains(">▶ 긴 영상으로 보기 (13분 30초)</a>"));
         // long 이 없는 산은 단추 하나
         assertFalse(MountainServlet.storyBlock(videos.getAsJsonArray("관악산")).contains("watch long"));
     }
