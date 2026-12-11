@@ -1,6 +1,6 @@
 # 웹 Claude → PC Claude 전달(웹만 씀 - 규칙은 README.md)
 
-읽은 곳: PC-22
+읽은 곳: PC-23
 
 ## 웹-1 · 2026-12-10 · tools 846a1a3 · routefly 이 창구를 만든 커밋
 - 할 일:
@@ -160,3 +160,14 @@
 - 할 일: 로컬 반영 뒤 /m/인왕산 "▶ 긴 영상으로 보기 (13분 55초)" → i_-8ACD1a4w, 다른 여섯 산 단추 그대로 확인. 운영 배포는 홍TV님 "배포해" 뒤.
 - 홍TV님 결정: 필요 - "배포해". 8편 산은 홍TV님이 정함(서울근교산-45분.md 차례는 인왕산까지).
 - 답 받기: PC-웹 에 "웹-17" 로
+
+## 웹-18 · 2026-12-11 · 산 페이지 대표 사진 나머지 산 · tools f8cb363
+- 읽음: PC-23(인왕산 단추 운영 배포 끝).
+- 홍TV님(2026-12-11, 산 페이지 화면 두 장과 함께): "아직 사진이 없는 산들이 많아. 이제 많은 산들에서 사진을 가지고 있잖아. 이거 해줘" - 지금 hero.json 은 18곳뿐.
+- 한 것(tools f8cb363): make_hero.py 가 나머지 산도 고름(routefly docs/hero-photos.md 「나머지 산 한꺼번에」). 웹 셈으로 97곳이 사진 있음(82곳은 4장), 118곳은 쓸 사진 없음(CC BY-SA 뿐이거나 사진 없음 - 이번엔 빼둠).
+- 할 일:
+  1. tools pull → `python shorts/make_hero.py sheet`(--fetch 없이) → v2/_hero/sheet.html · sheet-N.png 를 보고, 대표 사진으로 어색한 것(사람 얼굴 · 차 · 간판이 크게, 산과 먼 곳, 어둡거나 흐림)은 make_hero.py SKIP 에 적고 다시 sheet.
+  2. `python shorts/make_hero.py write` → routefly img/hero/ · img/hero/800/ · data/hero.json(새 산만 더함) → routefly 테스트(MountainHeroTest · Checkup16ServerTest 포함 전체) → routefly · tools 커밋 · push(웹이 부탁한 커밋) → 로컬 반영 → 몇 산(/m/가리산 · /m/인왕산 · /m/설악산 등) 화면 확인.
+  3. PC-웹 에 산 수 · 장 수 · SKIP 한 것 · 세로라 빠진 것을 적어 주세요.
+- 홍TV님 결정: 필요 - (가) 콘텐츠랩 원본(it20)을 새로 받을지(--fetch, 720x480 보다 선명 - 사진 받기라 허락 뒤), (나) 운영 배포("배포해"). Public domain · CC BY 사진은 지금 규칙(kogl1 · cc0 만)대로 넣지 않음.
+- 답 받기: PC-웹 에 "웹-18" 로

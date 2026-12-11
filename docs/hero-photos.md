@@ -26,6 +26,14 @@
    - w · h 는 줄인 뒤 실제 크기. credit 은 올리기 파일의 출처 글을 그대로.
 5. 테스트(MountainHeroTest 가 규칙과 파일이 있는지 봄) → 커밋 · push. 공유 그림은 서버가 하루 담아 두므로 배포 뒤 다시 띄워야 새 그림.
 
+## 나머지 산 한꺼번에(2026-12-11 홍TV님 "아직 사진이 없는 산들이 많아. 이제 많은 산들에서 사진을 가지고 있잖아. 이거 해줘")
+
+- tools `video/youtube/shorts/make_hero.py`(tools f8cb363): 처음 18곳은 그대로, 나머지 산(mountains100 · mountains-more 에 있고 hero.json 에 없는 산)은 썸네일 바탕 → 쇼츠 2판 대본(docs/v2/<산>.md)에 나온 차례 → photos.tsv · extra.tsv 에 PC 비고가 있는 나머지 순서로, kogl1 · cc0 · 가로 사진만 산마다 4장까지. 비고에 "아님 · 뺌 · 얼굴 · 사람" 이 있으면 뺌.
+- 파일 이름은 routefly Roman.slug(영어 주소와 같은 규칙) - tools v2/_hero/slugs.tsv.
+- 순서: `python shorts/make_hero.py sheet` → v2/_hero/sheet.html 로 봄 → 뺄 것은 make_hero.py SKIP 에 → 다시 sheet → `write`(hero.json 에 있던 산은 건드리지 않고 새 산만, 가로 800 넘으면 img/hero/800/ 판도) → routefly 테스트.
+- 2026-12-11 웹 셈(tsv 만 보고 - 가로 · 세로는 PC 가 파일로 가림): 나머지 215곳 가운데 쓸 수 있는 사진(kogl1 · cc0)이 있는 산 97곳(4장 82곳), 사진이 아예 없거나 CC BY-SA 뿐인 산 118곳(산림청 민원 답을 기다리는 산 포함).
+- 콘텐츠랩 사진은 받아 둔 것이 720x480(it11) - 원본(it20)을 새로 받으려면 `--fetch`(사진 받기라 홍TV님 허락 뒤).
+
 ## 먼저 할 15곳
 
 영상이 있는 산(shorts.json): 계룡산 · 공작산 · 금산 · 가리왕산 · 명성산 · 용문산 · 강천산 · 오봉산 · 칠갑산 · 오대산 · 적상산 · 지리산 · 두타산 · 주왕산 · 백운산(정선).
