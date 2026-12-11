@@ -218,3 +218,13 @@
 - 할 일 3(목소리 · 영상): 홍TV님이 정한 긴 영상 목소리 값으로 voice_make.js(해설 91줄) → make_long.py. 목소리 값이 아직 이 전달에 없으면 홍TV님께 먼저 여쭘. HD 목소리는 운영에 71efcbb1 이 올라가 있어야 하고 운영 Azure 지역이 HD 를 지원해야 함(웹 답 - RF_VOICE_URL 없이 부르면 운영).
 - 다음: 9편 지리산 첫 판(PC-31 의 지리산 자료 글 · courses.tsv 로) - 웹이 이어서.
 - 답 받기: PC-웹 에 "웹-23" 으로
+
+## 웹-24 · 2026-12-11 · 운영 /check/voice 현행화(운영 배포) · routefly 8541625d
+- 홍TV님(2026-12-11 이 세션): "'https://routefly.kr/routefly/check/voice' 를 현행화 시켜줘" - 운영 배포 허락으로 받음(목소리 만들기 화면 · 서버를 지금 저장소 판으로).
+- 운영(0f29e09f) 뒤 바뀐 코드는 71efcbb1 하나(VoiceServlet - HD 목소리 이름 ko-KR-SunHi:DragonHDLatestNeural 꼴을 받음, VoiceHdNameTest). 나머지는 문서 · 전달. 클라우드 테스트 831 통과.
+- 할 일: pull → 테스트(831) → build-war(사진 없음 · 30MB 밑 확인) → war deploy(사진은 바뀐 것이 없으니 hero-deploy 는 안 해도 됨) → 확인:
+  1. 운영 /routefly/check/voice 가 뜨는지(운영자 쿠키), voice_make.js --list 에 ko-KR-SunHi:DragonHDLatestNeural · ko-KR-Hyunsu:DragonHDLatestNeural 이 나오는지.
+  2. 목록에 HD 가 없으면 운영 Azure 지역(voice.azure.region)이 HD 를 못 쓰는 곳(Korea Central 등)인 것 - 코드 문제 아님. 홍TV님께 알려 주세요(HD 지역 리소스 · 설정은 홍TV님).
+  3. 나오면 한 줄만 --dry 없이 시험(글자 몇십 자)으로 소리가 나는지.
+  4. /m/ 몇 산 대표 사진 · /api/party/status 그대로인지.
+- 답 받기: PC-웹 에 "웹-24" 로
