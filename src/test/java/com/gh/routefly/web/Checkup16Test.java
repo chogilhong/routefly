@@ -57,8 +57,12 @@ public class Checkup16Test {
         assertEquals("<lang xml:lang=\"ko-KR\"><prosody rate=\"-10%\">가나</prosody></lang>".length(), VoiceServlet.billed(multi));
         String v = read("src/main/java/com/gh/routefly/web/VoiceServlet.java");
         assertTrue(v.contains("int n = billed(body);") && v.indexOf("int n = billed(body);") < v.indexOf("if (!reserve(n, monthMax()))"));
-        // 화면 쪽 셈(X-Billed-Chars · billedGuess)은 2026-12-11 clipfly 화면으로 바꾸며 빠짐(홍TV님 "동일하게 소스 동기화") - 상한은 서버가 위 셈으로 지킴, 화면 글자 표시는 글 길이(clipfly 와 같음)
+        // 화면 쪽 셈 - 2026-12-11 clipfly 화면으로 바꾼 뒤 clipfly 에도 넣어 두 곳 같게(홍TV님 "clipfly 에도 넣어서 두 곳 똑같이"):
+        // 보낸 글자는 서버가 센 X-Billed-Chars(voice-rf.js tts → billed), 이번 작업 전체 어림은 voice-core.js billedGuess(voice-rf.js cost) - 셈은 voice.test.js
         assertTrue("서버는 X-Billed-Chars 를 그대로 줌", v.contains("X-Billed-Chars"));
+        String rf = new String(Files.readAllBytes(Paths.get("src/main/webapp/js/voice-rf.js")), StandardCharsets.UTF_8);
+        assertTrue("routefly 연결이 서버 셈을 화면에", rf.contains("billed: +r.headers.get('X-Billed-Chars') || 0")
+                && rf.contains("cost: function (text, voice, rate) { return window.VC.billedGuess(text, voice, rate); }"));
     }
 
     /** 합칠 때(2026-11-29): 16차 K5 의 data-park 를 영어 산 페이지에도 - 두 벌(mountain.js · mountain-en.js 셈은 checkup16-screen.test.js). */

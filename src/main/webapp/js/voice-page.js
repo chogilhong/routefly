@@ -106,25 +106,28 @@
     $('vcProg').style.width = xs.length ? Math.round(done / xs.length * 100) + '%' : '0';
   }
 
+  /** 이 줄을 만들면 서버가 셀 글자 어림 - 서버 잇기가 셈을 주면(routefly voice-rf.js cost = billedGuess) 그것, 아니면 글 길이(clipfly 서버 셈). */
+  function cost(x, voice, rate) { return window.VoiceApi && window.VoiceApi.cost ? window.VoiceApi.cost(x, voice, rate) : x.length; }
+
   /** 한 줄을 서버에서 받아 cache 에 넣음(promise). */
   function fetchLine(x, voice, rate) {
     var k = cacheKey(voice, rate, x);
     var req = window.VoiceApi ? window.VoiceApi.tts(x, voice, rate).then(function (r) {   // 프로그램 안 - { ok, status, error, wav(ArrayBuffer) }
       if (r.status === 401) throw new Error('로그인이 끝났습니다. clipfly 프로그램에 다시 로그인해 주세요.');
       if (!r.ok) throw new Error(r.error || 'HTTP ' + r.status);
-      return r.wav;
+      return { wav: r.wav, billed: r.billed };
     }) : fetch(API + 'tts', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token() }, body: JSON.stringify({ text: x, voice: voice, rate: rate }) })
       .then(function (r) {
         if (r.status === 401) { needLogin('로그인이 끝났습니다. 다시 로그인해 주세요.'); throw new Error('로그인이 필요합니다'); }
         if (!r.ok) return r.json().then(function (j) { throw new Error(j.error || 'HTTP ' + r.status); }, function () { throw new Error('HTTP ' + r.status); });
-        return r.arrayBuffer();
+        return r.arrayBuffer().then(function (wav) { return { wav: wav, billed: +r.headers.get('X-Billed-Chars') }; });
       });
     return req
-      .then(function (buf) {
-        var w = parseWav(buf);
+      .then(function (got) {
+        var w = parseWav(got.wav), billed = got.billed || x.length;   // 서버가 센 글자(X-Billed-Chars - routefly 는 Azure 가 세는 대로), 없으면 글 길이(clipfly 서버 셈)
         if (!w) throw new Error('wav 모양이 아닙니다');
         cache[k] = { wav: w };
-        sent += x.length; jobSent += x.length;
+        sent += billed; jobSent += billed;
         return w;
       });
   }
@@ -148,7 +151,7 @@
     var todo = (only || lines($('vcText').value)).map(spoken).filter(function (x, i, all) { var c = cache[cacheKey(o.voice, o.rate, x)]; return (!c || c.err) && all.indexOf(x) === i; });
     if (!todo.length) { render(); info('바뀐 줄이 없습니다'); return; }
     busy = true;
-    jobSent = 0; jobTotal = todo.reduce(function (s, x) { return s + x.length; }, 0);
+    jobSent = 0; jobTotal = todo.reduce(function (s, x) { return s + cost(x, o.voice, o.rate); }, 0);
     var i = 0;
     (function next() {
       if (i >= todo.length) { busy = false; render(); autoKeep(); info('다 만들었습니다 - 이 브라우저에 저절로 남김(새로고침해도 소리가 그대로)'); return; }
@@ -182,6 +185,7 @@
 
   // 전체 듣기(audio)와 한 줄 듣기(one)는 따로 - 한 줄을 들어도 멈춘 전체 자리는 남음
   var audio = null, audioSig = null, audioTimes = null, one = null, nowLine = -1;
+  var PLAY_FAIL = '소리를 틀지 못했습니다 - 화면을 한 번 누른 뒤 다시 눌러 보세요';   // 자동 재생 차단 등(routefly 점검 15차 C8)
   /**
    * 전체 듣기 중 읽는 줄을 밝히고 화면 가운데로(2026-11-26 홍TV님 "6까지 읽었어. 그럼 스크롤을 올려서 다음 줄부터 볼 수 있도록") -
    * 줄이 바뀔 때만 옮김. i 가 -1 이면 밝힘만 지움.
@@ -210,7 +214,8 @@
   }
   function resume() {
     if (one) one.pause();
-    audio.play();
+    var a = audio;
+    playOr(a, function () { if (audio === a) { pause(); info(PLAY_FAIL); } });
     $('vcPlay').textContent = '⏹ 멈춤';
     $('vcRestart').hidden = true;
   }
@@ -218,12 +223,19 @@
     stop();
     if (one) one.pause();
     audio = new Audio(URL.createObjectURL(new Blob([wav], { type: 'audio/wav' })));
+    var a = audio;
     audioSig = sig; audioTimes = times;
-    if (from > 0) audio.currentTime = from;
+    // 자리는 길이를 안 뒤에 맞춤 - 사파리는 metadata 전에 넣은 currentTime 을 버려 처음부터 나옴(routefly 점검 15차 C8, 2026-12-11 홍TV님 "clipfly 에도 넣어서 두 곳 똑같이")
+    if (from > 0) a.addEventListener('loadedmetadata', function () { if (audio === a) a.currentTime = from; });
     audio.onended = stop;
     audio.ontimeupdate = function () { if (audio) markLine(lineAt(times, audio.currentTime)); };
     $('vcPlay').textContent = '⏹ 멈춤';
-    audio.play();
+    playOr(a, function () { if (audio === a) { stop(); info(PLAY_FAIL); } });
+  }
+  /** play() 가 막히면(자동 재생 차단 등) 단추를 "⏹ 멈춤" 으로 둔 채 소리 없이 있지 않게 - 실패를 받음(routefly 점검 15차 C8). */
+  function playOr(a, fail) {
+    var p = a.play();
+    if (p && p.catch) p.catch(fail);
   }
   function playParts(parts) {
     var j = joinWav(parts, 0);
@@ -231,7 +243,7 @@
     if (audio && !audio.paused) pause();
     if (one) { one.pause(); URL.revokeObjectURL(one.src); }
     one = new Audio(URL.createObjectURL(new Blob([j.wav], { type: 'audio/wav' })));
-    one.play();
+    playOr(one, function () { info(PLAY_FAIL); });
   }
 
   function download(data, type, name) {

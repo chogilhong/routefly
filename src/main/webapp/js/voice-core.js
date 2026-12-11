@@ -318,6 +318,18 @@
   }
 
   /**
+   * 순수 함수 - 이 줄을 만들 때 Azure 가 세는 글자 수 어림(routefly 서버 VoiceServlet.billed 와 같은 셈 - routefly 점검 16차 H3, 2026-12-11 clipfly 로 옮김).
+   * 글은 XML 이스케이프 뒤, &lt;prosody&gt; · 여러 언어 목소리의 &lt;lang&gt; 태그 몫, 한자 2자. routefly 화면이 "이번 작업" 전체 어림에 씀(js/voice-rf.js cost).
+   */
+  function billedGuess(text, voice, rate) {
+    var t = String(text || '').trim(), esc = t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+    var r = Math.round(+rate || 0), body = '<prosody rate="' + (r >= 0 ? '+' : '') + r + '%">' + esc + '</prosody>';
+    if (!/^ko-KR-/.test(String(voice || ''))) body = '<lang xml:lang="ko-KR">' + body + '</lang>';
+    var n = Array.from(body).length, han = body.match(/\p{Script=Han}/gu);
+    return n + (han ? han.length : 0);
+  }
+
+  /**
    * 순수 함수 - 한 달 양 표시 - 웹 목소리 화면(src/main/webapp/check/voice)이 씀(2026-11-26 홍TV님 "50만자 중 기존 얼마를 사용했고 현재 작업은 얼마고").
    * before - 이번 작업 전까지 이번 달에 쓴 글자, job - 이번 작업에서 보낸 글자, jobTotal - 이번 작업 전체(만들 줄 글자 합), limit - 한 달 무료 양.
    */
@@ -347,7 +359,7 @@
 
   var api = { failText: failText, lines: lines, spoken: spoken, shown: shown, clock: clock, cacheKey: cacheKey, parseWav: parseWav, joinWav: joinWav, srtTime: srtTime, srt: srt, enSrt: enSrt,
     lineAt: lineAt, lineStart: lineStart, voiceLabel: voiceLabel, parseDict: parseDict, setDict: setDict, fromFile: fromFile, projKeys: projKeys, projFile: projFile, readProj: readProj, usageLine: usageLine, b64: b64, unb64: unb64,
-    lineNumbers: lineNumbers, isNewText: isNewText, space: space, playSig: playSig, resumeFrom: resumeFrom, usageText: usageText, favSplit: favSplit, favToggle: favToggle, voiceGroups: voiceGroups };
+    lineNumbers: lineNumbers, isNewText: isNewText, space: space, playSig: playSig, resumeFrom: resumeFrom, usageText: usageText, billedGuess: billedGuess, favSplit: favSplit, favToggle: favToggle, voiceGroups: voiceGroups };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.VC = api;
 })(this);

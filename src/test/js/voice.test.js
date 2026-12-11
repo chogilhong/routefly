@@ -277,3 +277,21 @@ test('읽기 사전 - 한 번 적은 낱말을 모든 줄의 읽는 말에서 �
   assert.strictEqual(V.spoken('GitHub AI'), 'GitHub AI');
 });
 
+
+test('Azure 가 세는 글자 어림 billedGuess(routefly 서버 셈과 같음 - routefly 점검 16차 H3, 2026-12-11 두 곳 같게)', () => {
+  assert.strictEqual(V.billedGuess('산 山', 'ko-KR-SunHiNeural', 0), '<prosody rate="+0%">산 山</prosody>'.length + 1);   // 한자는 2자
+  assert.strictEqual(V.billedGuess('가나', 'en-US-AvaMultilingualNeural', -10), '<lang xml:lang="ko-KR"><prosody rate="-10%">가나</prosody></lang>'.length);
+  assert.strictEqual(V.billedGuess('가'.repeat(18), 'ko-KR-SunHiNeural', 0), 48);
+  assert.strictEqual(V.billedGuess('A&B', 'ko-KR-SunHiNeural', 5), '<prosody rate="+5%">A&amp;B</prosody>'.length);
+});
+
+test('소리 틀기 실패 · 이어 듣기 자리 · 서버가 센 글자(routefly 점검 15차 C8 · 16차 H3, 2026-12-11 두 곳 같게)', () => {
+  const fs = require('fs'), path = require('path'), js = fs.readFileSync(path.join(__dirname, '..', '..', 'main/webapp/js/voice-page.js'), 'utf8');
+  assert.ok(js.includes("if (from > 0) a.addEventListener('loadedmetadata', function () { if (audio === a) a.currentTime = from; });"), '자리는 길이를 안 뒤에');
+  assert.ok(!/\b(audio|one)\.play\(\)/.test(js), 'play() 는 늘 playOr 로(실패를 받음)');
+  assert.ok(js.includes('playOr(a, function () { if (audio === a) { stop(); info(PLAY_FAIL); } });'));
+  assert.ok(js.includes('playOr(a, function () { if (audio === a) { pause(); info(PLAY_FAIL); } });'));
+  assert.ok(js.includes("billed: +r.headers.get('X-Billed-Chars')"), '웹 길은 서버가 센 글자 머리');
+  assert.ok(js.includes('billed = got.billed || x.length'), '셈이 없으면 글 길이(clipfly 서버 셈)');
+  assert.ok(js.includes('return s + cost(x, o.voice, o.rate);'), '이번 작업 전체 어림도 서버 잇기의 셈으로');
+});
