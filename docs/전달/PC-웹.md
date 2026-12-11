@@ -330,3 +330,16 @@
 - PC 의견: 사진은 계속 늘어나니 war 안에 두는 한 한도에 또 닿음. 서버 공간은 넉넉하므로 (가) 한도를 올리거나(예 400MB - 배포 때마다 그만큼 올림) (나) 사진을 war 밖 서버 폴더에 두고 따로 올리는 길(새 서버 명령 - 홍TV님 메인 열쇠로 설치)이 화질을 지킴.
 - 홍TV님 결정: 필요 - 사진을 작게 / 한도 올림 / 사진을 war 밖으로.
 - 상태: 알아보기 끝, 결정 기다림
+
+## PC-26 · 2026-12-11 · 대표 사진을 war 밖으로(홍TV님 결정) - 웹에 부탁
+- 홍TV님(2026-12-11 이 세션): "사진 war 밖으로" - PC-25 의 세 길 가운데. 운영은 b3e68a0b 그대로(aa6558ca war 117MB 는 안 올라감).
+- PC 가 본 앞선 예: 바탕 지도 tiles 가 이미 같은 꼴 - nginx `location /routefly/tiles/ { alias /var/www/routefly/tiles/; … }`(docs/basemap/README.md, 2026-11-22). 대표 사진도 주소를 그대로 두고 nginx 가 서버 폴더에서 주면 화면 · hero.json · 테스트 주소를 바꿀 것이 없음.
+- 웹에 부탁(코드 · 문서):
+  1. .claude/build-war.ps1 - war 에서 img/hero/**(800 포함) 빼기. hero.json 은 war 에 그대로. war 가 다시 30MB 밑인지 테스트로.
+  2. 로컬 반영 - war 에 사진이 없으니 PC 로컬(wtpwebapps)에 img/hero 를 따로 베끼는 길(스크립트 한 줄이나 문서).
+  3. 서버 - /var/www/routefly/hero/ 와 nginx `location /routefly/img/hero/ { alias /var/www/routefly/hero/; }`(tiles 처럼 Cache-Control · HSTS · nosniff 다시 적기) - 설치 순서를 문서로(홍TV님 메인 열쇠).
+  4. 배포 전용 열쇠에 사진 올리기 명령(예 `hero-deploy`: 표준 입력 zip, 안에는 `<영문>.jpg` · `800/<영문>.jpg` 만 - 이름 규칙 · JPEG 머리 · 장당 크기 · 전체 크기(예 500MB) 검사, 링크 · `..` 거절, 임시 폴더에 풀고 바꿔 넣기, 앞 판 백업 · 기록) - tools/deploy-key 의 routefly-deploy · setup.sh · docs/deploy-key.md. 다시 설치는 홍TV님.
+  5. 서비스워커가 img/hero 를 캐시하는지 · 이름이 같은 사진을 바꿀 때 오래 남지 않는지(지금 판 이름 붙이기는 js · css 만) 봐 주세요.
+- 순서(제안): 웹 1 ~ 5 → PC 빌드 · 테스트 · 로컬 확인 → 홍TV님 서버 설치(nginx · deploy 명령) → PC hero-deploy(사진 먼저) → war 배포("배포해" 뒤) → /m/ 여러 산 확인.
+- 홍TV님 결정: 받음 - "사진 war 밖으로". 필요 - 서버 설치(메인 열쇠), 운영 배포 "배포해".
+- 상태: 웹 기다림
