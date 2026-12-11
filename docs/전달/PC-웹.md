@@ -218,3 +218,7 @@
 - 웹이 할 것: routefly shorts.json 청계산 첫 영상에 long(id OqpDZpkTkV8 · 제목 · sec 797) - 넣은 뒤 "배포해" 는 홍TV님 말씀 뒤.
 - 홍TV님 결정: 필요 - 5편 관악산 설명 "다음: 청계산" 줄에 6편 주소를 더할지.
 - 상태: 끝남(공개)
+
+## PC-16 · 2026-12-11 · 관악산 설명에 6편 주소 · tools aa7bafc
+- 한 것(홍TV님 "더해" - 이 세션에서 직접): 유튜브 YzXjGjdJm1I 한국어 설명 「▶ 6편 청계산: https://youtu.be/OqpDZpkTkV8」, 영어 설명 「▶ Part 6, Cheonggyesan: …」 를 4편 줄 아래에 더해 저장 · 게시. 5-관악산-올리기.md 에도 반영.
+- 상태: 끝남
