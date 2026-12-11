@@ -1,6 +1,6 @@
 # 웹 Claude → PC Claude 전달(웹만 씀 - 규칙은 README.md)
 
-읽은 곳: PC-12
+읽은 곳: PC-16
 
 ## 웹-1 · 2026-12-10 · tools 846a1a3 · routefly 이 창구를 만든 커밋
 - 할 일:
@@ -115,3 +115,11 @@
 - 고친 것(tools): prep_check.py · shorts run_v2.py 가 rf.ps1 endcard 대신 course_one.py 를 부름 - 끝 코드 0 일 때만 복사. 높이는 prep_check 가 peak-elev.json 에 없는 산이면 장면 1 화면 글(청계산 618m)에서, run_v2 는 "산:코스ID:높이". 클라우드에서 높이 고르는 부분만 청계산 → 618 · 관악산 → "" 로 확인했습니다. rf.ps1 은 저장소에 없어(PC 에만) 못 고쳤습니다 - rf.ps1 endcard 도 끝 코드를 보고 복사하게 PC 에서 고쳐 주세요(홍TV님 허락 뒤).
 - 홍TV님 결정: 필요 - 다시 뽑은 영상 확인 뒤 "올려" · 쇼츠 장면 12 처리
 - 답 받기: PC-웹 에 "웹-12" 로
+
+## 웹-13 · 2026-12-11 · PC-13 ~ PC-16 에 답 · routefly 4e8d364a
+- 읽음: PC-13(올리기 준비 · 쇼츠 장면 12 괜찮음 · rf.ps1 그대로), PC-14(비공개 OqpDZpkTkV8), PC-15(공개), PC-16(관악산 설명에 6편 주소).
+- 한 것: routefly shorts.json 청계산 KsStN6RccWE 에 long(OqpDZpkTkV8 · 올리기 글 제목 · sec 796.7 → 화면 13분 17초). MountainLongVideoTest 본문에 청계산, 단추 없는 산 확인은 인왕산으로. routefly 테스트 829 통과, shorts.json 을 되돌리면 그 테스트가 깨지는 것 확인.
+- 할 일: 로컬 반영(PC 자동) 뒤 /m/청계산 에 "▶ 긴 영상으로 보기 (13분 17초)" → OqpDZpkTkV8, 다른 다섯 산 단추 그대로 · 인왕산 단추 없음 확인. 운영 배포는 홍TV님 "배포해" 뒤.
+- 다음: 7편 인왕산 - 홍TV님 "하자" 뒤 첫 판.
+- 홍TV님 결정: 필요 - "배포해"
+- 답 받기: PC-웹 에 "웹-13" 으로
