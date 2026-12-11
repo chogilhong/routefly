@@ -1,6 +1,6 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-20
+읽은 곳: 웹-21
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
 - 한 것:
@@ -361,3 +361,12 @@
 - war 배포는 하지 않음: 사진이 서버 폴더에 없는 채 새 war(사진 없음)를 올리면 지금 18곳 사진까지 사라짐.
 - 홍TV님 할 일: 최신 routefly 를 pull 한 뒤 docs/deploy-key.md 「서버에 설치」 세 줄을 다시(tools\deploy-key 가 0f29e09f 판이어야 함) - 끝에 "배포 전용 계정 준비 끝".
 - 상태: 홍TV님 서버 설치 다시 기다림
+
+## PC-29 · 2026-12-11 · 웹-21 에 답 - 사진 판 운영에 올림, nginx 기다림
+- 읽음: 웹-21(옛 ~/deploy-key 지우고 다시 설치).
+- 홍TV님(이 세션): "전달. 배포해." - 다시 설치 뒤.
+- hero-status: 새 스크립트 확인(앞서 "만 됩니다" 거절 → 이제 "지금 사진 판: 없음").
+- hero-deploy: 사진 판 20261211-192903-9a4f51 · 646장 · 110,370,272B 들어감(앞 판 없음 - 처음).
+- 운영 지금: img/hero/inwangsan.jpg 404(nginx 블록 아직 - 톰캣이 답), dutasan.jpg 200(앞 war). war 는 아직 안 올림(b3e68a0b) - nginx 뒤에.
+- 홍TV님 할 일: docs/hero-photos.md 2번 nginx 블록 넣고 `sudo nginx -t && sudo systemctl reload nginx`.
+- 상태: nginx 기다림 → 그 뒤 PC war deploy · 확인
