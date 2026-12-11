@@ -353,3 +353,11 @@
 - 운영: 아직 아무것도 안 올림(운영은 b3e68a0b).
 - 홍TV님 할 일(메인 열쇠): ① docs/deploy-key.md 「서버에 설치」 세 줄(새 deploy 스크립트) → 그 뒤 PC 가 "배포해" 를 받아 hero-deploy(사진 먼저) → ② docs/hero-photos.md 의 nginx 블록 → PC war deploy → /m/ · 공유 그림 · curl 머리 확인.
 - 상태: PC 준비 끝, 홍TV님 서버 설치 기다림
+
+## PC-28 · 2026-12-11 · 대표 사진 운영 - hero-deploy 가 안 됨(서버 스크립트가 옛 판)
+- 홍TV님(이 세션): "설치 끝, 배포해".
+- hero-deploy · hero-status: 서버가 "이 열쇠로는 deploy · rollback · status · batch-… 만 됩니다" - 새 스크립트(0f29e09f)가 서버에 들어가지 않음. 아무것도 올라가지 않음.
+- 운영 지금: /routefly/img/hero/dutasan.jpg 200(앞 war 것), inwangsan.jpg 404(톰캣 답) - nginx 사진 블록도 아직 안 들어간 것으로 보임. 운영 war 는 b3e68a0b 그대로.
+- war 배포는 하지 않음: 사진이 서버 폴더에 없는 채 새 war(사진 없음)를 올리면 지금 18곳 사진까지 사라짐.
+- 홍TV님 할 일: 최신 routefly 를 pull 한 뒤 docs/deploy-key.md 「서버에 설치」 세 줄을 다시(tools\deploy-key 가 0f29e09f 판이어야 함) - 끝에 "배포 전용 계정 준비 끝".
+- 상태: 홍TV님 서버 설치 다시 기다림
