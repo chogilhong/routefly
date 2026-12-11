@@ -106,6 +106,418 @@
    {"src": "img/hero/taebaeksan-3.jpg", "w": 1600, "h": 1068, "credit": "ⓒ한국관광콘텐츠랩 - IR 스튜디오 (공공누리 제1유형)", "license": "kogl1", "alt": "태백산 풍경"},
    {"src": "img/hero/taebaeksan-4.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 박병갑 (공공누리 제1유형)", "license": "kogl1", "alt": "태백산 - 태백산의 상고대"},
    {"src": "img/hero/taebaeksan-5.jpg", "w": 1200, "h": 800, "credit": "[태백산 송이재] 한국민족문화대백과사전 (공공누리 제1유형)", "license": "kogl1", "alt": "태백산 풍경"}
+  ],
+  "가야산": [
+   {"src": "img/hero/gayasan.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 이범수 (공공누리 제1유형)", "license": "kogl1", "alt": "가야산 - 팔만대장경_해인사"},
+   {"src": "img/hero/gayasan-2.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 서정철 (공공누리 제1유형)", "license": "kogl1", "alt": "가야산 풍경"},
+   {"src": "img/hero/gayasan-3.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 김범용 (공공누리 제1유형)", "license": "kogl1", "alt": "가야산 - 가야산의 가을"},
+   {"src": "img/hero/gayasan-4.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 김진희 (공공누리 제1유형)", "license": "kogl1", "alt": "가야산 - 가야산의 여름"}
+  ],
+  "감악산": [
+   {"src": "img/hero/gamaksan.jpg", "w": 1200, "h": 934, "credit": "[파주 감악산 신라고비 전경] 한국민족문화대백과사전 (공공누리 제1유형)", "license": "kogl1", "alt": "감악산 - 파주 감악산 신라고비 전경"},
+   {"src": "img/hero/gamaksan-2.jpg", "w": 1443, "h": 960, "credit": "「파주 칠중성」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "감악산 - 파주 칠중성 성벽"},
+   {"src": "img/hero/gamaksan-3.jpg", "w": 800, "h": 574, "credit": "「파주 칠중성」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "감악산 - 파주칠중성"}
+  ],
+  "관악산": [
+   {"src": "img/hero/gwanaksan.jpg", "w": 750, "h": 564, "credit": "「연주암삼층석탑」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "관악산 - 연주암삼층석탑"},
+   {"src": "img/hero/gwanaksan-2.jpg", "w": 750, "h": 498, "credit": "「연주암삼층석탑」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "관악산 - 연주암삼층석탑"},
+   {"src": "img/hero/gwanaksan-3.jpg", "w": 315, "h": 250, "credit": "「삼막사마애삼존불」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "관악산 - 삼막사마애삼존불"},
+   {"src": "img/hero/gwanaksan-4.jpg", "w": 750, "h": 546, "credit": "「서울 호암산성」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "관악산 - 서울 호암산성"}
+  ],
+  "금오산": [
+   {"src": "img/hero/geumosan.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 김지호 (공공누리 제1유형)", "license": "kogl1", "alt": "금오산 풍경"},
+   {"src": "img/hero/geumosan-2.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 김지호 (공공누리 제1유형)", "license": "kogl1", "alt": "금오산 풍경"},
+   {"src": "img/hero/geumosan-3.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 박성근 (공공누리 제1유형)", "license": "kogl1", "alt": "금오산 풍경"},
+   {"src": "img/hero/geumosan-4.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 김지호 (공공누리 제1유형)", "license": "kogl1", "alt": "금오산 풍경"}
+  ],
+  "금정산": [
+   {"src": "img/hero/geumjeongsan.jpg", "w": 1600, "h": 762, "credit": "ⓒ한국관광콘텐츠랩 - 부산관광공사 (공공누리 제1유형)", "license": "kogl1", "alt": "금정산 풍경"},
+   {"src": "img/hero/geumjeongsan-2.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 신민선 (공공누리 제1유형)", "license": "kogl1", "alt": "금정산 - 금정산성"},
+   {"src": "img/hero/geumjeongsan-3.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 신민선 (공공누리 제1유형)", "license": "kogl1", "alt": "금정산 - 금정산성"},
+   {"src": "img/hero/geumjeongsan-4.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 신민선 (공공누리 제1유형)", "license": "kogl1", "alt": "금정산 - 금정산성"}
+  ],
+  "깃대봉": [
+   {"src": "img/hero/gitdaebong.jpg", "w": 900, "h": 600, "credit": "「홍도 천연보호구역」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "깃대봉 - 홍도 천연보호구역"},
+   {"src": "img/hero/gitdaebong-2.jpg", "w": 1200, "h": 708, "credit": "[홍도 천연보호구역 용소] 한국민족문화대백과사전 (공공누리 제1유형)", "license": "kogl1", "alt": "깃대봉 - 홍도 천연보호구역 용소"},
+   {"src": "img/hero/gitdaebong-3.jpg", "w": 900, "h": 600, "credit": "「홍도 천연보호구역」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "깃대봉 - 홍도 천연보호구역"},
+   {"src": "img/hero/gitdaebong-4.jpg", "w": 800, "h": 560, "credit": "「홍도 천연보호구역」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "깃대봉 - 홍도 천연보호구역"}
+  ],
+  "남산": [
+   {"src": "img/hero/namsan.jpg", "w": 945, "h": 464, "credit": "「경주 남산 용장사곡 삼층석탑」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "남산 - 경주 남산 용장사곡 삼층석탑"},
+   {"src": "img/hero/namsan-2.jpg", "w": 1600, "h": 1200, "credit": "「경주 남산 일원」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "남산 - 경주 남산 일원"},
+   {"src": "img/hero/namsan-3.jpg", "w": 1600, "h": 1200, "credit": "「경주 남산 일원」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "남산 - 경주 남산 일원"},
+   {"src": "img/hero/namsan-4.jpg", "w": 1600, "h": 1200, "credit": "「경주 나정」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "남산 - 경주 나정"}
+  ],
+  "내연산": [
+   {"src": "img/hero/naeyeonsan.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 장재윤 (공공누리 제1유형)", "license": "kogl1", "alt": "내연산 풍경"},
+   {"src": "img/hero/naeyeonsan-2.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 장재윤 (공공누리 제1유형)", "license": "kogl1", "alt": "내연산 풍경"},
+   {"src": "img/hero/naeyeonsan-3.jpg", "w": 1600, "h": 606, "credit": "「포항 보경사 내연산 폭포」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "내연산 - 포항 보경사 내연산 폭포"},
+   {"src": "img/hero/naeyeonsan-4.jpg", "w": 1087, "h": 698, "credit": "「포항 보경사 내연산 폭포」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "내연산 - 포항 보경사 내연산 폭포"}
+  ],
+  "내장산": [
+   {"src": "img/hero/naejangsan.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 김지호 (공공누리 제1유형)", "license": "kogl1", "alt": "내장산 - 내장산국립공원"},
+   {"src": "img/hero/naejangsan-2.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 박성근 (공공누리 제1유형)", "license": "kogl1", "alt": "내장산 - 내장산국립공원"},
+   {"src": "img/hero/naejangsan-3.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사, 엠엠피 김진규 (공공누리 제1유형)", "license": "kogl1", "alt": "내장산 - 내장산국립공원"},
+   {"src": "img/hero/naejangsan-4.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 김지호 (공공누리 제1유형)", "license": "kogl1", "alt": "내장산 - 내장산국립공원"}
+  ],
+  "대둔산": [
+   {"src": "img/hero/daedunsan.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 김지호 (공공누리 제1유형)", "license": "kogl1", "alt": "대둔산 풍경"},
+   {"src": "img/hero/daedunsan-2.jpg", "w": 1600, "h": 900, "credit": "ⓒ한국관광콘텐츠랩 - 이수빈 (공공누리 제1유형)", "license": "kogl1", "alt": "대둔산 풍경"},
+   {"src": "img/hero/daedunsan-3.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 김지호 (공공누리 제1유형)", "license": "kogl1", "alt": "대둔산 풍경"},
+   {"src": "img/hero/daedunsan-4.jpg", "w": 1600, "h": 900, "credit": "ⓒ한국관광콘텐츠랩 - 이종후 (공공누리 제1유형)", "license": "kogl1", "alt": "대둔산 풍경"}
+  ],
+  "덕숭산": [
+   {"src": "img/hero/deoksungsan.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 이범수 (공공누리 제1유형)", "license": "kogl1", "alt": "덕숭산 - 수덕사"},
+   {"src": "img/hero/deoksungsan-2.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 이범수 (공공누리 제1유형)", "license": "kogl1", "alt": "덕숭산 - 수덕사"},
+   {"src": "img/hero/deoksungsan-3.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 이범수 (공공누리 제1유형)", "license": "kogl1", "alt": "덕숭산 - 수덕사"},
+   {"src": "img/hero/deoksungsan-4.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 이범수 (공공누리 제1유형)", "license": "kogl1", "alt": "덕숭산 - 수덕사"}
+  ],
+  "덕유산": [
+   {"src": "img/hero/deogyusan.jpg", "w": 1600, "h": 1060, "credit": "ⓒ한국관광콘텐츠랩 - 유영복 (공공누리 제1유형)", "license": "kogl1", "alt": "덕유산 - 덕유산의 눈꽃"},
+   {"src": "img/hero/deogyusan-2.jpg", "w": 1600, "h": 996, "credit": "ⓒ한국관광콘텐츠랩 - 김정순 (공공누리 제1유형)", "license": "kogl1", "alt": "덕유산 풍경"},
+   {"src": "img/hero/deogyusan-3.jpg", "w": 1600, "h": 1198, "credit": "ⓒ한국관광콘텐츠랩 - 배근한 (공공누리 제1유형)", "license": "kogl1", "alt": "덕유산 풍경"},
+   {"src": "img/hero/deogyusan-4.jpg", "w": 1600, "h": 900, "credit": "ⓒ한국관광콘텐츠랩 - 노희완 (공공누리 제1유형)", "license": "kogl1", "alt": "덕유산 풍경"}
+  ],
+  "덕항산": [
+   {"src": "img/hero/deokhangsan.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 김지호 (공공누리 제1유형)", "license": "kogl1", "alt": "덕항산 - 환선굴"},
+   {"src": "img/hero/deokhangsan-2.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 강원지사 모먼트스튜디오 (공공누리 제1유형)", "license": "kogl1", "alt": "덕항산 - 환선굴"},
+   {"src": "img/hero/deokhangsan-3.jpg", "w": 1200, "h": 706, "credit": "[덕항산] 한국민족문화대백과사전 (공공누리 제1유형)", "license": "kogl1", "alt": "덕항산 풍경"},
+   {"src": "img/hero/deokhangsan-4.jpg", "w": 1000, "h": 666, "credit": "「삼척 대이리 동굴지대」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "덕항산 - 삼척 대이리 동굴지대"}
+  ],
+  "도봉산": [
+   {"src": "img/hero/dobongsan.jpg", "w": 1600, "h": 900, "credit": "ⓒ한국관광콘텐츠랩 - 박정아 (공공누리 제1유형)", "license": "kogl1", "alt": "도봉산 풍경"},
+   {"src": "img/hero/dobongsan-2.jpg", "w": 1600, "h": 1060, "credit": "ⓒ한국관광콘텐츠랩 - 송기덕 (공공누리 제1유형)", "license": "kogl1", "alt": "도봉산 - 도봉산의 가을 운해"},
+   {"src": "img/hero/dobongsan-3.jpg", "w": 1600, "h": 900, "credit": "「Dobongsan-Obong.jpg」 Jinhwae Kim, CC0 (Wikimedia Commons)", "license": "cc0", "alt": "도봉산 - Dobongsan-Obong.jpg"},
+   {"src": "img/hero/dobongsan-4.jpg", "w": 1600, "h": 1068, "credit": "ⓒ한국관광콘텐츠랩 - 임홍철 (공공누리 제1유형)", "license": "kogl1", "alt": "도봉산 - 눈꽃바다의 산"}
+  ],
+  "두륜산": [
+   {"src": "img/hero/duryunsan.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 김지호 (공공누리 제1유형)", "license": "kogl1", "alt": "두륜산 - 해남 대흥사"},
+   {"src": "img/hero/duryunsan-2.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 김지호 (공공누리 제1유형)", "license": "kogl1", "alt": "두륜산 - 해남 대흥사"},
+   {"src": "img/hero/duryunsan-3.jpg", "w": 1600, "h": 1064, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 송재근 (공공누리 제1유형)", "license": "kogl1", "alt": "두륜산 - 해남 대흥사"},
+   {"src": "img/hero/duryunsan-4.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 김지호 (공공누리 제1유형)", "license": "kogl1", "alt": "두륜산 - 해남 대흥사"}
+  ],
+  "마이산": [
+   {"src": "img/hero/maisan.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 김지호 (공공누리 제1유형)", "license": "kogl1", "alt": "마이산 풍경"},
+   {"src": "img/hero/maisan-2.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 김지호 (공공누리 제1유형)", "license": "kogl1", "alt": "마이산 풍경"},
+   {"src": "img/hero/maisan-3.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 김지호 (공공누리 제1유형)", "license": "kogl1", "alt": "마이산 풍경"},
+   {"src": "img/hero/maisan-4.jpg", "w": 1600, "h": 1056, "credit": "ⓒ한국관광콘텐츠랩 - 조영권 (공공누리 제1유형)", "license": "kogl1", "alt": "마이산 풍경"}
+  ],
+  "모악산": [
+   {"src": "img/hero/moaksan.jpg", "w": 1600, "h": 900, "credit": "ⓒ한국관광콘텐츠랩 - 지대현 (공공누리 제1유형)", "license": "kogl1", "alt": "모악산 - 금산사 설경"},
+   {"src": "img/hero/moaksan-2.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 황성훈 (공공누리 제1유형)", "license": "kogl1", "alt": "모악산 - 김제 금산사"},
+   {"src": "img/hero/moaksan-3.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사-브이앤드 (공공누리 제1유형)", "license": "kogl1", "alt": "모악산 - 금산사"},
+   {"src": "img/hero/moaksan-4.jpg", "w": 1600, "h": 1200, "credit": "ⓒ한국관광콘텐츠랩 - 황성훈 (공공누리 제1유형)", "license": "kogl1", "alt": "모악산 - 김제 금산사"}
+  ],
+  "무등산": [
+   {"src": "img/hero/mudeungsan.jpg", "w": 1500, "h": 1004, "credit": "「무등산 주상절리대」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "무등산 풍경"},
+   {"src": "img/hero/mudeungsan-2.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 박성근 (공공누리 제1유형)", "license": "kogl1", "alt": "무등산 풍경"},
+   {"src": "img/hero/mudeungsan-3.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 박성근 (공공누리 제1유형)", "license": "kogl1", "alt": "무등산 풍경"},
+   {"src": "img/hero/mudeungsan-4.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 박성근 (공공누리 제1유형)", "license": "kogl1", "alt": "무등산 풍경"}
+  ],
+  "미륵산": [
+   {"src": "img/hero/mireuksan.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사, 엠엠피 김진규 (공공누리 제1유형)", "license": "kogl1", "alt": "미륵산 풍경"},
+   {"src": "img/hero/mireuksan-2.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사, 엠엠피 김진규 (공공누리 제1유형)", "license": "kogl1", "alt": "미륵산 풍경"},
+   {"src": "img/hero/mireuksan-3.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사, 엠엠피 김진규 (공공누리 제1유형)", "license": "kogl1", "alt": "미륵산 풍경"},
+   {"src": "img/hero/mireuksan-4.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사, 엠엠피 김진규 (공공누리 제1유형)", "license": "kogl1", "alt": "미륵산 풍경"}
+  ],
+  "백암산": [
+   {"src": "img/hero/baegamsan.jpg", "w": 1600, "h": 1068, "credit": "ⓒ한국관광콘텐츠랩 - 정규석 (공공누리 제1유형)", "license": "kogl1", "alt": "백암산 - 반영"},
+   {"src": "img/hero/baegamsan-2.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 심태호 (공공누리 제1유형)", "license": "kogl1", "alt": "백암산 - 가을 속 쌍계루"},
+   {"src": "img/hero/baegamsan-3.jpg", "w": 1600, "h": 1068, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 김지호 (공공누리 제1유형)", "license": "kogl1", "alt": "백암산 - 백양사"},
+   {"src": "img/hero/baegamsan-4.jpg", "w": 1600, "h": 900, "credit": "ⓒ한국관광콘텐츠랩 - 두드림 (공공누리 제1유형)", "license": "kogl1", "alt": "백암산 - 백양사"}
+  ],
+  "변산": [
+   {"src": "img/hero/byeonsan.jpg", "w": 780, "h": 520, "credit": "「부안 채석강·적벽강 일원」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "변산 - 부안 채석강·적벽강 일원"},
+   {"src": "img/hero/byeonsan-2.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 홍정표 (공공누리 제1유형)", "license": "kogl1", "alt": "변산 - 내변산"},
+   {"src": "img/hero/byeonsan-3.jpg", "w": 1600, "h": 1200, "credit": "ⓒ한국관광콘텐츠랩 - 황성훈 (공공누리 제1유형)", "license": "kogl1", "alt": "변산 - 직소폭포"},
+   {"src": "img/hero/byeonsan-4.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 홍정표 (공공누리 제1유형)", "license": "kogl1", "alt": "변산 - 적벽강"}
+  ],
+  "북한산": [
+   {"src": "img/hero/bukhansan.jpg", "w": 1600, "h": 1066, "credit": "「Bukhansan Summer in Korea.jpg」 Jo Hanshin, CC0 (Wikimedia Commons)", "license": "cc0", "alt": "북한산 - Bukhansan Summer in Korea.jpg"},
+   {"src": "img/hero/bukhansan-2.jpg", "w": 1600, "h": 1066, "credit": "「Bukhansan Spring in Korea.jpg」 Jo Hanshin, CC0 (Wikimedia Commons)", "license": "cc0", "alt": "북한산 - Bukhansan Spring in Korea.jpg"},
+   {"src": "img/hero/bukhansan-3.jpg", "w": 1600, "h": 1066, "credit": "「Bukhansan Winter in Korea.jpg」 Jo Hanshin, CC0 (Wikimedia Commons)", "license": "cc0", "alt": "북한산 - Bukhansan Winter in Korea.jpg"},
+   {"src": "img/hero/bukhansan-4.jpg", "w": 1600, "h": 1066, "credit": "「Baegundae Terrace of Bukhansan in Spring in Korea.jpg」 Jo Hanshin, CC0 (Wikimedia Commons)", "license": "cc0", "alt": "북한산 - Baegundae Terrace of Bukhansan in Spring in Korea.jpg"}
+  ],
+  "비슬산": [
+   {"src": "img/hero/biseulsan.jpg", "w": 1500, "h": 1004, "credit": "「달성 비슬산 암괴류」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "비슬산 - 달성 비슬산 암괴류"},
+   {"src": "img/hero/biseulsan-2.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 윤승영 (공공누리 제1유형)", "license": "kogl1", "alt": "비슬산 - 기도"},
+   {"src": "img/hero/biseulsan-3.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 라이브스튜디오 (공공누리 제1유형)", "license": "kogl1", "alt": "비슬산 풍경"},
+   {"src": "img/hero/biseulsan-4.jpg", "w": 1600, "h": 772, "credit": "ⓒ한국관광콘텐츠랩 - 라이브스튜디오 (공공누리 제1유형)", "license": "kogl1", "alt": "비슬산 풍경"}
+  ],
+  "삼악산": [
+   {"src": "img/hero/samaksan.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 김지호 (공공누리 제1유형)", "license": "kogl1", "alt": "삼악산 - 춘천 삼악산 호수케이블카"},
+   {"src": "img/hero/samaksan-2.jpg", "w": 1200, "h": 802, "credit": "[춘천 삼악산] 한국민족문화대백과사전 (공공누리 제1유형)", "license": "kogl1", "alt": "삼악산 - 춘천 삼악산"},
+   {"src": "img/hero/samaksan-3.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 김지호 (공공누리 제1유형)", "license": "kogl1", "alt": "삼악산 - 춘천 삼악산 호수케이블카"},
+   {"src": "img/hero/samaksan-4.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 우창민 (공공누리 제1유형)", "license": "kogl1", "alt": "삼악산 - 춘천 삼악산 호수케이블카"}
+  ],
+  "선운산": [
+   {"src": "img/hero/seonunsan.jpg", "w": 1600, "h": 1018, "credit": "「고창 선운사 동불암지 마애여래좌상」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "선운산 - 고창 선운사 동불암지 마애여래좌상"},
+   {"src": "img/hero/seonunsan-2.jpg", "w": 1600, "h": 998, "credit": "ⓒ한국관광콘텐츠랩 - 이모연 (공공누리 제1유형)", "license": "kogl1", "alt": "선운산 - 선운사 아침"},
+   {"src": "img/hero/seonunsan-3.jpg", "w": 1299, "h": 866, "credit": "「고창 선운산 도솔계곡 일원」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "선운산 - 고창 선운산 도솔계곡 일원"},
+   {"src": "img/hero/seonunsan-4.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 이범수 (공공누리 제1유형)", "license": "kogl1", "alt": "선운산 - 고창 선운사"}
+  ],
+  "설악산": [
+   {"src": "img/hero/seoraksan.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 강원지사 모먼트스튜디오 (공공누리 제1유형)", "license": "kogl1", "alt": "설악산 - 울산바위"},
+   {"src": "img/hero/seoraksan-2.jpg", "w": 1600, "h": 1068, "credit": "ⓒ한국관광콘텐츠랩 - 황선구 (공공누리 제1유형)", "license": "kogl1", "alt": "설악산 - 설국으로 가는길"},
+   {"src": "img/hero/seoraksan-3.jpg", "w": 1600, "h": 386, "credit": "ⓒ한국관광콘텐츠랩 - 라이브스튜디오 (공공누리 제1유형)", "license": "kogl1", "alt": "설악산 - 울산바위"},
+   {"src": "img/hero/seoraksan-4.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 홍정표 (공공누리 제1유형)", "license": "kogl1", "alt": "설악산 - 설악산국립공원"}
+  ],
+  "성인봉": [
+   {"src": "img/hero/seonginbong.jpg", "w": 750, "h": 550, "credit": "「울릉 성인봉 원시림」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "성인봉 - 울릉 성인봉 원시림"},
+   {"src": "img/hero/seonginbong-2.jpg", "w": 750, "h": 570, "credit": "「울릉 성인봉 원시림」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "성인봉 - 울릉 성인봉 원시림"},
+   {"src": "img/hero/seonginbong-3.jpg", "w": 1600, "h": 1200, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 신소영 (공공누리 제1유형)", "license": "kogl1", "alt": "성인봉 - 울릉도"},
+   {"src": "img/hero/seonginbong-4.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 김지호 (공공누리 제1유형)", "license": "kogl1", "alt": "성인봉 - 울릉도"}
+  ],
+  "소백산": [
+   {"src": "img/hero/sobaeksan.jpg", "w": 1600, "h": 1142, "credit": "ⓒ한국관광콘텐츠랩 - 앙지뉴 필름 (공공누리 제1유형)", "license": "kogl1", "alt": "소백산 - 부석사"},
+   {"src": "img/hero/sobaeksan-2.jpg", "w": 1600, "h": 902, "credit": "「Sobaeksan as seen from Woraksan Yeongbong Peak.jpg」 Ashy Minivet, CC0 (Wikimedia Commons)", "license": "cc0", "alt": "소백산 - Sobaeksan as seen from Woraksan Yeongbong Peak.jpg"},
+   {"src": "img/hero/sobaeksan-3.jpg", "w": 800, "h": 512, "credit": "「소백산 주목군락」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "소백산 풍경"},
+   {"src": "img/hero/sobaeksan-4.jpg", "w": 1600, "h": 900, "credit": "「Sobaeksan-1208755.jpg」 antipc7, CC0 (Wikimedia Commons)", "license": "cc0", "alt": "소백산 - Sobaeksan-1208755.jpg"}
+  ],
+  "소요산": [
+   {"src": "img/hero/soyosan.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 안영관 (공공누리 제1유형)", "license": "kogl1", "alt": "소요산 - 동두천 자재암"},
+   {"src": "img/hero/soyosan-2.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 박성근 (공공누리 제1유형)", "license": "kogl1", "alt": "소요산 풍경"},
+   {"src": "img/hero/soyosan-3.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 안영관 (공공누리 제1유형)", "license": "kogl1", "alt": "소요산 - 동두천 자재암"},
+   {"src": "img/hero/soyosan-4.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 박성근 (공공누리 제1유형)", "license": "kogl1", "alt": "소요산 풍경"}
+  ],
+  "속리산": [
+   {"src": "img/hero/songnisan.jpg", "w": 1600, "h": 768, "credit": "ⓒ한국관광콘텐츠랩 - 이효직 (공공누리 제1유형)", "license": "kogl1", "alt": "속리산 - 보은 법주사"},
+   {"src": "img/hero/songnisan-2.jpg", "w": 1600, "h": 902, "credit": "「Songnisan as seen from Munjangdae.jpg」 Ashy Minivet, CC0 (Wikimedia Commons)", "license": "cc0", "alt": "속리산 - Songnisan as seen from Munjangdae.jpg"},
+   {"src": "img/hero/songnisan-3.jpg", "w": 1600, "h": 902, "credit": "「Chilhyeongjebong as seen from Munjangdae.jpg」 Ashy Minivet, CC0 (Wikimedia Commons)", "license": "cc0", "alt": "속리산 - Chilhyeongjebong as seen from Munjangdae.jpg"},
+   {"src": "img/hero/songnisan-4.jpg", "w": 1600, "h": 900, "credit": "「Gwaneumbong as seen from Munjangdae (2).jpg」 Ashy Minivet, CC0 (Wikimedia Commons)", "license": "cc0", "alt": "속리산 - Gwaneumbong as seen from Munjangdae"}
+  ],
+  "신불산": [
+   {"src": "img/hero/sinbulsan.jpg", "w": 1600, "h": 684, "credit": "ⓒ한국관광콘텐츠랩 - 라이브스튜디오 (공공누리 제1유형)", "license": "kogl1", "alt": "신불산 - 간월재"},
+   {"src": "img/hero/sinbulsan-2.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 라이브스튜디오 (공공누리 제1유형)", "license": "kogl1", "alt": "신불산 - 간월재"},
+   {"src": "img/hero/sinbulsan-3.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 라이브스튜디오 (공공누리 제1유형)", "license": "kogl1", "alt": "신불산 - 간월재"},
+   {"src": "img/hero/sinbulsan-4.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 라이브스튜디오 (공공누리 제1유형)", "license": "kogl1", "alt": "신불산 - 간월재"}
+  ],
+  "운문산": [
+   {"src": "img/hero/unmunsan.jpg", "w": 1600, "h": 1064, "credit": "ⓒ한국관광콘텐츠랩 - 김하영 (공공누리 제1유형)", "license": "kogl1", "alt": "운문산 - 운문사"},
+   {"src": "img/hero/unmunsan-2.jpg", "w": 1200, "h": 702, "credit": "[사리암에서 본 운문산] 한국민족문화대백과사전 (공공누리 제1유형)", "license": "kogl1", "alt": "운문산 - 사리암에서 본 운문산"},
+   {"src": "img/hero/unmunsan-3.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 이명재 (공공누리 제1유형)", "license": "kogl1", "alt": "운문산 - 운문사의 아침"},
+   {"src": "img/hero/unmunsan-4.jpg", "w": 1600, "h": 1200, "credit": "ⓒ한국관광콘텐츠랩 - 김재현 (공공누리 제1유형)", "license": "kogl1", "alt": "운문산 - 눈내린 운문사"}
+  ],
+  "운악산": [
+   {"src": "img/hero/unaksan.jpg", "w": 1600, "h": 900, "credit": "ⓒ한국관광콘텐츠랩 - 장민옥 (공공누리 제1유형)", "license": "kogl1", "alt": "운악산 풍경"}
+  ],
+  "월악산": [
+   {"src": "img/hero/woraksan.jpg", "w": 1600, "h": 902, "credit": "「Chungjuho Lake and Woraksan (7).jpg」 Ashy Minivet, CC0 (Wikimedia Commons)", "license": "cc0", "alt": "월악산 - Chungjuho Lake and Woraksan"},
+   {"src": "img/hero/woraksan-2.jpg", "w": 1600, "h": 902, "credit": "「Woraksan (4).jpg」 Ashy Minivet, CC0 (Wikimedia Commons)", "license": "cc0", "alt": "월악산 - Woraksan"},
+   {"src": "img/hero/woraksan-3.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 손정원 (공공누리 제1유형)", "license": "kogl1", "alt": "월악산 - 제천 덕주사"},
+   {"src": "img/hero/woraksan-4.jpg", "w": 1600, "h": 902, "credit": "「Woraksan (6).jpg」 Ashy Minivet, CC0 (Wikimedia Commons)", "license": "cc0", "alt": "월악산 - Woraksan"}
+  ],
+  "월출산": [
+   {"src": "img/hero/wolchulsan.jpg", "w": 1600, "h": 1066, "credit": "「강진 무위사 극락전 아미타여래삼존벽화」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "월출산 - 강진 무위사 극락전 아미타여래삼존벽화"},
+   {"src": "img/hero/wolchulsan-2.jpg", "w": 1600, "h": 1068, "credit": "ⓒ한국관광콘텐츠랩 - 안용관 (공공누리 제1유형)", "license": "kogl1", "alt": "월출산 - 풍요하게, 아늑하게"},
+   {"src": "img/hero/wolchulsan-3.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 김훈회 (공공누리 제1유형)", "license": "kogl1", "alt": "월출산 - 푸른초원의 월출산"},
+   {"src": "img/hero/wolchulsan-4.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 김유창 (공공누리 제1유형)", "license": "kogl1", "alt": "월출산 - 구정봉 여명"}
+  ],
+  "점봉산": [
+   {"src": "img/hero/jeombongsan.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 홍정표 (공공누리 제1유형)", "license": "kogl1", "alt": "점봉산 - 설악산국립공원"},
+   {"src": "img/hero/jeombongsan-2.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 홍정표 (공공누리 제1유형)", "license": "kogl1", "alt": "점봉산 - 설악산국립공원"},
+   {"src": "img/hero/jeombongsan-3.jpg", "w": 1200, "h": 716, "credit": "[점봉산] 한국민족문화대백과사전 (공공누리 제1유형)", "license": "kogl1", "alt": "점봉산 풍경"},
+   {"src": "img/hero/jeombongsan-4.jpg", "w": 1200, "h": 734, "credit": "[점봉산] 한국민족문화대백과사전 (공공누리 제1유형)", "license": "kogl1", "alt": "점봉산 풍경"}
+  ],
+  "조계산": [
+   {"src": "img/hero/jogyesan.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 김지호 (공공누리 제1유형)", "license": "kogl1", "alt": "조계산 - 승선교"},
+   {"src": "img/hero/jogyesan-2.jpg", "w": 1200, "h": 800, "credit": "「조계산 송광사·선암사 일원」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "조계산 풍경"},
+   {"src": "img/hero/jogyesan-3.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 김지호 (공공누리 제1유형)", "license": "kogl1", "alt": "조계산 - 순천 송광사"},
+   {"src": "img/hero/jogyesan-4.jpg", "w": 1600, "h": 1066, "credit": "「조계산 송광사·선암사 일원」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "조계산 풍경"}
+  ],
+  "주흘산": [
+   {"src": "img/hero/juheulsan.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 이범수 (공공누리 제1유형)", "license": "kogl1", "alt": "주흘산 - 문경새재도립공원"},
+   {"src": "img/hero/juheulsan-2.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 김지호 (공공누리 제1유형)", "license": "kogl1", "alt": "주흘산 - 문경새재도립공원"},
+   {"src": "img/hero/juheulsan-3.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 이범수 (공공누리 제1유형)", "license": "kogl1", "alt": "주흘산 - 문경새재 자연생태공원"},
+   {"src": "img/hero/juheulsan-4.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 이범수 (공공누리 제1유형)", "license": "kogl1", "alt": "주흘산 - 문경새재도립공원"}
+  ],
+  "천관산": [
+   {"src": "img/hero/cheongwansan.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 김용대 (공공누리 제1유형)", "license": "kogl1", "alt": "천관산 풍경"},
+   {"src": "img/hero/cheongwansan-2.jpg", "w": 350, "h": 234, "credit": "「천관산」 한국민족문화대백과사전(한국학중앙연구원, 공공누리 제1유형)", "license": "kogl1", "alt": "천관산 풍경"},
+   {"src": "img/hero/cheongwansan-3.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 김지호 (공공누리 제1유형)", "license": "kogl1", "alt": "천관산 풍경"},
+   {"src": "img/hero/cheongwansan-4.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 김지호 (공공누리 제1유형)", "license": "kogl1", "alt": "천관산 풍경"}
+  ],
+  "청량산": [
+   {"src": "img/hero/cheongnyangsan.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 김혜경 (공공누리 제1유형)", "license": "kogl1", "alt": "청량산 - 가을빛 따스한 청량사탑"},
+   {"src": "img/hero/cheongnyangsan-2.jpg", "w": 1600, "h": 1068, "credit": "「청량사 유리보전」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "청량산 - 청량사 유리보전"},
+   {"src": "img/hero/cheongnyangsan-3.jpg", "w": 491, "h": 360, "credit": "「봉화 청량산」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "청량산 - 봉화 청량산"},
+   {"src": "img/hero/cheongnyangsan-4.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 이범수 (공공누리 제1유형)", "license": "kogl1", "alt": "청량산 - 봉화 청량사"}
+  ],
+  "치악산": [
+   {"src": "img/hero/chiaksan.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 강원지사 (공공누리 제1유형)", "license": "kogl1", "alt": "치악산 - 구룡사"},
+   {"src": "img/hero/chiaksan-2.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 박성근 (공공누리 제1유형)", "license": "kogl1", "alt": "치악산 - 치악산국립공원"},
+   {"src": "img/hero/chiaksan-3.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 박성근 (공공누리 제1유형)", "license": "kogl1", "alt": "치악산 - 치악산국립공원"},
+   {"src": "img/hero/chiaksan-4.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 박성근 (공공누리 제1유형)", "license": "kogl1", "alt": "치악산 - 치악산국립공원"}
+  ],
+  "팔공산": [
+   {"src": "img/hero/palgongsan.jpg", "w": 1600, "h": 1200, "credit": "ⓒ한국관광콘텐츠랩 - 앙지뉴 필름 (공공누리 제1유형)", "license": "kogl1", "alt": "팔공산 - 팔공산도립공원"},
+   {"src": "img/hero/palgongsan-2.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 이범수 (공공누리 제1유형)", "license": "kogl1", "alt": "팔공산 풍경"},
+   {"src": "img/hero/palgongsan-3.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 박장용 (공공누리 제1유형)", "license": "kogl1", "alt": "팔공산 - 대구 북지장사"},
+   {"src": "img/hero/palgongsan-4.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 김지호 (공공누리 제1유형)", "license": "kogl1", "alt": "팔공산 - 동화사"}
+  ],
+  "팔영산": [
+   {"src": "img/hero/paryeongsan.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 배근한 (공공누리 제1유형)", "license": "kogl1", "alt": "팔영산 풍경"},
+   {"src": "img/hero/paryeongsan-2.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 배근한 (공공누리 제1유형)", "license": "kogl1", "alt": "팔영산 풍경"},
+   {"src": "img/hero/paryeongsan-3.jpg", "w": 1600, "h": 1198, "credit": "ⓒ한국관광콘텐츠랩 - 배근한 (공공누리 제1유형)", "license": "kogl1", "alt": "팔영산 풍경"},
+   {"src": "img/hero/paryeongsan-4.jpg", "w": 1600, "h": 1198, "credit": "ⓒ한국관광콘텐츠랩 - 배근한 (공공누리 제1유형)", "license": "kogl1", "alt": "팔영산 풍경"}
+  ],
+  "한라산": [
+   {"src": "img/hero/hallasan.jpg", "w": 1600, "h": 770, "credit": "ⓒ한국관광콘텐츠랩 - 라이브스튜디오 (공공누리 제1유형)", "license": "kogl1", "alt": "한라산 풍경"},
+   {"src": "img/hero/hallasan-2.jpg", "w": 1600, "h": 1068, "credit": "ⓒ한국관광콘텐츠랩 - 윤판석 (공공누리 제1유형)", "license": "kogl1", "alt": "한라산 - 동트는 한라산"},
+   {"src": "img/hero/hallasan-3.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 김지호 (공공누리 제1유형)", "license": "kogl1", "alt": "한라산 풍경"},
+   {"src": "img/hero/hallasan-4.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 김지호 (공공누리 제1유형)", "license": "kogl1", "alt": "한라산 풍경"}
+  ],
+  "화왕산": [
+   {"src": "img/hero/hwawangsan.jpg", "w": 750, "h": 524, "credit": "「창녕 화왕산성」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "화왕산 - 화왕산성"},
+   {"src": "img/hero/hwawangsan-2.jpg", "w": 1072, "h": 714, "credit": "「창녕 관룡산 관룡사 일원」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "화왕산 - 명승 관룡산 관룡사 일원"},
+   {"src": "img/hero/hwawangsan-3.jpg", "w": 1155, "h": 768, "credit": "「창녕 관룡산 관룡사 일원」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "화왕산 - 명승 관룡산 관룡사 일원"},
+   {"src": "img/hero/hwawangsan-4.jpg", "w": 1600, "h": 878, "credit": "「창녕 관룡사 대웅전」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "화왕산 - 창녕 관룡사 대웅전_정면"}
+  ],
+  "황매산": [
+   {"src": "img/hero/hwangmaesan.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 라이브스튜디오 (공공누리 제1유형)", "license": "kogl1", "alt": "황매산 풍경"},
+   {"src": "img/hero/hwangmaesan-2.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 최수진 (공공누리 제1유형)", "license": "kogl1", "alt": "황매산 - 동틀 무렵 황매산 철쭉"},
+   {"src": "img/hero/hwangmaesan-3.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 라이브스튜디오 (공공누리 제1유형)", "license": "kogl1", "alt": "황매산 풍경"},
+   {"src": "img/hero/hwangmaesan-4.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 송재근 (공공누리 제1유형)", "license": "kogl1", "alt": "황매산 풍경"}
+  ],
+  "황석산": [
+   {"src": "img/hero/hwangseoksan.jpg", "w": 750, "h": 644, "credit": "「함양 황석산성」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "황석산 - 함양 황석산성"},
+   {"src": "img/hero/hwangseoksan-2.jpg", "w": 750, "h": 526, "credit": "「함양 황석산성」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "황석산 - 함양 황석산성"},
+   {"src": "img/hero/hwangseoksan-3.jpg", "w": 750, "h": 488, "credit": "「함양 황석산성」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "황석산 - 함양 황석산성"},
+   {"src": "img/hero/hwangseoksan-4.jpg", "w": 750, "h": 544, "credit": "「함양 황석산성」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "황석산 - 함양 황석산성"}
+  ],
+  "희양산": [
+   {"src": "img/hero/huiyangsan.jpg", "w": 1600, "h": 1068, "credit": "「문경 봉암사 삼층석탑」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "희양산 - 문경 봉암사 삼층석탑"},
+   {"src": "img/hero/huiyangsan-2.jpg", "w": 1600, "h": 1066, "credit": "「문경 봉암사 삼층석탑」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "희양산 - 문경 봉암사 삼층석탑"},
+   {"src": "img/hero/huiyangsan-3.jpg", "w": 1200, "h": 750, "credit": "[희양산] 한국민족문화대백과사전 (공공누리 제1유형)", "license": "kogl1", "alt": "희양산 풍경"},
+   {"src": "img/hero/huiyangsan-4.jpg", "w": 1600, "h": 1066, "credit": "「문경 봉암사 삼층석탑」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "희양산 - 문경 봉암사 삼층석탑"}
+  ],
+  "불암산": [
+   {"src": "img/hero/buramsan.jpg", "w": 800, "h": 534, "credit": "「학도암 마애관음보살좌상」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "불암산 - 학도암 마애관음보살좌상"},
+   {"src": "img/hero/buramsan-2.jpg", "w": 800, "h": 534, "credit": "「학도암 마애관음보살좌상」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "불암산 - 학도암 마애관음보살좌상"},
+   {"src": "img/hero/buramsan-3.jpg", "w": 1600, "h": 1062, "credit": "「불암산성(서울)」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "불암산 - 불암산성"},
+   {"src": "img/hero/buramsan-4.jpg", "w": 1600, "h": 1062, "credit": "「불암산성 (서울특별시 기념물).jpg」 국가유산청 (공공누리 제1유형, Wikimedia Commons)", "license": "kogl1", "alt": "불암산 - 불암산성"}
+  ],
+  "수락산": [
+   {"src": "img/hero/suraksan.jpg", "w": 1171, "h": 786, "credit": "「남양주 흥국사 대방」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "수락산 - 남양주 흥국사 대방"},
+   {"src": "img/hero/suraksan-2.jpg", "w": 750, "h": 516, "credit": "「흥국사대웅보전」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "수락산 - 흥국사대웅보전"},
+   {"src": "img/hero/suraksan-3.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 박성근 (공공누리 제1유형)", "license": "kogl1", "alt": "수락산 - 의정부 노강서원"},
+   {"src": "img/hero/suraksan-4.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 박성근 (공공누리 제1유형)", "license": "kogl1", "alt": "수락산 - 의정부 노강서원"}
+  ],
+  "사패산": [
+   {"src": "img/hero/sapaesan.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 우창민 (공공누리 제1유형)", "license": "kogl1", "alt": "사패산 - 의정부 회룡사"},
+   {"src": "img/hero/sapaesan-2.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 우창민 (공공누리 제1유형)", "license": "kogl1", "alt": "사패산 - 의정부 회룡사"}
+  ],
+  "청계산": [
+   {"src": "img/hero/cheonggyesan.jpg", "w": 1200, "h": 1198, "credit": "[청계산] 한국민족문화대백과사전 (공공누리 제1유형)", "license": "kogl1", "alt": "청계산 풍경"},
+   {"src": "img/hero/cheonggyesan-2.jpg", "w": 1200, "h": 544, "credit": "[청계산] 한국민족문화대백과사전 (공공누리 제1유형)", "license": "kogl1", "alt": "청계산 풍경"},
+   {"src": "img/hero/cheonggyesan-3.jpg", "w": 1200, "h": 766, "credit": "[의왕 청계사 전경] 한국민족문화대백과사전 (공공누리 제1유형)", "license": "kogl1", "alt": "청계산 - 의왕 청계사 전경"},
+   {"src": "img/hero/cheonggyesan-4.jpg", "w": 1200, "h": 866, "credit": "[의왕 청계사] 한국민족문화대백과사전 (공공누리 제1유형)", "license": "kogl1", "alt": "청계산 - 의왕 청계사"}
+  ],
+  "인왕산": [
+   {"src": "img/hero/inwangsan.jpg", "w": 1600, "h": 914, "credit": "「정선 필 인왕제색도」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "인왕산 - 정선 필 인왕제색도"},
+   {"src": "img/hero/inwangsan-2.jpg", "w": 750, "h": 592, "credit": "「서울 한양도성」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "인왕산 - 서울 한양도성"},
+   {"src": "img/hero/inwangsan-3.jpg", "w": 750, "h": 554, "credit": "「서울 한양도성」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "인왕산 - 서울 한양도성"},
+   {"src": "img/hero/inwangsan-4.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 고요한 (공공누리 제1유형)", "license": "kogl1", "alt": "인왕산 풍경"}
+  ],
+  "대봉산": [
+   {"src": "img/hero/daebongsan.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 송재근 (공공누리 제1유형)", "license": "kogl1", "alt": "대봉산 - 함양 대봉산 휴양밸리"},
+   {"src": "img/hero/daebongsan-2.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 송재근 (공공누리 제1유형)", "license": "kogl1", "alt": "대봉산 - 함양 대봉산 휴양밸리"},
+   {"src": "img/hero/daebongsan-3.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 송재근 (공공누리 제1유형)", "license": "kogl1", "alt": "대봉산 - 함양 대봉산 휴양밸리"},
+   {"src": "img/hero/daebongsan-4.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 송재근 (공공누리 제1유형)", "license": "kogl1", "alt": "대봉산 - 함양 대봉산 휴양밸리"}
+  ],
+  "보문산": [
+   {"src": "img/hero/bomunsan.jpg", "w": 750, "h": 560, "credit": "「보문산마애여래좌상」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "보문산 - 보문산마애여래좌상"}
+  ],
+  "계족산": [
+   {"src": "img/hero/gyejoksan.jpg", "w": 1600, "h": 1064, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 송재근 (공공누리 제1유형)", "license": "kogl1", "alt": "계족산 풍경"}
+  ],
+  "장산": [
+   {"src": "img/hero/jangsan.jpg", "w": 1600, "h": 1068, "credit": "ⓒ한국관광콘텐츠랩 - 부산관광공사 (공공누리 제1유형)", "license": "kogl1", "alt": "장산 풍경"},
+   {"src": "img/hero/jangsan-2.jpg", "w": 1600, "h": 1068, "credit": "ⓒ한국관광콘텐츠랩 - 부산관광공사 (공공누리 제1유형)", "license": "kogl1", "alt": "장산 풍경"}
+  ],
+  "단석산": [
+   {"src": "img/hero/danseoksan.jpg", "w": 900, "h": 712, "credit": "「경주 단석산 신선사 마애불상군」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "단석산 - 경주 단석산 신선사 마애불상군"},
+   {"src": "img/hero/danseoksan-2.jpg", "w": 1600, "h": 1068, "credit": "「경주 단석산 신선사 마애불상군」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "단석산 - 경주 단석산 신선사 마애불상군"}
+  ],
+  "상당산": [
+   {"src": "img/hero/sangdangsan.jpg", "w": 1600, "h": 852, "credit": "ⓒ한국관광콘텐츠랩 - 홍갑표 (공공누리 제1유형)", "license": "kogl1", "alt": "상당산 - 상당산성"}
+  ],
+  "남한산": [
+   {"src": "img/hero/namhansan.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 김지호 (공공누리 제1유형)", "license": "kogl1", "alt": "남한산 - 남한산성"},
+   {"src": "img/hero/namhansan-2.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 김지호 (공공누리 제1유형)", "license": "kogl1", "alt": "남한산 - 남한산성"},
+   {"src": "img/hero/namhansan-3.jpg", "w": 1600, "h": 1064, "credit": "ⓒ한국관광콘텐츠랩 - 이재국 (공공누리 제1유형)", "license": "kogl1", "alt": "남한산 - 남한산성 일출"}
+  ],
+  "천생산": [
+   {"src": "img/hero/cheonsaengsan.jpg", "w": 750, "h": 536, "credit": "「천생산성」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "천생산 - 천생산성"},
+   {"src": "img/hero/cheonsaengsan-2.jpg", "w": 750, "h": 526, "credit": "「천생산성」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "천생산 - 천생산성"}
+  ],
+  "토함산": [
+   {"src": "img/hero/tohamsan.jpg", "w": 1600, "h": 1032, "credit": "「Seokguram Grotto 01.jpg」 Bernard Gagnon, CC0 (Wikimedia Commons)", "license": "cc0", "alt": "토함산 - Seokguram Grotto 01.jpg"},
+   {"src": "img/hero/tohamsan-2.jpg", "w": 1600, "h": 1030, "credit": "「Seokguram Grotto 03.jpg」 Bernard Gagnon, CC0 (Wikimedia Commons)", "license": "cc0", "alt": "토함산 - Seokguram Grotto 03.jpg"},
+   {"src": "img/hero/tohamsan-3.jpg", "w": 1600, "h": 1058, "credit": "「경주 석굴암 석굴」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "토함산 - 경주 석굴암 석굴"},
+   {"src": "img/hero/tohamsan-4.jpg", "w": 1600, "h": 1066, "credit": "「경주 석굴암 석굴」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "토함산 - 경주 석굴암 석굴"}
+  ],
+  "황령산": [
+   {"src": "img/hero/hwangnyeongsan.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 부산울산지사 디자인글꼴 (공공누리 제1유형)", "license": "kogl1", "alt": "황령산 풍경"},
+   {"src": "img/hero/hwangnyeongsan-2.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 김지호 (공공누리 제1유형)", "license": "kogl1", "alt": "황령산 풍경"},
+   {"src": "img/hero/hwangnyeongsan-3.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 부산관광공사 (공공누리 제1유형)", "license": "kogl1", "alt": "황령산 풍경"},
+   {"src": "img/hero/hwangnyeongsan-4.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 부산울산지사 디자인글꼴 (공공누리 제1유형)", "license": "kogl1", "alt": "황령산 풍경"}
+  ],
+  "미륵산(전북)": [
+   {"src": "img/hero/mireuksan-jeonbuk.jpg", "w": 1600, "h": 1200, "credit": "ⓒ한국관광콘텐츠랩 - 강시몬 (공공누리 제1유형)", "license": "kogl1", "alt": "미륵산(전북) - 익산 미륵사지"},
+   {"src": "img/hero/mireuksan-jeonbuk-2.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 이범수 (공공누리 제1유형)", "license": "kogl1", "alt": "미륵산(전북) - 익산 미륵사지"}
+  ],
+  "오봉산(경남)": [
+   {"src": "img/hero/obongsan-gyeongnam.jpg", "w": 1600, "h": 518, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 김지호 (공공누리 제1유형)", "license": "kogl1", "alt": "오봉산(경남) - 임경대"},
+   {"src": "img/hero/obongsan-gyeongnam-2.jpg", "w": 1600, "h": 610, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 김지호 (공공누리 제1유형)", "license": "kogl1", "alt": "오봉산(경남) - 임경대"},
+   {"src": "img/hero/obongsan-gyeongnam-3.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 김지호 (공공누리 제1유형)", "license": "kogl1", "alt": "오봉산(경남) - 임경대"},
+   {"src": "img/hero/obongsan-gyeongnam-4.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 김지호 (공공누리 제1유형)", "license": "kogl1", "alt": "오봉산(경남) - 임경대"}
+  ],
+  "영축산": [
+   {"src": "img/hero/yeongchuksan.jpg", "w": 1600, "h": 1068, "credit": "ⓒ한국관광콘텐츠랩 - 방현혁 (공공누리 제1유형)", "license": "kogl1", "alt": "영축산 - 통도사 야경"},
+   {"src": "img/hero/yeongchuksan-2.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 이범수 (공공누리 제1유형)", "license": "kogl1", "alt": "영축산 - 양산 통도사"}
+  ],
+  "좌구산": [
+   {"src": "img/hero/jwagusan.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 김영호 (공공누리 제1유형)", "license": "kogl1", "alt": "좌구산 풍경"},
+   {"src": "img/hero/jwagusan-2.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 김영호 (공공누리 제1유형)", "license": "kogl1", "alt": "좌구산 풍경"},
+   {"src": "img/hero/jwagusan-3.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 김영호 (공공누리 제1유형)", "license": "kogl1", "alt": "좌구산 풍경"},
+   {"src": "img/hero/jwagusan-4.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 김영호 (공공누리 제1유형)", "license": "kogl1", "alt": "좌구산 풍경"}
+  ],
+  "민둥산": [
+   {"src": "img/hero/mindungsan.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 우제용 (공공누리 제1유형)", "license": "kogl1", "alt": "민둥산 - 은빛 물결"},
+   {"src": "img/hero/mindungsan-2.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 강원지사 모먼트스튜디오 (공공누리 제1유형)", "license": "kogl1", "alt": "민둥산 풍경"},
+   {"src": "img/hero/mindungsan-3.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 황성훈 (공공누리 제1유형)", "license": "kogl1", "alt": "민둥산 풍경"},
+   {"src": "img/hero/mindungsan-4.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 김경기 (공공누리 제1유형)", "license": "kogl1", "alt": "민둥산 풍경"}
+  ],
+  "감악산(경남)": [
+   {"src": "img/hero/gamaksan-gyeongnam.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 박장용 (공공누리 제1유형)", "license": "kogl1", "alt": "감악산(경남) - 거창 감악산"},
+   {"src": "img/hero/gamaksan-gyeongnam-2.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 박장용 (공공누리 제1유형)", "license": "kogl1", "alt": "감악산(경남) - 거창 감악산"},
+   {"src": "img/hero/gamaksan-gyeongnam-3.jpg", "w": 1600, "h": 1200, "credit": "ⓒ한국관광콘텐츠랩 - 예광희 (공공누리 제1유형)", "license": "kogl1", "alt": "감악산(경남) - 보라빛 향기"},
+   {"src": "img/hero/gamaksan-gyeongnam-4.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 박장용 (공공누리 제1유형)", "license": "kogl1", "alt": "감악산(경남) - 거창 감악산"}
+  ],
+  "고려산": [
+   {"src": "img/hero/goryeosan.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 라이브스튜디오 (공공누리 제1유형)", "license": "kogl1", "alt": "고려산 풍경"},
+   {"src": "img/hero/goryeosan-2.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 라이브스튜디오 (공공누리 제1유형)", "license": "kogl1", "alt": "고려산 풍경"},
+   {"src": "img/hero/goryeosan-3.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 라이브스튜디오 (공공누리 제1유형)", "license": "kogl1", "alt": "고려산 풍경"},
+   {"src": "img/hero/goryeosan-4.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 김지호 (공공누리 제1유형)", "license": "kogl1", "alt": "고려산 풍경"}
+  ],
+  "운길산": [
+   {"src": "img/hero/ungilsan.jpg", "w": 1600, "h": 1068, "credit": "ⓒ한국관광콘텐츠랩 - 김예지 (공공누리 제1유형)", "license": "kogl1", "alt": "운길산 - 두물머리 운해품은 수종사의 가을"},
+   {"src": "img/hero/ungilsan-2.jpg", "w": 1600, "h": 1068, "credit": "ⓒ한국관광콘텐츠랩 - 정규진 (공공누리 제1유형)", "license": "kogl1", "alt": "운길산 - 남양주 수종사"},
+   {"src": "img/hero/ungilsan-3.jpg", "w": 1600, "h": 1068, "credit": "ⓒ한국관광콘텐츠랩 - 정규진 (공공누리 제1유형)", "license": "kogl1", "alt": "운길산 - 남양주 수종사"},
+   {"src": "img/hero/ungilsan-4.jpg", "w": 1600, "h": 1068, "credit": "ⓒ한국관광콘텐츠랩 - 정규진 (공공누리 제1유형)", "license": "kogl1", "alt": "운길산 - 남양주 수종사"}
+  ],
+  "앞산": [
+   {"src": "img/hero/apsan.jpg", "w": 1600, "h": 1114, "credit": "ⓒ한국관광콘텐츠랩 - 앙지뉴 필름 (공공누리 제1유형)", "license": "kogl1", "alt": "앞산 풍경"},
+   {"src": "img/hero/apsan-2.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 이범수 (공공누리 제1유형)", "license": "kogl1", "alt": "앞산 - 앞산전망대(앞산케이블카)"},
+   {"src": "img/hero/apsan-3.jpg", "w": 1600, "h": 968, "credit": "ⓒ한국관광콘텐츠랩 - 송희재 (공공누리 제1유형)", "license": "kogl1", "alt": "앞산 - 앞산전망대(앞산케이블카)"},
+   {"src": "img/hero/apsan-4.jpg", "w": 1600, "h": 1066, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 이범수 (공공누리 제1유형)", "license": "kogl1", "alt": "앞산 - 앞산전망대(앞산케이블카)"}
+  ],
+  "북악산": [
+   {"src": "img/hero/bugaksan.jpg", "w": 1600, "h": 1064, "credit": "「서울 백악산 일원」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "북악산 - 서울 백악산 일원"},
+   {"src": "img/hero/bugaksan-2.jpg", "w": 1600, "h": 1208, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 김지호 (공공누리 제1유형)", "license": "kogl1", "alt": "북악산 - 북악산(백악산)"},
+   {"src": "img/hero/bugaksan-3.jpg", "w": 1600, "h": 1206, "credit": "ⓒ한국관광콘텐츠랩 - 한국관광공사 김지호 (공공누리 제1유형)", "license": "kogl1", "alt": "북악산 - 숙정문"},
+   {"src": "img/hero/bugaksan-4.jpg", "w": 1600, "h": 1066, "credit": "「서울 백악산 일원」 국가유산청 (공공누리 제1유형)", "license": "kogl1", "alt": "북악산 - 서울 백악산 일원"}
   ]
  }
 }
