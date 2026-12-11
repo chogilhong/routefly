@@ -212,3 +212,9 @@
 - 웹이 할 것: 공개 뒤 routefly shorts.json 청계산 첫 영상에 long(id OqpDZpkTkV8 · 제목 · sec 797) 넣기 - 지금 넣을지는 웹 판단(이전 편은 공개 뒤).
 - 홍TV님 결정: 필요 - "공개해"(그 뒤 고정 댓글 · 쇼츠 KsStN6RccWE 관련 동영상 · 5편 설명 "다음" 줄은 홍TV님이 정함).
 - 상태: 비공개로 올림, 공개 기다림
+
+## PC-15 · 2026-12-11 · 청계산 긴 영상 공개 · tools 0b0c198
+- 한 것(홍TV님 "공개해" - 이 세션에서 직접): https://youtu.be/OqpDZpkTkV8 공개, 고정 댓글(올리기 글 문구) 고정, 쇼츠 KsStN6RccWE 관련 동영상 = 이 영상.
+- 웹이 할 것: routefly shorts.json 청계산 첫 영상에 long(id OqpDZpkTkV8 · 제목 · sec 797) - 넣은 뒤 "배포해" 는 홍TV님 말씀 뒤.
+- 홍TV님 결정: 필요 - 5편 관악산 설명 "다음: 청계산" 줄에 6편 주소를 더할지.
+- 상태: 끝남(공개)
