@@ -52,9 +52,12 @@ assert.strictEqual(V.resumeFrom(tm, 9, [[0, 6.5], [7, 16.6], [17, 25]]), 7);
 assert.strictEqual(V.resumeFrom(tm, 3, [[0, 6.5], [7, 16.6]]), 0);
 assert.strictEqual(V.resumeFrom(tm, 30, [[0, 6.5], [7, 16.6]]), 7);   // 줄이 줄었으면 마지막 줄
 assert.strictEqual(V.resumeFrom(null, 5, [[0, 1]]), 0);
-// 목소리 고르기 글 - 여러 언어 목소리는 🌐 · 여러 언어(2026-11-28)
-assert.strictEqual(V.voiceLabel({ name: 'ko-KR-SunHiNeural', local: '선희', gender: 'Female' }), '선희 · 여 (ko-KR-SunHiNeural)');
-assert.strictEqual(V.voiceLabel({ name: 'en-US-JennyMultilingualNeural', local: 'Jenny Multilingual', gender: 'Female', multi: true }), '🌐 Jenny Multilingual · 여 · 여러 언어 (en-US-JennyMultilingualNeural)');
+// 목소리 고르기 글(2026-12-11 clipfly 와 같게) - 이름 · HD · 나라 표시만, 남 · 여는 묶음 제목이, 여러 언어는 🌐 가
+assert.strictEqual(V.voiceLabel({ name: 'ko-KR-SunHiNeural', local: '선희', gender: 'Female' }), '선희 (ko-KR)');
+assert.strictEqual(V.voiceLabel({ name: 'ko-KR-SunHi:DragonHDLatestNeural', local: '선히', gender: 'Female' }), '선희 HD (ko-KR)');   // HD 목소리: 같은 사람 한글 이름 + HD
+assert.strictEqual(V.voiceLabel({ name: 'ko-KR-Hyunsu:DragonHDLatestNeural', local: 'Hyunsu Dragon HD Latest', gender: 'Male' }), '현수 HD (ko-KR)');   // PC-28: "Hyunsu Dragon HD Latest HD" 였음
+assert.strictEqual(V.voiceLabel({ name: 'en-US-Ava:DragonHDLatestNeural', local: 'Ava Dragon HD Latest', gender: 'Female' }), 'Ava HD (en-US)');
+assert.strictEqual(V.voiceLabel({ name: 'en-US-JennyMultilingualNeural', local: 'Jenny Multilingual', gender: 'Female', multi: true }), '🌐 Jenny Multilingual (en-US)');
 // ⬇ 영어 srt(2026-11-28) - 같은 줄 시각 · 줄 수가 다르면 안 만듦
 assert.strictEqual(V.enSrt('Hello\n\nWorld', [[0, 1], [1.3, 2]]).srt, '1\n00:00:00,000 --> 00:00:01,000\nHello\n\n2\n00:00:01,300 --> 00:00:02,000\nWorld\n');
 assert.ok(/줄 수/.test(V.enSrt('Hello', [[0, 1], [1.3, 2]]).error));
@@ -182,3 +185,65 @@ assert.strictEqual(V.isNewText('가\n나\n다', '가\n새 줄\n나\n다'), false
 assert.strictEqual(V.isNewText('가\n나\n다', '북한산\n도봉산\n가'), true);
 assert.strictEqual(V.isNewText('가', ''), false);
 console.log('voice ok');
+
+// 찜 · 목소리 묶음 · 읽기 사전(2026-12-11 clipfly app/test/voice-core.test.js 에서 옮김 - routefly /check/voice 현행화)
+{
+  const vs = [{ name: 'a' }, { name: 'b' }, { name: 'c' }, { name: 'd' }];
+  const sp = V.favSplit(vs, ['c', 'x', 'a', 'c']);   // 찜한 차례 · 없는 목소리(x) · 겹침은 뺌
+  assert.deepStrictEqual(sp.fav.map(x => x.name), ['c', 'a']);
+  assert.deepStrictEqual(sp.rest.map(x => x.name), ['b', 'd']);
+  assert.deepStrictEqual(V.favSplit(vs, []).rest.map(x => x.name), ['a', 'b', 'c', 'd']);
+  const f0 = ['a'];
+  assert.deepStrictEqual(V.favToggle(f0, 'b'), ['a', 'b']);
+  assert.deepStrictEqual(V.favToggle(f0, 'a'), []);
+  assert.deepStrictEqual(f0, ['a'], '원래 배열은 그대로');
+  assert.deepStrictEqual(V.favToggle(f0, ''), ['a']);
+}
+{
+  // 테스트 데이터: Azure Korea Central 실제 voices/list 응답(2026-11-28) 에서 서버(VoiceServlet.koVoices)와 같은 모양으로
+  const raw = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../resources/voice/voices-list-koreacentral.json'), 'utf8'));
+  const vs = raw.filter(v => v.Locale === 'ko-KR' || (v.SecondaryLocaleList || []).includes('ko-KR'))
+    .map(v => ({ name: v.ShortName, local: v.LocalName, gender: v.Gender, multi: v.Locale !== 'ko-KR' }));
+  assert.strictEqual(vs.length, 66);
+  // 화면의 찜(홍TV님 화면 그대로 7개)
+  const favs = ['fr-FR-RemyMultilingualNeural', 'es-ES-XimenaMultilingualNeural', 'en-US-EmmaMultilingualNeural', 'ko-KR-JiMinNeural',
+    'es-ES-ArabellaMultilingualNeural', 'en-US-JennyMultilingualNeural', 'zh-CN-XiaoyuMultilingualNeural'];
+  const g = V.voiceGroups(vs, favs);
+  assert.deepStrictEqual(g.map(x => x[0]), ['★ 찜한 남자 목소리', '★ 찜한 여자 목소리', '남자 목소리', '여자 목소리', '그 밖 목소리']);
+  assert.deepStrictEqual(g[0][1].map(x => x.local), ['Rémy Multilingue']);
+  assert.deepStrictEqual(g[1][1].map(x => x.local), ['지민', 'Arabella Multilingual', 'Emma Multilingual', 'Jenny Multilingual', 'Ximena Multilingual', '晓宇 多语言'], '찜도 한글 → 영문 → 그 밖');
+  assert.ok(g[0][2] === '★ ' && g[1][2] === '★ ' && g[2][2] === '');
+  assert.deepStrictEqual(g[4][1].map(x => x.name + ':' + x.gender), ['en-US-FableTurboMultilingualNeural:Neutral'], '실제 목록의 중성 목소리 하나');
+  assert.strictEqual(g.reduce((n, x) => n + x[1].length, 0), 66, '빠진 목소리 없음');
+  const cls = n => /^[가-힣]/.test(n) ? 0 : /^[A-Za-z]/.test(n) ? 1 : 2;
+  for (const grp of g) {
+    assert.ok(grp[1].every(x => grp[0].includes('그 밖') ? x.gender !== 'Male' && x.gender !== 'Female' : x.gender === (grp[0].includes('남자') ? 'Male' : 'Female')), grp[0] + ': 성별');
+    const names = grp[1].map(x => V.voiceLabel(x).replace(/^🌐 /, '').replace(/ \([^)]*\)$/, ''));
+    assert.deepStrictEqual(names.map(cls), names.map(cls).slice().sort(), grp[0] + ': 한글 → 영문 → 그 밖 차례');
+    for (const c of [0, 1, 2]) {
+      const part = names.filter(n => cls(n) === c).map(n => n.toLowerCase());
+      assert.deepStrictEqual(part, part.slice().sort(), grp[0] + ': 같은 글자 무리 안은 가나다 · abc 순');
+    }
+  }
+  assert.deepStrictEqual(g[2][1].slice(0, 4).map(x => x.local), ['국민', '봉진', '인준', '현수'], '남자 묶음은 한글 이름이 맨 앞');
+  // 2026-12-11 홍TV님 "바꿔" - Microsoft 목록의 "선히" 를 화면에서는 "선희" 로(이름 순서도 선희로)
+  const sunhi = vs.find(x => x.name === 'ko-KR-SunHiNeural');
+  assert.strictEqual(sunhi.local, '선히', '실제 목록의 LocalName');
+  assert.strictEqual(V.voiceLabel(sunhi), '선희 (ko-KR)');
+  assert.deepStrictEqual(g[3][1].slice(0, 4).map(x => x.name), ['ko-KR-SeoHyeonNeural', 'ko-KR-SunHiNeural', 'ko-KR-SoonBokNeural', 'ko-KR-YuJinNeural'], '서현 · 선희 · 순복 · 유진');
+  // 찜이 없으면 찜 묶음 없음 · 성별 모름은 "그 밖"
+  const g2 = V.voiceGroups([{ name: 'b', local: '나', gender: 'Male' }, { name: 'a', local: 'Zed' }], []);
+  assert.deepStrictEqual(g2.map(x => [x[0], x[1].map(y => y.name)]), [['남자 목소리', ['b']], ['그 밖 목소리', ['a']]]);
+}
+{
+  const d = V.parseDict('GitHub=깃허브\nAI=에이아이\n# 메모\nGit=깃\n=빈것\n잘못된 줄\nA{x}=b');
+  assert.deepStrictEqual(d, [['GitHub', '깃허브'], ['Git', '깃'], ['AI', '에이아이']]);   // 긴 낱말 먼저 · 메모 · 틀린 줄 · { } 든 줄은 뺌
+  V.setDict(d);
+  try {
+    assert.strictEqual(V.spoken('GitHub 에서 AI 를 써요. Git{기트} 도 Git 도'), '깃허브 에서 에이아이 를 써요. 기트 도 깃 도');   // { } 를 단 낱말은 대본이 이김
+    assert.strictEqual(V.spoken('[Git 허브]{깃 허브} 와 GitHub'), '깃 허브 와 깃허브');
+    assert.strictEqual(V.shown('GitHub 에서 AI'), 'GitHub 에서 AI');
+    assert.strictEqual(V.spoken('하산까지 {,} AI'), '하산까지, 에이아이');   // 쉼 표시도 그대로
+  } finally { V.setDict([]); }
+  assert.strictEqual(V.spoken('GitHub AI'), 'GitHub AI');
+}

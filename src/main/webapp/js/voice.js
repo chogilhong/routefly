@@ -22,8 +22,32 @@
    * 소리는 { } 안(spoken), 자막 · srt 는 앞 낱말(shown). { } 가 없으면 둘 다 그대로.
    */
   // 띄어 쓴 여러 낱말은 [ ] 로 묶음(2026-11-25 홍TV님 "켜 두어야{켜두어야} → 켜 켜두어야 로 읽히네"): [켜 두어야]{켜두어야} - { } 는 바로 앞 낱말 하나만 바꿈(붙여 읽기만이면 2026-11-26 부터 [ ] 없이도 - 아래)
+  /**
+   * 읽기 사전(2026-12-11 홍TV님 "작업 모두 진행해" - 자주 틀리는 낱말을 한 번 적어 두면 모든 대본에): "낱말=읽는 말" 한 줄에 하나, # 은 메모.
+   * spoken() 이 { } · [ ] 밖 글에서 바꿈(긴 낱말 먼저) - 대본에 { } 로 따로 적은 곳이 이김. 자막(shown)은 그대로.
+   */
+  var DICT = [];
+  function parseDict(t) {
+    return String(t || '').split(/\r?\n/).map(function (l) { var i = l.indexOf('='); return l.trim().charAt(0) === '#' || i <= 0 ? null : [l.slice(0, i).trim(), l.slice(i + 1).trim()]; })
+      .filter(function (p) { return p && p[0] && p[1] && !/[{}\[\]]/.test(p[0] + p[1]); }).sort(function (a, b) { return b[0].length - a[0].length; }).slice(0, 500);
+  }
+  function setDict(list) { DICT = Array.isArray(list) ? list : []; }
+  function dictOn(s) {
+    if (!DICT.length) return s;
+    return s.replace(/(\[[^\[\]]*\]\{[^{}]*\}|[^\s{}\[\]]+\{[^{}]*\}|\{[^{}]*\})|([^{}\[\]]+)/g, function (m, keep, plain) {   // { } 를 단 낱말 · [ ] { } 묶음은 그대로
+      if (keep) return keep;
+      var o = '', rest = plain;   // 긴 낱말부터 한 번 훑어 바꿈(바꾼 글을 다시 바꾸지 않게)
+      while (rest) {
+        var hit = null, at = rest.length;
+        DICT.forEach(function (p) { var k = rest.indexOf(p[0]); if (k >= 0 && (k < at || (k === at && hit && p[0].length > hit[0].length))) { at = k; hit = p; } });
+        if (!hit) { o += rest; break; }
+        o += rest.slice(0, at) + hit[1]; rest = rest.slice(at + hit[0].length);
+      }
+      return o;
+    });
+  }
   function spoken(x) {
-    var s = String(x).replace(/\[([^\[\]{}]+)\]\{([^{}]*)\}/g, function (m, w, r) { return r.trim() || w; });
+    var s = dictOn(String(x)).replace(/\[([^\[\]{}]+)\]\{([^{}]*)\}/g, function (m, w, r) { return r.trim() || w; });
     // 띄어 쓴 낱말을 붙여 읽는 것은 [ ] 없이도(2026-11-26 홍TV님 "리만 가설{리만가설} 이건 안 돼네. 리만이 두 번 읽혀") -
     // { } 안 말에서 띄어쓰기를 뺀 것이 바로 앞 낱말 몇 개(4개까지)를 붙인 것과 같으면 그 낱말들을 함께 바꿈
     s = s.replace(/\{[^{}]*\}/g, function (m) { return m.replace(/ /g, '\u0001'); });   // { } 안 띄어쓰기는 잠시 감춤(낱말로 나누지 않게)
@@ -139,10 +163,61 @@
     return newTimes[Math.min(lineAt(oldTimes, t), newTimes.length - 1)][0];
   }
 
-  /** 순수 함수 - 목소리 고르기 글 "선희 · 여 (ko-KR-SunHiNeural)", 여러 언어 목소리는 "🌐 Ava Multilingual · 여 · 여러 언어 (en-US-…)"(2026-11-28 홍TV님 "목소리 더 추가"). */
+  /**
+   * 순수 함수 - 목소리 고르기 글 "선희 HD (ko-KR)", 여러 언어 목소리는 "🌐 Ava Multilingual (en-US)"(2026-11-28 홍TV님 "목소리 더 추가").
+   * 2026-12-11 홍TV님 "이름에 남 뒤에 여러 언어 ~ 이 부분이 필요해?" → "수정해": 남 · 여는 묶음 제목(voiceGroups)이, 여러 언어는 🌐 가 말하므로 뺌. 괄호는 나라 표시만, 긴 Azure 이름은 마우스를 올리면(option title).
+   */
+  /** 보이는 한글 이름 - Microsoft 목록의 LocalName 이 우리말과 다른 것만 고침(2026-12-11 홍TV님 "선희" - 목록에는 "선히"). */
+  var NAME_KO = { 'ko-KR-SunHiNeural': '선희', 'ko-KR-HyunsuNeural': '현수' };   // 현수: 보통 목소리 LocalName(실제 목록) - HD 목록에는 "Hyunsu Dragon HD Latest" 로 옴(PC-28)
+  /** HD 목소리(2026-12-11 - 이름 가운데 ":모델", 예 ko-KR-SunHi:DragonHDLatestNeural): 같은 사람 보통 목소리 이름으로 한글 이름을 찾음 */
+  function voiceBase(n) { var i = String(n || '').indexOf(':'); return i < 0 ? n : n.slice(0, i) + 'Neural'; }
+  function voiceName(x) { var b = voiceBase(x.name); return NAME_KO[b] || (b !== x.name ? String(x.local || x.name).replace(/\s*Dragon\s*HD.*$/i, '') : x.local || x.name); }   // HD 는 이름 뒤 "Dragon HD …" 를 떼고 " HD" 한 번만(PC-28)
   function voiceLabel(x) {
-    var g = x.gender === 'Female' ? '여' : x.gender === 'Male' ? '남' : x.gender || '';
-    return (x.multi ? '🌐 ' : '') + (x.local || x.name) + ' · ' + g + (x.multi ? ' · 여러 언어' : '') + ' (' + x.name + ')';
+    return (x.multi ? '🌐 ' : '') + voiceName(x) + (String(x.name).indexOf(':') > 0 ? ' HD' : '') + ' (' + String(x.name).split('-').slice(0, 2).join('-') + ')';
+  }
+  /**
+   * 순수 함수 - 찜한 목소리(2026-12-09 홍TV님 "목소리를 찜할 수 있도록 … 내가 선택한 것을 좀 더 빠르게 찾을 수 있도록").
+   * favSplit: 목록을 찜한 것(찜한 차례)과 나머지(원래 차례)로 나눔 - 목록에 없는 찜(사라진 목소리)은 뺌.
+   * favToggle: 찜 목록에 넣거나 뺀 새 배열(원래 배열은 그대로).
+   */
+  /**
+   * 순수 함수 - 목소리 고르기 칸의 묶음(2026-12-11 홍TV님 "목소리를 남자, 여자 로 분리해 줘" · "찜한 목소리도 남,여, 소팅 해줘. 그런데 소팅은 한글 - 영문- 중국 등 기타 로").
+   * [[묶음 이름, 목소리들, 앞에 붙일 글]] - 찜(남 · 여 · 그 밖, 있는 것만) 다음 남자 · 여자 · 그 밖(성별 모름 · 중성).
+   * 묶음 안은 보이는 이름(voiceName) 한글 가나다 → 영문 abc → 그 밖(중국어 등) 순.
+   */
+  function voiceGroups(voices, favs) {
+    var sp = favSplit(voices, favs), out = [];
+    function bySex(list, pre, label) {
+      [['Male', '남자'], ['Female', '여자'], [null, '그 밖']].forEach(function (g) {
+        var l = list.filter(function (x) { return g[0] ? x.gender === g[0] : x.gender !== 'Male' && x.gender !== 'Female'; });
+        if (l.length) out.push([label(g[1]), voiceSort(l), pre]);
+      });
+    }
+    bySex(sp.fav, '★ ', function (k) { return '★ 찜한 ' + k + ' 목소리'; });
+    bySex(sp.rest, '', function (k) { return k + ' 목소리'; });
+    return out;
+  }
+  function voiceSort(list) {
+    function key(x) { var n = String(voiceName(x) || ''); return [/^[가-힣]/.test(n) ? 0 : /^[A-Za-z]/.test(n) ? 1 : 2, n.toLowerCase(), String(x.name || '')]; }
+    return list.slice().sort(function (a, b) {
+      var p = key(a), q = key(b);
+      if (p[0] !== q[0]) return p[0] - q[0];
+      return p[1] < q[1] ? -1 : p[1] > q[1] ? 1 : p[2] < q[2] ? -1 : p[2] > q[2] ? 1 : 0;
+    });
+  }
+  function favSplit(voices, favs) {
+    var by = {}, fav = [], rest = [], on = {};
+    (voices || []).forEach(function (x) { by[x.name] = x; });
+    (favs || []).forEach(function (n) { if (by[n] && !on[n]) { on[n] = 1; fav.push(by[n]); } });
+    (voices || []).forEach(function (x) { if (!on[x.name]) rest.push(x); });
+    return { fav: fav, rest: rest };
+  }
+  function favToggle(favs, name) {
+    var f = (favs || []).slice();
+    if (!name) return f;
+    var i = f.indexOf(name);
+    if (i >= 0) f.splice(i, 1); else f.push(name);
+    return f;
   }
   /**
    * 순수 함수 - "이어 듣기 [17]번"(2026-11-28 홍TV님 "17을 적고 클릭 시 그 항목부터 이어 듣게"): 줄 번호 n(1부터)의 시작 초.
@@ -261,7 +336,7 @@
     return same * 2 < b.length;
   }
   var LIMIT = 600000;   // 서버 상한(voice.monthMax, 점검 15차 A2) - 목록을 받으면 서버 값으로
-  var api = { usageText: usageText, billedGuess: billedGuess, lineNumbers: lineNumbers, lines: lines, spoken: spoken, shown: shown, playSig: playSig, clock: clock, cacheKey: cacheKey, parseWav: parseWav, joinWav: joinWav, srtTime: srtTime, srt: srt, enSrt: enSrt, lineAt: lineAt, lineStart: lineStart, voiceLabel: voiceLabel, resumeFrom: resumeFrom, fromFile: fromFile, savedNames: savedNames, projKeys: projKeys, projFile: projFile, readProj: readProj, isNewText: isNewText };
+  var api = { usageText: usageText, billedGuess: billedGuess, lineNumbers: lineNumbers, lines: lines, spoken: spoken, shown: shown, playSig: playSig, clock: clock, cacheKey: cacheKey, parseWav: parseWav, joinWav: joinWav, srtTime: srtTime, srt: srt, enSrt: enSrt, lineAt: lineAt, lineStart: lineStart, voiceLabel: voiceLabel, voiceName: voiceName, voiceGroups: voiceGroups, favSplit: favSplit, favToggle: favToggle, parseDict: parseDict, setDict: setDict, resumeFrom: resumeFrom, fromFile: fromFile, savedNames: savedNames, projKeys: projKeys, projFile: projFile, readProj: readProj, isNewText: isNewText };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   root.RFV = api;
 
@@ -592,16 +667,18 @@
     // ☀ / 🌙 밝은 · 어두운 화면(2026-12-02 홍TV님 "넣어" - clipfly 목소리 화면과 같게, 다른 routefly 화면과 같은 rf-theme · RF.themeButton)
     var hd = document.querySelector('.vc-hd');
     if (hd && root.RF && root.RF.themeButton) { var tb = root.RF.themeButton(); tb.style.marginLeft = 'auto'; hd.appendChild(tb); }
-    ['vcName', 'vcRate', 'vcGap', 'vcText'].forEach(function (id) {
+    ['vcName', 'vcRate', 'vcGap', 'vcText', 'vcDict'].forEach(function (id) {
       var v = load(id);
       if (v != null) $(id).value = v;
       var was = $(id).value;
       $(id).addEventListener('input', function () {
         if (id === 'vcText' && isNewText(was, $(id).value)) newText();   // 다른 글을 통째로 붙이면 이어 듣기를 처음으로
         if (id === 'vcText') was = $(id).value;
+        if (id === 'vcDict') setDict(parseDict($(id).value));   // 읽기 사전(2026-12-11, clipfly 와 같게) - 바뀐 줄은 다시 만들 줄로
         save(id, $(id).value); render(); if (id === 'vcText') { gutter(); keepText(); }
       });
     });
+    setDict(parseDict($('vcDict').value));
     $('vcName').addEventListener('change', keepText);   // 이름을 다 친 뒤(칸을 떠날 때)
     fillSaved(savedList());
     // 새로고침 · 다시 열기: 지금 산 이름으로 저장한 소리를 되살림(같은 줄만 쓰임 - 2026-12-01 홍TV님 "새로고침 했더니 목소리가 없어지네")
@@ -669,8 +746,19 @@
     window.addEventListener('resize', function () { gutter(); });
     if (window.ResizeObserver) new ResizeObserver(function () { gutter(); }).observe($('vcText'));   // 칸 크기를 끌어 바꿀 때
     gutter(true);
-    $('vcVoice').addEventListener('change', function () { save('vcVoice', $('vcVoice').value); render(); });
-    $('vcTry').addEventListener('change', function () { save('vcTry', $('vcTry').value); render(); });
+    $('vcVoice').addEventListener('change', function () { save('vcVoice', $('vcVoice').value); favPaint(); render(); });
+    $('vcTry').addEventListener('change', function () { save('vcTry', $('vcTry').value); favPaint(); render(); });
+    // ☆ 찜하기(2026-12-11 clipfly 목소리 화면과 같게 - 2026-12-09 홍TV님 "목소리를 찜할 수 있도록") - 찜한 목소리는 두 목록 맨 위 "★ 찜한 … 목소리" 묶음, 이 브라우저에 남음
+    function favFlip(id) {
+      var v = $(id).value;
+      if (!v) return;
+      var f = favToggle(favs(), v), on = f.indexOf(v) >= 0;
+      save('vcFavs', JSON.stringify(f));
+      fillVoices($('vcVoice').value, $('vcTry').value);
+      info(on ? '찜했습니다 - 목록 맨 위 "★ 찜한 목소리" 에 있습니다' : '찜을 뺐습니다');
+    }
+    $('vcFav').onclick = function () { favFlip('vcVoice'); };
+    $('vcTryFav').onclick = function () { favFlip('vcTry'); };
     // 들어 보고 마음에 들면 바꿈 - 원래 목소리로 만든 소리는 이 창에 남아 다시 돌아가도 새로 안 만듦
     $('vcUse').onclick = function () {
       var v = $('vcTry').value;
@@ -678,7 +766,7 @@
       $('vcTry').value = $('vcVoice').value;
       $('vcVoice').value = v;
       save('vcVoice', v); save('vcTry', $('vcTry').value);
-      render();
+      favPaint(); render();
       info('목소리를 바꿨습니다 - ▶ 바뀐 줄만 만들기를 누르세요(원래 목소리는 견줘 듣기 칸으로)');
     };
     $('vcMake').onclick = function () { make(); };
@@ -729,17 +817,40 @@
       download(r.srt, 'application/x-subrip', fileName() + '.en.srt');
       info('영어 srt ' + j.times.length + '줄 - YouTube Studio → 언어 → 영어 → 수동 자막 → 파일 업로드(타이밍 포함)');
     };
+    var voiceList = null;   // 서버 목소리 목록(찜 목록을 다시 그릴 때 씀)
+    function favs() { try { var f = JSON.parse(load('vcFavs') || '[]'); return Array.isArray(f) ? f : []; } catch (e) { return []; } }
+    function favPaint() {
+      var f = favs();
+      [['vcVoice', 'vcFav'], ['vcTry', 'vcTryFav']].forEach(function (p) {
+        var on = !!$(p[0]).value && f.indexOf($(p[0]).value) >= 0, b = $(p[1]);
+        b.textContent = on ? '★' : '☆'; b.classList.toggle('on', on); b.title = on ? '찜 빼기' : '이 목소리 찜하기 - 찜한 목소리는 목록 맨 위(★ 찜한 목소리)';
+      });
+    }
+    /** 두 목록을 찜 · 남자 · 여자 · 그 밖 묶음(voiceGroups)으로 다시 채우고, 고른 값(want · tw)을 되살림(clipfly voice-page.js fillVoices 와 같게) */
+    function fillVoices(want, tw) {
+      if (!voiceList) return;
+      var parts = voiceGroups(voiceList, favs()), sel = $('vcVoice'), tsel = $('vcTry');
+      [sel, tsel].forEach(function (s) {
+        s.innerHTML = '';
+        if (s === tsel) s.appendChild(new Option('고르기', ''));
+        parts.forEach(function (g) {
+          var box = document.createElement('optgroup');
+          box.label = g[0]; s.appendChild(box);
+          g[1].forEach(function (x) { var o = new Option(g[2] + voiceLabel(x), x.name); o.title = x.name; box.appendChild(o); });   // 마우스를 올리면 긴 Azure 이름
+        });
+      });
+      if (want && [].some.call(sel.options, function (op) { return op.value === want; })) sel.value = want;
+      if (tw && [].some.call(tsel.options, function (op) { return op.value === tw; })) tsel.value = tw;
+      favPaint();
+    }
     fetch('voice?list=1', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (j) {
       var sel = $('vcVoice'), tsel = $('vcTry');
       sel.innerHTML = '';
       tsel.innerHTML = '';
       tsel.appendChild(new Option('고르기', ''));
       if (j.error) { sel.appendChild(new Option('목소리 없음', '')); info(j.error); return; }
-      (j.voices || []).forEach(function (x) { var t = voiceLabel(x); tsel.appendChild(new Option(t, x.name)); sel.appendChild(new Option(t, x.name)); });
-      var want = load('vcVoice');
-      if (want && [].some.call(sel.options, function (op) { return op.value === want; })) sel.value = want;
-      var tw = load('vcTry');
-      if (tw && [].some.call(tsel.options, function (op) { return op.value === tw; })) tsel.value = tw;
+      voiceList = j.voices || [];
+      fillVoices(load('vcVoice'), load('vcTry'));
       monthChars = j.monthChars;
       if (j.monthMax > 0) LIMIT = j.monthMax;
       render();

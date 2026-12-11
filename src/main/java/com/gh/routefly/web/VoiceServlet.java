@@ -327,6 +327,7 @@ public class VoiceServlet extends HttpServlet {
                 + ".vc input,.vc select,.vc textarea{font:inherit;font-size:14px;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:9px;padding:8px 10px;box-sizing:border-box;width:100%}"
                 + ".vc input:focus,.vc select:focus,.vc textarea:focus{outline:2px solid var(--sky);outline-offset:-1px}"
                 + ".vc-unit{display:flex;align-items:center;gap:6px}.vc-unit span{color:var(--dim)}"
+                + ".vc .vc-fav{flex:none;width:44px;padding:6px 0;font-size:20px;line-height:1;color:var(--dim)}.vc .vc-fav.on{color:#ffd43b;border-color:#ffd43b}"   // 찜한 목소리 ★(2026-12-11 clipfly 와 같게)
                 + ".vc-try{display:flex;gap:8px;align-items:flex-end;margin-top:12px;padding-top:12px;border-top:1px dashed var(--ln);flex-wrap:wrap}.vc-try .vc-f{flex:1;min-width:200px}"
                 + ".vc textarea{min-height:240px;line-height:1.7;resize:vertical}"
                 // 해설 칸 왼쪽 줄 번호(2026-11-26 홍TV님 "해설에 있는 글에도 동일하게 숫자 표시") - 줄 목록과 같은 번호(빈 줄 · ``` 줄은 번호 없음), 줄이 꺾여도 첫 줄에
@@ -359,11 +360,11 @@ public class VoiceServlet extends HttpServlet {
                 + "<div class=\"vc-hd\"><div class=\"ic\">🎙</div><div><h1>목소리 만들기</h1><p>해설 한 줄 = 한 장면 · 줄마다 만들어 이어 붙여 &lt;산&gt;.wav · &lt;산&gt;.srt(make_v2 --voice --srt 에 그대로)</p></div></div>"
                 + "<div class=\"vc-card\"><h2>설정</h2><div class=\"vc-grid\">"
                 + "<label class=\"vc-f\">산 이름(파일 이름)<input id=\"vcName\" placeholder=\"두타산\"></label>"
-                + "<label class=\"vc-f wide\">목소리<select id=\"vcVoice\"><option value=\"\">불러오는 중…</option></select></label>"
+                + "<label class=\"vc-f wide\">목소리<span class=\"vc-unit\"><select id=\"vcVoice\"><option value=\"\">불러오는 중…</option></select><button type=\"button\" id=\"vcFav\" class=\"vc-fav\" title=\"이 목소리 찜하기 - 찜한 목소리는 목록 맨 위(★ 찜한 목소리)\">☆</button></span></label>"
                 + "<label class=\"vc-f\">빠르기<span class=\"vc-unit\"><input id=\"vcRate\" type=\"number\" min=\"" + MIN_RATE + "\" max=\"" + MAX_RATE + "\" step=\"5\" value=\"0\"><span>%</span></span></label>"
                 + "<label class=\"vc-f\">줄 사이<span class=\"vc-unit\"><input id=\"vcGap\" type=\"number\" min=\"0\" max=\"2000\" step=\"50\" value=\"300\"><span>ms</span></span></label></div>"
                 // 견줘 듣기(2026-11-25 홍TV님) - 줄마다 🎧 로 한두 줄만 들어 보고, 마음에 들면 바꾸기(만든 소리는 그대로)
-                + "<div class=\"vc-try\"><label class=\"vc-f\">견줘 듣기 - 줄마다 🎧 로 이 목소리를 한두 줄만<select id=\"vcTry\"><option value=\"\">고르기</option></select></label>"
+                + "<div class=\"vc-try\"><label class=\"vc-f\">견줘 듣기 - 줄마다 🎧 로 이 목소리를 한두 줄만<span class=\"vc-unit\"><select id=\"vcTry\"><option value=\"\">고르기</option></select><button type=\"button\" id=\"vcTryFav\" class=\"vc-fav\" title=\"견줄 목소리 찜하기 - 찜한 목소리는 목록 맨 위\">☆</button></span></label>"
                 + "<button id=\"vcUse\" title=\"견줄 목소리를 쓰는 목소리로\">⇄ 이 목소리로 바꾸기</button></div></div>"
                 + "<div class=\"vc-card\"><h2>해설</h2>"
                 // 📂 열기 · 산마다 저장(2026-11-27 홍TV님) - 대본 md 의 해설 블록 · srt · txt 를 해설 칸에, 고친 글은 산 이름마다 이 브라우저에(voice.js fromFile · savedNames)
@@ -377,7 +378,10 @@ public class VoiceServlet extends HttpServlet {
                 + "<p class=\"vc-tip\">발음이 어색한 낱말은 바로 뒤에 { } 로 읽는 말 - 예) <code>대가야{대 가야}</code> → 소리는 { } 안 말, 자막 · srt 는 대가야 그대로. 띄어 쓴 낱말을 붙여 읽을 때는 그대로 - <code>리만 가설{리만가설}</code>, 다르게 읽을 때는 [ ] 로 묶기 - <code>[켜 두어야]{켜 두워야}</code>. 쉬어 읽을 곳은 쉼표만 - <code>하산까지{,}</code> 또는 <code>하산까지 {,}</code>(<code>하산까지{하산까지,}</code> 도 같음) → 소리만 쉬고 자막은 그대로.</p>"
                 // 영어 자막 글(2026-11-28 홍TV님 "목소리 만들기 화면에 ⬇ 영어 srt 단추") - 한 줄 = 한 장면, 소리는 만들지 않음(Azure 안 씀)
                 + "<details class=\"vc-en\" id=\"vcEnBox\"><summary>🌐 영어 자막 글 - ⬇ 영어 srt 용(한 줄 = 한 장면, 해설과 같은 줄 수 · 소리는 안 만듦)</summary>"
-                + "<textarea id=\"vcEn\" placeholder=\"영어 줄글을 붙여 넣으세요 - 해설 1번 줄의 영어가 1번 줄\"></textarea></details></div>"
+                + "<textarea id=\"vcEn\" placeholder=\"영어 줄글을 붙여 넣으세요 - 해설 1번 줄의 영어가 1번 줄\"></textarea></details>"
+                // 📖 읽기 사전(2026-12-11 clipfly 와 같게 - 홍TV님 "자주 틀리는 낱말을 한 번 적어 두면 모든 대본에") - 이 브라우저에 남음, 대본의 { } 가 먼저, 자막은 그대로
+                + "<details class=\"vc-en\" id=\"vcDictBox\"><summary>📖 읽기 사전(한 번 적으면 모든 대본에 - 자막은 그대로)</summary>"
+                + "<textarea id=\"vcDict\" placeholder=\"한 줄에 하나: 낱말=읽는 말&#10;GitHub=깃허브&#10;AI=에이아이&#10;(대본에 { } 로 따로 적은 곳이 먼저)\"></textarea></details></div>"
                 + "<div class=\"vc-card\"><h2>줄</h2><div class=\"vc-sum\" id=\"vcSum\"></div><ol id=\"vcLines\"></ol></div>"
                 + "<p class=\"dim\">글은 Microsoft Azure 음성 서비스로 보내 목소리를 만듭니다(운영자만). 같은 줄 · 같은 목소리 · 같은 빠르기는 다시 보내지 않습니다(이 창을 닫으면 처음부터 - 💾 저장하면 만든 소리까지 파일(.rfvoice)로 남아 📂 열기로 다시 넣음 - 이 브라우저의 📚 저장한 산에도).</p>"
                 + "<div class=\"vc-bar\"><div class=\"vc-btns\"><button id=\"vcMake\" class=\"pri\">▶ 바뀐 줄만 만들기</button><button id=\"vcPlay\">🔊 전체 듣기</button>"
