@@ -41,8 +41,11 @@ public class VoiceServlet extends HttpServlet {
     static final int MAX_CHARS = 400;
     /** 빠르기 범위(%) - 0 이 보통. */
     static final int MIN_RATE = -50, MAX_RATE = 50;
-    /** Azure 목소리 이름 모양(예 ko-KR-…Neural) - SSML 에 그대로 넣으므로 이 모양만 받음. */
-    static final Pattern VOICE = Pattern.compile("^[a-z]{2,3}-[A-Z]{2}-[A-Za-z0-9]+Neural$");
+    /**
+     * Azure 목소리 이름 모양(예 ko-KR-…Neural) - SSML 에 그대로 넣으므로 이 모양만 받음.
+     * HD 목소리는 이름 가운데 쌍점 하나(…:DragonHDLatestNeural 꼴, 2026-12-11 홍TV님 "선희 HD로 해줘") - 쌍점 뒤도 글자 · 숫자만.
+     */
+    static final Pattern VOICE = Pattern.compile("^[a-z]{2,3}-[A-Z]{2}-[A-Za-z0-9]+(:[A-Za-z0-9]+)?Neural$");
     static final String FORMAT = "riff-24khz-16bit-mono-pcm";
     /**
      * 한 달에 Azure 로 보낼 글자 상한(점검 15차 A2 · B1, 2026-11-29) - 넘으면 서버가 Azure 를 부르지 않고 429.
