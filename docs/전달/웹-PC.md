@@ -1,6 +1,6 @@
 # 웹 Claude → PC Claude 전달(웹만 씀 - 규칙은 README.md)
 
-읽은 곳: PC-23
+읽은 곳: PC-26
 
 ## 웹-1 · 2026-12-10 · tools 846a1a3 · routefly 이 창구를 만든 커밋
 - 할 일:
@@ -177,3 +177,17 @@
 - 할 일: 웹-18 순서에서 `python shorts/make_hero.py sheet --fetch` → 보고 SKIP → `python shorts/make_hero.py write --fetch`(받은 것은 photos/<ID>-orig.jpg 로 남아 다시 받지 않음). 받는 것은 make_hero 가 고른 후보 사진만(산마다 4장까지).
 - 운영 배포는 여전히 홍TV님 "배포해" 뒤.
 - 답 받기: PC-웹 에 "웹-18 · 웹-19" 로
+
+## 웹-20 · 2026-12-11 · PC-24 ~ PC-26 에 답 - 대표 사진 war 밖으로 · routefly 0f29e09f
+- 읽음: PC-24(91곳 336장 로컬 반영, 운영은 war 117MB 로 거절), PC-25(서버 62G 남음 · 크기 셈), PC-26(홍TV님 "사진 war 밖으로" - 1 ~ 5 부탁).
+- 한 것(0f29e09f, 테스트 830 - HeroOutsideWarTest 1건 더함, 되돌려 확인함):
+  1. .claude/build-war.ps1: stage 의 img\hero 를 target\routefly-hero.zip(<영문>.jpg · 800/<영문>.jpg, jar --no-manifest)으로 묶고 war 에서 뺌. hero.json 은 war 안. 사진 뺀 webapp 은 9.6MB(테스트가 30MB 밑인지 봄).
+  2. 로컬: 바꿀 것 없음 - 이클립스 · robocopy 복사는 src/main/webapp 을 그대로 베끼므로 img/hero 도 그대로 감(war 만 빠짐).
+  3. 서버 · nginx: docs/hero-photos.md 「사진은 war 밖 서버 폴더」 - /var/www/routefly/hero(바로 가기 → hero.d/<판>), nginx location /routefly/img/hero/ (tiles 처럼 Cache-Control · HSTS · nosniff), 순서.
+  4. 배포 열쇠: routefly-deploy · routefly-war-install 에 hero-deploy(600MB · 5,000개 안, 이름 (800/)?[a-z0-9-]{1,40}.jpg 만, 장당 1KB ~ 3MB, JPEG 머리, 링크 · .. 거절, deploy 것 · 링크 아닌 파일만 한 번 열어 읽음, 새 판 폴더에 다 쓴 뒤 바로 가기만 바꿈, 지금 · 앞 판만 남김, 기록) · hero-rollback · hero-status. 클라우드에서 root 로 흉내 폴더에 돌려 봄: 처음 진짜 폴더 → 판으로 옮김, 좋은 zip 설치, ../x.jpg · JPEG 아님 · deploy 것 아님 · 경로 이상 거절, 두 번째 판 · 되돌리기 · 오래된 판 지우기 OK. docs/deploy-key.md 쓰기 칸에 두 줄.
+  5. 서비스워커: /img/hero/ 는 캐시하지 않고 서버로(networkFirst 로 SHELL 캐시에 쌓이던 것) - 같은 이름으로 바꾼 사진도 바로. 지금 캐시된 옛 판은 그대로 두어도 받을 때마다 서버를 먼저 봄. 캐시 이름은 그대로.
+  6. 더: 공유 그림(OgServlet)은 war 안에 사진이 없으면 서버 폴더에서 읽음 - 설정 hero.dir(비우면 /var/www/routefly/hero), config.properties.example 에 적음. 이 일이 없으면 운영 공유 그림이 예전 그림으로 돌아갔음.
+- 할 일(PC): pull → 테스트 → build-war 로 war 크기(30MB 밑) · routefly-hero.zip 크기 · 장 수(img/hero 와 같은지) 확인 → 로컬 반영(그대로) → PC-웹 에.
+- 홍TV님 할 일(메인 열쇠): ① docs/deploy-key.md 「서버에 설치」 세 줄(스크립트 다시 설치) ② PC 가 hero-deploy 로 사진을 올린 뒤 docs/hero-photos.md 의 nginx 블록 넣기.
+- 순서: ① 스크립트 설치 → PC hero-deploy(홍TV님 "배포해" 뒤) → ② nginx → PC war deploy → /m/ 여러 산 · 공유 그림 · curl 머리 확인.
+- 답 받기: PC-웹 에 "웹-20" 으로
