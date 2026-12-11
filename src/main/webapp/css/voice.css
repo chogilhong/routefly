@@ -1,0 +1,104 @@
+/* 목소리 만들기 웹 화면(2026-11-29) - routefly VoiceServlet.page() 의 모양을 옮김. 색은 routefly mountain.css 대신 clipfly 어두운 색. */
+:root{color-scheme:dark;--bg:#0d141b;--panel:#16202b;--ln:#26333f;--tx:#e8eef4;--dim:#8a9aab;--sky:#38d9ea}
+/* 밝은 화면(2026-12-02) - js/theme.js, 프로그램 안에서는 바깥 화면을 따라감 */
+:root[data-theme="light"]{color-scheme:light;--bg:#f3f5f8;--panel:#ffffff;--ln:#d3dbe4;--tx:#16202a;--dim:#5c6b7a;--sky:#0b8fa3}
+:root[data-theme="light"] #vcLines .rd{color:#b06d00}
+:root[data-theme="light"] #vcLines li.bad .no,:root[data-theme="light"] #vcLines li.bad .st{color:#d63939;border-color:#d63939}
+.vc button.vc-theme{min-width:40px;font-size:16px;padding:6px 10px}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font-family:"Pretendard","Malgun Gothic","맑은 고딕","Noto Sans KR",sans-serif}
+.dim{color:var(--dim)}.sp{flex:1}
+.vc-hd .who{font-size:13px;color:var(--dim)}.link{border:0!important;background:none!important;color:var(--sky)!important;padding:0!important;min-height:0!important;cursor:pointer}
+main.vc{max-width:880px;margin:0 auto;padding:18px 16px 120px;font-size:14px}
+/* 쓰는 법(2026-12-02 홍TV님 "설명서 같은 글은 별도 오른쪽에 · 화면을 알차게") - 넓으면 오른쪽 칸, 좁으면(프로그램 칸 · 폰) 오른쪽에서 열리는 칸 */
+.vc-help{display:none;background:var(--panel);border:1px solid var(--ln);border-radius:14px;padding:12px 16px;font-size:13px;line-height:1.6}
+main.vc.help-on .vc-help{display:block}
+.vc-help-hd{display:flex;align-items:center;justify-content:space-between}
+.vc-help h2{font-size:14px;margin:0;color:var(--dim)}
+.vc-help h3{font-size:13.5px;margin:12px 0 4px}
+.vc-help p{margin:0 0 6px;color:var(--dim)}
+.vc-help ul{margin:0;padding-left:18px;color:var(--dim)}
+.vc-help li{margin-bottom:4px}
+.vc-help code{background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:0 5px;color:var(--tx);white-space:nowrap}
+.vc button.vc-helpbtn{font-size:13px;padding:6px 10px}
+.vc-helpbtn[aria-expanded="true"]{border-color:var(--sky)!important;color:var(--sky)!important}
+@media(min-width:1180px){
+  main.vc.help-on{max-width:1260px}
+  main.vc.help-on .vc-body{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}
+  .vc-help{position:sticky;top:86px;max-height:calc(100vh - 290px);overflow:auto}   /* 고정 머리 줄 아래 - 맨 아래까지 내려도 머리 줄에 안 가리게(아래 막대 · 바닥 몫, 2026-12-08 PC) */
+  #vcHelpX{display:none}
+}
+@media(max-width:1179px){
+  main.vc.help-on .vc-help{position:fixed;top:0;right:0;bottom:0;width:min(360px,92vw);z-index:40;overflow:auto;border-radius:14px 0 0 14px;box-shadow:-8px 0 24px rgba(0,0,0,.35)}
+}
+/* 머리 줄 고정(2026-12-08 홍TV님 "화면 상단을 다른 화면처럼 고정") - site.css .hd 와 같은 흐린 바탕 */
+.vc-hd{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:30;margin:-18px -16px 14px;padding:12px 16px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln)}
+.vc a.vc-helpbtn{display:inline-flex;align-items:center;font-size:13px;padding:6px 10px;min-height:38px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);text-decoration:none;white-space:nowrap}
+.vc a.vc-helpbtn:hover{border-color:var(--sky)}
+.vc a.vc-helpbtn[hidden]{display:none}
+.vc-hd .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:24px;background:linear-gradient(135deg,#7ED321,#0E9F57)}
+.vc-hd h1{font-size:21px;margin:0;line-height:1.2}
+.vc-hd p{margin:2px 0 0;color:var(--dim);font-size:13px}
+.vc-card{background:var(--panel);border:1px solid var(--ln);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.vc-card h2{font-size:14px;margin:0 0 10px;color:var(--dim);font-weight:600;letter-spacing:.02em}
+.vc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 14px}
+.vc-f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--dim)}
+.vc-f.wide{grid-column:span 2}
+.vc input,.vc select,.vc textarea{font:inherit;font-size:14px;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:9px;padding:8px 10px;box-sizing:border-box;width:100%}
+.vc input:focus,.vc select:focus,.vc textarea:focus{outline:2px solid var(--sky);outline-offset:-1px}
+.vc-unit{display:flex;align-items:center;gap:6px}
+.vc-unit span{color:var(--dim)}
+.vc-unit select{flex:1;min-width:0}
+.vc .vc-fav{flex:none;width:44px;padding:6px 0;font-size:20px;line-height:1;color:var(--dim)}.vc .vc-fav.on{color:#ffd43b;border-color:#ffd43b}   /* 찜한 목소리 ★(2026-12-09 홍TV님) */
+.vc-try{display:flex;gap:8px;align-items:flex-end;margin-top:12px;padding-top:12px;border-top:1px dashed var(--ln);flex-wrap:wrap}
+.vc-try .vc-f{flex:1;min-width:200px}
+.vc textarea{min-height:240px;line-height:1.7;resize:vertical}
+.vc-ed{position:relative}
+.vc-ed textarea{padding-left:46px;display:block}
+.vc-no{position:absolute;left:1px;top:1px;bottom:1px;width:38px;overflow:hidden;pointer-events:none;border-right:1px solid var(--ln);border-radius:9px 0 0 9px;background:var(--panel)}
+.vc-no span{position:absolute;right:6px;font-size:11.5px;color:var(--sky);font-variant-numeric:tabular-nums}
+.vc-tip{margin:8px 0 0;font-size:12.5px;color:var(--dim)}
+.vc-tip code{background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:1px 6px;color:var(--tx)}
+.vc button{font:inherit;font-size:14px;cursor:pointer;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);padding:8px 12px;min-height:38px;white-space:nowrap}
+.vc button:hover:not(:disabled){border-color:var(--sky)}
+.vc button:disabled{opacity:.4;cursor:default}
+.vc-open{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.vc button.pri{background:var(--sky);border-color:var(--sky);color:#06222a;font-weight:700}
+.vc-bar{position:sticky;bottom:0;z-index:5;margin:0 -16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--ln);box-shadow:0 -6px 18px rgba(0,0,0,.18)}
+.vc-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+/* 넓은 화면은 한 줄(⏮ 처음부터 까지 보여도 ⬇ 영어 srt 가 아래로 내려가지 않게 - 2026-11-29 홍TV님) */
+@media(min-width:900px){.vc-btns{flex-wrap:nowrap;gap:6px}.vc-btns button{padding:8px 10px}.vc-from input{width:84px}}
+.vc-btns .sp{flex:1}
+.vc-en{margin-top:10px;font-size:13px;color:var(--dim)}
+.vc-en summary{cursor:pointer;padding:4px 0}
+.vc-en textarea{margin-top:6px;min-height:140px}
+.vc-from{display:inline-flex;gap:6px;align-items:center;color:var(--dim)}
+.vc-from input{width:84px;min-width:0}   /* 4자리 번호 + 위아래 단추가 다 보이게(2026-12-05 홍TV님 "숫자 부분 넓이를 더 키워줘") */
+.vc-prog{height:4px;border-radius:2px;background:var(--ln);margin:8px 0 4px;overflow:hidden}
+.vc-prog i{display:block;height:100%;width:0;background:var(--sky);transition:width .2s}
+#vcInfo{display:block;font-size:12.5px}
+.vc-sum{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--dim);margin:0 0 8px}
+.vc-sum b{color:var(--tx)}
+#vcLines{list-style:none;margin:0;padding:0;counter-reset:n}
+#vcLines li{display:grid;grid-template-columns:30px 1fr auto;gap:4px 10px;align-items:start;padding:10px 0;border-top:1px solid var(--ln)}
+#vcLines li:first-child{border-top:0}
+#vcLines .no{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:var(--bg);border:1px solid var(--ln);color:var(--dim)}
+#vcLines li.ok .no{background:rgba(56,217,234,.15);border-color:var(--sky);color:var(--sky)}
+#vcLines li.bad .no{background:rgba(255,135,135,.15);border-color:#ff8787;color:#ff8787}
+#vcLines li.now{background:rgba(56,217,234,.10);box-shadow:inset 3px 0 0 var(--sky);border-radius:8px}
+#vcLines .tx{line-height:1.6}
+#vcLines .rd{display:block;font-size:12.5px;color:#ffb84d;margin-top:2px}
+#vcLines .rd::before{content:'🔈 읽기 {';}
+#vcLines .rd::after{content:'}';}
+#vcLines .st{grid-column:2;font-size:12px;color:var(--dim)}
+#vcLines li.bad .st{color:#ff8787}
+#vcLines .bt{grid-row:1 / span 2;grid-column:3;display:flex;gap:6px}
+#vcLines .bt button{padding:6px 9px;min-height:34px}
+@media(max-width:560px){.vc-f.wide{grid-column:auto}
+#vcLines li{grid-template-columns:26px 1fr}
+#vcLines .bt{grid-row:auto;grid-column:2}
+.vc-btns .sp{display:none}
+.vc-btns{gap:6px}
+.vc button{padding:7px 9px;font-size:13px}
+}
+
+[hidden]{display:none!important}

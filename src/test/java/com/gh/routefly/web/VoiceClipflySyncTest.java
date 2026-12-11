@@ -4,27 +4,39 @@ import static org.junit.Assert.*;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 
 import org.junit.Test;
 
 /**
- * 목소리 만들기 - clipfly /check/voice 에서 고친 두 가지를 routefly 에도(2026-11-30 홍TV님 "넣어"):
- * .rfvoice 에 견줘 듣기 목소리 저장 · 열기, 다른 글을 통째로 붙이면 이어 듣기를 처음으로(셈은 voice.test.js projFile · readProj · isNewText).
+ * 목소리 만들기 = clipfly 목소리 화면(2026-12-11 홍TV님 "clipfly 를 참조해서 동일하게 소스 동기화 해줘").
+ * js/voice-core.js · js/voice-page.js · css/voice.css · js/theme.js 는 clipfly src/main/webapp 의 같은 이름 파일과 글자 하나까지 같고, &lt;main&gt; 도 같음(쓰는 법 끝 단락의 서버 이름만 routefly).
+ * 고칠 때는 clipfly 에서 고치고 여기로 베낌. clipfly 저장소가 옆에(../clipfly · C:\\GH\\workspace\\clipfly) 있을 때만 견줌 - 없으면 routefly 쪽만 봄.
  */
 public class VoiceClipflySyncTest {
 
+    private static String read(Path p) throws Exception {
+        return new String(Files.readAllBytes(p), StandardCharsets.UTF_8).replace("\r\n", "\n");
+    }
+
     @Test
     public void 화면이_두_가지를_씀() throws Exception {
-        String js = new String(Files.readAllBytes(Paths.get("src/main/webapp/js/voice.js")), StandardCharsets.UTF_8).replace("\r\n", "\n");   // PC 윈도 체크아웃은 CRLF(core.autocrlf)
-        assertTrue("💾 저장에 견줘 듣기 목소리", js.contains("try: $('vcTry').value"));
-        assertTrue("열 때 견줘 듣기 목소리를 되돌림", js.contains("if (p.try) { save('vcTry', p.try);"));
-        assertTrue("새 글이면 멈추고 이어 듣기 번호를 비움", js.contains("function newText() { stop(); $('vcFromNo').value = ''; }"));
-        assertTrue("해설 칸에 다른 글을 붙이면 새 글", js.contains("if (id === 'vcText' && isNewText(was, $(id).value)) newText();"));
-        assertTrue("📂 열기 · 저장한 산도 새 글", js.contains("function setText(name, text, msg) {\n    newText();"));
-        // ✎ 해설로(2026-12-01 홍TV님 "넣어" - clipfly d445394): 아래 단추 줄 이어 듣기 옆 단추 → 위 해설 칸 가운데 · 바로 고치기
-        String vs = new String(Files.readAllBytes(Paths.get("src/main/java/com/gh/routefly/web/VoiceServlet.java")), StandardCharsets.UTF_8);
-        assertTrue("이어 듣기 번호 칸 바로 뒤 단추", vs.contains("placeholder=\\\"17\\\">번</span><button id=\\\"vcToText\\\""));
-        assertTrue("해설 칸을 가운데로 · 커서", js.contains("ta.scrollIntoView({ block: 'center', behavior: 'smooth' });") && js.contains("ta.focus({ preventScroll: true });"));
+        Path cf = null;
+        for (String c : new String[] {"../clipfly", "C:\\GH\\workspace\\clipfly"}) {
+            if (Files.exists(Paths.get(c, "src/main/webapp/js/voice-page.js"))) { cf = Paths.get(c); break; }
+        }
+        String[] same = {"js/voice-core.js", "js/voice-page.js", "css/voice.css", "js/theme.js"};
+        if (cf != null) {
+            for (String f : same) assertEquals(f + " 는 clipfly 와 같아야 함", read(cf.resolve("src/main/webapp/" + f)), read(Paths.get("src/main/webapp/" + f)));
+            String h = read(cf.resolve("src/main/webapp/check/voice/index.html"));
+            String main = h.substring(h.indexOf("<main class=\"vc\">"), h.indexOf("</main>") + 7)
+                    .replace("clipfly 서버를 거쳐 Microsoft Azure 음성 서비스로 목소리를 만듭니다(로그인한 회원 · 한 달 한도 안에서)", "routefly 서버를 거쳐 Microsoft Azure 음성 서비스로 목소리를 만듭니다(운영자만 · 한 달 상한 안에서)");
+            assertTrue("<main> 이 clipfly 와 같음", VoiceServlet.page().contains(main));
+        }
+        // routefly 몫은 서버 연결 하나 - voice-page.js 가 window.VoiceApi(설치 프로그램과 같은 길)로 부름
+        String rf = read(Paths.get("src/main/webapp/js/voice-rf.js")), page = read(Paths.get("src/main/webapp/js/voice-page.js"));
+        assertTrue(rf.contains("window.VoiceApi = {") && rf.contains("fetch('voice?list=1'") && rf.contains("fetch('voice', { method: 'POST'"));
+        assertTrue(page.contains("window.VoiceApi ? window.VoiceApi.tts(x, voice, rate)") && page.contains("window.VoiceApi ? window.VoiceApi.voices()"));
     }
 }

@@ -13,7 +13,7 @@ public class VoiceFailScrollTest {
 
     @Test
     public void 실패한_줄로_스크롤() throws Exception {
-        String js = new String(Files.readAllBytes(Paths.get("src/main/webapp/js/voice.js")), StandardCharsets.UTF_8).replace("\r\n", "\n");
+        String js = new String(Files.readAllBytes(Paths.get("src/main/webapp/js/voice-page.js")), StandardCharsets.UTF_8).replace("\r\n", "\n");
         assertTrue("멈춘 뒤 그 줄로", js.contains("info('멈춤: ' + e.message); showLine(x); });"));
         assertTrue("읽는 말로 줄 번호를 찾아 가운데로", js.contains("var i = lines($('vcText').value).map(spoken).indexOf(say), li = $('vcLines').children[i];")
                 && js.contains("if (li) li.scrollIntoView({ block: 'center', behavior: 'smooth' });"));

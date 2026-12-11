@@ -33,8 +33,6 @@ var BUNDLES = [
     { out: "js/kit-record.js", users: ["record.html", "js/record.js", "js/seen.js"] },
     // 2026-11-22 홍TV님 "램블러 화면 같은 것" - 기록 보기(trip.html): GPX · 내 기록을 지도 · 사진 목록 · 그래프로
     { out: "js/kit-trip.js", users: ["trip.html", "js/trip.js", "js/seen.js"] },
-    // 2026-12-02 홍TV님 "넣어" - 목소리 만들기(/check/voice) ☀ / 🌙 단추(RF.themeButton)
-    { out: "js/kit-voice.js", users: ["js/voice.js", "../java/com/gh/routefly/web/VoiceServlet.java"] }
 ];
 
 var HEAD = "/* 만든 파일 - 고치지 마세요. course-kit.js 를 고친 뒤 node tools/kit-split/split.js (이 화면이 쓰는 것만 남긴 course-kit) */\n";

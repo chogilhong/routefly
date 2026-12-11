@@ -13,7 +13,7 @@ public class VoiceOpenTopTest {
 
     @Test
     public void 새로_연_글은_맨_위부터() throws Exception {
-        String js = new String(Files.readAllBytes(Paths.get("src/main/webapp/js/voice.js")), StandardCharsets.UTF_8).replace("\r\n", "\n");
+        String js = new String(Files.readAllBytes(Paths.get("src/main/webapp/js/voice-page.js")), StandardCharsets.UTF_8).replace("\r\n", "\n");
         int at = js.indexOf("  function setText(name, text, msg) {");
         assertTrue("해설 칸을 바꾸는 곳(열기 · 저장한 산 둘 다 씀)", at > 0 && js.indexOf("setText(r.name, r.text, msg);") > 0);
         String body = js.substring(at, js.indexOf("\n  }", at));

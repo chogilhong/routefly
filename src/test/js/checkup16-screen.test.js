@@ -19,43 +19,7 @@ function fn(js, name, ind) {
 var pending = [];
 function later(ms) { return new Promise(function (r) { setTimeout(r, ms || 5); }); }
 
-// ---- 15차 C3 · C8: 목소리 만들기(voice.js)
-(function () {
-    var V = read("js/voice.js");
-    // C3 - 다른 산 글을 열면 영어 칸도 그 산 것으로
-    var els = {}, store = { "en:가야산": "Gayasan EN", "en:북한산": "Bukhansan EN" };
-    function el(id) { return els[id] || (els[id] = { value: "", scrollTop: 5, setSelectionRange: function () { } }); }
-    var ctx = { $: el, save: function (k, v) { store[k] = v; }, load: function (k) { return store[k]; },
-        stop: function () { }, keepText: function () { }, render: function () { }, gutter: function () { }, info: function () { } };
-    vm.runInNewContext(fn(V, "newText", "  ") + fn(V, "setText", "  ") + fn(V, "fileName", "  ") + fn(V, "enKey", "  ") + " this.setText = setText;", ctx);
-    el("vcName").value = "가야산"; el("vcEn").value = "Gayasan EN";
-    ctx.setText("북한산", "첫 줄", "");
-    eq("다른 산을 열면 영어 칸도 그 산 글(15차 C3)", el("vcEn").value, "Bukhansan EN");
-    ctx.setText("새 산", "첫 줄", "");
-    eq("남긴 영어 글이 없으면 빈 칸", el("vcEn").value, "");
-
-    // C8 - 자리는 길이를 안 뒤에 · play() 실패를 받음
-    function run(playFails, from) {
-        var made = [], infos = [], btn = { textContent: "" };
-        function Audio(src) { var a = this; a.src = src; a.currentTime = 0; a.ls = {}; a.addEventListener = function (k, f) { a.ls[k] = f; }; a.pause = function () { };
-            a.play = function () { return playFails ? Promise.reject(new Error("NotAllowedError")) : Promise.resolve(); }; made.push(a); }
-        var c = { Audio: Audio, URL: { createObjectURL: function () { return "blob:x"; }, revokeObjectURL: function () { } }, Blob: function () { },
-            one: null, audio: null, audioSig: null, audioTimes: null, markLine: function () { }, lineAt: function () { return 0; },
-            info: function (t) { infos.push(t); }, PLAY_FAIL: "소리 못 틂",
-            $: function (id) { return id === "vcPlay" ? btn : { hidden: false }; } };
-        c.stop = function () { c.audio = null; btn.textContent = "🔊 전체 듣기"; };
-        vm.runInNewContext("var audio = null, audioSig, audioTimes, one = null;" + fn(V, "playAll", "  ") + fn(V, "playOr", "  ")
-            + " this.go = function (f) { playAll('w', 's', [[0, 1]], f); }; this.cur = function () { return audio; };", c);
-        c.go(from);
-        var a = made[0], before = a.currentTime;
-        if (a.ls.loadedmetadata) a.ls.loadedmetadata();
-        return later().then(function () { return { before: before, after: a.currentTime, btn: btn.textContent, info: infos[0] || "", live: !!c.cur() }; });
-    }
-    pending.push(Promise.all([run(false, 12.5), run(true, 0)]).then(function (r) {
-        eq("이어 듣기 자리는 metadata 뒤에 넣음(15차 C8)", [r[0].before, r[0].after, r[0].btn], [0, 12.5, "⏹ 멈춤"]);
-        eq("play() 가 막히면 멈춤 단추로 남지 않고 알림", [r[1].btn, r[1].info, r[1].live], ["🔊 전체 듣기", "소리 못 틂", false]);
-    }));
-})();
+// ---- 15차 C3 · C8(목소리 만들기 옛 voice.js)은 2026-12-11 clipfly 화면으로 바꾸며 뺌(홍TV님 "clipfly 를 참조해서 동일하게 소스 동기화") - 목소리 화면 테스트는 voice.test.js(clipfly 와 같음)
 
 // ---- 15차 C4: 기록 보기 📂 열기 - 늦게 온 앞 파일이 뒤 파일을 덮지 않음(trip.js)
 (function () {

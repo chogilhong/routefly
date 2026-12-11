@@ -39,17 +39,17 @@ public class VoiceServletTest {
     public void 화면() throws Exception {
         String p = VoiceServlet.page();
         assertTrue(p.contains("<meta name=\"robots\" content=\"noindex\">"));
-        assertTrue("/check/ 아래라 한 칸 위", p.contains("<script src=\"../js/voice.js\"></script>"));
+        assertTrue("/check/ 아래라 한 칸 위 - clipfly 화면 파일 + routefly 연결", p.contains("<script src=\"../js/voice-core.js\"></script><script src=\"../js/voice-rf.js\"></script><script src=\"../js/voice-page.js\"></script>"));
         assertTrue("읽는 말 안내(2026-11-25)", p.contains("대가야{대 가야}"));
         assertTrue("붙여 읽기는 그대로 · 다르게 읽을 때만 [ ] 안내(2026-11-26)", p.contains("<code>리만 가설{리만가설}</code>") && p.contains("<code>[켜 두어야]{켜 두워야}</code>"));
         // 화면 꾸밈(2026-11-25 홍TV님 "화면 디자인이 영 없어") - 설정 · 해설 · 줄 카드, 줄 요약, 아래 고정 단추 줄 · 진행 막대
         assertTrue(p.contains("<div class=\"vc-card\"><h2>설정</h2>") && p.contains("id=\"vcSum\"") && p.contains("<div class=\"vc-bar\">") && p.contains("id=\"vcProg\"")
-                && p.contains("position:sticky;bottom:0"));
+                && new String(java.nio.file.Files.readAllBytes(java.nio.file.Path.of("src/main/webapp/css/voice.css")), java.nio.charset.StandardCharsets.UTF_8).contains("position:sticky;bottom:0"));
         // 견줘 듣기(2026-11-25 홍TV님 "목소리를 바꿔서 한~두 줄만 … 기존 것은 그대로 두고 테스트 후에 바꿀지 선택")
         assertTrue(p.contains("id=\"vcTry\"") && p.contains("id=\"vcUse\""));
         assertTrue(p.contains("id=\"vcText\"") && p.contains("id=\"vcVoice\"") && p.contains("id=\"vcWav\"") && p.contains("id=\"vcSrt\""));
         // 전체 듣기 중에는 같은 단추가 ⏹ 멈춤(2026-11-21 홍TV님), 다 들으면 되돌아옴
-        String js = new String(java.nio.file.Files.readAllBytes(java.nio.file.Path.of("src/main/webapp/js/voice.js")), java.nio.charset.StandardCharsets.UTF_8).replace("\r\n", "\n");
+        String js = new String(java.nio.file.Files.readAllBytes(java.nio.file.Path.of("src/main/webapp/js/voice-page.js")), java.nio.charset.StandardCharsets.UTF_8).replace("\r\n", "\n");
         assertTrue(js.contains("audio.onended = stop;") && js.contains("$('vcPlay').textContent = '⏹ 멈춤';"));
         // 멈추면 자리를 남겨 이어 듣기(2026-11-25 홍TV님 "이어서 듣게"), 글 · 목소리가 같을 때만, ⏮ 처음부터
         assertTrue(js.contains("if (audio && !audio.paused) { pause(); return; }") && js.contains("if (audio && audioSig === sig) { resume(); return; }")

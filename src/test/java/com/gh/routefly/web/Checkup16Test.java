@@ -57,8 +57,8 @@ public class Checkup16Test {
         assertEquals("<lang xml:lang=\"ko-KR\"><prosody rate=\"-10%\">가나</prosody></lang>".length(), VoiceServlet.billed(multi));
         String v = read("src/main/java/com/gh/routefly/web/VoiceServlet.java");
         assertTrue(v.contains("int n = billed(body);") && v.indexOf("int n = billed(body);") < v.indexOf("if (!reserve(n, monthMax()))"));
-        assertTrue("화면도 서버 셈", read("src/main/webapp/js/voice.js").contains("billed = +r.headers.get('X-Billed-Chars') || x.length;"));
-        assertTrue("이번 작업 예상도 서버 셈(셈은 voice.test.js billedGuess)", read("src/main/webapp/js/voice.js").contains("jobTotal = todo.reduce(function (s, x) { return s + billedGuess(x, o.voice, o.rate); }, 0);"));
+        // 화면 쪽 셈(X-Billed-Chars · billedGuess)은 2026-12-11 clipfly 화면으로 바꾸며 빠짐(홍TV님 "동일하게 소스 동기화") - 상한은 서버가 위 셈으로 지킴, 화면 글자 표시는 글 길이(clipfly 와 같음)
+        assertTrue("서버는 X-Billed-Chars 를 그대로 줌", v.contains("X-Billed-Chars"));
     }
 
     /** 합칠 때(2026-11-29): 16차 K5 의 data-park 를 영어 산 페이지에도 - 두 벌(mountain.js · mountain-en.js 셈은 checkup16-screen.test.js). */

@@ -73,7 +73,8 @@ public class Checkup15Test {
         int reserve = v.indexOf("if (!reserve(n, monthMax()))"), send = v.indexOf("cognitiveservices/v1");
         assertTrue("Azure 에 보내기 전에", reserve > 0 && send > reserve);
         assertTrue("못 만든 줄은 돌려놓음(16차 G8 - 잡은 달일 때만)", v.contains("if (!ok) refund(n, reservedMonth);"));
-        assertTrue("화면 상한도 서버 값", read("src/main/webapp/js/voice.js").contains("if (j.monthMax > 0) LIMIT = j.monthMax;"));
+        assertTrue("화면 상한도 서버 값(2026-12-11 clipfly 화면 그대로 - routefly 연결 voice-rf.js 가 monthMax 를 usage.limit 로)", read("src/main/webapp/js/voice-page.js").contains("LIMIT = j.usage ? j.usage.limit : 0;")
+                && read("src/main/webapp/js/voice-rf.js").contains("usage: { used: j.monthChars || 0, limit: j.monthMax || 0 }"));
     }
 
     /** B3 - IPv6 는 /48 마다 하루 몫(서버 전체 하루의 1/2 - 16차 G5 에서 1/5 → 1/2)도 셈. */

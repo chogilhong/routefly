@@ -7,7 +7,7 @@ import java.nio.charset.StandardCharsets;
 
 import org.junit.Test;
 
-/** 목소리 만들기 화면 js/voice.js 의 순수 함수(wav 읽기 · 잇기 · srt) - src/test/js/voice.test.js 를 node 로 돌림. node 가 없으면 건너뜀(DroneflyJsTest 와 같은 방식). */
+/** 목소리 만들기 화면 js/voice-core.js(clipfly 와 같은 파일)의 순수 함수(wav 읽기 · 잇기 · srt) - src/test/js/voice.test.js 를 node 로 돌림. node 가 없으면 건너뜀(DroneflyJsTest 와 같은 방식). */
 public class VoiceJsTest {
 
     @Test

@@ -13,12 +13,11 @@ public class VoiceFollowTest {
 
     @Test
     public void 읽는_줄_따라가기() throws Exception {
-        String js = new String(Files.readAllBytes(Paths.get("src/main/webapp/js/voice.js")), StandardCharsets.UTF_8).replace("\r\n", "\n");
+        // 2026-12-11 홍TV님 "clipfly 를 참조해서 동일하게 소스 동기화" - 화면은 clipfly 의 js/voice-page.js · voice-core.js · css/voice.css 그대로(VoiceClipflySyncTest)
+        String js = new String(Files.readAllBytes(Paths.get("src/main/webapp/js/voice-page.js")), StandardCharsets.UTF_8).replace("\r\n", "\n");
         assertTrue("소리가 나아가면 줄 번호를 셈", js.contains("audio.ontimeupdate = function () { if (audio) markLine(lineAt(times, audio.currentTime)); };"));
         assertTrue("줄이 바뀔 때 가운데로", js.contains("lis[i].scrollIntoView({ block: 'center', behavior: 'smooth' });") && js.contains("if (i === nowLine) return;"));
         assertTrue("전체 듣기에 줄 시각을 넘김", js.contains("playAll(j.wav, sig, j.times);"));
-        assertTrue("끝나면 밝힘을 지움", js.contains("audioSig = null;\n    markLine(-1);"));
-        assertTrue("css", VoiceServlet.class.getName() != null
-                && new String(Files.readAllBytes(Paths.get("src/main/java/com/gh/routefly/web/VoiceServlet.java")), StandardCharsets.UTF_8).contains("#vcLines li.now{"));
+        assertTrue("css", new String(Files.readAllBytes(Paths.get("src/main/webapp/css/voice.css")), StandardCharsets.UTF_8).contains("#vcLines li.now{"));
     }
 }

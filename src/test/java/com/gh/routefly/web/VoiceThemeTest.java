@@ -17,13 +17,12 @@ public class VoiceThemeTest {
 
     @Test
     public void 단추와_그리기_전_모드() throws Exception {
+        // 2026-12-11 홍TV님 "clipfly 를 참조해서 동일하게 소스 동기화" - clipfly 의 js/theme.js(☀ / 🌙 · [data-theme-btn]) 그대로, <head> 에서 그리기 전에
         String h = VoiceServlet.page();
-        int theme = h.indexOf("js/rf-theme.js"), css = h.indexOf("css/mountain.css");
-        assertTrue("그리기 전에 모드(css 보다 앞, <head> 안)", theme > 0 && theme < css && css < h.indexOf("</head>"));
-        int kit = h.indexOf("js/kit-voice.js"), vjs = h.indexOf("js/voice.js");
-        assertTrue("RF.themeButton 을 주는 kit-voice.js 가 voice.js 보다 먼저", kit > 0 && kit < vjs);
-        assertTrue("밝은 화면에서 하늘색 단추 글은 흰색", h.contains(":root[data-theme=\"light\"] .vc button.pri{color:#fff}"));
-        assertTrue(read("src/main/webapp/js/voice.js").contains("hd.appendChild(tb)") && read("src/main/webapp/js/voice.js").contains("root.RF.themeButton()"));
-        assertTrue("만든 kit 에 단추", read("src/main/webapp/js/kit-voice.js").contains("function themeButton("));
+        int theme = h.indexOf("js/theme.js"), css = h.indexOf("css/voice.css");
+        assertTrue("그리기 전에 모드(<head> 안)", theme > 0 && css > 0 && theme < h.indexOf("</head>"));
+        assertTrue("머리 줄 단추", h.contains("<button type=\"button\" class=\"vc-theme\" data-theme-btn></button>"));
+        assertTrue("밝은 화면 색", read("src/main/webapp/css/voice.css").contains(":root[data-theme=\"light\"]"));
+        assertTrue(read("src/main/webapp/js/theme.js").contains("[data-theme-btn]"));
     }
 }

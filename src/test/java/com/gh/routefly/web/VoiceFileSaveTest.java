@@ -21,11 +21,11 @@ public class VoiceFileSaveTest {
 
     @Test
     public void 저장할_곳을_골라_파일로() throws Exception {
-        String js = read("src/main/webapp/js/voice.js"), vs = read("src/main/java/com/gh/routefly/web/VoiceServlet.java");
-        assertTrue("저장할 곳 고르는 창 · .rfvoice", js.contains("window.showSaveFilePicker({ suggestedName: fname, types: [{ description: 'routefly 목소리 작업', accept: { 'application/json': ['.rfvoice'] } }] })"));
+        String js = read("src/main/webapp/js/voice-page.js"), vs = VoiceServlet.page();
+        assertTrue("저장할 곳 고르는 창 · .rfvoice", js.contains("window.showSaveFilePicker({ suggestedName: fname, types: [{ description: 'clipfly 목소리 작업', accept: { 'application/json': ['.rfvoice'] } }] })"));
         assertTrue("없는 브라우저는 내려받기", js.contains("download(data, 'application/json', fname);"));
         assertTrue("그만두면 알림", js.contains("e.name === 'AbortError' ? '파일 저장을 그만뒀습니다"));
         assertTrue("열면 소리까지", js.contains("if (r.proj) { var kp = applyProj(r.proj);"));
-        assertTrue("열기가 .rfvoice 를 받음", vs.contains("accept=\\\".rfvoice,.md,.srt,.txt,text/plain,text/markdown\\\""));
+        assertTrue("열기가 .rfvoice 를 받음", vs.contains("accept=\".rfvoice,.md,.srt,.txt,text/plain,text/markdown\""));
     }
 }

@@ -31,8 +31,8 @@ public class VoiceUsageTest {
         Files.writeString(f, "2026-01 9999\n", StandardCharsets.UTF_8);
         VoiceServlet.resetUsage(f);
         assertEquals("지난달 것이면 0부터", m.equals("2026-01") ? 9999 : 0, VoiceServlet.used(0));
-        // 화면 글(js/voice.js usageText 는 voice.test.js)
-        assertTrue(new String(Files.readAllBytes(java.nio.file.Paths.get("src/main/webapp/js/voice.js")), StandardCharsets.UTF_8)
+        // 화면 글(js/voice-core.js usageText 는 voice.test.js)
+        assertTrue(new String(Files.readAllBytes(java.nio.file.Paths.get("src/main/webapp/js/voice-page.js")), StandardCharsets.UTF_8)
                 .contains("usageText(monthChars + sent - jobSent, jobSent, jobTotal, LIMIT)"));
     }
 }

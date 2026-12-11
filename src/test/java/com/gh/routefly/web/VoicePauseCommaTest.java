@@ -16,8 +16,9 @@ public class VoicePauseCommaTest {
 
     @Test
     public void 사용법에_쉼표_예() throws Exception {
-        String java = new String(Files.readAllBytes(Paths.get("src/main/java/com/gh/routefly/web/VoiceServlet.java")), StandardCharsets.UTF_8);
-        assertTrue(java.contains("쉬어 읽을 곳은 쉼표만 - <code>하산까지{,}</code> 또는 <code>하산까지 {,}</code>(<code>하산까지{하산까지,}</code> 도 같음) → 소리만 쉬고 자막은 그대로."));
+        // 2026-12-11 홍TV님 "clipfly 를 참조해서 동일하게 소스 동기화" - 화면은 clipfly 의 js/voice-page.js · voice-core.js · css/voice.css 그대로(VoiceClipflySyncTest)
+        String page = VoiceServlet.page();
+        assertTrue("쓰는 법에 쉼표 예", page.contains("<li>쉬어 읽기는 쉼표만 - <code>하산까지{,}</code> · <code>하산까지 {,}</code>(<code>하산까지{하산까지,}</code> 도 같음) → 소리만 쉬고 자막은 그대로</li>"));
         String test = new String(Files.readAllBytes(Paths.get("src/test/js/voice.test.js")), StandardCharsets.UTF_8);
         assertTrue("셈 테스트", test.contains("V.spoken('하산까지 {,} 두 시간'), '하산까지, 두 시간'") && test.contains("V.shown('하산까지 {,} 두 시간'), '하산까지 두 시간'"));
     }

@@ -25,7 +25,7 @@ import com.google.gson.JsonParser;
  * 운영자만: 통계와 같은 열쇠(stats.key) 또는 /stats 보기 쿠키(경로 /check 라 이 주소에도 감), 아니면 404.
  *
  * <ul>
- *   <li>{@code GET /check/voice} - 화면(js/voice.js). 해설 한 줄 = 한 장면, 줄마다 만들어 이어 붙여 wav · srt 를 내려받음.</li>
+ *   <li>{@code GET /check/voice} - 화면(clipfly 와 같은 js/voice-core.js · voice-page.js, 서버 연결 js/voice-rf.js). 해설 한 줄 = 한 장면, 줄마다 만들어 이어 붙여 wav · srt 를 내려받음.</li>
  *   <li>{@code GET /check/voice?list=1} - 한국어(ko-KR) 목소리 목록(Azure voices/list, 하루 담아 둠).</li>
  *   <li>{@code POST /check/voice} {text, voice, rate} - 한 줄을 Azure 음성(신경망 TTS)으로 만들어 wav(24kHz 16bit 모노) 그대로.</li>
  * </ul>
@@ -310,86 +310,79 @@ public class VoiceServlet extends HttpServlet {
         return r != null && r.trim().matches("[a-z0-9]{3,30}") ? r.trim() : null;
     }
 
+    /**
+     * 화면 - clipfly 목소리 화면(src/main/webapp/check/voice/index.html)의 &lt;main&gt; 을 그대로(2026-12-11 홍TV님 "clipfly 를 참조해서 동일하게 소스 동기화 해줘").
+     * js/voice-core.js · voice-page.js · css/voice.css · js/theme.js 는 clipfly 와 글자 하나까지 같고(VoiceClipflySyncTest), 서버 연결만 js/voice-rf.js.
+     * routefly 몫: 공통 메뉴(nav - 2026-12-06 홍TV님), 메뉴 줄 아래로 머리 줄 · 쓰는 법을 내림, "쓰는 법" 끝 단락의 서버 이름.
+     */
     static String page() {
-        // 2026-11-25 홍TV님 "나만 사용해도 화면 디자인이 영 없어. 잘 만들어 줘" - 설정 · 해설 · 줄 카드, 아래 고정 단추 줄, 진행 막대
         return "<!DOCTYPE html><html lang=\"ko\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">"
                 + "<meta name=\"robots\" content=\"noindex\"><title>목소리 만들기 - routefly</title>" + MountainServlet.icons("..")
-                + "<script src=\"../" + AssetVersion.of("js/rf-theme.js") + "\"></script>"   // 그리기 전에 밝은 · 어두운 화면(2026-12-02)
-                + "<link rel=\"stylesheet\" href=\"../" + AssetVersion.of("css/mountain.css") + "\"><link rel=\"stylesheet\" href=\"../" + AssetVersion.of("css/nav.css") + "\">"
-                + "<style>"
-                + "main.vc{max-width:880px;margin:0 auto;padding:18px 16px 120px;font-size:14px}"
-                + ".vc-hd{display:flex;align-items:center;gap:12px;margin:4px 0 14px}.vc-hd .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:24px;background:linear-gradient(135deg,#7ED321,#0E9F57)}"
-                + ".vc-hd h1{font-size:21px;margin:0;line-height:1.2}.vc-hd p{margin:2px 0 0;color:var(--dim);font-size:13px}"
-                + ".vc-card{background:var(--panel);border:1px solid var(--ln);border-radius:14px;padding:14px 16px;margin-bottom:14px}"
-                + ".vc-card h2{font-size:14px;margin:0 0 10px;color:var(--dim);font-weight:600;letter-spacing:.02em}"
-                + ".vc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 14px}"
-                + ".vc-f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--dim)}.vc-f.wide{grid-column:span 2}"
-                + ".vc input,.vc select,.vc textarea{font:inherit;font-size:14px;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:9px;padding:8px 10px;box-sizing:border-box;width:100%}"
-                + ".vc input:focus,.vc select:focus,.vc textarea:focus{outline:2px solid var(--sky);outline-offset:-1px}"
-                + ".vc-unit{display:flex;align-items:center;gap:6px}.vc-unit span{color:var(--dim)}"
-                + ".vc .vc-fav{flex:none;width:44px;padding:6px 0;font-size:20px;line-height:1;color:var(--dim)}.vc .vc-fav.on{color:#ffd43b;border-color:#ffd43b}"   // 찜한 목소리 ★(2026-12-11 clipfly 와 같게)
-                + ".vc-try{display:flex;gap:8px;align-items:flex-end;margin-top:12px;padding-top:12px;border-top:1px dashed var(--ln);flex-wrap:wrap}.vc-try .vc-f{flex:1;min-width:200px}"
-                + ".vc textarea{min-height:240px;line-height:1.7;resize:vertical}"
-                // 해설 칸 왼쪽 줄 번호(2026-11-26 홍TV님 "해설에 있는 글에도 동일하게 숫자 표시") - 줄 목록과 같은 번호(빈 줄 · ``` 줄은 번호 없음), 줄이 꺾여도 첫 줄에
-                + ".vc-ed{position:relative}.vc-ed textarea{padding-left:46px;display:block}.vc-no{position:absolute;left:1px;top:1px;bottom:1px;width:38px;overflow:hidden;pointer-events:none;border-right:1px solid var(--ln);border-radius:9px 0 0 9px;background:var(--panel)}"
-                + ".vc-no span{position:absolute;right:6px;font-size:11.5px;color:var(--sky);font-variant-numeric:tabular-nums}"
-                + ".vc-tip{margin:8px 0 0;font-size:12.5px;color:var(--dim)}.vc-tip code{background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:1px 6px;color:var(--tx)}"
-                + ".vc button{font:inherit;font-size:14px;cursor:pointer;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);padding:8px 12px;min-height:38px;white-space:nowrap}"
-                + ".vc button:hover:not(:disabled){border-color:var(--sky)}.vc button:disabled{opacity:.4;cursor:default}"
-                + ".vc-open{display:flex;gap:8px;align-items:center;margin-bottom:8px}.vc-open select{flex:1;min-width:0}"
-                + ".vc button.pri{background:var(--sky);border-color:var(--sky);color:#06222a;font-weight:700}"
-                + ".vc-bar{position:sticky;bottom:0;z-index:5;margin:0 -16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--ln);box-shadow:0 -6px 18px rgba(0,0,0,.18)}"
-                + "@media (max-width:767px){html.rfNavOn .vc-bar{bottom:calc(64px + env(safe-area-inset-bottom))}}"   // 폰 폭은 공통 메뉴 아래 탭(64px, css/nav.css) 위로 - 단추 줄이 탭 밑에 깔리지 않게(2026-12-06)
-                + ".vc-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.vc-btns .sp{flex:1}"
-                + ".vc-en{margin-top:10px;font-size:13px;color:var(--dim)}.vc-en summary{cursor:pointer;padding:4px 0}.vc-en textarea{margin-top:6px;min-height:140px}"   // 🌐 영어 자막 글(2026-11-28)
-                + ".vc-from{display:inline-flex;gap:6px;align-items:center;color:var(--dim)}.vc-from input{width:64px;min-width:0}"   // ▶ 이어 듣기 [n]번(2026-11-28)
-                + ".vc-prog{height:4px;border-radius:2px;background:var(--ln);margin:8px 0 4px;overflow:hidden}.vc-prog i{display:block;height:100%;width:0;background:var(--sky);transition:width .2s}"
-                + "#vcInfo{display:block;font-size:12.5px}"
-                + ".vc-sum{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--dim);margin:0 0 8px}.vc-sum b{color:var(--tx)}"
-                + "#vcLines{list-style:none;margin:0;padding:0;counter-reset:n}"
-                + "#vcLines li{display:grid;grid-template-columns:30px 1fr auto;gap:4px 10px;align-items:start;padding:10px 0;border-top:1px solid var(--ln)}#vcLines li:first-child{border-top:0}"
-                + "#vcLines .no{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:var(--bg);border:1px solid var(--ln);color:var(--dim)}"
-                + "#vcLines li.ok .no{background:rgba(56,217,234,.15);border-color:var(--sky);color:var(--sky)}#vcLines li.bad .no{background:rgba(255,135,135,.15);border-color:#ff8787;color:#ff8787}"
-                + "#vcLines li.now{background:rgba(56,217,234,.10);box-shadow:inset 3px 0 0 var(--sky);border-radius:8px}"   // 전체 듣기 중 읽는 줄(2026-11-26)
-                + "#vcLines .tx{line-height:1.6}#vcLines .rd{display:block;font-size:12.5px;color:#ffb84d;margin-top:2px}#vcLines .rd::before{content:'🔈 읽기 {';}#vcLines .rd::after{content:'}';}"   // 읽는 말은 주황 · { } (2026-11-26 홍TV님 "{읽기} 이렇게 하든가 색을 넣든가")
-                + "#vcLines .st{grid-column:2;font-size:12px;color:var(--dim)}#vcLines li.bad .st{color:#ff8787}"
-                + "#vcLines .bt{grid-row:1 / span 2;grid-column:3;display:flex;gap:6px}#vcLines .bt button{padding:6px 9px;min-height:34px}"
-                + ":root[data-theme=\"light\"] .vc button.pri{color:#fff}:root[data-theme=\"light\"] #vcLines .rd{color:#a15c00}:root[data-theme=\"light\"] .vc-bar{box-shadow:0 -6px 18px rgba(0,0,0,.08)}"   // 밝은 화면(2026-12-02) - 하늘색 단추 글 · 주황 읽는 말이 흰 바탕에서 잘 보이게
-                + "@media(max-width:560px){.vc-f.wide{grid-column:auto}#vcLines li{grid-template-columns:26px 1fr}#vcLines .bt{grid-row:auto;grid-column:2}.vc-btns .sp{display:none}.vc-btns{gap:6px}.vc button{padding:7px 9px;font-size:13px}}"
-                + "</style></head><body><main class=\"vc\">"
-                + "<div class=\"vc-hd\"><div class=\"ic\">🎙</div><div><h1>목소리 만들기</h1><p>해설 한 줄 = 한 장면 · 줄마다 만들어 이어 붙여 &lt;산&gt;.wav · &lt;산&gt;.srt(make_v2 --voice --srt 에 그대로)</p></div></div>"
-                + "<div class=\"vc-card\"><h2>설정</h2><div class=\"vc-grid\">"
-                + "<label class=\"vc-f\">산 이름(파일 이름)<input id=\"vcName\" placeholder=\"두타산\"></label>"
-                + "<label class=\"vc-f wide\">목소리<span class=\"vc-unit\"><select id=\"vcVoice\"><option value=\"\">불러오는 중…</option></select><button type=\"button\" id=\"vcFav\" class=\"vc-fav\" title=\"이 목소리 찜하기 - 찜한 목소리는 목록 맨 위(★ 찜한 목소리)\">☆</button></span></label>"
-                + "<label class=\"vc-f\">빠르기<span class=\"vc-unit\"><input id=\"vcRate\" type=\"number\" min=\"" + MIN_RATE + "\" max=\"" + MAX_RATE + "\" step=\"5\" value=\"0\"><span>%</span></span></label>"
-                + "<label class=\"vc-f\">줄 사이<span class=\"vc-unit\"><input id=\"vcGap\" type=\"number\" min=\"0\" max=\"2000\" step=\"50\" value=\"300\"><span>ms</span></span></label></div>"
-                // 견줘 듣기(2026-11-25 홍TV님) - 줄마다 🎧 로 한두 줄만 들어 보고, 마음에 들면 바꾸기(만든 소리는 그대로)
-                + "<div class=\"vc-try\"><label class=\"vc-f\">견줘 듣기 - 줄마다 🎧 로 이 목소리를 한두 줄만<span class=\"vc-unit\"><select id=\"vcTry\"><option value=\"\">고르기</option></select><button type=\"button\" id=\"vcTryFav\" class=\"vc-fav\" title=\"견줄 목소리 찜하기 - 찜한 목소리는 목록 맨 위\">☆</button></span></label>"
-                + "<button id=\"vcUse\" title=\"견줄 목소리를 쓰는 목소리로\">⇄ 이 목소리로 바꾸기</button></div></div>"
-                + "<div class=\"vc-card\"><h2>해설</h2>"
-                // 📂 열기 · 산마다 저장(2026-11-27 홍TV님) - 대본 md 의 해설 블록 · srt · txt 를 해설 칸에, 고친 글은 산 이름마다 이 브라우저에(voice.js fromFile · savedNames)
-                + "<div class=\"vc-open\"><button id=\"vcOpen\" title=\"💾 저장한 목소리 작업(.rfvoice - 소리까지) · 대본 md(해설 블록) · srt · txt\">📂 열기</button>"
-                + "<button id=\"vcSave\" title=\"글 · 목소리 · 빠르기 · 만든 소리를 파일(.rfvoice)로 - 저장할 곳을 고름\">💾 저장</button>"
-                + "<input id=\"vcFile\" type=\"file\" accept=\".rfvoice,.md,.srt,.txt,text/plain,text/markdown\" hidden>"
-                + "<select id=\"vcSaved\" aria-label=\"저장한 산\"><option value=\"\">📚 저장한 산 (0)</option></select>"
-                + "<button id=\"vcForget\" title=\"고른 산을 저장한 목록에서 지우기\" aria-label=\"저장한 산 지우기\">✕</button></div>"
-                + "<div class=\"vc-ed\"><div class=\"vc-no\" id=\"vcNo\" aria-hidden=\"true\"></div><textarea id=\"vcText\" placeholder=\"해설 블록을 붙여 넣으세요 - 한 줄이 한 장면\"></textarea></div>"
-                // 2026-11-25 홍TV님 - 읽는 말만 바꾸고 자막은 그대로(voice.js spoken · shown)
-                + "<p class=\"vc-tip\">발음이 어색한 낱말은 바로 뒤에 { } 로 읽는 말 - 예) <code>대가야{대 가야}</code> → 소리는 { } 안 말, 자막 · srt 는 대가야 그대로. 띄어 쓴 낱말을 붙여 읽을 때는 그대로 - <code>리만 가설{리만가설}</code>, 다르게 읽을 때는 [ ] 로 묶기 - <code>[켜 두어야]{켜 두워야}</code>. 쉬어 읽을 곳은 쉼표만 - <code>하산까지{,}</code> 또는 <code>하산까지 {,}</code>(<code>하산까지{하산까지,}</code> 도 같음) → 소리만 쉬고 자막은 그대로.</p>"
-                // 영어 자막 글(2026-11-28 홍TV님 "목소리 만들기 화면에 ⬇ 영어 srt 단추") - 한 줄 = 한 장면, 소리는 만들지 않음(Azure 안 씀)
-                + "<details class=\"vc-en\" id=\"vcEnBox\"><summary>🌐 영어 자막 글 - ⬇ 영어 srt 용(한 줄 = 한 장면, 해설과 같은 줄 수 · 소리는 안 만듦)</summary>"
-                + "<textarea id=\"vcEn\" placeholder=\"영어 줄글을 붙여 넣으세요 - 해설 1번 줄의 영어가 1번 줄\"></textarea></details>"
-                // 📖 읽기 사전(2026-12-11 clipfly 와 같게 - 홍TV님 "자주 틀리는 낱말을 한 번 적어 두면 모든 대본에") - 이 브라우저에 남음, 대본의 { } 가 먼저, 자막은 그대로
-                + "<details class=\"vc-en\" id=\"vcDictBox\"><summary>📖 읽기 사전(한 번 적으면 모든 대본에 - 자막은 그대로)</summary>"
-                + "<textarea id=\"vcDict\" placeholder=\"한 줄에 하나: 낱말=읽는 말&#10;GitHub=깃허브&#10;AI=에이아이&#10;(대본에 { } 로 따로 적은 곳이 먼저)\"></textarea></details></div>"
-                + "<div class=\"vc-card\"><h2>줄</h2><div class=\"vc-sum\" id=\"vcSum\"></div><ol id=\"vcLines\"></ol></div>"
-                + "<p class=\"dim\">글은 Microsoft Azure 음성 서비스로 보내 목소리를 만듭니다(운영자만). 같은 줄 · 같은 목소리 · 같은 빠르기는 다시 보내지 않습니다(이 창을 닫으면 처음부터 - 💾 저장하면 만든 소리까지 파일(.rfvoice)로 남아 📂 열기로 다시 넣음 - 이 브라우저의 📚 저장한 산에도).</p>"
-                + "<div class=\"vc-bar\"><div class=\"vc-btns\"><button id=\"vcMake\" class=\"pri\">▶ 바뀐 줄만 만들기</button><button id=\"vcPlay\">🔊 전체 듣기</button>"
-                + "<button id=\"vcRestart\" hidden title=\"처음부터 듣기\">⏮ 처음부터</button>"
-                + "<span class=\"vc-from\"><button id=\"vcFrom\" title=\"적은 번호 줄부터 듣기\">▶ 이어 듣기</button><input id=\"vcFromNo\" type=\"number\" min=\"1\" step=\"1\" inputmode=\"numeric\" aria-label=\"몇 번 줄부터\" placeholder=\"17\">번</span><button id=\"vcToText\" title=\"위 해설 칸으로 올라가 고치기\">✎ 해설로</button><span class=\"sp\"></span><button id=\"vcWav\">⬇ wav</button><button id=\"vcSrt\">⬇ srt</button><button id=\"vcSrtEn\" title=\"지금 만든 소리의 줄 시각 그대로 영어 글로 - 🌐 영어 자막 글 칸\">⬇ 영어 srt</button></div>"
-                + "<div class=\"vc-prog\"><i id=\"vcProg\"></i></div><span id=\"vcInfo\" class=\"dim\"></span></div>"
-                + "</main><script src=\"../" + AssetVersion.of("js/kit-voice.js") + "\"></script><script src=\"../" + AssetVersion.of("js/voice.js") + "\"></script><script src=\"../" + AssetVersion.of("js/nav.js") + "\"></script></body></html>";   // 공통 메뉴(2026-12-06 홍TV님 "뒤로 넣어주던가 하단에 메뉴 넣어 줘")
+                + "<link rel=\"stylesheet\" href=\"../" + AssetVersion.of("css/voice.css") + "\"><link rel=\"stylesheet\" href=\"../" + AssetVersion.of("css/nav.css") + "\">"
+                + "<script src=\"../" + AssetVersion.of("js/theme.js") + "\"></script>"
+                // 공통 메뉴와 겹치지 않게(routefly 만): 넓은 화면은 위 메뉴 줄(61px) 아래로 머리 줄 · 쓰는 법, 폰 폭은 아래 탭(64px) 위로 단추 줄
+                + "<style>@media (min-width:768px){html.rfNavOn .vc-hd{top:61px}html.rfNavOn .vc-help{top:147px}}"
+                + "@media (max-width:767px){html.rfNavOn .vc-bar{bottom:calc(64px + env(safe-area-inset-bottom))}}</style>"
+                + "</head><body>\n" + MAIN + "\n<script src=\"../" + AssetVersion.of("js/voice-core.js") + "\"></script><script src=\"../" + AssetVersion.of("js/voice-rf.js") + "\"></script>"
+                + "<script src=\"../" + AssetVersion.of("js/voice-page.js") + "\"></script><script src=\"../" + AssetVersion.of("js/nav.js") + "\"></script></body></html>";
     }
+
+    /** clipfly check/voice/index.html 의 &lt;main class="vc"&gt; … &lt;/main&gt; 그대로(쓰는 법 끝 단락의 서버 이름만 routefly). */
+    static final String MAIN = """
+<main class="vc">
+  <div class="vc-hd"><div class="ic">🎙</div><div><h1>목소리 만들기</h1><p>해설 한 줄 = 한 장면 · 줄마다 만들어 이어 붙여 &lt;이름&gt;.wav · &lt;이름&gt;.srt · 영어 srt</p></div>
+    <span class="sp"></span><a id="vcMine" class="vc-helpbtn" href="../../player/" target="_blank" rel="noopener" hidden title="내 PC 폴더의 영상 보기 - 새 탭">🎬 내 영상</a><button type="button" id="vcHelpBtn" class="vc-helpbtn" aria-controls="vcHelp" aria-expanded="false" title="쓰는 법 보기 · 숨기기">❓ 쓰는 법</button><button type="button" class="vc-theme" data-theme-btn></button><span class="who" id="vcWho" hidden><span id="vcWhoName"></span> 님 <button id="vcOut" class="link">로그아웃</button></span></div>
+
+  <div class="vc-body">
+  <div class="vc-col">
+  <div class="vc-card" id="vcLogin" hidden><h2>로그인(clipfly 아이디)</h2>
+    <form id="vcLoginForm" class="vc-grid">
+      <label class="vc-f">아이디<input id="vcLId" autocomplete="username" maxlength="20"></label>
+      <label class="vc-f">비밀번호<input id="vcLPw" type="password" autocomplete="current-password" maxlength="64"></label>
+      <label class="vc-f">&nbsp;<button class="pri" type="submit">로그인</button></label>
+    </form>
+    <p class="vc-tip" id="vcLMsg">아이디가 없으면 clipfly 프로그램에서 회원가입하세요.</p>
+  </div>
+
+  <div class="vc-card"><h2>설정</h2><div class="vc-grid">
+    <label class="vc-f">이름(파일 이름)<input id="vcName" placeholder="나노슈트"></label>
+    <label class="vc-f wide">목소리<span class="vc-unit"><select id="vcVoice"><option value="">불러오는 중…</option></select><button type="button" id="vcFav" class="vc-fav" title="이 목소리 찜하기 - 찜한 목소리는 목록 맨 위(★ 찜한 목소리)">☆</button></span></label>
+    <label class="vc-f">빠르기<span class="vc-unit"><input id="vcRate" type="number" min="-50" max="50" step="5" value="0"><span>%</span></span></label>
+    <label class="vc-f">줄 사이<span class="vc-unit"><input id="vcGap" type="number" min="0" max="2000" step="50" value="300"><span>ms</span></span></label></div>
+    <div class="vc-try"><label class="vc-f">견줘 듣기(줄마다 🎧)<span class="vc-unit"><select id="vcTry"><option value="">고르기</option></select><button type="button" id="vcTryFav" class="vc-fav" title="견줄 목소리 찜하기 - 찜한 목소리는 목록 맨 위">☆</button></span></label>
+      <button id="vcUse" title="견줄 목소리를 쓰는 목소리로">⇄ 이 목소리로 바꾸기</button></div></div>
+
+  <div class="vc-card"><h2>해설</h2>
+    <div class="vc-open"><button id="vcOpen" title="💾 저장한 목소리 작업(.rfvoice - 소리까지) · 대본 md(해설 블록) · srt · txt">📂 열기</button>
+      <button id="vcSave" title="글 · 목소리 · 빠르기 · 만든 소리를 파일(.rfvoice)로 - 저장할 곳을 고름">💾 저장</button>
+      <input id="vcFile" type="file" accept=".rfvoice,.md,.srt,.txt,text/plain,text/markdown" hidden></div>
+    <div class="vc-ed"><div class="vc-no" id="vcNo" aria-hidden="true"></div><textarea id="vcText" placeholder="해설 블록을 붙여 넣으세요 - 한 줄이 한 장면"></textarea></div>
+    <details class="vc-en" id="vcEnBox"><summary>🌐 영어 자막 글(⬇ 영어 srt)</summary>
+      <textarea id="vcEn" placeholder="영어 줄글을 붙여 넣으세요 - 해설 1번 줄의 영어가 1번 줄"></textarea></details>
+    <details class="vc-en" id="vcDictBox"><summary>📖 읽기 사전(한 번 적으면 모든 대본에 - 자막은 그대로)</summary>
+      <textarea id="vcDict" placeholder="한 줄에 하나: 낱말=읽는 말&#10;GitHub=깃허브&#10;AI=에이아이&#10;(대본에 { } 로 따로 적은 곳이 먼저)"></textarea></details></div>
+
+  <div class="vc-card"><h2>줄</h2><div class="vc-sum" id="vcSum"></div><ol id="vcLines"></ol></div>
+  </div>
+  <aside class="vc-help" id="vcHelp" aria-label="쓰는 법"><div class="vc-help-hd"><h2>쓰는 법</h2><button type="button" id="vcHelpX" class="link" aria-label="쓰는 법 닫기">✕</button></div>
+    <section><h3>✍ 해설</h3><p>한 줄 = 한 장면. 줄마다 목소리를 만들어 이어 붙여 &lt;이름&gt;.wav · &lt;이름&gt;.srt 로.</p></section>
+    <section><h3>🗣 읽는 말 { }</h3><ul>
+      <li>발음이 어색한 낱말 바로 뒤에 - <code>대가야{대 가야}</code> → 소리는 { } 안 말, 자막 · srt 는 대가야 그대로</li>
+      <li>띄어 쓴 낱말을 붙여 읽기 - <code>리만 가설{리만가설}</code></li>
+      <li>여러 낱말을 다르게 읽기는 [ ] 로 묶기 - <code>[켜 두어야]{켜 두워야}</code></li>
+      <li>쉬어 읽기는 쉼표만 - <code>하산까지{,}</code> · <code>하산까지 {,}</code>(<code>하산까지{하산까지,}</code> 도 같음) → 소리만 쉬고 자막은 그대로</li></ul></section>
+    <section><h3>💾 저장</h3><p>작업은 💾 저장 파일(.rfvoice)로 보관 - 글 · 목소리 · 빠르기 · 만든 소리 · 영어 글까지. 📂 열기로 그대로 돌아옵니다.</p>
+      <p>이 창은 지금 작업 하나만 저절로 남깁니다(새로고침해도 그대로). 💾 하지 않은 채 다른 파일을 열면 물어봅니다.</p></section>
+    <section><h3>🎧 견줘 듣기</h3><p>고른 목소리로 줄마다 🎧 를 눌러 한두 줄만 들어 봅니다. 마음에 들면 ⇄ 이 목소리로 바꾸기 - 먼저 만든 소리는 남아 되돌아가도 다시 만들지 않습니다.</p></section>
+    <section><h3>🌐 영어 자막</h3><p>해설과 같은 줄 수로 - 해설 1번 줄의 영어가 1번 줄. 소리는 만들지 않고, ⬇ 영어 srt 가 만든 소리의 줄 시각 그대로 씁니다.</p></section>
+    <section><h3>🔒 목소리는 어디서</h3><p>글은 routefly 서버를 거쳐 Microsoft Azure 음성 서비스로 목소리를 만듭니다(운영자만 · 한 달 상한 안에서). 같은 줄 · 같은 목소리 · 같은 빠르기는 다시 보내지 않습니다.</p></section>
+  </aside></div>
+
+  <div class="vc-bar"><div class="vc-btns"><button id="vcMake" class="pri">▶ 바뀐 줄만 만들기</button><button id="vcPlay">🔊 전체 듣기</button>
+    <button id="vcRestart" hidden title="처음부터 듣기">⏮ 처음부터</button>
+    <span class="vc-from"><button id="vcFrom" title="적은 번호 줄부터 듣기">▶ 이어 듣기</button><input id="vcFromNo" type="number" min="1" step="1" inputmode="numeric" aria-label="몇 번 줄부터" placeholder="17">번</span><button id="vcToText" title="위 해설 칸으로 올라가 고치기">✎ 해설로</button><span class="sp"></span><button id="vcWav">⬇ wav</button><button id="vcSrt">⬇ srt</button><button id="vcSrtEn" title="지금 만든 소리의 줄 시각 그대로 영어 글로 - 🌐 영어 자막 글 칸">⬇ 영어 srt</button></div>
+    <div class="vc-prog"><i id="vcProg"></i></div><span id="vcInfo" class="dim"></span></div>
+</main>""";
 
     private static boolean blank(String s) {
         return s == null || s.isBlank();

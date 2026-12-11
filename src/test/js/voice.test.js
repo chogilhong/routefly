@@ -1,7 +1,11 @@
-// js/voice.js 의 순수 함수(목소리 만들기, /check/voice) - VoiceJsTest 가 node 로 돌림(node 가 없으면 건너뜀)
+// 목소리 만들기(/check/voice) 순수 함수 · 화면 조각 - clipfly app/test/voice-core.test.js 를 그대로 옮김(2026-12-11 홍TV님 "clipfly 를 참조해서 동일하게 소스 동기화").
+// 화면 파일(js/voice-core.js · voice-page.js)이 clipfly 와 같으므로 테스트도 같음 - clipfly 의 웹 · 프로그램 사본 비교와 clipfly 테마 파일 검사만 뺌. VoiceJsTest 가 node 로 돌림.
 'use strict';
+const test = require('node:test');
 const assert = require('assert');
-const V = require('../../main/webapp/js/voice.js');
+const V = require('../../main/webapp/js/voice-core.js');
+
+test('목소리 순수 함수', () => {
 
 // 줄 나누기 - 대본 문서의 ``` 블록째 붙여도 됨
 assert.deepStrictEqual(V.lines('```\n  첫 줄 \n\n둘째 줄\r\n```\n'), ['첫 줄', '둘째 줄']);
@@ -32,12 +36,6 @@ assert.strictEqual(V.shown('하산까지{,} 두 시간'), '하산까지 두 시�
 assert.strictEqual(V.shown('하산까지 {,} 두 시간'), '하산까지 두 시간');
 assert.strictEqual(V.spoken('대가야{대 가야} 땅'), '대 가야 땅');   // 부호가 아닌 읽는 말은 그대로 바꿈
 assert.strictEqual(V.spoken('세 낱말 이어 붙이기 안 맞음{다른말}'), '세 낱말 이어 붙이기 안 다른말');   // 붙인 것과 다르면 앞 낱말 하나만(예전대로)
-// 이어 듣기 표 - 자막 글만 바뀌면 같음(소리는 그대로), 읽는 말 · 빠르기 · 줄 사이가 바뀌면 다름
-const sg = V.playSig('ko-KR-A', 5, 300, ['대가야{대 가야} 땅', '둘']);
-assert.strictEqual(V.playSig('ko-KR-A', 5, 300, ['대 가야 땅', '둘']), sg);
-assert.notStrictEqual(V.playSig('ko-KR-A', 5, 300, ['대가야 땅', '둘']), sg);
-assert.notStrictEqual(V.playSig('ko-KR-A', 0, 300, ['대 가야 땅', '둘']), sg);
-assert.notStrictEqual(V.playSig('ko-KR-A', 5, 200, ['대 가야 땅', '둘']), sg);
 assert.strictEqual(V.clock(83.9), '1:23');
 assert.strictEqual(V.clock(5), '0:05');
 // 전체 듣기 중 읽는 줄(2026-11-26 홍TV님 "다음 줄부터 볼 수 있도록") - 줄 사이 쉼은 앞 줄
@@ -47,12 +45,7 @@ assert.strictEqual(V.lineAt(tm, 8.4), 0);
 assert.strictEqual(V.lineAt(tm, 8.6), 1);
 assert.strictEqual(V.lineAt(tm, 30), 2);
 assert.strictEqual(V.lineAt([[0, 1]], 5), 0);
-// 고친 뒤 이어 듣기 - 멈춘 줄의 처음부터(새 줄 시각으로)
-assert.strictEqual(V.resumeFrom(tm, 9, [[0, 6.5], [7, 16.6], [17, 25]]), 7);
-assert.strictEqual(V.resumeFrom(tm, 3, [[0, 6.5], [7, 16.6]]), 0);
-assert.strictEqual(V.resumeFrom(tm, 30, [[0, 6.5], [7, 16.6]]), 7);   // 줄이 줄었으면 마지막 줄
-assert.strictEqual(V.resumeFrom(null, 5, [[0, 1]]), 0);
-// 목소리 고르기 글(2026-12-11 clipfly 와 같게) - 이름 · HD · 나라 표시만, 남 · 여는 묶음 제목이, 여러 언어는 🌐 가
+// 목소리 고르기 글 - 여러 언어 목소리는 🌐(2026-11-28), 남 · 여 · "여러 언어" 글은 뺌(2026-12-11 - 묶음 제목 · 🌐 와 겹침)
 assert.strictEqual(V.voiceLabel({ name: 'ko-KR-SunHiNeural', local: '선희', gender: 'Female' }), '선희 (ko-KR)');
 assert.strictEqual(V.voiceLabel({ name: 'ko-KR-SunHi:DragonHDLatestNeural', local: '선히', gender: 'Female' }), '선희 HD (ko-KR)');   // HD 목소리: 같은 사람 한글 이름 + HD
 assert.strictEqual(V.voiceLabel({ name: 'ko-KR-Hyunsu:DragonHDLatestNeural', local: 'Hyunsu Dragon HD Latest', gender: 'Male' }), '현수 HD (ko-KR)');   // PC-28: "Hyunsu Dragon HD Latest HD" 였음
@@ -114,18 +107,6 @@ assert.strictEqual(V.joinWav([a, V.parseWav(other.buffer.slice(other.byteOffset,
 // srt
 assert.strictEqual(V.srtTime(3725.4567), '01:02:05,457');
 assert.strictEqual(V.srt(['가', '나'], j.times), '1\n00:00:00,000 --> 00:00:01,000\n가\n\n2\n00:00:01,300 --> 00:00:01,800\n나\n');
-// 한 달 무료 양 표시(2026-11-26 홍TV님 "50만자 중 기존 얼마를 사용했고 현재 작업은 얼마고")
-assert.strictEqual(V.usageText(8059, 1200, 7860, 500000), '이번 달 50만 자 중 · 전에 쓴 것 8,059자 · 이번 작업 1,200 / 7,860자 · 남은 것 490,741자');
-// 이번 작업 예상도 서버 셈(VoiceServlet.billed - Checkup16Test 와 같은 값)으로(2026-11-29 PC: 18자 한 줄이 "이번 작업 48 / 18자")
-assert.strictEqual(V.billedGuess('산 山', 'ko-KR-SunHiNeural', 0), '<prosody rate="+0%">산 山</prosody>'.length + 1);
-assert.strictEqual(V.billedGuess('가나', 'en-US-AvaMultilingualNeural', -10), '<lang xml:lang="ko-KR"><prosody rate="-10%">가나</prosody></lang>'.length);
-assert.strictEqual(V.billedGuess('가'.repeat(18), 'ko-KR-SunHiNeural', 0), 48);
-assert.strictEqual(V.billedGuess('A&B', 'ko-KR-SunHiNeural', 5), '<prosody rate="+5%">A&amp;B</prosody>'.length);
-assert.strictEqual(V.usageText(0, 0, 0, 500000), '이번 달 50만 자 중 · 전에 쓴 것 0자 · 이번 작업 0자 · 남은 것 500,000자');
-assert.strictEqual(V.usageText(499000, 2000, 2000, 500000).slice(-7), '남은 것 0자');
-// 해설 칸 줄 번호 - 줄 목록과 같은 번호, 빈 줄 · ``` 줄은 번호 없음(2026-11-26 홍TV님)
-assert.deepStrictEqual(V.lineNumbers('```\n첫 줄\n\n  둘째 줄 \n```'), [null, 1, null, 2, null]);
-assert.strictEqual(V.lineNumbers('가\n나\n다').filter(Boolean).length, V.lines('가\n나\n다').length);
 // 📂 열기(2026-11-27 홍TV님) - 대본 md 는 "## 해설" 아래 첫 블록, srt 는 자막 글만, txt 는 그대로
 (function () {
   var md = '# 산\n\n| 1 | 표 |\n\n```\n표 위 블록\n```\n\n## 해설(15줄)\n\n```\n첫 줄 대가야{대 가야}\n둘째 줄\n```\n\n## 끝\n```\n뒤 블록\n```\n';
@@ -144,11 +125,6 @@ assert.strictEqual(V.lineNumbers('가\n나\n다').filter(Boolean).length, V.line
   // srt 로 만든 글을 다시 열면 같은 줄 수(V.srt 와 짝)
   assert.strictEqual(V.fromFile('a.srt', V.srt(['가 나', '다'], [[0, 1], [1.3, 2]])).text, '가 나\n다');
   assert.strictEqual(V.fromFile('a.txt', ' 가\n나 ').text, '가\n나');
-  assert.deepStrictEqual(V.savedNames(['가', '나', '다'], '나'), ['나', '가', '다']);
-  assert.deepStrictEqual(V.savedNames(null, ' 라 '), ['라']);
-  assert.deepStrictEqual(V.savedNames(['가'], ''), ['가']);
-  var many = []; for (var i = 0; i < 70; i++) many.push('산' + i);
-  assert.strictEqual(V.savedNames(many, '새').length, 60);
 })();
 // 💾 저장할 소리 열쇠(2026-11-27 홍TV님) - 줄마다 읽는 말로, 같은 줄은 하나, ``` · 빈 줄 없음, 화면 cache 열쇠와 같음
 assert.deepStrictEqual(V.projKeys('```\n가{카}\n\n나\n가{카}\n```', 'v1', 5), ['v1|5|카', 'v1|5|나']);
@@ -169,25 +145,74 @@ assert.deepStrictEqual(V.projKeys('', 'v', 0), []);
   assert.strictEqual(V.fromFile('a.rfvoice', '{"kind":"x"}').text, '');
   assert.strictEqual(V.readProj('그냥 글'), null);
   assert.strictEqual(V.readProj('\uFEFF' + f).name, p.name);
+  // 견줘 듣기 목소리(2026-11-30 홍TV님) - 있으면 파일에, 없으면 '' (예전 파일도 그대로 읽힘)
+  assert.strictEqual(q.try, '');
+  assert.ok(f.indexOf('"try"') < 0);
+  assert.strictEqual(V.readProj(V.projFile(Object.assign({}, p, { try: 'pt-BR-MacerioMultilingualNeural' }))).try, 'pt-BR-MacerioMultilingualNeural');
+  assert.strictEqual(q.en, '');   // 영어 자막 글도 작업 파일에(2026-12-02) - 없으면 '' · 파일에 열쇠도 없음
+  assert.ok(f.indexOf('"en"') < 0);
+  assert.strictEqual(V.readProj(V.projFile(Object.assign({}, p, { en: 'Line one\nLine two' }))).en, 'Line one\nLine two');
 })();
-// 💾 .rfvoice 에 견줘 듣기 목소리(clipfly 004128b 와 같게, 2026-11-30) - 없으면 JSON 에 try 를 안 적고 읽으면 '', 있으면 그대로
-(function () {
-  var p = { name: 'a', text: '가', voice: 'v1', rate: 5, gap: 300, t: 1, snd: {} };
-  var f = V.projFile(p);
-  assert.ok(f.indexOf('"try"') < 0); assert.strictEqual(V.readProj(f).try, '');
-  p.try = 'ko-KR-HyunsuNeural';
-  assert.strictEqual(V.readProj(V.projFile(p)).try, 'ko-KR-HyunsuNeural');
-})();
-// 새 글인가(clipfly d967dba · 14a5fb9 와 같게) - 다른 글을 통째로 붙이면 이어 듣기를 처음으로, 한두 줄 고치기 · 끼우기는 아님
+
+// 이번 달 사용량 글(서버 /api/voices usage)
+assert.strictEqual(V.usageLine({ used: 1234, limit: 500000 }), '이번 달 1,234 / 500,000자 · 남은 것 498,766자');
+assert.strictEqual(V.usageLine({ used: 600, limit: 500 }), '이번 달 600 / 500자 · 남은 것 0자');
+assert.strictEqual(V.usageLine(null), '');
+});
+
+test('웹 목소리 화면이 쓰는 함수(routefly voice.test.js 에서 옮김)', () => {
+  const tm = [[0, 8.3], [8.6, 17.2], [17.5, 23.1]];
+const sg = V.playSig('ko-KR-A', 5, 300, ['대가야{대 가야} 땅', '둘']);
+assert.strictEqual(V.playSig('ko-KR-A', 5, 300, ['대 가야 땅', '둘']), sg);
+assert.notStrictEqual(V.playSig('ko-KR-A', 5, 300, ['대가야 땅', '둘']), sg);
+assert.notStrictEqual(V.playSig('ko-KR-A', 0, 300, ['대 가야 땅', '둘']), sg);
+assert.notStrictEqual(V.playSig('ko-KR-A', 5, 200, ['대 가야 땅', '둘']), sg);
+assert.strictEqual(V.resumeFrom(tm, 9, [[0, 6.5], [7, 16.6], [17, 25]]), 7);
+assert.strictEqual(V.resumeFrom(tm, 3, [[0, 6.5], [7, 16.6]]), 0);
+assert.strictEqual(V.resumeFrom(tm, 30, [[0, 6.5], [7, 16.6]]), 7);   // 줄이 줄었으면 마지막 줄
+assert.strictEqual(V.resumeFrom(null, 5, [[0, 1]]), 0);
+assert.strictEqual(V.usageText(8059, 1200, 7860, 500000), '이번 달 50만 자 중 · 전에 쓴 것 8,059자 · 이번 작업 1,200 / 7,860자 · 남은 것 490,741자');
+assert.strictEqual(V.usageText(0, 0, 0, 500000), '이번 달 50만 자 중 · 전에 쓴 것 0자 · 이번 작업 0자 · 남은 것 500,000자');
+assert.strictEqual(V.usageText(499000, 2000, 2000, 500000).slice(-7), '남은 것 0자');
+assert.deepStrictEqual(V.lineNumbers('```\n첫 줄\n\n  둘째 줄 \n```'), [null, 1, null, 2, null]);
+assert.strictEqual(V.lineNumbers('가\n나\n다').filter(Boolean).length, V.lines('가\n나\n다').length);
+});
+
+
+test('한도가 만 단위가 아니면 그대로(clipfly 회원 한도)', () => {
+  assert.strictEqual(V.usageText(16, 0, 0, 60), '이번 달 60 자 중 · 전에 쓴 것 16자 · 이번 작업 0자 · 남은 것 44자');
+  assert.ok(V.usageText(0, 0, 0, 50000).startsWith('이번 달 5만 자 중'));
+});
+
+// 새 글을 올렸는지(2026-11-30 홍TV님 "글을 새롭게 올리면 이어 듣기를 초기화") - 한두 줄 고치기 · 끼우기는 아님
 assert.strictEqual(V.isNewText('', '가\n나'), true);
 assert.strictEqual(V.isNewText('가\n나\n다\n라', '가\n나\n고친 줄\n라'), false);
 assert.strictEqual(V.isNewText('가\n나\n다', '가\n새 줄\n나\n다'), false);
 assert.strictEqual(V.isNewText('가\n나\n다', '북한산\n도봉산\n가'), true);
 assert.strictEqual(V.isNewText('가', ''), false);
-console.log('voice ok');
+// 목소리 칸 저장소 이름(2026-12-01 아이디마다) - 설치 프로그램 ?u=아이디 면 따로, 없으면(웹 · 예전 주인) 예전 그대로
+assert.deepStrictEqual(V.space(''), { ns: '', db: 'clipfly-voice' });
+assert.deepStrictEqual(V.space('?u=kim_1'), { ns: 'u:kim_1:', db: 'clipfly-voice-kim_1' });
+assert.deepStrictEqual(V.space('?x=1&u=Kim%2F..'), { ns: 'u:kim___:', db: 'clipfly-voice-kim___' });
 
-// 찜 · 목소리 묶음 · 읽기 사전(2026-12-11 clipfly app/test/voice-core.test.js 에서 옮김 - routefly /check/voice 현행화)
-{
+
+test('실패 글 - 이유가 분명하면 이유만, 연결 · 서버 오류 · 이유 없음일 때만 ↻ 로 다시', () => {
+  // 실제 서버 응답(2026-12-03 화면) - 글자를 다 쓴 것은 다시 눌러도 같으므로 ↻ 를 붙이지 않음
+  assert.strictEqual(V.failText('이번 달 목소리 글자를 다 썼습니다(49983 / 50000자)'), '실패 - 이번 달 목소리 글자를 다 썼습니다(49983 / 50000자)');
+  assert.strictEqual(V.failText('HTTP 502'), '실패 - 서버 오류(502) · ↻ 로 다시');
+  assert.strictEqual(V.failText('HTTP 404'), '실패 - 요청 오류(404) · ↻ 로 다시');
+  assert.strictEqual(V.failText('Failed to fetch'), '실패 - 서버에 닿지 못함(인터넷 연결 확인) · ↻ 로 다시');
+  assert.strictEqual(V.failText(undefined), '실패 - 원인을 모름 · ↻ 로 다시');
+  assert.ok(!V.failText('로그인이 필요합니다').includes('↻'));
+});
+test('만들다 실패해 멈추면 그 줄을 화면 가운데로(2026-12-05 홍TV님 "실패가 났을 때 그 부분으로 스크롤 해줘", routefly VoiceFailScrollTest 와 같음)', () => {
+  const fs = require('fs'), path = require('path'), js = fs.readFileSync(path.join(__dirname, '..', '..', 'main/webapp/js/voice-page.js'), 'utf8');
+  assert.ok(js.includes("info('멈춤: ' + e.message); showLine(x); });"));
+  assert.ok(js.includes("var i = lines($('vcText').value).map(spoken).indexOf(say), li = $('vcLines').children[i];") && js.includes("if (li) li.scrollIntoView({ block: 'center', behavior: 'smooth' });"));
+});
+
+test('찜한 목소리 - 맨 위 묶음 · 찜 넣고 빼기(2026-12-09 홍TV님 "목소리를 찜할 수 있도록")', () => {
+  const V = require('../../main/webapp/js/voice-core.js');
   const vs = [{ name: 'a' }, { name: 'b' }, { name: 'c' }, { name: 'd' }];
   const sp = V.favSplit(vs, ['c', 'x', 'a', 'c']);   // 찜한 차례 · 없는 목소리(x) · 겹침은 뺌
   assert.deepStrictEqual(sp.fav.map(x => x.name), ['c', 'a']);
@@ -198,8 +223,11 @@ console.log('voice ok');
   assert.deepStrictEqual(V.favToggle(f0, 'a'), []);
   assert.deepStrictEqual(f0, ['a'], '원래 배열은 그대로');
   assert.deepStrictEqual(V.favToggle(f0, ''), ['a']);
-}
-{
+});
+
+
+test('목소리 묶음 - 찜도 남 · 여로, 묶음 안은 한글 → 영문 → 그 밖 순(2026-12-11 홍TV님 "목소리를 남자, 여자 로 분리해 줘" · "찜한 목소리도 남,여, 소팅 해줘. 그런데 소팅은 한글 - 영문- 중국 등 기타 로")', () => {
+  const V = require('../../main/webapp/js/voice-core.js');
   // 테스트 데이터: Azure Korea Central 실제 voices/list 응답(2026-11-28) 에서 서버(VoiceServlet.koVoices)와 같은 모양으로
   const raw = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../resources/voice/voices-list-koreacentral.json'), 'utf8'));
   const vs = raw.filter(v => v.Locale === 'ko-KR' || (v.SecondaryLocaleList || []).includes('ko-KR'))
@@ -234,8 +262,9 @@ console.log('voice ok');
   // 찜이 없으면 찜 묶음 없음 · 성별 모름은 "그 밖"
   const g2 = V.voiceGroups([{ name: 'b', local: '나', gender: 'Male' }, { name: 'a', local: 'Zed' }], []);
   assert.deepStrictEqual(g2.map(x => [x[0], x[1].map(y => y.name)]), [['남자 목소리', ['b']], ['그 밖 목소리', ['a']]]);
-}
-{
+});
+
+test('읽기 사전 - 한 번 적은 낱말을 모든 줄의 읽는 말에서 바꿈, 자막 · { } 는 그대로(2026-12-11)', () => {
   const d = V.parseDict('GitHub=깃허브\nAI=에이아이\n# 메모\nGit=깃\n=빈것\n잘못된 줄\nA{x}=b');
   assert.deepStrictEqual(d, [['GitHub', '깃허브'], ['Git', '깃'], ['AI', '에이아이']]);   // 긴 낱말 먼저 · 메모 · 틀린 줄 · { } 든 줄은 뺌
   V.setDict(d);
@@ -246,4 +275,5 @@ console.log('voice ok');
     assert.strictEqual(V.spoken('하산까지 {,} AI'), '하산까지, 에이아이');   // 쉼 표시도 그대로
   } finally { V.setDict([]); }
   assert.strictEqual(V.spoken('GitHub AI'), 'GitHub AI');
-}
+});
+
