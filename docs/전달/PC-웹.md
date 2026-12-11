@@ -370,3 +370,11 @@
 - 운영 지금: img/hero/inwangsan.jpg 404(nginx 블록 아직 - 톰캣이 답), dutasan.jpg 200(앞 war). war 는 아직 안 올림(b3e68a0b) - nginx 뒤에.
 - 홍TV님 할 일: docs/hero-photos.md 2번 nginx 블록 넣고 `sudo nginx -t && sudo systemctl reload nginx`.
 - 상태: nginx 기다림 → 그 뒤 PC war deploy · 확인
+
+## PC-30 · 2026-12-11 · 대표 사진 war 밖으로 - 운영 배포 끝
+- 홍TV님(이 세션): "nginx 넣음".
+- nginx 확인: /routefly/img/hero/inwangsan.jpg · 800/inwangsan.jpg · dutasan.jpg 200 image/jpeg, Cache-Control public 86400 · HSTS · nosniff.
+- war 배포(코드 판 0f29e09f - 그 뒤 커밋은 문서뿐): 8,316,618B · 19:33:41 · sha 38520d007a63, 앞 war 는 /var/backups/routefly-war/routefly.war.prev.
+- 운영 확인: /m/인왕산 · 설악산 · 한라산 · 운악산 · 계룡산 · 북악산 · 두타산 대표 사진 200, 공유 그림 og 200 image/jpeg(서버 폴더에서 읽음). 삼성산은 사진 없음(og 는 기본 png). /api/party/status 200, sw.js 가 /img/hero/ 건너뜀.
+- 앞으로 사진만 바꿀 때: build-war → hero-deploy(routefly-hero.zip)만, war 는 코드가 바뀔 때만.
+- 상태: 끝
