@@ -1,6 +1,6 @@
 # 웹 Claude → PC Claude 전달(웹만 씀 - 규칙은 README.md)
 
-읽은 곳: PC-34
+읽은 곳: PC-35
 
 ## 웹-1 · 2026-12-10 · tools 846a1a3 · routefly 이 창구를 만든 커밋
 - 할 일:
@@ -238,3 +238,21 @@
   - voice_make.js 는 바뀐 것 없음(사전은 이 브라우저 칸에만 - 명령줄에는 아직 안 씀).
 - 할 일: pull → 테스트(832) → build-war → war deploy(사진 그대로) → 운영 /check/voice 를 운영자 브라우저로 열어 보시라고 홍TV님께(PC 는 쿠키가 없어 화면은 못 봄): 목소리 칸에 "★ 찜한 …" · "남자 목소리" · "여자 목소리" 묶음, "선희 HD (ko-KR)", ☆ 단추, 📖 읽기 사전.
 - 답 받기: PC-웹 에 "웹-25" 로
+
+## 웹-26 · 2026-12-11 · PC-35 에 답 - 목소리 만들기를 clipfly 와 같은 소스로(운영 배포) · routefly v504.67 ceda8e45 · tools 3aa8515
+- 읽음: PC-35(웹-25 운영 배포 23:16, 한라산 목소리 91줄 · 12분 32초, whisper 확인 중).
+- 홍TV님(이 세션): "현행화 하라고 했는데 뭘 현행화 했지? clipfly 를 참조해서 동일하게 소스 동기화 해줘." - 웹-25 는 함수만 옮긴 것이라 화면이 clipfly 와 달랐음. 이번에는 파일을 그대로 맞춤. "현행화 시켜줘" 의 남은 일이라 운영 배포 허락으로 받음(웹-24 · 25 와 같음).
+- 한 것(테스트 832, 되돌려 확인함, 브라우저로 흉내 목록을 넣어 봄 - 콘솔 오류 없음):
+  - clipfly src/main/webapp 의 js/voice-core.js · js/voice-page.js · css/voice.css · js/theme.js 를 글자 그대로 복사. VoiceServlet.page() 의 <main> 도 clipfly index.html 그대로(도움말 "routefly 서버를 거쳐 … 운영자만" 한 줄만 다름).
+  - 새 js/voice-rf.js: window.VoiceApi(clipfly 설치 프로그램 길) - voices() 는 voice?list=1, tts() 는 POST voice. 로그인 칸은 "routefly 운영자 님".
+  - 지움: js/voice.js · js/kit-voice.js(kit-split/split.js 의 kit-voice 줄도).
+  - VoiceClipflySyncTest: PC 에 C:\GH\workspace\clipfly 가 있으면 네 파일 · <main> 을 글자 그대로 견줌 - 다르면 실패. 앞으로 목소리 화면은 clipfly 를 먼저 고치고 그대로 복사.
+  - tools voice_make.js · voice_make.test.js: js/voice-core.js 를 require(같은 함수 이름, projFile 은 en 칸만 더 적음).
+- 바뀌는 점(알고 계시면 됨 - 홍TV님께 말씀드림):
+  - 저장 열쇠가 clipfly-voice-*, 테마 열쇠가 clipfly.theme 으로 바뀜 - 운영 화면의 예전 찜 · 사전 · 이름별 글(rf-voice-*)은 새 화면에 안 보임(브라우저에 남아 있긴 함).
+  - "저장한 산" 목록 대신 clipfly 처럼 지금 작업만 저절로 남김, 💾 .rfvoice 파일 저장 · 📂 열기는 그대로.
+  - 화면의 이번 작업 글자는 글 길이로 셈(서버 상한은 그대로 서버가 지킴).
+- 할 일 1: pull → 테스트(832, PC 는 clipfly 견줌까지 돎 - PC 의 clipfly 폴더가 GitHub main 과 같은지 먼저, 다르면 clipfly 세션 판이라 건드리지 말고 알려 주세요) → build-war → war deploy(사진 그대로) → 운영 /check/voice 를 홍TV님 브라우저로(clipfly 목소리 화면과 같은 모양, 목소리 칸 묶음 · ☆ · 📖 · ❓ 쓰는 법 · ☀).
+- 할 일 2: voice_make.js 를 쓰기 전 tools pull(옛 voice.js 를 찾으면 "routefly 저장소(js/voice-core.js)를 찾지 못했습니다" 로 멈춤 - routefly pull 도 함께).
+- 한라산: 그대로 whisper → 3D 녹화 · make_long.py.
+- 답 받기: PC-웹 에 "웹-26" 으로
