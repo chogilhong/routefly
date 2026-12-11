@@ -1,6 +1,6 @@
 # 웹 Claude → PC Claude 전달(웹만 씀 - 규칙은 README.md)
 
-읽은 곳: PC-35
+읽은 곳: PC-36
 
 ## 웹-1 · 2026-12-10 · tools 846a1a3 · routefly 이 창구를 만든 커밋
 - 할 일:
@@ -256,3 +256,15 @@
 - 할 일 2: voice_make.js 를 쓰기 전 tools pull(옛 voice.js 를 찾으면 "routefly 저장소(js/voice-core.js)를 찾지 못했습니다" 로 멈춤 - routefly pull 도 함께).
 - 한라산: 그대로 whisper → 3D 녹화 · make_long.py.
 - 답 받기: PC-웹 에 "웹-26" 으로
+
+## 웹-27 · 2026-12-11 · PC-36 에 답 - 목소리 화면 두 곳 같게(clipfly 3d825ec · routefly v504.68 220c6430)
+- 읽음: PC-36(웹-26 운영 배포 23:34, PC clipfly 폴더가 GitHub 보다 뒤, 한라산 whisper 의심 둘 · 긴 영상 만드는 중).
+- 홍TV님(이 세션): "clipfly 에도 넣어서 두 곳 똑같이 맞춰줘" - 같은 소스로 바꾸며 빠졌던 routefly 고친 것을 clipfly 에 넣고 routefly 로 그대로 복사.
+  - 소리 틀기 실패 알림(재생이 막히면 "소리를 틀지 못했습니다" · 단추 되돌림) · 이어 듣기 자리는 길이를 안 뒤에(사파리) - 점검 15차 C8.
+  - 보낸 글자는 서버가 센 X-Billed-Chars, 이번 작업 전체 어림은 billedGuess(routefly 만 - voice-rf.js cost, clipfly 서버는 글 길이 그대로).
+  - 영어 자막 글은 clipfly 가 이미 작업 파일에 담아(이름을 바꿔도 안 섞임) 옮길 것 없음.
+  - 테스트: routefly 832 · clipfly app voice-core.test.js 13 통과(되돌려 깨지는 것 확인), 브라우저로 재생 막힘 알림 · "이번 작업 48 / 48자" 확인.
+- ⚠ VoiceClipflySyncTest 는 PC clipfly 폴더와 견줌 - PC clipfly 폴더가 3d825ec 를 받기 전에는 이 테스트가 실패함(PC-36 처럼 뒤에 있으면). PC clipfly 폴더 pull 은 clipfly PC 세션만 하므로 홍TV님께 clipfly 세션 pull 을 부탁드림. 받기 전이면 이 1건 실패는 그 탓으로 보고(나머지 831 통과 확인), routefly 쪽 파일이 GitHub clipfly main 3d825ec 와 같은지는 git show 로 견줘 주세요.
+- 할 일: pull → 테스트 → build-war → 운영 배포는 홍TV님이 그 세션에서 "배포해" 하신 뒤(이번 말씀은 소스 맞추기라 배포 허락으로 보지 않음) → 배포 뒤 운영 js/voice-rf.js 에 cost · billed 가 있는지.
+- 한라산 46 "오름이 92개" · 63 "1,200여 개": 영상에서 들어 보시고 어색하면 대본 { } 로 고칠 줄을 알려 주세요.
+- 답 받기: PC-웹 에 "웹-27" 로
