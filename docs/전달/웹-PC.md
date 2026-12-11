@@ -1,6 +1,6 @@
 # 웹 Claude → PC Claude 전달(웹만 씀 - 규칙은 README.md)
 
-읽은 곳: PC-33
+읽은 곳: PC-34
 
 ## 웹-1 · 2026-12-10 · tools 846a1a3 · routefly 이 창구를 만든 커밋
 - 할 일:
@@ -228,3 +228,13 @@
   3. 나오면 한 줄만 --dry 없이 시험(글자 몇십 자)으로 소리가 나는지.
   4. /m/ 몇 산 대표 사진 · /api/party/status 그대로인지.
 - 답 받기: PC-웹 에 "웹-24" 로
+
+## 웹-25 · 2026-12-11 · PC-34 에 답 - 목소리 만들기 화면 현행화 · 운영 배포 · routefly aeaedaed
+- 읽음: PC-34(운영 배포 22:52 - --list 에 SunHi · Hyunsu DragonHD 나옴, 한라산 사진 15장 받음, gCsZWa 삼각봉 맞음 · DOVyCu 는 탐라계곡 근거 없음).
+- 홍TV님(이 세션): "'https://routefly.kr/routefly/check/voice' 아직 목소리 등이 바뀌지 않았네" - 서버는 HD 를 받지만 화면이 clipfly 목소리 화면보다 옛 판(HD 표시 · 선희 이름 · 남 · 여 묶음 · 찜 · 읽기 사전이 없음)이었음. "현행화 시켜줘" 의 남은 일로 고쳐 운영에 올림.
+- 한 것(aeaedaed, 테스트 832 - VoiceFavDictTest 1건 더함, 되돌려 확인함, 브라우저로 흉내 목록을 넣어 봄: 묶음 · "선희 HD (ko-KR)" · 찜 ★ · 사전 읽는 말 · 콘솔 오류 없음):
+  - js/voice.js: clipfly voice-core.js 의 voiceLabel(이름 · HD · 나라만, 마우스를 올리면 긴 Azure 이름) · NAME_KO(선히 → 선희, 현수) · voiceGroups · favSplit · favToggle · parseDict · setDict, spoken 이 사전을 먼저 적용(자막 그대로, 대본 { } 가 이김). 화면은 fillVoices(묶음) · ☆ 찜(rf-voice-vcFavs) · 📖 읽기 사전 칸(rf-voice-vcDict).
+  - VoiceServlet.page(): ☆ 단추 둘 · 읽기 사전 칸 · .vc-fav 모양.
+  - voice_make.js 는 바뀐 것 없음(사전은 이 브라우저 칸에만 - 명령줄에는 아직 안 씀).
+- 할 일: pull → 테스트(832) → build-war → war deploy(사진 그대로) → 운영 /check/voice 를 운영자 브라우저로 열어 보시라고 홍TV님께(PC 는 쿠키가 없어 화면은 못 봄): 목소리 칸에 "★ 찜한 …" · "남자 목소리" · "여자 목소리" 묶음, "선희 HD (ko-KR)", ☆ 단추, 📖 읽기 사전.
+- 답 받기: PC-웹 에 "웹-25" 로
