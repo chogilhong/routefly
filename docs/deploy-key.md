@@ -29,15 +29,18 @@
 
 ## 서버에 설치 (홍TV님 - 메인 열쇠가 필요, 한 번만)
 
-PowerShell 에서 차례로:
+PowerShell 에서 차례로(2026-12-11: 맨 앞 줄을 더함 - 서버에 지난번 ~/deploy-key 가 남아 있으면 scp -r 이 그 안에 deploy-key 폴더를 하나 더 만들고, setup.sh 는 옛 파일을 설치함):
 
 ```
+ssh -i "C:\GH\config\routefly\LightsailDefaultKey-ap-northeast-2.pem" ubuntu@routefly.kr 'rm -rf ~/deploy-key'
 scp -i "C:\GH\config\routefly\LightsailDefaultKey-ap-northeast-2.pem" -r C:\GH\workspace\routefly\tools\deploy-key ubuntu@routefly.kr:~/
 scp -i "C:\GH\config\routefly\LightsailDefaultKey-ap-northeast-2.pem" C:\GH\workspace\.deploy-key\routefly_deploy.pub ubuntu@routefly.kr:~/deploy-key/
 ssh -i "C:\GH\config\routefly\LightsailDefaultKey-ap-northeast-2.pem" ubuntu@routefly.kr 'sudo bash ~/deploy-key/setup.sh && rm -rf ~/deploy-key'
 ```
 
 마지막에 "배포 전용 계정 준비 끝" 이 나오면 됩니다. 여러 번 돌려도 같은 결과입니다.
+PC 의 `C:\GH\workspace\routefly` 가 최신(git pull)이어야 새 스크립트가 올라갑니다. 설치가 됐는지는 PC 가 배포 열쇠로 봅니다(메인 열쇠 필요 없음):
+`cmd /c "ssh -i C:\GH\workspace\.deploy-key\routefly_deploy deploy@routefly.kr hero-status"` - "이 열쇠로는 … 만 됩니다" 가 나오면 옛 판이 그대로인 것.
 
 ## 쓰기 (PC Claude)
 
