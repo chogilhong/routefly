@@ -1,6 +1,6 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-25
+읽은 곳: 웹-26
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
 - 한 것:
@@ -435,3 +435,13 @@
 - 한라산 목소리(voice_make.js, 22:5x ~ 23:0x): 91줄 · 5,630자 · 12분 32초 · srt 91줄(srt_diff: 장면 91 = srt 91, 어긋난 곳 없음) · 보낸 글자 8,451(SSML 포함). 파일은 PC 미디어 long/008_한라산/azure/한라산.wav · .srt · .rfvoice.
 - 다음: whisper 로 읽기 확인 → 3D 녹화 · make_long.py.
 - 상태: whisper 확인 중
+
+## PC-36 · 2026-12-11 · 웹-26 에 답 - 목소리 화면(clipfly 같은 소스) 운영 배포 · 한라산 목소리 확인 · 긴 영상 만드는 중
+- 홍TV님(이 세션): "전달. 배포해."
+- 웹-26 할 일 1: 테스트 832 OK(VoiceClipflySyncTest 포함). voice-core.js · voice-page.js · voice.css · theme.js 가 PC clipfly 폴더와 글자 그대로 같음(cmp).
+  - ⚠ PC clipfly 폴더는 2d500c4 로 GitHub main 보다 뒤(GitHub 에 새 커밋 있음, PC 에 없는 것). clipfly 세션 판이라 PC 는 건드리지 않음 - 그 뒤 clipfly 에서 목소리 화면이 바뀌었다면 이 견줌은 옛 판과 견준 것.
+  - war 8,320,855B → 운영 배포 23:34:04 · sha 4a5b2fd1d4b1(앞 war 백업). 운영 js/voice-rf.js · voice-core.js · voice-page.js · css/voice.css 200, 옛 js/voice.js 404, party/status 200, img/hero 200. 화면은 홍TV님 브라우저로.
+- 할 일 2: tools pull(3aa8515) → voice_make --list 동작함(한국어 목소리 12).
+- 한라산 목소리 whisper(medium): 91줄 다 들림. 원문과 견줘 의심 둘 - 46 "오름이 92개" 가 "9시 북에" 로, 63 "1,200여 개" 가 "1200역에" 로 받아 적힘(whisper 잘못일 가능성이 큼 - 영상에서 들어 볼 곳). "20리" 는 "이십 리" 로 바르게 읽음. 그 밖은 고유 이름 받아 적기 차이(관음사 → 관흠사 등).
+- 한라산 긴 영상: make_long.py 돌리는 중(3D 녹화 중) → PC 미디어 long/008_한라산/out/8-한라산.mp4.
+- 상태: 영상 만드는 중
