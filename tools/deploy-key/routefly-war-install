@@ -17,6 +17,10 @@ JMIN=10000; JMAX=52428800
 BSQL=$BHOME/deploy/conf/sql
 SQL_KEEP=$KEEP/batch-sql
 SMAX=2097152
+# 대표 사진(2026-12-11): /var/www/routefly/hero 는 hero.d/<판> 을 가리키는 바로 가기(nginx alias · 톰캣 공유 그림이 읽음, www-data 가 읽게 755 · 644).
+# 새 판은 새 폴더에 다 풀고 검사한 뒤 바로 가기만 바꿈(반쯤 바뀐 사진 묶음이 보이지 않게). 지금 판 · 바로 앞 판만 남김
+HROOT=/var/www/routefly
+HMAX=629145600
 BATCH='^(courseImport|forestTrail|durunubi|osmBike|osmHike|komount|knpsTrail|knpsSign|knpsSpot)$'
 mkdir -p "$KEEP"; chmod 700 "$KEEP"
 log() { echo "$(date '+%F %T') $*" >> "$LOG"; echo "$*"; }
@@ -140,6 +144,23 @@ except Exception:
 sys.exit(0 if ok else 1)
 PY
 }
+# 대표 사진 판(hero.d/<이름>) - 지금 판은 바로 가기 hero 가 가리키는 것, 앞 판은 그 밖에 남은 가장 새 것
+hero_cur() { local t; t=$(readlink "$HROOT/hero" 2>/dev/null || true); [[ "$t" =~ ^hero\.d/([0-9]{8}-[0-9]{6}-[0-9a-f]{6})$ ]] && echo "${BASH_REMATCH[1]}" || true; }
+hero_prev() { ls -1 "$HROOT/hero.d" 2>/dev/null | grep -E '^[0-9]{8}-[0-9]{6}-[0-9a-f]{6}$' | grep -vx -- "${1:-x}" | sort | tail -1; }
+# 바로 가기를 새 이름으로 만든 뒤 이름만 바꿈(hero 가 진짜 폴더면 - 처음 한 번 - 판 폴더로 옮겨 둠)
+hero_switch() {
+  [[ "$1" =~ ^[0-9]{8}-[0-9]{6}-[0-9a-f]{6}$ ]] && [ -d "$HROOT/hero.d/$1" ] && [ ! -L "$HROOT/hero.d/$1" ] || { log "사진 거절: 판 이름이 이상함"; exit 3; }
+  if [ -d "$HROOT/hero" ] && [ ! -L "$HROOT/hero" ]; then mv "$HROOT/hero" "$HROOT/hero.d/$(date '+%Y%m%d-%H%M%S')-000000"; fi
+  local tmp="$HROOT/.hero.new-$$"
+  rm -f "$tmp"; ln -s "hero.d/$1" "$tmp"; mv -T "$tmp" "$HROOT/hero"
+}
+# 지금 판 · 바로 앞 판 말고는 지움
+hero_clean() {
+  local keep; keep=$(hero_prev "$1")
+  for d in $(ls -1 "$HROOT/hero.d" | grep -E '^[0-9]{8}-[0-9]{6}-[0-9a-f]{6}$'); do
+    [ "$d" = "$1" ] || [ "$d" = "$keep" ] || rm -rf --one-file-system "${HROOT:?}/hero.d/$d"
+  done
+}
 case "${1:-}" in
   deploy)
     src="${2:-}"
@@ -188,6 +209,91 @@ PY
     echo "지금 war: $(info "$WAR")"
     echo "앞 war:   $(info "$KEEP/routefly.war.prev")"
     echo "최근 기록:"; tail -5 "$LOG" 2>/dev/null || echo "(없음)"
+    ;;
+  hero-deploy)
+    src="${2:-}"
+    [[ "$src" =~ ^/tmp/rfhero\.[A-Za-z0-9]{8}$ ]] || { log "사진 거절: 받은 파일 경로가 이상함"; exit 3; }
+    install -d -o root -g root -m 755 "$HROOT" "$HROOT/hero.d"
+    nolink "$HROOT/hero.d"
+    # 받은 파일은 한 번만 열어(링크 · 보통 파일 아님 · deploy 것 아님 · 너무 큼이면 거절) 메모리로 읽고, 이름 · JPEG 머리 · 크기를 모두 본 뒤에야 새 판 폴더에 씀
+    out=$(python3 -I - "$src" "$HROOT/hero.d" "$HMAX" <<'PY'
+import io, os, pwd, re, secrets, stat, sys, time, zipfile
+src, base, mx = sys.argv[1], sys.argv[2], int(sys.argv[3])
+fd = os.open(src, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+st = os.fstat(fd)
+if not stat.S_ISREG(st.st_mode) or st.st_uid != pwd.getpwnam("deploy").pw_uid or st.st_nlink != 1:
+    print("받은 파일이 이상함(링크 · 보통 파일 아님 · deploy 것이 아님)"); sys.exit(3)
+with os.fdopen(fd, "rb") as f:
+    data = f.read(mx + 1)
+if len(data) > mx:
+    print("너무 큼"); sys.exit(3)
+try:
+    z = zipfile.ZipFile(io.BytesIO(data))
+    infos = z.infolist()
+except Exception:
+    print("zip 이 아님"); sys.exit(3)
+files, total = {}, 0
+if not 1 <= len(infos) <= 5000:
+    print("파일 수가 이상함"); sys.exit(3)
+for i in infos:
+    if i.filename == "800/" and i.is_dir():
+        continue
+    if not re.fullmatch(r"(800/)?[a-z0-9-]{1,40}\.jpg", i.filename) or i.is_dir() or (i.external_attr >> 16) & 0o170000 == 0o120000 \
+            or i.filename in files or not 1000 <= i.file_size <= 3145728:
+        print("이름 · 크기가 규칙 밖: " + i.filename[:80]); sys.exit(3)
+    total += i.file_size
+    if total > 734003200:
+        print("풀면 너무 큼"); sys.exit(3)
+    b = z.read(i)
+    if not b.startswith(b"\xff\xd8\xff"):
+        print("JPEG 가 아님: " + i.filename); sys.exit(3)
+    files[i.filename] = b
+if not any("/" not in n for n in files):
+    print("사진이 없음"); sys.exit(3)
+bd = os.open(base, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+name = time.strftime("%Y%m%d-%H%M%S") + "-" + secrets.token_hex(3)
+os.mkdir(name, 0o755, dir_fd=bd)
+try:
+    d = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=bd)
+    os.fchmod(d, 0o755)
+    os.mkdir("800", 0o755, dir_fd=d)
+    s8 = os.open("800", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=d)
+    os.fchmod(s8, 0o755)
+    for n, b in files.items():
+        tgt, fn = (s8, n[4:]) if n.startswith("800/") else (d, n)
+        o = os.open(fn, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644, dir_fd=tgt)
+        try:
+            mv = memoryview(b)
+            while mv:
+                mv = mv[os.write(o, mv):]
+            os.fchmod(o, 0o644)
+            os.fsync(o)
+        finally:
+            os.close(o)
+    os.fsync(s8); os.fsync(d)
+except BaseException:
+    import shutil
+    shutil.rmtree(os.path.join(base, name), ignore_errors=True)
+    print("새 판을 쓰지 못함"); sys.exit(3)
+print(name, len(files), total)
+PY
+) || { log "사진 거절: $out"; exit 3; }
+    read -r new count bytes <<< "$out"
+    hero_switch "$new"
+    log "사진 판 $new ${count}장 ${bytes}B (앞 판은 $(hero_prev "$new"))"
+    hero_clean "$new"
+    ;;
+  hero-rollback)
+    cur=$(hero_cur); prev=$(hero_prev "$cur")
+    [ -n "$prev" ] || { log "사진 되돌리기 실패: 앞 판 없음"; exit 3; }
+    hero_switch "$prev"
+    log "사진 되돌림 $cur → $prev"
+    ;;
+  hero-status)
+    cur=$(hero_cur)
+    echo "지금 사진 판: ${cur:-없음} $( [ -n "$cur" ] && find "$HROOT/hero.d/$cur" -type f | wc -l )장"
+    echo "앞 사진 판:   $(hero_prev "$cur")"
+    echo "최근 기록:"; grep "사진" "$LOG" 2>/dev/null | tail -5 || echo "(없음)"
     ;;
   batch-deploy)
     src="${2:-}"

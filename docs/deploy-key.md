@@ -7,6 +7,7 @@
 
 - 이 열쇠로 들어오면 `/usr/local/bin/routefly-deploy` 만 돕니다(authorized_keys 의 `restrict,command=`). 셸 · 파일 보기 · 터널 · scp 는 안 됩니다.
 - 받는 명령은 셋: `deploy`(표준 입력의 war 를 운영으로), `rollback`(바로 앞 war 로), `status`(지금 · 앞 war, 최근 기록 5줄).
+- 대표 사진(2026-12-11 - 사진은 war 밖): `hero-deploy`(표준 입력의 zip 을 /var/www/routefly/hero 새 판으로 - 600MB 안, 규칙은 docs/hero-photos.md) · `hero-rollback`(앞 판) · `hero-status`.
 - 배치(2026-11-04 홍TV님 "폰에서 PC Claude 에게 배치 배포") - 아래 "배치" 장: `batch-deploy` · `batch-rollback` · `batch-sql` · `batch-run <배치> [--force] [--allowDelete=N]` · `batch-status [<배치>]` · `batch-log <배치> <낱말>`.
 - `deploy` 는 1MB ~ 100MB 이고, zip 이 온전하고, `WEB-INF/classes/com/gh/routefly/web/RouteflyConfig.class` 가 들어 있어야 받습니다.
   바꾸기 전 war 는 `/var/backups/routefly-war/routefly.war.prev` 에 남기고, 기록은 `/var/log/routefly-deploy.log`(시각 · 크기 · sha256 앞 12자, 시각은 한국 시간 - 2026-10-27 확인, 앞서 UTC 로 적은 것은 잘못).
@@ -46,6 +47,8 @@ PowerShell 은 `<` 를 못 쓰므로 cmd 로:
 cmd /c "ssh -i C:\GH\workspace\.deploy-key\routefly_deploy deploy@routefly.kr status"
 cmd /c "ssh -i C:\GH\workspace\.deploy-key\routefly_deploy deploy@routefly.kr deploy < C:\GH\workspace\routefly\target\routefly.war"
 cmd /c "ssh -i C:\GH\workspace\.deploy-key\routefly_deploy deploy@routefly.kr rollback"
+cmd /c "ssh -i C:\GH\workspace\.deploy-key\routefly_deploy deploy@routefly.kr hero-deploy < C:\GH\workspace\routefly\target\routefly-hero.zip"
+cmd /c "ssh -i C:\GH\workspace\.deploy-key\routefly_deploy deploy@routefly.kr hero-status"
 ```
 
 배포 뒤에는 늘 하던 대로 운영 파일이 저장소 판과 같은지 · sw 캐시 이름 · `/api/party/status` · 콘솔 오류를 봅니다.

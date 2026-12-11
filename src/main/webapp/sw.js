@@ -289,7 +289,8 @@ self.addEventListener("fetch", function (e) {
     // 오프라인 저장(hike.js saveOffline)이 받는 타일은 OFFLINE 캐시에 들어가므로 여기에는 넣지 않습니다(두 번 저장되던 것)
     if (isTile(url)) { e.respondWith(cacheFirst(req, req.cache === "no-store" ? null : TILES)); return; }
     if (url.indexOf(self.location.origin) !== 0) return;   // 그 밖의 다른 사이트는 손대지 않음
-    if (/\.pmtiles(?:[?#]|$)/.test(url)) return;   // 바탕 지도 파일(2026-11-22) - 조각(Range) 요청이라 캐시에 담지 않고 서버로
+    if (/\.pmtiles(?:[?#]|$)/.test(url)) return;
+    if (url.indexOf("/img/hero/") >= 0) return;   // 산 페이지 대표 사진(2026-12-11 - 330장 넘게 war 밖 서버 폴더에서) - 캐시에 쌓지 않고 서버(nginx)로, 같은 이름으로 바꾼 사진도 바로   // 바탕 지도 파일(2026-11-22) - 조각(Range) 요청이라 캐시에 담지 않고 서버로
     if (url.indexOf("/api/course-submit") >= 0) return;   // 받은 GPX(관리자 - GPX 편집)는 받아 두지 않고 서버로 - 지운 것이 옛 목록으로 보이거나 GPX 가 캐시에 남지 않게(2026-11-01)
     if (url.indexOf("/api/course-upload") >= 0) return;   // 운영자 기기인가(쿠키마다 답이 다름) - 받아 둔 옛 답이 남지 않게 늘 서버로(점검 14차 B5)
     if (url.indexOf("/api/rain") >= 0) return;   // 걷는 중 비구름(2026-11-14) - 산속에서 받아 둔 옛 비를 지금 비처럼 보이지 않게 늘 서버로

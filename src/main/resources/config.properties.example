@@ -139,6 +139,9 @@ site.baseUrl=
 #stats.ownerSalt=
 # 통계 파일 폴더(비우면 톰캣 폴더/routefly-stats)
 #stats.dir=
+# 산 페이지 대표 사진 서버 폴더(2026-12-11 - 사진은 war 밖, nginx 가 /routefly/img/hero/ 로 내줌, docs/hero-photos.md).
+# 공유 그림(/og/m/<산>.png)이 war 안에 사진이 없을 때 여기서 읽음. 비우면 /var/www/routefly/hero. PC(이클립스)는 webapp 안 사진을 읽으므로 비워 둠
+#hero.dir=
 
 # 🧰 별거 별거(2026-10-18)
 #   공휴일: 한국천문연구원_특일 정보(SpcdeInfoService) - 비우면 tour.serviceKey 를 씀(같은 개인 키, 공공데이터포털에서 활용 신청만 따로).

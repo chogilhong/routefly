@@ -29,6 +29,18 @@ New-Item -ItemType Directory -Force $classes, $lib | Out-Null
 
 # 1) web files (html, js, css, data, img ...)
 Copy-Item (Join-Path $root 'src\main\webapp\*') $stage -Recurse -Force
+# 1a) 2026-12-11: mountain page photos (img/hero, 330+ files ~110MB) are NOT in the war - the server deploy limit is 100MB.
+#     nginx serves them from /var/www/routefly/hero (docs/hero-photos.md). They go up as target\routefly-hero.zip with "hero-deploy".
+#     data/hero.json stays in the war. Local Eclipse/robocopy still copies src\main\webapp\img\hero as before.
+$heroStage = Join-Path $stage 'img\hero'
+$heroZip = Join-Path $root 'target\routefly-hero.zip'
+if (Test-Path $heroZip) { Remove-Item $heroZip -Force }
+if (Test-Path $heroStage) {
+  & "$jdk\jar.exe" --create --no-manifest --file $heroZip -C $heroStage .
+  if ($LASTEXITCODE -ne 0) { Write-Output 'HERO-ZIP-FAILED'; exit 1 }
+  Remove-Item $heroStage -Recurse -Force
+  Write-Output ("HERO " + $heroZip + " " + (Get-Item $heroZip).Length + " bytes")
+}
 # 1b) 2026-10-28: minify our js/css in the stage only (esbuild, tools/minify). Sources and tests stay as they are.
 #     First time on this PC: cd tools\minify; npm ci   (without it the war is built unminified - still fine)
 #     2026-11-01: it also adds ?v=<content hash> to js/css links in the stage html + WEB-INF/asset-versions.json (tools/minify/version.js, no npm needed)

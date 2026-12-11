@@ -4,6 +4,10 @@
 #   deploy   - 표준 입력으로 받은 war 를 운영 routefly.war 로(바로 앞 것은 되돌리기용으로 남김)
 #   rollback - 바로 앞 war 로 되돌림
 #   status   - 지금 war 크기 · 시각 · 지문, 최근 배포 기록
+# 대표 사진(2026-12-11 - 사진은 war 밖, docs/hero-photos.md):
+#   hero-deploy   - 표준 입력으로 받은 zip(<영문>.jpg · 800/<영문>.jpg 만)을 /var/www/routefly/hero 로 통째로 바꿈(바로 앞 판은 남김)
+#   hero-rollback - 바로 앞 사진 판으로
+#   hero-status   - 지금 · 앞 사진 판의 장 수 · 크기
 # 배치(2026-11-04 홍TV님 "폰에서 PC Claude 에게 배치 배포를 시키자" - 메인 열쇠 없이):
 #   batch-deploy                 - 표준 입력으로 받은 routefly-batch.jar 를 /app/routefly/batch/deploy/lib 로(바로 앞 것은 남김)
 #   batch-rollback               - 바로 앞 jar 로 되돌림
@@ -17,6 +21,7 @@ umask 077
 MAX=104857600   # 100MB
 JMAX=52428800   # 배치 jar 50MB
 SMAX=2097152    # 쿼리 XML zip 2MB
+HMAX=629145600  # 대표 사진 zip 600MB(2026-12-11 - 233곳 × 4장 지금 화질 약 306MB, 여유 두 배)
 BATCH='(courseImport|forestTrail|durunubi|osmBike|osmHike|komount|knpsTrail|knpsSign|knpsSpot)'
 cmd="${SSH_ORIGINAL_COMMAND:-}"
 case "$cmd" in
@@ -27,6 +32,14 @@ case "$cmd" in
     sudo -n /usr/local/sbin/routefly-war-install deploy "$tmp"
     ;;
   rollback) sudo -n /usr/local/sbin/routefly-war-install rollback ;;
+  hero-deploy)
+    tmp=$(mktemp /tmp/rfhero.XXXXXXXX)
+    trap 'rm -f "$tmp"' EXIT
+    head -c "$((HMAX + 1))" > "$tmp"
+    sudo -n /usr/local/sbin/routefly-war-install hero-deploy "$tmp"
+    ;;
+  hero-rollback) sudo -n /usr/local/sbin/routefly-war-install hero-rollback ;;
+  hero-status)   sudo -n /usr/local/sbin/routefly-war-install hero-status ;;
   status)   sudo -n /usr/local/sbin/routefly-war-install status ;;
   batch-deploy)
     tmp=$(mktemp /tmp/rfjar.XXXXXXXX)
@@ -48,7 +61,7 @@ case "$cmd" in
       read -r -a words <<< "$cmd"
       sudo -n /usr/local/sbin/routefly-war-install "${words[@]}"
     else
-      echo "이 열쇠로는 deploy · rollback · status · batch-deploy · batch-rollback · batch-sql · batch-run · batch-status · batch-log 만 됩니다." >&2; exit 2
+      echo "이 열쇠로는 deploy · rollback · status · hero-deploy · hero-rollback · hero-status · batch-deploy · batch-rollback · batch-sql · batch-run · batch-status · batch-log 만 됩니다." >&2; exit 2
     fi
     ;;
 esac

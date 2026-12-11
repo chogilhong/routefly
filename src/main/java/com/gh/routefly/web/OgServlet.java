@@ -240,13 +240,30 @@ public class OgServlet extends HttpServlet {
         return new int[] {0, (sh - h) / 2, sw, h};
     }
 
-    /** 대표 사진 파일(img/hero/…jpg) - 못 읽으면 null. */
+    /** 대표 사진 파일(img/hero/…jpg) - 못 읽으면 null. war 안에 없으면(2026-12-11 사진을 war 밖으로 - docs/hero-photos.md) 서버 폴더(heroDir)에서. */
     private BufferedImage photo(String src) {
         try (InputStream in = getServletContext().getResourceAsStream("/" + src)) {
-            return in == null ? null : ImageIO.read(in);
+            if (in != null) return ImageIO.read(in);
         } catch (Exception e) {
             return null;
         }
+        java.nio.file.Path f = heroFile(heroDir(RouteflyConfig.get("hero.dir")), src);
+        try {
+            return f == null || !java.nio.file.Files.isRegularFile(f) ? null : ImageIO.read(f.toFile());
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** 대표 사진 서버 폴더(nginx 가 /routefly/img/hero/ 로 내주는 곳) - 설정 hero.dir, 비우면 /var/www/routefly/hero. */
+    static String heroDir(String conf) {
+        return conf != null ? conf : "/var/www/routefly/hero";
+    }
+
+    /** 순수 함수 - img/hero/<이름>.jpg(heroOk 와 같은 모양)만 서버 폴더 안 파일로, 그 밖(800/ · .. · 다른 폴더)은 null. */
+    static java.nio.file.Path heroFile(String dir, String src) {
+        if (dir == null || src == null || !src.matches("img/hero/[a-z0-9-]{1,40}\\.jpg")) return null;
+        return java.nio.file.Paths.get(dir, src.substring("img/hero/".length()));
     }
 
     /** 로고 둘레의 흰 바탕을 투명하게(바탕 그라데이션이 달라 네모가 보였음) - 밝고 색이 거의 없는 점일수록 투명. */
