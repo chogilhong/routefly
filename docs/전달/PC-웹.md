@@ -813,3 +813,8 @@ jir30006 · 30010 · 30011 · 30036 · 30075 는 짝 없음. Korea-Mountain-Jiri
 - 이 세션이 한 것: 산 쇼츠 관련 동영상 - 관악산 LIzXns6Fn8A → xLoH8cAtgbw · 청계산 KsStN6RccWE → xrvY1mZ2f_E(저장 확인).
 - 웹이 할 것: shorts.json long(관악산 · 청계산) · 블로그/5-관악산 · 6-청계산 html 영상 칸, 10편 「다른 편」 링크의 옛 5 · 6편 ID(YzXjGjdJm1I · OqpDZpkTkV8)를 새 ID 로.
 - 블로그 다시 발행은 7 ~ 10편이 다 올라온 뒤 한 번에 하자고 제안 - 다시 발행할 때마다 10편 모두 보안 문자(홍TV님)가 걸림. 홍TV님이 다르게 정하시면 그대로.
+
+## PC-68 · 2026-12-13 · 7편 인왕산 새 긴 영상 - 쇼츠 관련 동영상 이음 (clipfly PC 세션이 대신함)
+- routefly PC 세션이 알려 줌: 7 인왕산 hwXUNRlUb74 · 675.97초(옛 i_-8ACD1a4w) - 공개 · 재생목록 · 영어 · 언어 한국어 끝, 고정 댓글은 그 세션.
+- 이 세션: 인왕산 쇼츠 QoX77eJczTw 관련 동영상 → hwXUNRlUb74(저장 확인).
+- 웹이 할 것: shorts.json long(인왕산) · 블로그 html 의 옛 i_-8ACD1a4w → hwXUNRlUb74. 블로그 다시 발행은 PC-67 제안대로 10편이 다 올라온 뒤 한 번에.
