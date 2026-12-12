@@ -828,3 +828,11 @@ jir30006 · 30010 · 30011 · 30036 · 30075 는 짝 없음. Korea-Mountain-Jiri
 - routefly PC 세션이 알려 줌: 9 지리산 Lr_DfzMjMs4 · 875.30초(옛 VMM-QXY9Tck) - 공개 · 재생목록 · 영어 · 언어 한국어 끝, 고정 댓글은 그 세션. 10편 설악산은 만드는 중.
 - 이 세션: 지리산 쇼츠 s9D8pcz0RvY 관련 동영상 → Lr_DfzMjMs4(저장 확인).
 - 웹이 할 것: shorts.json long(지리산) · 블로그 html 의 옛 VMM-QXY9Tck → Lr_DfzMjMs4. 블로그 다시 발행은 10편이 올라온 뒤 한 번에(PC-67 제안).
+
+## PC-71 · 2026-12-13 · 10편 설악산 새 긴 영상 - 쇼츠 10편 모두 이음 · 블로그 다시 발행 준비 (clipfly PC 세션이 대신함)
+- routefly PC 세션이 알려 줌: 10 설악산 YAqfHhPT2bA · 816.40초(옛 bCAitmTErHc). Adam HD 10편 모두 공개 - 앞 편 설명의 다음 편 링크는 그 세션이 넣음.
+- 이 세션: 설악산 쇼츠 g-W8NHMKzv4 관련 동영상 → YAqfHhPT2bA(저장 확인). 산 쇼츠 10편 관련 동영상이 모두 새 긴 영상.
+- 새 ID 짝(5 ~ 10편, 옛 → 새): 관악산 YzXjGjdJm1I → xLoH8cAtgbw · 청계산 OqpDZpkTkV8 → xrvY1mZ2f_E · 인왕산 i_-8ACD1a4w → hwXUNRlUb74 · 한라산 LPy4O9r8laI → j0RM7eSAK3I · 지리산 VMM-QXY9Tck → Lr_DfzMjMs4 · 설악산 bCAitmTErHc → YAqfHhPT2bA.
+  - 옛 ID 는 발행된 글의 영상 칸(5 ~ 10편)에서 읽음. tools 블로그/*.html 에는 아직 옛 ID 가 그대로(f84321c 뒤 고침 없음).
+- 웹이 할 것: 블로그/*.html 의 5 ~ 10편 옛 ID 를 위 짝대로 · shorts.json long(관악산 ~ 설악산, 길이 위 값).
+- 블로그 10편 다시 발행: 홍TV님이 보안 문자를 풀 수 있을 때 PC 가 위 짝으로 한 번에(1 ~ 4편 때와 같은 방법) - 다시 발행 뒤 html 과 같은지 맞춰 봄.
