@@ -19,13 +19,21 @@ public class MountainLongVideoTest {
     public void 북한산_긴_영상_단추() throws Exception {
         JsonObject videos = JsonParser.parseString(new String(Files.readAllBytes(Paths.get("src/main/webapp/data/shorts.json")), StandardCharsets.UTF_8))
                 .getAsJsonObject().getAsJsonObject("videos");
-        // 2026-12-12 홍TV님 "긴 영상 모두 비공개로 돌렸어. 루트플라이 긴 영상 보기 전부 빼줘" - 어느 산에도 긴 영상 단추 없음(쇼츠 단추는 그대로)
+        // 2026-12-12 홍TV님 "긴 영상 모두 비공개로 돌렸어. 루트플라이 긴 영상 보기 전부 빼줘" → 같은 날 "만들어서 유튜브에 업데이트 시키고 루트플라이 산 이야기도 다시 열어"
+        // 다시 만든 판(3D 한 번 · Adam HD)을 새 영상으로 올린 편부터 long 을 다시 넣음 - 「우리나라 산」 10편 밖 산에는 단추 없음
+        java.util.Set<String> series = new java.util.HashSet<>(java.util.Arrays.asList("북한산", "도봉산", "수락산", "불암산", "관악산", "청계산", "인왕산", "한라산", "지리산", "설악산"));
         for (String m : videos.keySet()) {
             String html = MountainServlet.storyBlock(videos.getAsJsonArray(m));
-            if (html == null) continue;
-            assertFalse(m + " 에 긴 영상 단추가 남음", html.contains("watch long"));
-            assertFalse(m, html.contains("긴 영상으로 보기"));
+            if (html != null && !series.contains(m)) assertFalse(m + " 에 긴 영상 단추", html.contains("watch long"));
         }
+        String bh1 = MountainServlet.storyBlock(videos.getAsJsonArray("북한산"));
+        assertTrue(bh1, bh1.contains("<a class=\"watch long\" href=\"https://www.youtube.com/watch?v=ONp_aT7J_Dc\""));
+        assertTrue(bh1, bh1.contains(">▶ 긴 영상으로 보기 (9분 20초)</a>"));
+        assertFalse("옛 1편(1판 · 다시 만들기 첫 판)은 다시 안 붙음", bh1.contains("fnjXrPvyKAg") || bh1.contains("jXh9Gv-f2Cw"));
+        String db1 = MountainServlet.storyBlock(videos.getAsJsonArray("도봉산"));
+        assertTrue(db1, db1.contains("https://www.youtube.com/watch?v=3Dd1Kq6NXHk\""));
+        assertTrue(db1, db1.contains(">▶ 긴 영상으로 보기 (10분)</a>"));
+        assertFalse("옛 도봉산 영상은 다시 안 붙음", db1.contains("d9qE7RRlVa8"));
         String bh = MountainServlet.storyBlock(videos.getAsJsonArray("북한산"));
         assertTrue("쇼츠 단추는 그대로", bh.contains("https://www.youtube.com/shorts/rFFbcMN-rTA"));
         assertTrue("설악산 쇼츠 단추는 그대로", MountainServlet.storyBlock(videos.getAsJsonArray("설악산")).contains("https://www.youtube.com/shorts/g-W8NHMKzv4"));
