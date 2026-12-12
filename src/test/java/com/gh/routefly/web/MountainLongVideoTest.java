@@ -43,7 +43,9 @@ public class MountainLongVideoTest {
         assertTrue(jr, jr.contains("</a><p class=\"blog\"><a href=\"https://hongtv.tistory.com/2741\" target=\"_blank\" rel=\"noopener\">📝 글로 읽기 - 블로그</a></p><p class=\"src\">"));
         int n = 0;
         for (String m : videos.keySet()) if (MountainServlet.storyBlock(videos.getAsJsonArray(m)) != null && MountainServlet.storyBlock(videos.getAsJsonArray(m)).contains("class=\"blog\"")) n++;
-        assertEquals("블로그가 있는 10곳만", 10, n);
+        assertEquals("블로그가 있는 20곳만(긴 영상 10편 글 + 2026-12-13 산 이야기 편 10편)", 20, n);
+        // 2026-12-13 산 이야기 편 첫날(clipfly PC 세션 발행 - 전달 PC-62): 무등산 2749
+        assertTrue(MountainServlet.storyBlock(videos.getAsJsonArray("무등산")).contains("<p class=\"blog\"><a href=\"https://hongtv.tistory.com/2749\""));
         assertFalse("블로그 없는 산은 줄 없음", MountainServlet.storyBlock(videos.getAsJsonArray("계룡산")).contains("class=\"blog\""));
         JsonArray bad = JsonParser.parseString("[{\"id\":\"abcdefgh\",\"title\":\"t?\",\"sights\":[\"a\"],\"blog\":\"https://example.com/1\"}]").getAsJsonArray();
         assertFalse("우리 티스토리 주소가 아니면 안 넣음", MountainServlet.storyBlock(bad).contains("class=\"blog\""));
