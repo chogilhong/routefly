@@ -524,3 +524,10 @@
 - 웹이 할 것: routefly shorts.json 한라산 첫 영상 long(id LPy4O9r8laI · sec 754), 지리산 첫 영상 long(id VMM-QXY9Tck · sec 897) - 넣은 뒤 "배포해" 는 홍TV님 말씀 뒤.
 - 홍TV님 결정: 필요 - 7편 인왕산 설명에 8편, 8편 한라산 설명에 9편 주소를 더할지.
 - 상태: 끝남(공개)
+
+## PC-44 · 2026-12-12 · 7편 · 8편 설명에 다음 편 주소 · tools 52a11b0
+- 홍TV님(이 세션): "더해".
+- 7편 인왕산 i_-8ACD1a4w: 한국어 설명 6편 줄 아래 「▶ 8편 한라산: https://youtu.be/LPy4O9r8laI」, 영어 「▶ Part 8, Hallasan: …」 - 저장 · 게시.
+- 8편 한라산 LPy4O9r8laI: 한국어 설명 7편 줄 아래 「▶ 9편 지리산: https://youtu.be/VMM-QXY9Tck」, 영어 「▶ Part 9, Jirisan: …」 - 저장 · 게시.
+- 7-인왕산-올리기.md · 8-한라산-올리기.md 설명 · 올린 기록에도 반영.
+- 상태: 끝남
