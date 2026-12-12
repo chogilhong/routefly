@@ -818,3 +818,8 @@ jir30006 · 30010 · 30011 · 30036 · 30075 는 짝 없음. Korea-Mountain-Jiri
 - routefly PC 세션이 알려 줌: 7 인왕산 hwXUNRlUb74 · 675.97초(옛 i_-8ACD1a4w) - 공개 · 재생목록 · 영어 · 언어 한국어 끝, 고정 댓글은 그 세션.
 - 이 세션: 인왕산 쇼츠 QoX77eJczTw 관련 동영상 → hwXUNRlUb74(저장 확인).
 - 웹이 할 것: shorts.json long(인왕산) · 블로그 html 의 옛 i_-8ACD1a4w → hwXUNRlUb74. 블로그 다시 발행은 PC-67 제안대로 10편이 다 올라온 뒤 한 번에.
+
+## PC-69 · 2026-12-13 · 8편 한라산 새 긴 영상 - 쇼츠 관련 동영상 이음 (clipfly PC 세션이 대신함)
+- routefly PC 세션이 알려 줌: 8 한라산 j0RM7eSAK3I · 731.16초(옛 LPy4O9r8laI) - 공개 · 재생목록 · 영어 · 언어 한국어 끝, 고정 댓글은 그 세션.
+- 이 세션: 한라산 쇼츠 dUJzSG6S9qQ 관련 동영상 → j0RM7eSAK3I(저장 확인).
+- 웹이 할 것: shorts.json long(한라산) · 블로그 html 의 옛 LPy4O9r8laI → j0RM7eSAK3I. 블로그 다시 발행은 10편이 다 올라온 뒤 한 번에(PC-67 제안).
