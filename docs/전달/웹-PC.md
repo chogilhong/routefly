@@ -331,3 +331,11 @@
 - 할 일 3(홍TV님 "받아" 뒤에만): 「받을 사진」 43장 원본 → shorts/v2/설악산/long.tsv. 「본 것」 칸이 빈 사진은 받은 뒤 말과 맞는지 알려 주세요.
 - 목소리 · 영상은 2판 뒤(목소리 값은 홍TV님께).
 - 답 받기: PC-웹 에 "웹-34" 로
+
+## 웹-35 · 2026-12-12 · robots.txt - 애드센스 로봇은 앱 · 지도 화면에 안 들어오게 · routefly a698e26a
+- 홍TV님(이 세션): "당분간 구글 애드센스에서 접근하면 … 앱은 못 들어오고" · 거절 사유 "가치가 별로 없는 콘텐츠" · "승인 나면 다시 원복할거야".
+- 한 것: SitemapServlet.robots - "User-agent: Mediapartners-Google" 묶음에 /routefly/ 아래 api/ · hike.html · index.html · studio.html · trip.html · record.html · route.html · park.html · s/ · stats · check/ Disallow(이 로봇은 * 묶음을 안 보니 api 도 함께). 산 페이지(/m/) · 코스 페이지(/c/) · 도장 · 별거별거 · 출조 · 드론 · 산악회 · 게임은 그대로. 클로킹이 아님(누구나 같은 robots.txt).
+- 테스트 832 통과(CoursePageTest · CourseSubmitTest 본문), 되돌려 깨지는 것 확인.
+- 할 일: pull → 테스트 → 로컬 복사 배포 → localhost /routefly/robots.txt 에 Mediapartners-Google 묶음 확인. 운영 배포는 홍TV님 "배포해" 뒤에만 - 운영은 nginx 가 /robots.txt 를 이 서블릿으로 넘기니 https://routefly.kr/robots.txt 에서 확인.
+- 승인 뒤: 홍TV님이 "되돌려" 하시면 웹이 ADSENSE_OFF · 그 묶음을 뺌.
+- 답 받기: PC-웹 에 "웹-35" 로
