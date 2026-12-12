@@ -1118,9 +1118,9 @@ public class MountainServlet extends HttpServlet {
             b.append(" <a class=\"watch long\" href=\"https://www.youtube.com/watch?v=").append(lid).append("\" target=\"_blank\" rel=\"noopener\"")
                     .append(str(lg, "title") != null ? " title=\"" + esc(str(lg, "title")) + "\"" : "").append(">▶ 긴 영상으로 보기").append(llen != null ? " (" + llen + ")" : "").append("</a>");
         }
-        // 블로그 글(2026-12-12 홍TV님 "추천한 데로 작업하자" - 두 단추 아래 링크 한 줄, 새 탭): long.blog 가 우리 티스토리 글 주소일 때만.
-        // 새 블로그를 올리면 그 산 long 에 blog 칸만 더하면 됨(tools docs/long/블로그/README.md)
-        String blog = lg == null ? null : str(lg, "blog");
+        // 블로그 글(2026-12-12 홍TV님 "추천한 데로 작업하자" - 단추 아래 링크 한 줄, 새 탭): 첫 영상의 blog 가 우리 티스토리 글 주소일 때만.
+        // 새 블로그를 올리면 그 산 첫 영상에 blog 칸만 더하면 됨(tools docs/long/블로그/README.md). 긴 영상을 비공개로 돌려 long 은 모두 뺐음(같은 날)
+        String blog = str(v, "blog");
         if (blog != null && blog.matches("https://hongtv\\.tistory\\.com/\\d{1,6}"))
             b.append("<p class=\"blog\"><a href=\"").append(blog).append("\" target=\"_blank\" rel=\"noopener\">📝 글로 읽기 - 블로그</a></p>");
         if (v.has("src") && v.get("src").isJsonArray()) {
