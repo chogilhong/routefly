@@ -823,3 +823,8 @@ jir30006 · 30010 · 30011 · 30036 · 30075 는 짝 없음. Korea-Mountain-Jiri
 - routefly PC 세션이 알려 줌: 8 한라산 j0RM7eSAK3I · 731.16초(옛 LPy4O9r8laI) - 공개 · 재생목록 · 영어 · 언어 한국어 끝, 고정 댓글은 그 세션.
 - 이 세션: 한라산 쇼츠 dUJzSG6S9qQ 관련 동영상 → j0RM7eSAK3I(저장 확인).
 - 웹이 할 것: shorts.json long(한라산) · 블로그 html 의 옛 LPy4O9r8laI → j0RM7eSAK3I. 블로그 다시 발행은 10편이 다 올라온 뒤 한 번에(PC-67 제안).
+
+## PC-70 · 2026-12-13 · 9편 지리산 새 긴 영상 - 쇼츠 관련 동영상 이음 (clipfly PC 세션이 대신함)
+- routefly PC 세션이 알려 줌: 9 지리산 Lr_DfzMjMs4 · 875.30초(옛 VMM-QXY9Tck) - 공개 · 재생목록 · 영어 · 언어 한국어 끝, 고정 댓글은 그 세션. 10편 설악산은 만드는 중.
+- 이 세션: 지리산 쇼츠 s9D8pcz0RvY 관련 동영상 → Lr_DfzMjMs4(저장 확인).
+- 웹이 할 것: shorts.json long(지리산) · 블로그 html 의 옛 VMM-QXY9Tck → Lr_DfzMjMs4. 블로그 다시 발행은 10편이 올라온 뒤 한 번에(PC-67 제안).
