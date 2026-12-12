@@ -60,6 +60,11 @@ public class MountainLongVideoTest {
         assertTrue(jr, jr.contains("https://www.youtube.com/watch?v=VMM-QXY9Tck\""));
         assertTrue(jr, jr.contains(">▶ 긴 영상으로 보기 (14분 57초)</a>"));
         assertTrue("지리산 쇼츠 단추는 그대로", jr.contains("https://www.youtube.com/shorts/s9D8pcz0RvY"));
+        // 10편 설악산(2026-12-12 공개)
+        String sr10 = MountainServlet.storyBlock(videos.getAsJsonArray("설악산"));
+        assertTrue(sr10, sr10.contains("https://www.youtube.com/watch?v=bCAitmTErHc\""));
+        assertTrue(sr10, sr10.contains(">▶ 긴 영상으로 보기 (13분 46초)</a>"));
+        assertTrue("설악산 쇼츠 단추는 그대로", sr10.contains("https://www.youtube.com/shorts/g-W8NHMKzv4"));
         // long 이 없는 산은 단추 하나
         assertFalse(MountainServlet.storyBlock(videos.getAsJsonArray("계룡산")).contains("watch long"));
     }
