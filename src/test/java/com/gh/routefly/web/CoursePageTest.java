@@ -161,7 +161,11 @@ public class CoursePageTest {
         // SERankingBacklinksBot 도(2026-11-21 23시 /m/ 119번 - 홍TV님 "막아"), GPTBot(AI 학습용, 2026-11-22 309화면) - ChatGPT 검색 수집기는 막지 않음
         assertFalse(SitemapServlet.robots("https://r.kr/routefly").contains("OAI-SearchBot") || SitemapServlet.robots("https://r.kr/routefly").contains("ChatGPT-User"));
         assertTrue("AhrefsBot · SERankingBacklinksBot 막기 · 나머지는 그대로", SitemapServlet.robots("https://r.kr/routefly")
-                .startsWith("User-agent: AhrefsBot\nDisallow: /\n\nUser-agent: SERankingBacklinksBot\nDisallow: /\n\nUser-agent: GPTBot\nDisallow: /\n\nUser-agent: meta-externalagent\nDisallow: /\n\nUser-agent: *\nDisallow: /routefly/api/\nAllow: /\nSitemap: https://r.kr/routefly/sitemap.xml\n"));
+                .startsWith("User-agent: AhrefsBot\nDisallow: /\n\nUser-agent: SERankingBacklinksBot\nDisallow: /\n\nUser-agent: GPTBot\nDisallow: /\n\nUser-agent: meta-externalagent\nDisallow: /\n\nUser-agent: Mediapartners-Google\nDisallow: /routefly/api/\nDisallow: /routefly/hike.html\nDisallow: /routefly/index.html\n"));
+        // 애드센스 로봇(Mediapartners-Google)은 앱 · 지도 화면에 안 들어옴(2026-12-12 홍TV님 "앱은 못 들어오고") - 제 이름 묶음만 따르니 api 도 그 묶음에, 산 · 코스 페이지는 그대로
+        String rb = SitemapServlet.robots("https://r.kr/routefly");
+        assertTrue(rb, rb.contains("Disallow: /routefly/studio.html\nDisallow: /routefly/trip.html\nDisallow: /routefly/record.html\nDisallow: /routefly/route.html\nDisallow: /routefly/park.html\nDisallow: /routefly/s/\nDisallow: /routefly/stats\nDisallow: /routefly/check/\nAllow: /\n\nUser-agent: *\nDisallow: /routefly/api/\nAllow: /\nSitemap: https://r.kr/routefly/sitemap.xml\n"));
+        assertFalse("산 · 코스 페이지는 막지 않음", rb.contains("Disallow: /routefly/m/") || rb.contains("Disallow: /routefly/c/") || rb.contains("Disallow: /\n\nUser-agent: *"));
         // meta-externalagent(Meta AI 수집기, 2026-12-03 하루 약 1만 화면 - 홍TV님 "막아") - Meta AI 검색 색인 · 페이스북 링크 미리보기는 막지 않음
         assertFalse(SitemapServlet.robots("https://r.kr/routefly").contains("meta-webindexer") || SitemapServlet.robots("https://r.kr/routefly").contains("facebookexternalhit"));
         assertTrue("다음 웹마스터도구 확인 줄은 robots.txt 맨 아래", SitemapServlet.robots("https://r.kr/routefly")

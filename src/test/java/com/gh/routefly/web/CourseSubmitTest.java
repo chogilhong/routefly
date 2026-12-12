@@ -160,7 +160,8 @@ public class CourseSubmitTest {
         assertTrue("관리자가 아니어도 편집기를 띄움(코스 모음으로 돌려보내지 않음)", !studio.contains("location.replace(") && !studio.contains("관리자 기기에서만"));
         String page = Files.readString(Path.of("src/main/webapp/studio.html"), StandardCharsets.UTF_8);
         assertTrue("검색에 안 나오게", page.contains("<meta name=\"robots\" content=\"noindex\">") && !page.contains("관리자 기기인지"));
-        assertFalse("사이트맵에 없음", Files.readString(Path.of("src/main/java/com/gh/routefly/web/SitemapServlet.java"), StandardCharsets.UTF_8).contains("studio"));
+        // 만든 사이트맵 글로 봄(2026-12-12 - robots.txt 애드센스 로봇 막는 목록에 studio.html 이 들어가 소스 글자로는 볼 수 없게 됨)
+        assertFalse("사이트맵에 없음", SitemapServlet.sitemap("https://r.kr/routefly", List.of("가야산"), List.of(), List.of()).contains("studio"));
     }
 
     private static int call(CourseSubmitServlet s, String method, String path, String id, String ct, String body) throws Exception {

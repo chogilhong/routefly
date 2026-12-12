@@ -106,11 +106,21 @@ public class SitemapServlet extends HttpServlet {
      */
     static final List<String> BLOCKED_BOTS = List.of("AhrefsBot", "SERankingBacklinksBot", "GPTBot", "meta-externalagent");
 
-    /** 순수 함수 - robots.txt(막는 로봇은 전부, 그 밖은 API 만 빼고, 사이트맵 주소, 다음 확인 줄). */
+    /**
+     * 애드센스 광고 확인 로봇(Mediapartners-Google)이 들어오지 않을 앱 · 지도 화면(2026-12-12 홍TV님 "앱은 못 들어오고" - 승인 거절 사유 "가치가 별로 없는 콘텐츠",
+     * 글이 거의 없는 앱 · 도구 화면을 심사에서 빼려고 - 승인이 나면 홍TV님 말씀대로 되돌림: 이 목록과 아래 Mediapartners-Google 묶음을 뺌). 로봇에게만 다른 화면을 내주는 것(클로킹)이 아니라 robots.txt 로 들어오지 말라고 적는 것이라 누구나 같은 글을 봄.
+     * 이 로봇은 "User-agent: *" 묶음을 보지 않고 제 이름 묶음만 따르므로 api/ 도 여기에 함께 적음. 산 · 코스 페이지와 PC 양옆 광고가 있는 화면(도장 · 별거별거 · 출조 · 드론 · 산악회 · 게임)은 그대로.
+     */
+    static final List<String> ADSENSE_OFF = List.of("api/", "hike.html", "index.html", "studio.html", "trip.html", "record.html", "route.html", "park.html", "s/", "stats", "check/");
+
+    /** 순수 함수 - robots.txt(막는 로봇은 전부, 애드센스 로봇은 앱 · 지도 화면만, 그 밖은 API 만 빼고, 사이트맵 주소, 다음 확인 줄). */
     static String robots(String base) {
         String path = base.replaceFirst("^https?://[^/]+", "");
         StringBuilder blocked = new StringBuilder();
         for (String bot : BLOCKED_BOTS) blocked.append("User-agent: ").append(bot).append("\nDisallow: /\n\n");
+        blocked.append("User-agent: Mediapartners-Google\n");
+        for (String p : ADSENSE_OFF) blocked.append("Disallow: ").append(path).append('/').append(p).append('\n');
+        blocked.append("Allow: /\n\n");
         return blocked + "User-agent: *\nDisallow: " + path + "/api/\nAllow: /\nSitemap: " + base + "/sitemap.xml\n\n" + DAUM_PIN + "\n";
     }
 
