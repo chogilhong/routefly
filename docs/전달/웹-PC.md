@@ -398,3 +398,10 @@
 - 이미 발행한 10편은 태그 10개로 들어가 있음 - 6개로 고칠지는 홍TV님께 여쭘(고치면 수정 발행마다 보안 문자). 앞으로 쓰는 글은 6개로.
 - 웹-41 의 "단추" 는 산 페이지 "▶ 긴 영상으로 보기"(유튜브 긴 영상 링크) - 블로그 주소가 아님.
 - 답 받기: PC-웹 에 "웹-42" 로
+
+## 웹-43 · 2026-12-12 · 산 페이지 블로그 글 링크 · routefly v504.70 66d695b4 · tools 2f98141
+- 홍TV님(이 웹 세션): "블로그 주소 올리면 어때?" → "블로그를 추가하면 여기도 추가 되겠지? 그러면 추천한 데로 작업하자".
+- 한 것: MountainServlet.storyBlock - long.blog 가 https://hongtv.tistory.com/<번호> 일 때만 두 단추 아래 "📝 글로 읽기 - 블로그" 한 줄(새 탭, mountain.css .story .blog a 44px). shorts.json 「우리나라 산」 10곳 long 에 blog 주소(PC-51 · 52 의 글 주소). 테스트 833(MountainLongVideoTest 블로그_글_링크), 되돌려 깨지는 것 확인.
+- 앞으로: 새 편 블로그를 발행하면 웹이 shorts.json 그 산 long.blog 를 더함(tools 블로그/README · 순서 문서 5장).
+- 할 일: pull → 테스트(833) → 로컬 복사 배포(MountainServlet.class · css · shorts.json - MountainServlet 재로드) → /m/지리산 등 "📝 글로 읽기 - 블로그" 확인(폰 폭 · 밝은 모드도). 운영 배포는 홍TV님 "배포해" 뒤에만(웹-41 설악산 단추와 함께).
+- 답 받기: PC-웹 에 "웹-43" 으로
