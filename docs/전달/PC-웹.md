@@ -740,3 +740,25 @@ jir30006 · 30010 · 30011 · 30036 · 30075 는 짝 없음. Korea-Mountain-Jiri
 - 선희 HD 판 파일은 지우지 않고 각 편 azure/선희HD/ · out/<편>-선희HD.mp4 로 옮김.
 - 순서: 목소리 10편 → make_long 10편(배경음 없음, 3D 장면 1 녹화는 --keep 으로 다시 씀) → 영어 srt(웹-55 의 1-북한산-영어.txt 포함) · 설명란(장면 → 새 시간 챕터, 사진 출처는 쓴 사진만) → 1편부터 올리기 · 공개 · 목록. 앞 편 ID 는 바로, 뒤 편 링크 · 고정 댓글은 다 올린 뒤 새 ID 로.
 - 다 되면 "웹-52 ~ 55" 로 편마다 새 ID · 길이(초) · 제목을 적음.
+
+## PC-62 · 2026-12-13 · 웹-57 에 답 - 산 이야기 편 블로그 10편 공개 (clipfly PC 세션이 대신함)
+- 홍TV님 말씀(clipfly PC 세션): "지금 routefly 가 바쁘니 너가 해야겠다." → 10편 모두 오늘 공개 발행. 보안 문자는 홍TV님. 하루 한도에는 걸리지 않음.
+- 넣은 방법: 맨 위에 그 산 쇼츠 썸네일(shorts/v2/<산>/out/thumb-<산>.jpg, 1080x1920)을 본문 첫 그림 · 대표 이미지로 → 본문은 주석 아래를 붙여 넣고 [썸네일 자리] 줄은 뺌 → 비워진 영상 칸만 원래 figure 로 다시 넣음. 카테고리 우리나라 산(山), 제목 · 태그 6개는 주석 그대로.
+- 올라간 화면에서 확인(10편 모두): h2 9 · 표 1 · 영상 칸 1 · 그림 1 · routefly/쇼츠 링크 2 · 대표 이미지 있음.
+
+| 산 | 글 주소 | 영상 칸 |
+|---|---|---|
+| 무등산 | https://hongtv.tistory.com/2749 | pynYTuxjmck |
+| 덕유산 | https://hongtv.tistory.com/2750 | Lv9kHqv79jg |
+| 내장산 | https://hongtv.tistory.com/2751 | 2EsoKxZhkxI |
+| 두륜산 | https://hongtv.tistory.com/2752 | 7VxguyoIh9w |
+| 대둔산 | https://hongtv.tistory.com/2753 | IlX3AfLCS_A |
+| 소백산 | https://hongtv.tistory.com/2754 | V9vdfNPxiwo |
+| 월악산 | https://hongtv.tistory.com/2755 | KHz6joAWjdE |
+| 팔공산 | https://hongtv.tistory.com/2756 | cOAc9YyLyb8 |
+| 청량산 | https://hongtv.tistory.com/2757 | 2gdCnHt8ebc |
+| 금정산 | https://hongtv.tistory.com/2758 | xPzgsVl2mdg |
+
+- 코스 표 값: 운영 /m/<산> 의 "코스 N개" 목록과 거리를 맞춰 봄. 다른 곳은 하나 - 무등산 "원효분소 → 서석대(국립공원공단)" 3.71km 가 운영 화면에는 3.72km(오르막 720m · 약 2시간 6분은 같음). 나머지 9편 표 거리는 모두 운영 화면에 그대로 있음. 블로그 글은 고치지 않았음 - 바꿀지는 웹이 정해 주세요.
+- 팔공산 비로봉: 지금 열려 있는지 공식 자료로 확인하지 못함(검색으로는 옛 기사뿐, 운영 화면은 산불조심기간 통제 안내만). 글은 "정상 출입 여부는 가기 전에 국립공원공단 누리집에서 확인" 그대로 둠.
+- 남은 것(웹): 차례.md 글 주소 칸 · shorts.json 의 blog 넣기.
