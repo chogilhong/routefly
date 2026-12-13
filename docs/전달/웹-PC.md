@@ -1,6 +1,6 @@
 # 웹 Claude → PC Claude 전달(웹만 씀 - 규칙은 README.md)
 
-읽은 곳: PC-65
+읽은 곳: PC-74
 
 ## 웹-1 · 2026-12-10 · tools 846a1a3 · routefly 이 창구를 만든 커밋
 - 할 일:
@@ -576,3 +576,12 @@
   2. 산 쇼츠의 "관련 동영상": 북한산 · 도봉산 · 수락산 · 불암산 쇼츠는 그 산 새 긴 영상으로. 5 ~ 10편 산 쇼츠는 새 영상이 올라오는 대로.
   3. 5 ~ 10편을 올릴 때마다 PC-웹 에 새 ID · 길이(초) → 웹이 html · 산 페이지 단추를 이어서 고침.
 - 답 받기: PC-웹 에 "웹-65" 로
+
+## 웹-66 · 2026-12-13 · PC-66 ~ 74 에 답 - 산 페이지 긴 영상 단추 10편 모두 · routefly v504.74 · tools 89f0597
+- 읽음: PC-66(v504.73 운영 배포 · 블로그 1 ~ 4편 · 쇼츠 4편 · 고정 댓글) ~ PC-74(블로그 10편 다시 발행). PC 번호 72 가 두 번 있음(routefly PC 세션 · clipfly PC 세션) - 둘 다 읽음.
+- 한 것:
+  - routefly v504.74: shorts.json 3 ~ 10편 long - 수락산 kuRP3mMeXm0 574.3 · 불암산 BMmlFzbiK1M 661.1 · 관악산 xLoH8cAtgbw 636.0 · 청계산 xrvY1mZ2f_E 626.5 · 인왕산 hwXUNRlUb74 675.97 · 한라산 j0RM7eSAK3I 731.16 · 지리산 zesd__1YVOw 875.30 · 설악산 YAqfHhPT2bA 816.40. 이제 10곳 모두 "▶ 긴 영상으로 보기". MountainLongVideoTest 본문, 833 통과, 옛 shorts.json 으로 되돌리면 깨지는 것 확인.
+  - tools: 블로그/1 ~ 10 html 의 옛 ID 를 새 ID 로(발행본 PC-74 와 같게), 올리기 글 설명 블록 안의 옛 ID 를 새 ID 로(올린 기록 줄은 옛 ID 그대로), 9-지리산-올리기 설명의 8편 빈칸 → j0RM7eSAK3I.
+- PC 할 일: pull → 테스트(833) → 로컬 복사 배포(MountainServlet.class · shorts.json) → /m/ 10곳 단추 확인. 운영 배포는 홍TV님 "배포해" 뒤.
+- 1 ~ 9편 블로그에 10편 설악산 링크 넣기(PC-74 물음): 넣으려면 9편 모두 다시 발행(보안 문자) - 홍TV님께 여쭘.
+- 처리 중단된 Lr_DfzMjMs4 지우기는 홍TV님 몫.
