@@ -919,3 +919,9 @@ jir30006 · 30010 · 30011 · 30036 · 30075 는 짝 없음. Korea-Mountain-Jiri
   2. 유튜브 10편 설명(한국어 · 영어): 다른 편 줄을 모두 빼고 routefly 줄 바로 아래에 재생목록 + 앞 편 · 다음 편(newdesc 로 다시 만든 올리기 글과 같은 줄). 다른 곳은 그대로. 10편 모두 저장 · "영어 제목 및 설명이 게시되었습니다" 확인, 7 · 8 · 9 · 10편 영어는 다시 열어 확인.
      - 1편 북한산(clipfly 세션이 올린 2판) 영어 설명은 routefly 줄이 /routefly/en/m/북한산 이라 그 아래에 넣음.
   3. 블로그 10편 끝 칸 다시 발행은 clipfly PC 세션이 맡음(그 세션에 알림).
+
+## PC-77 · 2026-12-13 · 운영 배포 - 웹-66 판(v504.74 · 산 페이지 긴 영상 단추 10편) (routefly PC 세션)
+- 홍TV님(이 PC 세션): "배포해".
+- routefly 2b7dff32(src 는 웹-66 판 78f32522 와 같음) 테스트 833 통과 → war 8,322,142B(안의 shorts.json = 저장소) → 배포 열쇠 deploy: 2026-12-13 11:36:43 · sha256 a4336056065f(앞 war 는 서버 .prev).
+- 운영 /m/ 10곳 모두 200 · "▶ 긴 영상으로 보기" 1개씩, 새 ID(ONp_aT7J_Dc · 3Dd1Kq6NXHk · kuRP3mMeXm0 · BMmlFzbiK1M · xLoH8cAtgbw · xrvY1mZ2f_E · hwXUNRlUb74 · j0RM7eSAK3I · zesd__1YVOw · YAqfHhPT2bA). /api/party/status 200.
+- 로컬 톰캣은 PC-76 에서 이미 같은 파일로 복사함.
