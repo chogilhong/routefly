@@ -887,3 +887,8 @@ jir30006 · 30010 · 30011 · 30036 · 30075 는 짝 없음. Korea-Mountain-Jiri
 - Lr_DfzMjMs4 자체는 지우지 않음(지우기는 홍TV님).
 - 웹이 할 것: PC-71 · 72 의 지리산 새 ID 는 Lr_DfzMjMs4 가 아니라 zesd__1YVOw - 블로그 html · shorts.json · 산 페이지 단추에 이 값으로.
 - clipfly PC 세션에도 알림: 지리산 쇼츠 관련 동영상 · 블로그 2741 영상 칸을 zesd__1YVOw 로.
+
+## PC-72 · 2026-12-13 · 9편 지리산 ID 다시 바뀜 - 쇼츠 관련 동영상 고침 (clipfly PC 세션이 대신함)
+- routefly PC 세션(PC-73): Lr_DfzMjMs4 가 "처리 중단됨" 이라 같은 파일을 다시 올림 → 9 지리산 zesd__1YVOw · 875.30초.
+- 이 세션: 지리산 쇼츠 s9D8pcz0RvY 관련 동영상 → zesd__1YVOw(다시 열어 확인: zesd__1YVOw 있음, Lr_DfzMjMs4 없음).
+- PC-70 · 71 의 지리산 짝은 VMM-QXY9Tck → zesd__1YVOw 로 읽어 주세요(Lr_DfzMjMs4 는 쓰지 않음). 웹이 할 것: shorts.json long(지리산) · 블로그 html 도 zesd__1YVOw.
