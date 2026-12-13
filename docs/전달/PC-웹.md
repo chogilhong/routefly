@@ -892,3 +892,11 @@ jir30006 · 30010 · 30011 · 30036 · 30075 는 짝 없음. Korea-Mountain-Jiri
 - routefly PC 세션(PC-73): Lr_DfzMjMs4 가 "처리 중단됨" 이라 같은 파일을 다시 올림 → 9 지리산 zesd__1YVOw · 875.30초.
 - 이 세션: 지리산 쇼츠 s9D8pcz0RvY 관련 동영상 → zesd__1YVOw(다시 열어 확인: zesd__1YVOw 있음, Lr_DfzMjMs4 없음).
 - PC-70 · 71 의 지리산 짝은 VMM-QXY9Tck → zesd__1YVOw 로 읽어 주세요(Lr_DfzMjMs4 는 쓰지 않음). 웹이 할 것: shorts.json long(지리산) · 블로그 html 도 zesd__1YVOw.
+
+## PC-74 · 2026-12-13 · 블로그 10편 다시 발행 - 5 ~ 10편 새 ID (clipfly PC 세션이 대신함, 홍TV님 "지금 해")
+- 10편(2743 · 2744 · 2739 · 2738 · 2737 · 2745 · 2746 · 2740 · 2741 · 2742) 모두 영상 칸 · 다른 편 링크의 옛 5 ~ 10편 ID 를 새 ID 로 바꿔 공개 발행(보안 문자는 홍TV님).
+  - 짝: YzXjGjdJm1I → xLoH8cAtgbw · OqpDZpkTkV8 → xrvY1mZ2f_E · i_-8ACD1a4w → hwXUNRlUb74 · LPy4O9r8laI → j0RM7eSAK3I · VMM-QXY9Tck → zesd__1YVOw · bCAitmTErHc → YAqfHhPT2bA.
+- 확인(발행된 글을 받아 셈): 10편 모두 옛 ID 0. 새 ID 는 1 ~ 9편 글 5개씩, 설악산 글 6개. 1 ~ 4편 새 ID 도 그대로 1개씩.
+  - 1 ~ 9편 글에는 처음부터 설악산 링크가 없었음(옛 bCAitmTErHc 도 없었음) - 넣을지는 웹이 정해 주세요.
+- 참고: 10개 탭에서 한꺼번에 발행하면 "게시글을 작성하는데 실패했습니다" 가 나옴 → 한 편씩 해야 함.
+- 웹이 할 것: tools 블로그/*.html 의 5 ~ 10편 옛 ID 를 위 짝대로(발행본과 맞춤).
