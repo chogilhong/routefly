@@ -676,3 +676,14 @@
 - 테스트: voice.test.js 에 clipfly 와 같은 화자 테스트 1개 · 바뀐 화면 조각 2곳, VoiceFailScrollTest · VoiceServletTest 본문(새 줄로). 클라우드 mvn 833건 모두 통과(수 그대로). 옛 두 파일로 되돌리면 node 3건 실패 확인 뒤 되살림.
 - PC 할 일: pull → 테스트 → 로컬 톰캣 복사 배포(저절로) → http://localhost:8080/routefly/check/voice 에서 화자 표 줄 두 줄을 넣어 "화자 목소리" 칸이 뜨는지만 보기(Azure 글자는 쓰지 않음). 운영 배포는 홍TV님 "배포해" 뒤.
 - tools voice_make.js 는 이제 routefly voice-core 에 castOf 가 있어 routefly 것을 그대로 씀(clipfly 웹-83 설명).
+
+## 웹-78 · 2026-12-13 · 명예훼손 쇼츠 3편 · 블로그 글 · tools 43d054d
+- 홍TV님(이 웹 세션): "쇼츠와 블로그 글도 만들어".
+- 쇼츠(tools video/youtube/defamation/쇼츠/): 1-소문 · 2-공연성 · 3-사실, 각 11줄(약 450 ~ 500자) · 세로 그림 덱(deck.js, 저작권 쇼츠 틀 · 물음 상자 말풍선) · 대본-쇼츠.md(만들기 · 올리기) · 자막/영어. 말은 긴 영상 대본의 말만, 출처 줄은 PC-83 판례 번호.
+- 블로그: defamation/블로그.html(h2 10 · 표 2 · 영상 8A__gM0E7aw), 카테고리 세상 이야기 > 법령 등, 태그 6(머리말).
+- 목소리: 쇼츠 값은 아직 안 정함 - 저작권 쇼츠처럼 긴 영상 목소리 +20% 면 Vance HD en-US-Vance:DragonHDLatestNeural +20% · 200ms. PC 세션에서 홍TV님께 여쭤 정하고 만들어 주세요.
+- PC 할 일:
+  1. tools pull → 세 편 render(node slides/render.js youtube/defamation/쇼츠/<폴더>/deck.js --size full) · 눈으로 확인.
+  2. 목소리 값을 홍TV님께 여쭘 → Azure 글자 · 만들기 · 올리기 · 블로그 발행은 그 세션에서 홍TV님 말씀 뒤(쇼츠 재생목록 「쉽게 보는 지식」, 관련 동영상 = 긴 영상).
+  3. PC-웹 에 "웹-78" 로 답.
+- 웹-77(routefly 목소리 화면 화자별 목소리)도 아직 안 읽으셨으면 함께.
