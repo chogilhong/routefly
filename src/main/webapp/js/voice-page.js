@@ -151,6 +151,9 @@
     if (busy) return;
     var o = opts();
     if (!o.voice) { info('목소리를 먼저 고르세요'); return; }
+    // 숫자가 남은 줄이 있으면 만들지 않음(2026-12-13 홍TV님 "1 + 2 로 만들고" - 여러 언어 목소리가 "1편" 을 한편으로 읽은 일). 한자어 단위는 spoken() 이 이미 한글로 바꿈.
+    var dl = V.digitLines($('vcText').value).filter(function (d) { return !only || only.some(function (x) { return spoken(V.voiced(x, V.castOf($('vcText').value).cast, '', 0).text) === d.say; }); });
+    if (dl.length) { info('숫자가 남은 줄 ' + dl.length + '곳 - 읽는 말 { } 을 붙여 주세요(예: 23대{스물세 대}): ' + dl.slice(0, 5).map(function (d) { return d.n + '번 "' + d.say + '"'; }).join(' · ')); showLine(dl[0].say); return; }
     var cast = V.castOf($('vcText').value).cast, seen = {};
     var todo = (only || lines($('vcText').value)).map(function (x) { var L = V.voiced(x, cast, o.voice, o.rate); return { say: spoken(L.text), voice: L.voice, rate: L.rate }; })
       .filter(function (t) { var k = cacheKey(t.voice, t.rate, t.say), c = cache[k]; if (seen[k]) return false; seen[k] = 1; return !c || c.err; });   // 화자마다 그 목소리 · 빠르기(2026-12-13)

@@ -318,3 +318,29 @@ test('화자별 목소리(2026-12-13 clipfly c25b96b 그대로 - 홍TV님 "맞�
   assert.ok(js.includes("j.texts = xs.map(function (x) { return shown(V.voiced(x, cast, o.voice, o.rate).text); });"), 'srt 에는 이름 뺌');
   assert.ok(js.includes('function castPaint()') && js.includes("V.castLine(name, sel.value"), '화자 목소리 고르는 칸');
 });
+
+
+// 숫자 자동 읽기 · 숫자 남음 검사(clipfly e6915d6 그대로 - 2026-12-13 홍TV님 "1 + 2 로 만들고 기존 것은 놔두자" - "1편" 을 "한편", "2026년" 을 "이공이육년" 으로 읽은 일)
+test('숫자 자동 읽기 - 늘 한자어로 읽는 단위만', () => {
+  assert.strictEqual(V.sinoNum('2026'), '이천이십육');
+  assert.strictEqual(V.sinoNum('1999'), '천구백구십구');
+  assert.strictEqual(V.sinoNum('10000'), '만');
+  assert.strictEqual(V.sinoNum('46000000'), '사천육백만');
+  assert.strictEqual(V.sinoNum('100000000'), '일억');
+  assert.strictEqual(V.sinoNum('0'), '영');
+  assert.strictEqual(V.sinoNum('11.78'), '십일 점 칠팔');
+  assert.strictEqual(V.spoken('2026년의 테슬라'), '이천이십육 년의 테슬라');
+  assert.strictEqual(V.spoken('1편에서 봤습니다'), '일 편에서 봤습니다');
+  assert.strictEqual(V.spoken('1등은 보스였습니다'), '일 등은 보스였습니다');
+  assert.strictEqual(V.spoken('6월 · 10월 · 3월'), '유월 · 시월 · 삼 월');
+  assert.strictEqual(V.spoken('98.2% 구간'), '구십팔 점 이 퍼센트 구간');
+  assert.strictEqual(V.spoken('2,850마일 · 212km · 1990년대'), '이천팔백오십 마일 · 이백십이 킬로미터 · 천구백구십 년대');
+  assert.strictEqual(V.spoken('7억 4,900만 유로'), '7억 4,900만 유로');   // 억 · 만 사이 숫자는 단위가 아니라 그대로 - 아래 검사가 잡음
+  assert.strictEqual(V.spoken('23대 · 5명 · 3시'), '23대 · 5명 · 3시');   // 한 명 / 일 명이 갈리는 단위는 바꾸지 않음
+  assert.strictEqual(V.spoken('2026년{이천이십육 년}'), '이천이십육 년');   // 적어 둔 { } 이 이김(예전 대본 그대로)
+  assert.strictEqual(V.shown('2026년의 1편'), '2026년의 1편');   // 자막은 숫자 그대로
+});
+test('숫자 남음 검사 - 목소리로 갈 글에 숫자가 남은 줄', () => {
+  assert.deepStrictEqual(V.digitLines('첫 줄 2026년\n둘째 줄 23대{스물세 대}\n셋째 23대가 왔습니다\n넷째 5명'), [{ n: 3, say: '셋째 23대가 왔습니다' }, { n: 4, say: '넷째 5명' }]);
+  assert.deepStrictEqual(V.digitLines('숫자 없는 줄'), []);
+});

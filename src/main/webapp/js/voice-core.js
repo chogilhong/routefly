@@ -86,7 +86,44 @@
       p[i] = (r || m[1]) + m[3];
       for (var q = 1; q <= k; q++) { p[i - 2 * q] = ''; p[i - 2 * q + 1] = ''; }
     }
-    return p.join('').replace(/\u0001/g, ' ');
+    return autoNum(p.join('').replace(/\u0001/g, ' '));   // { } · 사전으로 바꾼 뒤 남은 숫자만 자동으로(2026-12-13)
+  }
+  // ---------- 숫자 자동 읽기(2026-12-13 홍TV님 "1 + 2 로 만들고 기존 것은 놔두자") ----------
+  // 여러 언어 HD 목소리는 <lang ko-KR> 안에서도 숫자를 제 식으로 읽음("1편" → 한편, "2026년" → 이공이육년). 그래서
+  // ① 늘 한자어로 읽는 단위 앞 숫자는 spoken() 끝에서 한글로 바꿔 보냄(자막 · srt 는 숫자 그대로) ② 그래도 숫자가 남은 줄은 digitLines() 로 찾아 만들기 전에 멈춤.
+  // 명 · 개 · 대 · 시 · 살 · 번 · 마리처럼 "한 명 / 일 명" 이 갈리는 단위는 바꾸지 않음 - ② 에 걸려 대본에 { } 를 적게 함.
+  var NUM_D = '영일이삼사오육칠팔구';
+  function sino4(g) {   // 0 ~ 9999 → 한자어(십 · 백 · 천 앞 "일" 은 뺌)
+    g = ('0000' + g).slice(-4); var pos = ['천', '백', '십', ''], o = '';
+    for (var i = 0; i < 4; i++) { var d = +g.charAt(i); if (d) o += (d === 1 && i < 3 ? '' : NUM_D.charAt(d)) + pos[i]; }
+    return o;
+  }
+  /** 순수 함수 - "2026" → "이천이십육", "11.78" → "십일 점 칠팔"(쉼표는 뺌). */
+  function sinoNum(t) {
+    var m = /^(\d+)(?:\.(\d+))?$/.exec(String(t).replace(/,/g, '')); if (!m) return String(t);
+    var n = m[1].replace(/^0+(?=\d)/, ''), units = ['', '만', '억', '조', '경'], gs = [], o = '';
+    for (var i = n.length; i > 0; i -= 4) gs.unshift(n.slice(Math.max(0, i - 4), i));
+    gs.forEach(function (g, gi) { var u = units[gs.length - 1 - gi], w = sino4(g); if (!w) return; o += (w === '일' && u === '만' ? '' : w) + u; });
+    if (!o) o = '영';
+    if (m[2]) o += ' 점 ' + m[2].split('').map(function (d) { return NUM_D.charAt(+d); }).join('');
+    return o;
+  }
+  var NUM_UNIT = { '년대': '년대', '킬로와트시': '킬로와트시', '킬로미터': '킬로미터', '테라플롭스': '테라플롭스', '페타플롭스': '페타플롭스', '퍼센트': '퍼센트', '세기': '세기',
+    '마일': '마일', '달러': '달러', '유로': '유로', '미터': '미터', '와트': '와트', '년': '년', '월': '월', '일': '일', '편': '편', '등': '등', '위': '위', '회': '회', '층': '층',
+    '호': '호', '원': '원', '엔': '엔', '초': '초', '분': '분', '배': '배', '도': '도', '%': '퍼센트', 'km': '킬로미터' };
+  var NUM_RE = new RegExp('(\\d{1,3}(?:,\\d{3})+|\\d+)(\\.\\d+)?\\s?(' + Object.keys(NUM_UNIT).sort(function (a, b) { return b.length - a.length; }).join('|') + ')', 'g');
+  /** 순수 함수 - 글 속 "숫자 + 한자어 단위" 를 한글 읽기로(6월 → 유월, 10월 → 시월). */
+  function autoNum(s) {
+    return String(s).replace(NUM_RE, function (m, n, dec, u) {
+      var v = n.replace(/,/g, '') + (dec || '');
+      if (u === '월' && !dec && (v === '6' || v === '10')) return v === '6' ? '유월' : '시월';
+      return sinoNum(v) + ' ' + NUM_UNIT[u];
+    });
+  }
+  /** 순수 함수 - 목소리로 갈 글(spoken)에 숫자가 남은 줄 [{ n(1부터), say }] - 만들기 전에 멈추고 대본에 { } 를 적게. */
+  function digitLines(text) {
+    var cast = castOf(text).cast;
+    return lines(text).map(function (x, i) { return { n: i + 1, say: spoken(voiced(x, cast, '', 0).text) }; }).filter(function (o) { return /[0-9]/.test(o.say); });
   }
   function shown(x) { return String(x).replace(/\[([^\[\]{}]+)\]\{[^{}]*\}/g, '$1').replace(/ +\{[,.!?…]+\}/g, '').replace(/\{[^{}]*\}/g, ''); }   // 띄어 쓴 쉼 "하산까지 {,}" 는 앞 띄어쓰기까지 뺌
 
@@ -383,7 +420,7 @@
   }
 
   var api = { failText: failText, lines: lines, castOf: castOf, castLine: castLine, voiced: voiced, spoken: spoken, shown: shown, clock: clock, cacheKey: cacheKey, parseWav: parseWav, joinWav: joinWav, srtTime: srtTime, srt: srt, enSrt: enSrt,
-    lineAt: lineAt, lineStart: lineStart, voiceLabel: voiceLabel, parseDict: parseDict, setDict: setDict, fromFile: fromFile, projKeys: projKeys, projFile: projFile, readProj: readProj, usageLine: usageLine, b64: b64, unb64: unb64,
+    sinoNum: sinoNum, autoNum: autoNum, digitLines: digitLines, lineAt: lineAt, lineStart: lineStart, voiceLabel: voiceLabel, parseDict: parseDict, setDict: setDict, fromFile: fromFile, projKeys: projKeys, projFile: projFile, readProj: readProj, usageLine: usageLine, b64: b64, unb64: unb64,
     lineNumbers: lineNumbers, isNewText: isNewText, space: space, playSig: playSig, resumeFrom: resumeFrom, usageText: usageText, billedGuess: billedGuess, favSplit: favSplit, favToggle: favToggle, voiceGroups: voiceGroups };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.VC = api;
