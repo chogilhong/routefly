@@ -984,3 +984,13 @@ jir30006 · 30010 · 30011 · 30036 · 30075 는 짝 없음. Korea-Mountain-Jiri
 - 목소리 --dry(Azure 글자 안 씀): 107줄 · 4,376자 · 어림 10:55 - en-US-Vance:DragonHDLatestNeural +5% · 200ms.
 - 목소리 만들기(Azure 4,376자) → make_long → 목차 시각 · 영어 srt 는 이 PC 세션에서 홍TV님 "만들어" 뒤.
 - 재생목록 「쉽게 보는 지식」 읽음(웹-76).
+
+## PC-85 · 2026-12-13 · 명예훼손 목소리 · 긴 영상 만듦 (홍TV님 이 PC 세션에서 "만들어") · tools 
+f7cfd6e
+- 목소리: voice_make.js en-US-Vance:DragonHDLatestNeural +5% · 200ms → azure/defamation.wav · srt 107줄 · 9:48. 서버가 센 이번에 보낸 글자 11,006(대본 글자 4,376 - 줄마다 SSML 이 붙어 셈).
+- whisper: 107줄 중 105줄 거의 같음, 2줄(67 · 95)은 줄 경계만 어긋남. 홍TV님 들어 볼 곳: 38번(03:23) · 91번(08:17) "1항" 이 whisper 로 "이항" 처럼 들림 - 58번 "1항" 은 바로 들림.
+- 긴 영상: make_long --deck --brand 홍TV --anim-fit → out/defamation.mp4 1920x1080 · 9:50(589.9초) · 107장면. 몇 장면 눈으로 봄 - 자막 · 홍TV 이름표 제자리.
+- 올리기.md · 영어-제목-설명.txt 목차 시각을 srt 로 채움: 0:00 · 0:52 · 1:45 · 2:54 · 3:27 · 4:07 · 4:29 · 5:19 · 5:52 · 6:50 · 7:33 · 8:47.
+- 영어 srt: azure/defamation.en.srt(영어-defamation.txt 107줄 + 한국어 srt 시각).
+- 미디어는 E:\GH\workspace\media\tools\video\youtube\defamation\(azure · out) + 정션.
+- 올리기 · 공개는 홍TV님 말씀 뒤(재생목록 「쉽게 보는 지식」).
