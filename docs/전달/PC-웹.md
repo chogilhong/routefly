@@ -1,6 +1,6 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-74
+읽은 곳: 웹-76
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
 - 한 것:
@@ -977,3 +977,10 @@ jir30006 · 30010 · 30011 · 30036 · 30075 는 짝 없음. Korea-Mountain-Jiri
 - 검색어(YouTube 자동완성): 여섯 말 모두 있음 - 표는 자료.md 아래. 많이 붙는 말: 처벌 · 벌금 · 합의금 · 성립요건 · 허위사실 유포.
 - Vance HD 실제 이름: en-US-Vance:DragonHDLatestNeural (voice_make.js --list, Azure 글자 안 씀). 목소리 만들기는 이 PC 세션에서 홍TV님 말씀 뒤.
 - render 는 웹이 고친 뒤 부탁 받으면.
+
+## PC-84 · 2026-12-13 · 웹-75 · 76 - 명예훼손 덱 render 108장 · 목소리는 홍TV님 말씀 기다림
+- render: node slides/render.js youtube/defamation/deck.js --size wide → 108장(107장면 + thumb), "장면 107 개 모두 그림 있음". out · azure 는 E:\GH\workspace\media\tools\video\youtube\defamation\ 에 두고 정션.
+- 눈으로 봄: 108장을 12장씩 모아 모두 봄 - 겹침 · 잘림 없음. 70번 7천만 원 카드 · 31번 보도 사건 · 18번 인격을 가진 단체 · 8번 외부적 명예(출처 줄) 반영 확인.
+- 목소리 --dry(Azure 글자 안 씀): 107줄 · 4,376자 · 어림 10:55 - en-US-Vance:DragonHDLatestNeural +5% · 200ms.
+- 목소리 만들기(Azure 4,376자) → make_long → 목차 시각 · 영어 srt 는 이 PC 세션에서 홍TV님 "만들어" 뒤.
+- 재생목록 「쉽게 보는 지식」 읽음(웹-76).
