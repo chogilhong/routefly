@@ -208,7 +208,7 @@ test('실패 글 - 이유가 분명하면 이유만, 연결 · 서버 오류 · 
 test('만들다 실패해 멈추면 그 줄을 화면 가운데로(2026-12-05 홍TV님 "실패가 났을 때 그 부분으로 스크롤 해줘", routefly VoiceFailScrollTest 와 같음)', () => {
   const fs = require('fs'), path = require('path'), js = fs.readFileSync(path.join(__dirname, '..', '..', 'main/webapp/js/voice-page.js'), 'utf8');
   assert.ok(js.includes("info('멈춤: ' + e.message); showLine(x); });"));
-  assert.ok(js.includes("var i = lines($('vcText').value).map(spoken).indexOf(say), li = $('vcLines').children[i];") && js.includes("if (li) li.scrollIntoView({ block: 'center', behavior: 'smooth' });"));
+  assert.ok(js.includes("i = lines($('vcText').value).map(function (x) { return spoken(V.voiced(x, cast, '', 0).text); }).indexOf(say), li = $('vcLines').children[i];") && js.includes("if (li) li.scrollIntoView({ block: 'center', behavior: 'smooth' });"));
 });
 
 test('찜한 목소리 - 맨 위 묶음 · 찜 넣고 빼기(2026-12-09 홍TV님 "목소리를 찜할 수 있도록")', () => {
@@ -293,5 +293,28 @@ test('소리 틀기 실패 · 이어 듣기 자리 · 서버가 센 글자(route
   assert.ok(js.includes('playOr(a, function () { if (audio === a) { pause(); info(PLAY_FAIL); } });'));
   assert.ok(js.includes("billed: +r.headers.get('X-Billed-Chars')"), '웹 길은 서버가 센 글자 머리');
   assert.ok(js.includes('billed = got.billed || x.length'), '셈이 없으면 글 길이(clipfly 서버 셈)');
-  assert.ok(js.includes('return s + cost(x, o.voice, o.rate);'), '이번 작업 전체 어림도 서버 잇기의 셈으로');
+  assert.ok(js.includes('return s + cost(t.say, t.voice, t.rate);'), '이번 작업 전체 어림도 서버 잇기의 셈으로(화자 줄은 그 목소리로 - 2026-12-13)');
+});
+
+test('화자별 목소리(2026-12-13 clipfly c25b96b 그대로 - 홍TV님 "맞추시오"): 화자 표 · 대사 줄 · 열쇠 · 자막 · 웹 화면', () => {
+  const t = '@선생님: ko-KR-InJoonNeural +10\n@학생:\n선생님: 캔들은{캔들은} 네 가지 값입니다.\n학생: 정말요?\n주의: 예시 숫자입니다.\n그냥 줄';
+  const c = V.castOf(t);
+  assert.deepStrictEqual(c.names, ['선생님', '학생']);
+  assert.deepStrictEqual(c.cast['선생님'], { voice: 'ko-KR-InJoonNeural', rate: 10 }); assert.deepStrictEqual(c.cast['학생'], { voice: '', rate: null });   // 빈 칸 = 작업 목소리
+  assert.deepStrictEqual(V.lines(t), ['선생님: 캔들은{캔들은} 네 가지 값입니다.', '학생: 정말요?', '주의: 예시 숫자입니다.', '그냥 줄'], '표 줄은 대사가 아님');
+  assert.deepStrictEqual(V.lineNumbers(t), [null, null, 1, 2, 3, 4]);
+  const L = V.lines(t).map(x => V.voiced(x, c.cast, 'ko-KR-SunHi', 5));
+  assert.deepStrictEqual(L.map(x => [x.who, x.voice, x.rate]), [['선생님', 'ko-KR-InJoonNeural', 10], ['학생', 'ko-KR-SunHi', 5], ['', 'ko-KR-SunHi', 5], ['', 'ko-KR-SunHi', 5]]);
+  assert.strictEqual(V.shown(L[0].text), '캔들은 네 가지 값입니다.', '자막에는 이름을 뺀 대사');
+  assert.strictEqual(L[2].text, '주의: 예시 숫자입니다.', '표에 없는 이름은 그대로 대사');
+  assert.deepStrictEqual(V.projKeys(t, 'ko-KR-SunHi', 5), ['ko-KR-InJoonNeural|10|캔들은 네 가지 값입니다.', 'ko-KR-SunHi|5|정말요?', 'ko-KR-SunHi|5|주의: 예시 숫자입니다.', 'ko-KR-SunHi|5|그냥 줄']);
+  assert.notStrictEqual(V.playSig('a', 0, 300, V.lines(t), c.cast), V.playSig('a', 0, 300, V.lines(t), V.castOf(t.replace('InJoon', 'Hyunsu')).cast), '화자 목소리가 바뀌면 다시 이어 붙임');
+  assert.strictEqual(V.playSig('a', 0, 300, ['하나', '둘']), 'a|0|300|하나\n둘', '화자 표가 없으면 예전과 같음');
+  assert.strictEqual(V.castLine('학생', 'ko-KR-A', -10), '@학생: ko-KR-A -10'); assert.strictEqual(V.castLine('학생', '', null), '@학생:');
+  assert.deepStrictEqual(V.castOf(V.castLine('학생', 'ko-KR-A', 15)).cast['학생'], { voice: 'ko-KR-A', rate: 15 });
+  const fs = require('fs'), path = require('path'), js = fs.readFileSync(path.join(__dirname, '..', '..', 'main/webapp/js/voice-page.js'), 'utf8');
+  assert.ok(js.includes("var L = V.voiced(x, cast, o.voice, o.rate), say = spoken(L.text), c = cache[cacheKey(L.voice, L.rate, say)];"), '줄마다 화자 목소리 열쇠');
+  assert.ok(js.includes("fetchLine(x, t.voice, t.rate)"), '만들 때 화자 목소리');
+  assert.ok(js.includes("j.texts = xs.map(function (x) { return shown(V.voiced(x, cast, o.voice, o.rate).text); });"), 'srt 에는 이름 뺌');
+  assert.ok(js.includes('function castPaint()') && js.includes("V.castLine(name, sel.value"), '화자 목소리 고르는 칸');
 });

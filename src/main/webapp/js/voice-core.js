@@ -6,9 +6,34 @@
 (function (root) {
   'use strict';
 
-  /** 순수 함수 - 붙여 넣은 글 → 줄(앞뒤 빈칸 · 빈 줄 · ``` 줄 뺌). */
+  /** 순수 함수 - 붙여 넣은 글 → 줄(앞뒤 빈칸 · 빈 줄 · ``` 줄 · 화자 표 줄 "@이름: …" 뺌). */
   function lines(text) {
-    return String(text || '').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(function (s) { return s && !/^```/.test(s); });
+    return String(text || '').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(function (s) { return s && !/^```/.test(s) && !CAST_LINE.test(s); });
+  }
+
+  // ---------- 화자별 목소리(2026-12-13 홍TV님 "해" - investing 세션 부탁: 선생님 · 학생 대화형 강의) ----------
+  // 대본 글 안 화자 표: "@선생님: ko-KR-InJoonNeural +10"(목소리 · 빠르기 % - 둘 다 없어도 됨, 빈 목소리는 작업 목소리). 대사 줄: "선생님: 안녕하세요".
+  // 표에 있는 이름만 화자로 읽음(표에 없는 "주의: …" 같은 줄은 그대로 대사). 자막 · srt 에는 이름을 빼고 대사만. 표가 없으면 예전과 같음.
+  var CAST_LINE = /^@([^:：@]{1,20})\s*[:：](.*)$/;
+  /** 순수 함수 - 글 → 화자 표 { 이름: { voice, rate(null = 작업 빠르기) } } (줄 차례 = names). */
+  function castOf(text) {
+    var cast = {}, names = [];
+    String(text || '').split(/\r?\n/).forEach(function (s) {
+      var m = CAST_LINE.exec(s.trim()); if (!m) return;
+      var name = m[1].trim(), rest = m[2].trim().split(/\s+/).filter(Boolean), voice = '', rate = null;
+      rest.forEach(function (w) { if (/^[+-]?\d{1,2}%?$/.test(w)) rate = Math.max(-50, Math.min(50, parseInt(w, 10))); else if (!voice) voice = w; });
+      if (!cast[name]) names.push(name);
+      cast[name] = { voice: voice, rate: rate };
+    });
+    return { cast: cast, names: names };
+  }
+  /** 순수 함수 - 화자 표 줄 하나("@이름: 목소리 +빠르기"). */
+  function castLine(name, voice, rate) { return '@' + name + ':' + (voice ? ' ' + voice : '') + (rate != null && rate !== '' ? ' ' + (+rate > 0 ? '+' : '') + (+rate) : ''); }
+  /** 순수 함수 - 대사 줄 하나 → { who(화자 이름 또는 ''), text(이름 뺀 대사), voice, rate }. cast = castOf(…).cast. */
+  function voiced(x, cast, voice, rate) {
+    var m = /^([^:：\s][^:：]{0,19})[:：]\s*(.+)$/.exec(String(x)), c = m && cast && Object.prototype.hasOwnProperty.call(cast, m[1].trim()) ? cast[m[1].trim()] : null;
+    if (!c) return { who: '', text: String(x), voice: voice, rate: rate };
+    return { who: m[1].trim(), text: m[2].trim(), voice: c.voice || voice, rate: c.rate != null ? c.rate : rate };
   }
 
   /**
@@ -245,8 +270,8 @@
   }
   /** 순수 함수 - 💾 저장할 소리 열쇠(2026-11-27 홍TV님 "저장하고 열면 소리까지"): 지금 글의 줄마다 읽는 말 · 목소리 · 빠르기 열쇠(같은 줄은 하나). */
   function projKeys(text, voice, rate) {
-    var out = [];
-    lines(text).forEach(function (x) { var k = cacheKey(voice, rate, spoken(x)); if (out.indexOf(k) < 0) out.push(k); });
+    var out = [], cast = castOf(text).cast;
+    lines(text).forEach(function (x) { var L = voiced(x, cast, voice, rate), k = cacheKey(L.voice, L.rate, spoken(L.text)); if (out.indexOf(k) < 0) out.push(k); });   // 화자마다 그 목소리 열쇠
     return out;
   }
   /** base64 ↔ 바이트(목소리 작업 파일 속 소리). */
@@ -281,7 +306,7 @@
   /** 순수 함수 - 해설 칸 줄마다 번호(lines() 와 같은 차례, 빈 줄 · ``` 줄은 null) - 해설 칸 왼쪽 번호(2026-11-26 홍TV님). */
   function lineNumbers(text) {
     var n = 0;
-    return String(text || '').split(/\r?\n/).map(function (s) { s = s.trim(); return s && !/^```/.test(s) ? ++n : null; });
+    return String(text || '').split(/\r?\n/).map(function (s) { s = s.trim(); return s && !/^```/.test(s) && !CAST_LINE.test(s) ? ++n : null; });   // 화자 표 줄은 번호 없음(lines 와 같게)
   }
 
   /**
@@ -306,7 +331,7 @@
     return u ? { ns: 'u:' + u + ':', db: 'clipfly-voice-' + u } : { ns: '', db: 'clipfly-voice' };
   }
   /** 순수 함수 - 이어 듣기 표(2026-11-25 홍TV님 "멈췄다 다시 들으려니 처음부터"): 목소리 · 빠르기 · 줄 사이 · 읽는 말이 같을 때만 멈춘 자리에서 이어 들음. */
-  function playSig(voice, rate, gap, texts) { return voice + '|' + rate + '|' + gap + '|' + texts.map(spoken).join('\n'); }
+  function playSig(voice, rate, gap, texts, cast) { return voice + '|' + rate + '|' + gap + '|' + texts.map(function (x) { var L = voiced(x, cast, voice, rate); return (L.who ? L.voice + '/' + L.rate + '/' : '') + spoken(L.text); }).join('\n'); }   // 화자 목소리가 바뀌어도 다시 이어 붙임
 
   /**
    * 순수 함수 - 글을 고친 뒤 이어 듣기는 멈춘 줄의 처음부터(2026-11-26 홍TV님 "1번을 수정하고 그것만 듣고 확인하고 이어 듣기를 했는데 다시 1번부터"):
@@ -357,7 +382,7 @@
     return '실패 - ' + m;
   }
 
-  var api = { failText: failText, lines: lines, spoken: spoken, shown: shown, clock: clock, cacheKey: cacheKey, parseWav: parseWav, joinWav: joinWav, srtTime: srtTime, srt: srt, enSrt: enSrt,
+  var api = { failText: failText, lines: lines, castOf: castOf, castLine: castLine, voiced: voiced, spoken: spoken, shown: shown, clock: clock, cacheKey: cacheKey, parseWav: parseWav, joinWav: joinWav, srtTime: srtTime, srt: srt, enSrt: enSrt,
     lineAt: lineAt, lineStart: lineStart, voiceLabel: voiceLabel, parseDict: parseDict, setDict: setDict, fromFile: fromFile, projKeys: projKeys, projFile: projFile, readProj: readProj, usageLine: usageLine, b64: b64, unb64: unb64,
     lineNumbers: lineNumbers, isNewText: isNewText, space: space, playSig: playSig, resumeFrom: resumeFrom, usageText: usageText, billedGuess: billedGuess, favSplit: favSplit, favToggle: favToggle, voiceGroups: voiceGroups };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

@@ -668,3 +668,11 @@
 ## 웹-76 · 2026-12-13 · 명예훼손 긴 영상 재생목록 정함 · tools 19ccb30
 - 홍TV님(이 웹 세션): "「쉽게 보는 지식」으로 해" - 명예훼손 긴 영상(defamation)은 올릴 때 재생목록 「쉽게 보는 지식」(올리기.md · README 에 적음).
 - 올리기 · 공개 자체는 그대로 PC 세션에서 홍TV님 말씀 뒤.
+
+## 웹-77 · 2026-12-13 · v504.75 목소리 만들기 화자별 목소리 - clipfly 와 맞춤
+- 홍TV님(이 웹 세션): clipfly 세션의 알림(목소리 화면 화자별 목소리, clipfly c25b96b)을 전해 드리자 "맞추시오".
+- js/voice-core.js · js/voice-page.js 를 clipfly src/main/webapp 것 그대로 복사(글자 하나까지 같음 - VoiceClipflySyncTest). css/voice.css · theme.js · <main> 은 바뀐 것 없음.
+  - 대본에 "@선생님: ko-KR-…Neural +10" 화자 표 줄(대사 아님) · "선생님: 대사" 줄 → 그 화자 목소리 · 빠르기로 만들고 자막 · srt 에는 대사만. 표가 없으면 예전과 같음. 목소리 칸 아래 "화자 목소리" 고르기.
+- 테스트: voice.test.js 에 clipfly 와 같은 화자 테스트 1개 · 바뀐 화면 조각 2곳, VoiceFailScrollTest · VoiceServletTest 본문(새 줄로). 클라우드 mvn 833건 모두 통과(수 그대로). 옛 두 파일로 되돌리면 node 3건 실패 확인 뒤 되살림.
+- PC 할 일: pull → 테스트 → 로컬 톰캣 복사 배포(저절로) → http://localhost:8080/routefly/check/voice 에서 화자 표 줄 두 줄을 넣어 "화자 목소리" 칸이 뜨는지만 보기(Azure 글자는 쓰지 않음). 운영 배포는 홍TV님 "배포해" 뒤.
+- tools voice_make.js 는 이제 routefly voice-core 에 castOf 가 있어 routefly 것을 그대로 씀(clipfly 웹-83 설명).

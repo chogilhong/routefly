@@ -72,13 +72,15 @@
   function render() {
     var o = opts(), ul = $('vcLines');
     ul.innerHTML = '';
-    var xs = lines($('vcText').value), done = 0, secs = 0, chars = 0;
+    var xs = lines($('vcText').value), done = 0, secs = 0, chars = 0, cast = V.castOf($('vcText').value).cast;
+    castPaint();
     xs.forEach(function (x, i) {
       var li = document.createElement('li'), no = document.createElement('span'), sp = document.createElement('div'), sm = document.createElement('small'), bt = document.createElement('div'), play = document.createElement('button'), redo = document.createElement('button');
-      var say = spoken(x), c = cache[cacheKey(o.voice, o.rate, say)];
+      var L = V.voiced(x, cast, o.voice, o.rate), say = spoken(L.text), c = cache[cacheKey(L.voice, L.rate, say)];   // 화자 줄은 그 화자 목소리(2026-12-13)
       no.className = 'no'; no.textContent = i + 1;
-      sp.className = 'tx'; sp.textContent = shown(x);
-      if (say !== shown(x)) { var rd = document.createElement('span'); rd.className = 'rd'; rd.textContent = say; sp.appendChild(rd); }   // 읽는 말이 다르면 아래에 작게
+      sp.className = 'tx'; sp.textContent = (L.who ? L.who + ': ' : '') + shown(L.text);
+      if (L.who) sp.title = L.who + ' - ' + (L.voice || '작업 목소리') + ' · ' + L.rate + '%';
+      if (say !== shown(L.text)) { var rd = document.createElement('span'); rd.className = 'rd'; rd.textContent = say; sp.appendChild(rd); }   // 읽는 말이 다르면 아래에 작게
       var d = c && !c.err ? c.wav.pcm.length / (c.wav.rate * c.wav.channels * c.wav.bits / 8) : 0;
       sm.className = 'st'; sm.textContent = c && c.err ? V.failText(c.why) : c ? d.toFixed(1) + '초 · 만듦' : say.length + '자 · 아직';
       li.className = c && c.err ? 'bad' : c ? 'ok' : '';
@@ -88,12 +90,12 @@
       play.textContent = '🔊'; play.title = '이 줄 듣기'; play.disabled = !c || !!c.err;
       play.onclick = function () { playParts([c.wav]); };
       redo.textContent = '↻'; redo.title = '이 줄 다시 만들기';
-      redo.onclick = function () { delete cache[cacheKey(o.voice, o.rate, say)]; make([x]); };
+      redo.onclick = function () { delete cache[cacheKey(L.voice, L.rate, say)]; make([x]); };
       // 견줘 듣기(2026-11-25 홍TV님 "목소리를 바꿔서 한~두 줄만 들어 볼 수 있도록 … 기존 것은 그대로") - 고른 목소리 · 만든 소리는 그대로
       var tr = document.createElement('button');
       tr.textContent = '🎧'; tr.title = '견줄 목소리로 이 줄만 들어 보기';
       tr.disabled = !$('vcTry').value || $('vcTry').value === o.voice;
-      tr.onclick = function () { tryLine(say); };
+      tr.onclick = function () { tryLine(say, L.rate); };
       bt.appendChild(play); bt.appendChild(redo); bt.appendChild(tr);
       li.appendChild(no); li.appendChild(sp); li.appendChild(bt); li.appendChild(sm);
       ul.appendChild(li);
@@ -133,8 +135,9 @@
   }
 
   /** 견줄 목소리로 한 줄 듣기 - 이미 만든 것이면 바로, 아니면 그 줄만 만들어 들음(빠르기는 같음). */
-  function tryLine(say) {
+  function tryLine(say, lrate) {
     var o = opts(), v = $('vcTry').value;
+    if (lrate != null) o.rate = lrate;   // 화자 줄은 그 화자 빠르기로 견줌
     if (!v || busy) return;
     var c = cache[cacheKey(v, o.rate, say)];
     if (c && !c.err) { playParts([c.wav]); return; }
@@ -148,16 +151,18 @@
     if (busy) return;
     var o = opts();
     if (!o.voice) { info('목소리를 먼저 고르세요'); return; }
-    var todo = (only || lines($('vcText').value)).map(spoken).filter(function (x, i, all) { var c = cache[cacheKey(o.voice, o.rate, x)]; return (!c || c.err) && all.indexOf(x) === i; });
+    var cast = V.castOf($('vcText').value).cast, seen = {};
+    var todo = (only || lines($('vcText').value)).map(function (x) { var L = V.voiced(x, cast, o.voice, o.rate); return { say: spoken(L.text), voice: L.voice, rate: L.rate }; })
+      .filter(function (t) { var k = cacheKey(t.voice, t.rate, t.say), c = cache[k]; if (seen[k]) return false; seen[k] = 1; return !c || c.err; });   // 화자마다 그 목소리 · 빠르기(2026-12-13)
     if (!todo.length) { render(); info('바뀐 줄이 없습니다'); return; }
     busy = true;
-    jobSent = 0; jobTotal = todo.reduce(function (s, x) { return s + cost(x, o.voice, o.rate); }, 0);
+    jobSent = 0; jobTotal = todo.reduce(function (s, t) { return s + cost(t.say, t.voice, t.rate); }, 0);
     var i = 0;
     (function next() {
       if (i >= todo.length) { busy = false; render(); autoKeep(); info('다 만들었습니다 - 이 브라우저에 저절로 남김(새로고침해도 소리가 그대로)'); return; }
-      var x = todo[i++], k = cacheKey(o.voice, o.rate, x);
+      var t = todo[i++], x = t.say, k = cacheKey(t.voice, t.rate, x);
       info(i + ' / ' + todo.length + ' 줄 만드는 중');
-      fetchLine(x, o.voice, o.rate)
+      fetchLine(x, t.voice, t.rate)
         .then(function () { render(); if (i % 10 === 0) autoKeep(); next(); })   // 10줄마다 이 브라우저에 남김
         .catch(function (e) { cache[k] = { err: true, why: e && e.message }; busy = false; render(); autoKeep(); info('멈춤: ' + e.message); showLine(x); });
     })();
@@ -165,21 +170,50 @@
 
   /** 그 말(읽는 말)의 줄을 화면 가운데로 - 만들다 실패해 멈추면 그 줄로(2026-12-05 홍TV님 "실패가 났을 때 그 부분으로 스크롤 해줘", routefly voice.js 와 같음). */
   function showLine(say) {
-    var i = lines($('vcText').value).map(spoken).indexOf(say), li = $('vcLines').children[i];
+    var cast = V.castOf($('vcText').value).cast, i = lines($('vcText').value).map(function (x) { return spoken(V.voiced(x, cast, '', 0).text); }).indexOf(say), li = $('vcLines').children[i];
     if (li) li.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+
+  /**
+   * 화자 목소리 칸(2026-12-13 홍TV님 "해" - 화자 3명 목소리는 홍TV님이 고름): 글에 "@이름: …" 줄이 있으면 목소리 칸 아래 화자마다 목소리 · 빠르기 고르기.
+   * 고르면 글의 그 "@" 줄을 고쳐 씀(글 · .rfvoice 에 함께 남음). 화자 표가 없으면 칸을 숨김.
+   */
+  function castPaint() {
+    var box = $('vcCast');
+    if (!box) { box = document.createElement('div'); box.id = 'vcCast'; box.className = 'vc-cast'; box.style.cssText = 'grid-column:1/-1;flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:6px 0'; var at = $('vcVoice').closest('.vc-f'); at.parentNode.insertBefore(box, at.nextSibling); }
+    var c = V.castOf($('vcText').value);
+    if (!c.names.length) { box.hidden = true; box.innerHTML = ''; box.dataset.sig = ''; return; }
+    var sig = JSON.stringify(c) + '|' + $('vcVoice').options.length;
+    box.hidden = false; if (box.dataset.sig === sig) return; box.dataset.sig = sig; box.innerHTML = '';
+    var hd = document.createElement('b'); hd.textContent = '화자 목소리'; box.appendChild(hd);
+    c.names.forEach(function (name) {
+      var row = document.createElement('label'), sel = document.createElement('select'), rate = document.createElement('input'), v = c.cast[name];
+      row.style.cssText = 'display:flex;gap:6px;align-items:center;white-space:nowrap'; row.appendChild(document.createTextNode(name));
+      sel.appendChild(new Option('작업 목소리 그대로', ''));
+      [].forEach.call($('vcVoice').querySelectorAll('option'), function (op) { if (op.value) sel.appendChild(new Option(op.textContent, op.value)); });
+      if (v.voice && ![].some.call(sel.options, function (op) { return op.value === v.voice; })) sel.appendChild(new Option(v.voice, v.voice));   // 목록에 없는 이름(로그인 전)도 그대로
+      sel.value = v.voice; rate.type = 'number'; rate.min = -50; rate.max = 50; rate.step = 5; rate.placeholder = '빠르기'; rate.title = '빠르기 %(비우면 작업 빠르기)'; rate.style.width = '70px'; rate.value = v.rate == null ? '' : v.rate;
+      var put = function () {   // 글의 "@이름:" 줄을 고쳐 씀
+        var re = new RegExp('^\\s*@' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*[:：].*$', 'm');
+        $('vcText').value = $('vcText').value.replace(re, V.castLine(name, sel.value, rate.value === '' ? null : rate.value));
+        save('vcText', $('vcText').value); setDirty(true); render();
+      };
+      sel.onchange = put; rate.onchange = put;
+      row.appendChild(sel); row.appendChild(rate); row.appendChild(document.createTextNode('%')); box.appendChild(row);
+    });
   }
 
   /** 지금 줄 차례대로, 다 만들어졌으면 이어 붙인 것. 아니면 null. */
   function joined() {
-    var o = opts(), xs = lines($('vcText').value), parts = [];
+    var o = opts(), xs = lines($('vcText').value), parts = [], cast = V.castOf($('vcText').value).cast;
     for (var i = 0; i < xs.length; i++) {
-      var c = cache[cacheKey(o.voice, o.rate, spoken(xs[i]))];
+      var L = V.voiced(xs[i], cast, o.voice, o.rate), c = cache[cacheKey(L.voice, L.rate, spoken(L.text))];
       if (!c || c.err) { info((i + 1) + '번 줄이 아직입니다 - 먼저 만들기'); return null; }
       parts.push(c.wav);
     }
     var j = parts.length ? joinWav(parts, o.gap) : null;
     if (!j) { info(parts.length ? '줄마다 wav 모양이 다릅니다' : '줄이 없습니다'); return null; }
-    j.texts = xs.map(shown);   // 자막은 { } 앞 낱말 그대로
+    j.texts = xs.map(function (x) { return shown(V.voiced(x, cast, o.voice, o.rate).text); });   // 자막은 { } 앞 낱말 그대로, 화자 이름은 뺌(2026-12-13)
     return j;
   }
 
@@ -494,7 +528,7 @@
     $('vcMake').onclick = function () { make(); };
     $('vcPlay').onclick = function () {
       if (audio && !audio.paused) { pause(); return; }
-      var o = opts(), sig = playSig(o.voice, o.rate, o.gap, lines($('vcText').value));
+      var o = opts(), sig = playSig(o.voice, o.rate, o.gap, lines($('vcText').value), V.castOf($('vcText').value).cast);
       if (audio && audioSig === sig) { resume(); return; }   // 멈춘 자리에서 이어 들음
       var j = joined();
       if (!j) return;
@@ -510,7 +544,7 @@
     $('vcRestart').onclick = function () { stop(); $('vcPlay').onclick(); };
     // ▶ 이어 듣기 [n]번 - 적은 번호 줄부터. 같은 글 · 목소리로 듣던(멈춘) 소리가 있으면 그 자리만 옮기고, 아니면 새로 이어 붙여 그 줄부터
     $('vcFrom').onclick = function () {
-      var n = Number($('vcFromNo').value), o = opts(), sig = playSig(o.voice, o.rate, o.gap, lines($('vcText').value));
+      var n = Number($('vcFromNo').value), o = opts(), sig = playSig(o.voice, o.rate, o.gap, lines($('vcText').value), V.castOf($('vcText').value).cast);
       var same = audio && audioSig === sig, j = same ? null : joined();
       if (!same && !j) return;
       var times = same ? audioTimes : j.times, from = lineStart(times, n);
