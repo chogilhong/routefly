@@ -34,6 +34,16 @@ public class MountainLongVideoTest {
         assertTrue(db1, db1.contains("https://www.youtube.com/watch?v=3Dd1Kq6NXHk\""));
         assertTrue(db1, db1.contains(">▶ 긴 영상으로 보기 (10분)</a>"));
         assertFalse("옛 도봉산 영상은 다시 안 붙음", db1.contains("d9qE7RRlVa8"));
+        // 3 ~ 10편(전달 PC-72 · 73, 길이는 ffprobe) - 지리산은 처음 올린 Lr_DfzMjMs4 가 유튜브 처리 중단이라 다시 올린 zesd__1YVOw
+        String[][] rest = {{"수락산", "kuRP3mMeXm0", "9분 34초"}, {"불암산", "BMmlFzbiK1M", "11분 1초"}, {"관악산", "xLoH8cAtgbw", "10분 36초"},
+                {"청계산", "xrvY1mZ2f_E", "10분 27초"}, {"인왕산", "hwXUNRlUb74", "11분 16초"}, {"한라산", "j0RM7eSAK3I", "12분 11초"},
+                {"지리산", "zesd__1YVOw", "14분 35초"}, {"설악산", "YAqfHhPT2bA", "13분 36초"}};
+        for (String[] r : rest) {
+            String h = MountainServlet.storyBlock(videos.getAsJsonArray(r[0]));
+            assertTrue(r[0] + " " + h, h.contains("<a class=\"watch long\" href=\"https://www.youtube.com/watch?v=" + r[1] + "\""));
+            assertTrue(r[0] + " " + h, h.contains(">▶ 긴 영상으로 보기 (" + r[2] + ")</a>"));
+        }
+        assertFalse("처리 중단된 지리산 첫 업로드는 안 씀", MountainServlet.storyBlock(videos.getAsJsonArray("지리산")).contains("Lr_DfzMjMs4"));
         String bh = MountainServlet.storyBlock(videos.getAsJsonArray("북한산"));
         assertTrue("쇼츠 단추는 그대로", bh.contains("https://www.youtube.com/shorts/rFFbcMN-rTA"));
         assertTrue("설악산 쇼츠 단추는 그대로", MountainServlet.storyBlock(videos.getAsJsonArray("설악산")).contains("https://www.youtube.com/shorts/g-W8NHMKzv4"));
