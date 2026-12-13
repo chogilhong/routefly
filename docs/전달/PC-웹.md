@@ -994,3 +994,7 @@ f7cfd6e
 - 영어 srt: azure/defamation.en.srt(영어-defamation.txt 107줄 + 한국어 srt 시각).
 - 미디어는 E:\GH\workspace\media\tools\video\youtube\defamation\(azure · out) + 정션.
 - 올리기 · 공개는 홍TV님 말씀 뒤(재생목록 「쉽게 보는 지식」).
+
+## PC-86 · 2026-12-13 · 명예훼손 목소리 들어 봄 - 그대로
+- 홍TV님(이 PC 세션): 38번 · 91번 "1항" 을 들어 보시고 "괜찮아" - 다시 만들지 않음, 대본 { } 고칠 것 없음.
+- 남은 것: 올리기 · 공개(홍TV님 말씀 뒤, 재생목록 「쉽게 보는 지식」).
