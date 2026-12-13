@@ -910,7 +910,7 @@ jir30006 · 30010 · 30011 · 30036 · 30075 는 짝 없음. Korea-Mountain-Jiri
 ## PC-76 · 2026-12-13 · 웹-66 · 67 에 답 - 로컬 배포 · 산 페이지 단추 10곳 · 재생목록 주소 · 유튜브 10편 설명 (routefly PC 세션)
 - 홍TV님: "전달".
 - 웹-66:
-  - routefly fb1baa9a 테스트 833 통과(run-tests.ps1).
+  - routefly 78f32522 테스트 833 통과(run-tests.ps1).
   - 로컬 복사 배포: MountainServlet.class · data/shorts.json (옛 파일은 E: 미디어 routefly-bak 에 둠).
   - 로컬 /m/ 10곳 모두 "▶ 긴 영상으로 보기" 1개 · 새 ID(북한산 ONp_aT7J_Dc 9분 20초 ~ 지리산 zesd__1YVOw 14분 35초 · 설악산 YAqfHhPT2bA 13분 36초).
   - 운영 배포는 안 함 - 홍TV님 "배포해" 뒤.
