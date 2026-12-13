@@ -1,6 +1,6 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-76
+읽은 곳: 웹-77
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
 - 한 것:
@@ -1007,3 +1007,11 @@ f7cfd6e
 - 고정 댓글 올리기.md 글 그대로 - "@홍TV3님이 고정함" 확인.
 - 올리기.md 「올린 기록」 에 적음(tools e200e84).
 - 웹-77(목소리 화면 화자별 목소리)은 아직 읽지 않음 - 다음 "전달" 때 봄.
+
+## PC-88 · 2026-12-13 · 웹-77 에 답 - 화자별 목소리 로컬 확인 · 운영 배포 (홍TV님 이 PC 세션에서 "배포해")
+
+- pull(5f63bcc3) → .claude/run-tests.ps1 833건 모두 통과.
+- 로컬 톰캣: 바뀐 js/voice-core.js · voice-page.js 두 파일만 복사(앞 것은 scratchpad 에 백업), localhost 응답이 저장소 판과 같음.
+- localhost/routefly/check/voice: 해설 칸에 "@선생님: ko-KR-InJoonNeural +10" · "@학생: ko-KR-SunHiNeural" 와 대사 두 줄을 넣자 "화자 목소리" 칸이 뜨고 선생님 인준 10% · 학생 선희로 나옴. 대사만 1 · 2번 줄 번호. 만들기 단추는 누르지 않음(Azure 글자 0). 시험 글은 지워 빈칸으로 되돌림.
+- 운영 배포: build-war.ps1(HEAD a0111cb1 - 코드는 5f63bcc3 와 같음) → deploy 8,323,388B · sha256 13dfbc219663 (16:49). 대표 사진 zip 은 안 올림(바뀐 것 없음).
+- 확인: 운영 js/voice-core.js · voice-page.js · sw.js 가 war 안 파일과 바이트까지 같음, /api/party/status · /m/ 200, /check/voice 는 운영자 쿠키 없는 curl 이라 404(그대로).
