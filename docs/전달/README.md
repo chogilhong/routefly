@@ -40,6 +40,7 @@
 - 상태: 끝남 | 일부 끝남(남은 것 …) | 막힘 | 홍TV님 결정 기다림
 ```
 
+- 파일 맨 위 "읽은 곳" 줄 아래에 "결정 기다림:" 줄 - 홍TV님 결정을 기다리는 것만 한 줄로(없으면 "결정 기다림: 없음"). 공통 규칙은 tools 세션-운영.md 4장.
 - 번호는 쪽마다 1 부터 늘어남(웹-1, 웹-2 … / PC-1, PC-2 …).
 - 파일 맨 위 "읽은 곳" 줄에 상대 파일을 어디까지 읽고 처리했는지 적음(예: 읽은 곳: PC-7).
 
@@ -62,7 +63,7 @@ CLAUDE.md 8장 "승인 · 금지" 그대로 - 전달 글에 "홍TV님 결정: �
 
 | 세션 | session_id |
 |---|---|
-| 웹 - routefly 작업(클라우드) | session_01MHSSRBsQKpCR2DHwkzaDkG |
+| 웹 - routefly 작업(클라우드) | session_015ZVbLYnWN1EsKVKazwXmj4 (2026-12-13 새 세션 - 홍TV님 믿는 기기 허락 받음, 옛 session_01MHSSRBsQKpCR2DHwkzaDkG) |
 | PC - routefly 작업 | session_015ZVbLYp8bKwgPUdbMtwkhU |
 
 1. 전달 글을 커밋 · push 한 뒤, 짝 세션에 send_message(claude-code-remote MCP, session_id 위 표)로 `[전달 알림] 웹-N 올림 · <커밋> · <한 줄>` 만 보냄(PC 는 `PC-N`).

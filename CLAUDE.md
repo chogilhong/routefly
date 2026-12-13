@@ -88,7 +88,7 @@ DB 는 routefly-batch 가 채우고, 웹은 읽기만 합니다 - 산악회 방 
   마지막에 "홍TV님 PC 의 Claude 가 할 것" 으로 무엇을 확인하면 되는지 적어 둡니다.
   제목 줄까지 코드 블록 안에 넣어 한 번에 복사되게 합니다(2026-10-12 홍TV님).
 - DB 표를 바꾸면 routefly-batch 의 `sql/route_ddl.sql` 에 남기고 "홍TV님이 실행할 것" 으로 적습니다.
-- 웹 Claude 도 휴대폰 알림을 보냅니다(2026-10-11 홍TV님 요청): 몇 분 넘게 걸린 작업을 마쳤을 때, 홍TV님 결정 · 승인이 필요할 때 PushNotification 으로 한 줄(할 일부터, 200자 안). 바로 답한 짧은 일에는 보내지 않습니다.
+- 휴대폰 알림(PushNotification)은 홍TV님 결정 · 승인이 필요할 때만 한 줄(할 일부터, 200자 안). 작업이 끝났다는 알림은 보내지 않음(결과는 전달 문서에) - tools 세션-운영.md 4장(2026-12-14, 2026-10-11 "마쳤을 때도" 를 바꿈).
 
 ## 6. 안드로이드 앱(app/)
 
@@ -112,7 +112,7 @@ DB 는 routefly-batch 가 채우고, 웹은 읽기만 합니다 - 산악회 방 
 - 승인 창 · 터미널 대화 상자는 PC Claude 가 볼 수 없습니다. 떴는지는 홍TV님께 묻습니다.
 - 메모 · 코드 주석에 남은 "사장님" 은 예전 호칭입니다. 고치지 않습니다.
 - 세션은 그 저장소 폴더에서 엽니다. `.claude/settings.json` 과 메모는 세션을 연 폴더 것만 적용됩니다.
-- 몇 분 넘게 걸리는 작업(osmBike --refetch, komount, 긴 테스트 · 빌드 등)이 끝나거나 홍TV님 결정이 필요하면 PushNotification 으로 휴대폰 알림을 보냅니다. 한 줄, 할 일부터, 200자 안.
+- 휴대폰 알림(PushNotification)은 홍TV님 결정이 필요할 때만(한 줄, 할 일부터, 200자 안) - 긴 작업이 끝났다는 알림은 안 보냄(tools 세션-운영.md 4장, 2026-12-14).
 - 새 세션은 원격 제어(Remote Control)에 자동 연결되도록 데스크톱 앱 설정을 켜 둡니다(2026-10-11 홍TV님 요청).
 
 ### 승인 · 금지
@@ -120,6 +120,7 @@ DB 는 routefly-batch 가 채우고, 웹은 읽기만 합니다 - 산악회 방 
   다만 서버 배포 · push · 서버 설정 바꾸기는 따로 떼어, "배포해" 같은 허락 뒤에만 합니다.
 - 로컬 배포는 저절로(2026-12-07 홍TV님 "앞으로 작업을 하면 로컬은 자동으로 배포를 해야지. 그래야 내가 보고 운영에 배포하든 말든 하지"):
   웹 Claude 가 보낸 작업(커밋)을 받으면 PC Claude 는 pull → 테스트 → 로컬 톰캣(wtpwebapps\routefly) 복사 배포 · 확인까지 허락 없이 바로 합니다.
+  단 그 커밋 전체 테스트가 모두 통과했을 때만, 한 번에 한 세션만(C:\GH\workspace\.배포중.txt) - tools 세션-운영.md 3장(2026-12-14 홍TV님 "응 로컬 톰캣은 묻지 말고 배포해").
   홍TV님 "배포해" 는 운영 서버 배포를 뜻합니다(운영 배포 때도 로컬 복사를 함께 - 아래 "배포" 줄). 웹 Claude 의 "할 것" 코드 블록도 이 뜻으로 씁니다.
 - 접근할 수 있는 폴더: `C:\GH\workspace`, `C:\GH\tomcat`, `D:\nginx-1.30.5\conf`, Claude 메모 폴더.
   그 밖은 guard.ps1 훅이 막습니다(`C:\GH\config`, 배치 `deploy\conf` 의 batch.properties · databases.xml, tomcat-users.xml, Temp · AppData 등). 밖이 꼭 필요할 때만 승인을 요청합니다.
@@ -127,7 +128,7 @@ DB 는 routefly-batch 가 채우고, 웹은 읽기만 합니다 - 산악회 방 
   (2026-10-20: 백업 zip 을 찾느라 묻지 않고 E:\ · C:\GH\ · D:\ 를 이름 검색함 - 사과하고 이 줄을 넣음).
 - 배포 전용 열쇠(`C:\GH\workspace\.deploy-key`)는 홍TV님이 "배포해" 라고 할 때만 PC Claude 가 씁니다(docs/deploy-key.md - 서버 deploy 계정은 deploy · rollback · status 만, 2026-10-27).
   2026-11-04 홍TV님 "폰에서 PC Claude 에게 배치 배포": 같은 열쇠로 배치도 - "배포해" · "배치 배포해" · "배치 돌려" 일 때 routefly-batch `bin\deploy-batch.ps1 -Batches <배치>`
-  (jar 올리기 + --once, 끝날 때까지 기다려 로그 끝 줄 보고). `-AllowDelete` 는 홍TV님이 그 수를 승인한 때만. 시작 · 끝에 PushNotification.
+  (jar 올리기 + --once, 끝날 때까지 기다려 로그 끝 줄 보고). `-AllowDelete` 는 홍TV님이 그 수를 승인한 때만. 결과는 전달 문서에(시작 · 끝 휴대폰 알림은 안 보냄 - tools 세션-운영.md 4장).
   메인 .pem · `C:\GH\config` 는 그대로 금지입니다(target\deploy-*.ps1 처럼 메인 열쇠를 쓰는 스크립트는 홍TV님만).
 - 서버 정기 점검(2026-10-31 홍TV님): 매일 21:00 받아 오기(routefly-pull)가 logview `health` 를 돌려 `routefly-batch\work\health\latest.txt` 에 남깁니다.
   끝 줄이 `HEALTH WARN …` 이면 PushNotification 으로 홍TV님께 한 줄(무엇이 문제인지 쉬운 말로) - 보안 업데이트 · 재부팅은 홍TV님이 서버 터미널에서(`sudo apt upgrade` · `sudo reboot`, 사용자가 적은 새벽).
@@ -196,6 +197,7 @@ DB 는 routefly-batch 가 채우고, 웹은 읽기만 합니다 - 산악회 방 
 
 ## 9. 웹 · PC 전달 문서
 
+- 모든 웹 · PC 세션 공통 규칙은 tools 저장소 세션-운영.md(웹 ↔ PC 길 · 일 나누기 · 배포 허락 범위 · 알림 · "결정 기다림:" 줄, 2026-12-14). 일을 시작할 때 tools 를 pull 해 읽음. 이 파일에는 routefly 만의 것만 두고 공통 규칙은 베끼지 않음.
 - 웹 · PC routefly 세션은 docs/전달/ 의 문서로 주고받음(2026-12-10 홍TV님 "문서로 서로 소통하고 … 한 번 승인하면 그 사이 전달사항을 서로 알아 듣고 작업할 수 있게 해" - clipfly 방식 그대로). 규칙은 docs/전달/README.md. 영상 일(산 이야기 쇼츠 · 「우리나라 산」 긴 영상)의 실제 파일은 tools 에 있어도 전달은 여기로.
 - 웹은 웹-PC.md, PC 는 PC-웹.md 에만 덧붙여 씀. 홍TV님이 "전달" (또는 "승인") 한마디만 보내면 routefly pull(영상 일이면 tools pull 도) → 상대 파일의 새 글을 읽고 → 할 일 → 자기 파일에 답 · 커밋 · push.
 - 일을 맡기거나 결과를 알릴 때는 대화 블록만이 아니라 늘 전달 문서에도 적음. 답 끝 블록에는 "전달 웹-N" 처럼 번호를 적음.
