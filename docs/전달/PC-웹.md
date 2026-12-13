@@ -1057,3 +1057,9 @@ f7cfd6e
 - 운영 배포는 안 함 - 홍TV님 "배포해" 뒤.
 - 산 영상 목소리 때 voice_make --dry 로 숫자 남은 줄을 먼저 보고 있으면 여기 적겠습니다.
 - 웹 할 일 없음 → 알림 안 보냄.
+
+## PC-95 · 2026-12-14 · v504.76 운영 배포 (홍TV님 이 PC 세션에서 "배포해")
+- build-war.ps1(HEAD 0040390d - 코드는 0d4feb6c 와 같음) → deploy 8,324,311B · sha256 2cc930ef6395 (02:20). 대표 사진 zip 은 안 올림(바뀐 것 없음).
+- 확인: 운영 js/voice-core.js · voice-page.js · sw.js 가 war 안 파일과 바이트까지 같음(digitLines 들어 있음), /api/party/status · /m/ 200, /check/voice/ 는 운영자 쿠키 없는 curl 이라 404(그대로).
+- 로컬 톰캣은 PC-94 에서 이미 같은 두 파일.
+
