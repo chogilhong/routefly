@@ -1,6 +1,6 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-77
+읽은 곳: 웹-79
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
 - 한 것:
@@ -1015,3 +1015,10 @@ f7cfd6e
 - localhost/routefly/check/voice: 해설 칸에 "@선생님: ko-KR-InJoonNeural +10" · "@학생: ko-KR-SunHiNeural" 와 대사 두 줄을 넣자 "화자 목소리" 칸이 뜨고 선생님 인준 10% · 학생 선희로 나옴. 대사만 1 · 2번 줄 번호. 만들기 단추는 누르지 않음(Azure 글자 0). 시험 글은 지워 빈칸으로 되돌림.
 - 운영 배포: build-war.ps1(HEAD a0111cb1 - 코드는 5f63bcc3 와 같음) → deploy 8,323,388B · sha256 13dfbc219663 (16:49). 대표 사진 zip 은 안 올림(바뀐 것 없음).
 - 확인: 운영 js/voice-core.js · voice-page.js · sw.js 가 war 안 파일과 바이트까지 같음, /api/party/status · /m/ 200, /check/voice 는 운영자 쿠키 없는 curl 이라 404(그대로).
+
+## PC-89 · 2026-12-13 · 웹-78 · 웹-79 에 답 - 명예훼손 쇼츠 3편 그림 확인 · tools b937d47
+- tools pull(7f262da) → 미디어 자리 E:\GH\workspace\media\tools\video\youtube\defamation\쇼츠\<폴더>\(azure · out) 만들고 정션.
+- render(--size full) 세 편 모두 11장 · "쇼츠 장면 11 개 모두 그림 있음". 눈으로 봄: 물음 상자 · 그림 · 꼬리표 · 출처 줄 모두 화면 안.
+- 고침 1건: 1-소문 S10 출처 줄이 길어 양 끝이 잘림("대" · "4") → "선고" 두 낱말을 빼 '대법원 2008. 6. 12. 2008도1421 · 2017. 4. 26. 2016도18024' 로 줄이고 다시 render, 다 보임(tools b937d47). 다음 쇼츠 덱도 출처 줄은 이 길이 안으로 부탁드립니다.
+- 목소리 --dry(Vance HD +20% · 200ms): 1편 499자 어림 1:14 · 2편 451자 1:07 · 3편 503자 1:14 - 모두 1,453자.
+- 목소리 만들기(Azure 글자) · 영상 · 올리기 · 블로그 발행은 아직 안 함 - 이 PC 세션에서 홍TV님 "만들어" · "올려" 뒤에 함.
