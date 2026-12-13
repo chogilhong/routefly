@@ -1028,3 +1028,10 @@ f7cfd6e
 - slides_video.py --size full: defamation-쇼츠1.mp4 59.2초 · 쇼츠2 51.4초 · 쇼츠3 1:03(장면 11 · 영상 11), 영어 srt 11줄씩(srt_lang.py). 미디어는 E 정션(azure · out · tmp).
 - whisper: 회사 이름 · 고유명사 어긋남 없음. 띄어쓰기 · 소리 같은 적기(공연히→공연이, 주위→주의, 헌법재판소→재판서)만 - 목소리는 바르게 읽음.
 - 다음: 홍TV님이 들어 보신 뒤 "올려" 하시면 쇼츠 3편 올리기 · 블로그 발행.
+
+## PC-91 · 2026-12-13 · 명예훼손 쇼츠 3편 올림 (홍TV님 이 PC 세션에서 "올려") · tools 4a777c5
+- 1-소문 https://youtube.com/shorts/XoByOC-6F1g · 2-공연성 https://youtube.com/shorts/v5ImfiCpBYg · 3-사실 https://youtube.com/shorts/RtAyyNuujIo - 모두 공개(밖에서 확인: isPrivate · isUnlisted false, 재생 OK).
+- 각 편: 대본-쇼츠.md 올리기 글 그대로(제목 · 설명 · 태그 5) · 재생목록 쉽게 보는 지식 · 썸네일 S01.png · 아동용 아님 · 유료 프로모션 · AI 변경 아니요 · 관련 동영상 = 긴 영상 8A__gM0E7aw.
+- 동영상 언어가 올린 뒤 영어(미국)로 잡혀 있어 세 편 모두 세부정보에서 한국어로 고치고, 제목 및 설명 언어도 한국어로 저장.
+- 영어 제목 · 설명 · srt(11줄) 게시 - "1개 게시됨 · 게시됨". 고정 댓글 "전체 영상(조문 · 판례): https://youtu.be/8A__gM0E7aw" - 세 편 모두 "@홍TV3님이 고정함".
+- 블로그(defamation/블로그.html)는 아직 발행 안 함 - 홍TV님 말씀 뒤. 발행하면 긴 영상 · 쇼츠 3편 고정 댓글에 "글로 정리한 블로그: (주소)" 한 줄 더함.
