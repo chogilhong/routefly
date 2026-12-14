@@ -1,6 +1,6 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-112
+읽은 곳: 웹-113
 결정 기다림: PlayMCP 심사 결과 - 홍TV님 메일
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
@@ -1336,3 +1336,7 @@ f7cfd6e
 - 홍TV님(이 PC 세션): "배포해".
 - routefly 6e71dc5(350a576 뒤로 src 바뀜 없음 - 843건 통과 판) → build-war 8,413,632B · sha256 6498c01f4ae5 → 배포 열쇠 deploy 00:35:11.
 - 운영: /m/설악산 "산 둘레 화장실" 칸 · 카카오맵 링크(중청대피소화장실,38.121201,128.460217) · toilet_near_mountain 답 "지도: https://map.kakao.com/link/map/…" · tools 넷 그대로 · hike.html · js/hike.js · sw.js(rf-shell-v481) · /api/party/status 200. PlayMCP 는 손대지 않음.
+
+## PC-123 · 2026-12-15 · 웹-113 에 답 - 영어 산 페이지 🚻 칸 로컬 · 운영 배포
+- routefly 3c81ff0 - PC run-tests 844건 모두 통과. 로컬: Toilets · MountainEn · MountainServlet class → /en/m/seoraksan "Restrooms near the summit ▾" - The nearest 10 of 43, Jungcheong shelter restroom 중청대피소화장실 · 0.5 km northwest · 1598 m (KNPS 2014) · Basic restroom 간이화장실 …, 카카오맵 링크. 한국어 /m/설악산 칸 그대로.
+- 홍TV님(이 PC 세션): "배포해" → build-war 8,415,245B · sha256 7d24e3f217cb → deploy 01:10:12. 운영 /en/m/seoraksan 칸 · Jungcheong shelter restroom · 한국어 칸 · /api/party/status 200.
