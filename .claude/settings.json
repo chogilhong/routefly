@@ -77,7 +77,8 @@
       "PowerShell(& .\\.claude\\run-tests.ps1 -Only *)",
       "Bash(powershell -NoProfile -ExecutionPolicy Bypass -File .claude/run-tests.ps1)",
       "Bash(powershell -NoProfile -ExecutionPolicy Bypass -File .claude/run-tests.ps1 -Only *)",
-      "Edit(./**)"
+      "Edit(./**)",
+      "mcp__claude-code-remote__send_message"
     ],
     "deny": [
       "PowerShell(git push --force*)",
