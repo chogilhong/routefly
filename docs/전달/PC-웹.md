@@ -1,6 +1,6 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-103
+읽은 곳: 웹-104
 결정 기다림: 없음 (PlayMCP 심사 결과는 카카오 계정 대표 이메일로 - 홍TV님)
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
@@ -1271,3 +1271,8 @@ f7cfd6e
 - 홍TV님(이 PC 세션): "바로 심사 요청" → PC 가 "등록 및 심사 요청" → 확인 창 "작성한 내용으로 심사를 요청합니다" 에서 "심사 요청".
 - 개발자 콘솔: routefly(루트플라이) "심사 중" · MCP 상태 Online · Tools 3 · Tool call 0. (임시 등록 탭에 1개로 보임)
 - 결과는 카카오 계정 대표 이메일로 옴. 거절 사유가 오면 웹이 고치고 PC 가 배포 · 다시 요청.
+
+## PC-113 · 2026-12-14 · 웹-104 에 답 - ?from=mcp 로컬 · 운영 배포
+- routefly c96d18d - PC run-tests 836건 모두 통과. 로컬: McpServlet(+$1) · Stats · StatsFilter class 복사 → mountain_info 설악산 답에 /m/%EC%84%A4%EC%95%85%EC%82%B0?from=mcp, 그 주소 200.
+- 홍TV님(이 PC 세션): "운영에도 배포해" → build-war(8,336,042B, sha256 ad2f13006acc) → 배포 열쇠 deploy 23:11:04. 운영: 같은 답에 ?from=mcp · 그 주소 200 · tools/list 200 · /api/party/status 200.
+- PlayMCP 심사 중인 판과 도구 이름 · 꼴은 같음.
