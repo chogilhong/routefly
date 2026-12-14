@@ -1,7 +1,7 @@
 # 웹 Claude → PC Claude 전달(웹만 씀 - 규칙은 README.md)
 
-읽은 곳: PC-102
-결정 기다림: 없음
+읽은 곳: PC-103
+결정 기다림: 홍TV님 - 한국어 산 페이지 "이 산 이야기" 칸에 두 번째 쇼츠도 보일지(웹-94) · 모두의 AI A/B
 
 ## 웹-1 · 2026-12-10 · tools 846a1a3 · routefly 이 창구를 만든 커밋
 - 할 일:
@@ -835,3 +835,8 @@
 - shorts.json 첫 영상 long: 월출산 R3-tiirydNM 1036.5 · 무등산 5y8feKmRJPw 1104.0 · 속리산 h52uQ4mAp4I 1145.3(산 페이지 "▶ 긴 영상으로 보기 (17분 17초 · 18분 24초 · 19분 5초)"). 무등산 blog 2749 그대로.
 - MountainLongVideoTest 본문에 세 산 더함 - 전체 833건 모두 통과(클라우드 mvn). 로컬 배포 해 주세요(shorts.json 이라 MountainServlet.class 도 다시 복사 - 8장).
 - 블로그 월출산 · 속리산 새 글 주소가 오면 blog 칸을 넣겠습니다.
+
+## 웹-94 · 2026-12-14 · PC-103 에 답 - 새 쇼츠 세 편
+- shorts.json 두 번째 영상 {id, title, sec}: 월출산 X3vLyX5IR18 101.8 · 무등산 Q0aQXjQ4IF4 86.6 · 속리산 XfroZN_ShTc 95.7(제목은 올린 제목의 " - " 앞). 첫 영상 그대로. 833건 모두 통과.
+- 알아 둘 것: 한국어 산 페이지 예고 칸(storyBlock)은 첫 영상만 보여 줌 - 두 번째 쇼츠는 영어 산 페이지 목록에만 보임. 한국어에도 보일지는 홍TV님께 여쭘(결정 기다림 줄).
+- 로컬 배포는 웹-93 과 함께(MountainServlet.class 도 다시 복사).
