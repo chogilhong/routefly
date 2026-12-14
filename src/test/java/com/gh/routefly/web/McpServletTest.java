@@ -79,7 +79,12 @@ public class McpServletTest {
         JsonObject s = McpServlet.handle(rpc("tools/call", "{\"name\":\"mountain_info\",\"arguments\":{\"mountain\":\"설악\"}}"), p, BASE, (x, y) -> null);
         String t = text(s);
         assertTrue(t, t.contains("설악산") && t.contains("1708m(정상석)") && t.contains("산림청 100대 명산"));
-        assertTrue(t, t.contains(BASE + "/m/%EC%84%A4%EC%95%85%EC%82%B0"));
+        assertTrue(t, t.contains(BASE + "/m/%EC%84%A4%EC%95%85%EC%82%B0?from=mcp"));
+        // AI 답의 링크로 들어온 사람은 들어온 곳 "AI 도구(MCP)"(같은 사이트 안 이동은 그대로 세지 않음)
+        assertEquals("AI 도구(MCP)", Stats.source("mcp", "https://playmcp.kakao.com/", "routefly.kr"));
+        assertEquals("AI 도구(MCP)", Stats.source("mcp", null, "routefly.kr"));
+        assertEquals("카카오", Stats.source(null, "https://playmcp.kakao.com/", "routefly.kr"));
+        assertNull(Stats.source("mcp", "https://routefly.kr/routefly/m/", "routefly.kr"));
         assertTrue("긴 영상 · 블로그", t.contains("https://www.youtube.com/watch?v=YAqfHhPT2bA") && t.contains("https://hongtv.tistory.com/2742"));
         assertFalse("GPS 높이(1734)는 안 씀", t.contains("1734"));
 

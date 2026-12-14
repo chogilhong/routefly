@@ -22,6 +22,7 @@
 - 자료: 웹앱 안 mountains100 · mountains-more · peak-elev · shorts.json + 서버가 이미 받아 둔 레이더(Radar.at - 바깥에 새로 묻지 않음). DB 안 씀.
 - 위치 · 기록 · 개인정보는 받지 않음(산 이름만). 요청 제한 · gzip 은 /api 와 같음(SecurityFilter · GzipFilter). 브라우저 Origin 이 우리 이름이 아니면 403.
 - 규약: MCP Streamable HTTP, POST 한 곳에 JSON-RPC 2.0 한 건, 답은 application/json(SSE · 세션 없음), GET 405. 판 2025-11-25 · 2025-06-18 · 2025-03-26(PlayMCP 가 받는 범위 2025-03-26 ~ 2025-11-25). 공식 SDK 를 쓰지 않고 손으로 만든 서블릿 - MCP 공식 명세(modelcontextprotocol.io specification)의 Streamable HTTP 규칙(stateless · JSON 답)을 따름. PlayMCP 가이드 "활발한 SDK 를 쓰거나 참조" 는 심사 때 Inspector 점검 결과로 보임(SDK 로 바꿀지는 반려되면 정함). 운영 점검 결과는 6장.
+- 산 페이지 주소에 꼬리표 ?from=mcp(2026-12-14 홍TV님 "지금 해도 되겠어") - AI 답의 링크로 들어온 사람은 /stats 들어온 곳 "AI 도구(MCP)" 로 따로 셈.
 - 코드 `web.McpServlet`, 테스트 `McpServletTest`(진짜 웹앱 자료로).
 
 ## 3. 확인 (PC)

@@ -283,9 +283,9 @@ public class McpServlet extends HttpServlet {
         return out;
     }
 
-    /** 순수 함수 - 산 페이지 주소(base + /m/ + id). */
+    /** 순수 함수 - 산 페이지 주소(base + /m/ + id + ?from=mcp). 꼬리표로 AI 답에서 눌러 들어온 사람을 통계에서 따로 셈(2026-12-14 홍TV님 "지금 해도 되겠어", Stats.source). */
     static String pageUrl(String base, String id) {
-        return base + "/m/" + URLEncoder.encode(id, StandardCharsets.UTF_8).replace("+", "%20");
+        return base + "/m/" + URLEncoder.encode(id, StandardCharsets.UTF_8).replace("+", "%20") + "?from=" + Stats.FROM_MCP;
     }
 
     /** 순수 함수 - 찾기 결과 한 줄 {id, name, region, height_m, height_src, hundred, url}. 높이는 공식 값(elev)만. */

@@ -895,3 +895,8 @@
 - MCP 식별자: routefly(8자, 영문만, "kakao" 없음). "유효성 확인" 이 막히면 rfmountain 로.
 - MCP 설명: docs/mcp.md 5장 아래 코드 블록(369자) 그대로 붙여 넣기.
 - 그 밖 칸은 PC-110 표대로. "임시 등록" 으로 AI 채팅에서 먼저 시험해 볼지 "등록 및 심사 요청" 할지는 홍TV님이 고르심(누름도 홍TV님).
+
+## 웹-104 · 2026-12-14 · AI 창구 답의 산 페이지 주소 꼬리표 ?from=mcp
+- 홍TV님(이 웹 세션): "답에 나가는 산 페이지 주소 끝에 꼬리표(예: ?from=mcp) 지금 해도 되겠어".
+- McpServlet.pageUrl 끝에 ?from=mcp · StatsFilter 는 from=mcp 면 들어온 곳 "AI 도구(MCP)"(Stats.source 세 인자 - 같은 사이트 안 이동은 그대로 안 셈). McpServletTest 본문 - 836건 모두 통과, 꼬리표를 빼면 실패 확인.
+- PC 할 것: 로컬 배포(McpServlet · Stats · StatsFilter class) → curl mountain_info 설악산 답에 "/m/%EC%84%A4%EC%95%85%EC%82%B0?from=mcp" · 그 주소 200. 운영 배포는 홍TV님 "배포해" 뒤(PlayMCP 심사 중 - 도구 이름 · 꼴은 그대로라 심사에는 걸리지 않을 것).

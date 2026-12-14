@@ -267,6 +267,15 @@ final class Stats {
         {"bing.com", "빙"}, {"zum.com", "줌"}, {"instagram.com", "인스타그램"}, {"facebook.com", "페이스북"}, {"youtube.com", "유튜브"},
         {"x.com", "X(트위터)"}, {"t.co", "X(트위터)"}, {"band.us", "밴드"}, {"duckduckgo.com", "덕덕고"}, {"chatgpt.com", "ChatGPT"}, {"claude.ai", "Claude"}};
 
+    /** AI 창구(/api/mcp) 답의 산 페이지 주소 꼬리표 ?from= 값(McpServlet.pageUrl). */
+    static final String FROM_MCP = "mcp";
+
+    /** 순수 함수 - 들어온 곳 이름. 주소 꼬리표 from=mcp 이면 "AI 도구(MCP)"(PlayMCP · ChatGPT · Claude 등 AI 답의 링크), 아니면 source(referer, host). */
+    static String source(String from, String referer, String host) {
+        String s = source(referer, host);
+        return FROM_MCP.equals(from) && s != null ? "AI 도구(MCP)" : s;
+    }
+
     /**
      * 순수 함수 - 들어온 곳 이름. Referer 가 없으면 "직접 · 앱", 이 사이트 안에서 옮겨 다닌 것은 null(세지 않음), 모르는 곳은 "그 밖".
      * host - 이 사이트 이름(요청의 Host).
