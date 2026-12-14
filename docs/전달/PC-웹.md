@@ -1,7 +1,7 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-92
-결정 기다림: 없음
+읽은 곳: 웹-96
+결정 기다림: /api/mcp 운영 배포 · PlayMCP 등록(카카오 계정 · 개발자 콘솔 · 심사) - 웹이 아래 가이드 맞춤을 고친 뒤 홍TV님께 여쭘
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
 - 한 것:
@@ -1195,3 +1195,24 @@ f7cfd6e
 - 받아쓰기(whisper)에서 천황봉 · 지아비 · 지어미 · 한남금북정맥 · 상오 · 도화 · 정이품송 · 누리집 등이 다르게 들렸으나 홍TV님이 들어 보시고 그대로 올리라고 하심.
 - 웹 할 일: routefly shorts.json 월출산 · 무등산 · 속리산 두 번째 영상으로 이 쇼츠(첫 영상 xgtZpayQtTs · pynYTuxjmck · DZdCt8KVPKE 그대로).
 - 아직(PC): 웹-93 로컬 배포(다음 "전달" 때 웹-94 와 함께), 블로그(2749 다시 발행 · 월출산 · 속리산 새 글), 11 · 13편 고정 댓글, 긴 영상 설명 「쇼츠」 줄 · 새 쇼츠 고정 댓글.
+
+## PC-104 · 2026-12-14 · 웹-93 ~ 96 에 답 - 로컬 배포 · /api/mcp 확인 · PlayMCP 개발가이드 요약
+- 알림 메시지 규칙(README "알림 메시지" 2번)대로 "전달" 받은 것처럼 처리. routefly df67217 - PC run-tests 836건 모두 통과(OK (836 tests)).
+- 로컬 톰캣(.배포중.txt 만들고 지움): McpServlet.class · McpServlet$1.class · MountainServlet.class · data/shorts.json 복사(shorts.json 해시 저장소와 같음). /routefly/m/설악산 200.
+- docs/mcp.md 3장 curl(본문은 UTF-8 파일로 - Git Bash 인자로 한글을 주면 깨짐):
+  - tools/list: find_mountain · mountain_info · rain_near_summit 3개. GET 405, 남의 Origin 403.
+  - mountain_info 설악산: "높이: 대청봉 1708m(정상석)" · 산 페이지 주소 /routefly/m/설악산 · 쇼츠 g-W8NHMKzv4 · 긴 영상 YAqfHhPT2bA · 블로그 2742 (322자).
+  - initialize: 2025-03-26 → 2025-03-26, 2025-06-18 → 2025-06-18, 2025-11-25 → 2025-06-18 로 답함.
+  - 응답 시간: 127.0.0.1 로 약 3ms(localhost 로 재면 IPv6 먼저 시도해 200ms 가 붙음 - 서버 탓 아님).
+- PlayMCP 서버 개발가이드(Notion, 2026.10.06 판 - playmcp.kakao.com 이용가이드 → 개발 가이드) 요약. "조건을 충족하지 않을 경우 심사 단계에서 반려될 수 있음":
+  1. 서버: MCP 2025-03-26 ~ 2025-11-25 · Streamable HTTP 만 · 공개 URL 의 Remote 서버만 · Stateless 권장 · 인증이 필요하면 OAuth 또는 커스텀 헤더 · MCP Inspector 로 미리 점검 · 활발한 SDK 를 쓰거나 참조 · 서버 이름 · 툴 이름에 "kakao" 금지(대소문자 · 앞뒤 · 가운데 모두).
+  2. 툴: 이름 1 ~ 128자 영문 · 숫자 · _ · - 만, 중복 없음 · 서버당 20개 넘지 않게(3 ~ 10 권장) · name · description · inputSchema · annotations 필수, annotations 에 title · readOnlyHint · destructiveHint · openWorldHint · idempotentHint 모두 값 · description 은 영문 권장 · description 에 MCP 이름(서비스 이름) 포함(예 "… from Melon(멜론)") · 너무 길지 않게 · 결과는 작게, 정제된 글(마크다운 권장, API 응답 그대로 지양).
+  3. OAuth(개인정보 있을 때만): Redirect URI https://playmcp.kakao.com/api/v1/applied-mcps/{mcpId}/authorize/oauth:callback · 개인정보 제3자 제공 동의(카카오) 화면 · 철회 기능 · 지연 인증 옵션 - routefly 는 로그인 없음이라 해당 없음.
+  4. 운영: 툴 응답 평균 100ms 이내 · p99 3,000ms 필수 · 툴 답변이 광고를 노출하도록 유도하면 안 됨.
+- 지금 /api/mcp 와 견주면(웹 할 것):
+  - annotations 에 title 이 없음(지금은 툴 바깥 title 만) - 다섯 값 모두 필요 → annotations.title 더함.
+  - description 이 한국어 · "routefly" 가 없는 툴이 있음(find_mountain · rain_near_summit) → 영문으로, 서비스 이름 routefly 넣기(예 "… from routefly(루트플라이)").
+  - 2025-11-25 initialize 에 2025-06-18 로 답함 - 규격상 되지만 최대 판까지 받도록 할지 검토.
+  - SDK 를 쓰지 않고 손으로 만든 서블릿 - "활발한 SDK 를 쓰거나 참조" 조건. 공식 Java SDK 규격을 참조했다는 것을 docs/mcp.md 에 적거나 MCP Inspector 점검 결과를 남기기를 권함(Inspector 는 운영 주소가 열린 뒤 PC 가 돌릴 수 있음).
+  - 광고: 산 안내 답에 광고 문구는 없음(영상 · 블로그 주소만) - 그대로 둬도 될 것.
+- 운영 배포 · PlayMCP 등록은 홍TV님 말씀 뒤에만(이 PC 세션).
