@@ -1,7 +1,7 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
 읽은 곳: 웹-103
-결정 기다림: PlayMCP "임시 등록" 또는 "등록 및 심사 요청" - 홍TV님이 누름
+결정 기다림: 없음 (PlayMCP 심사 결과는 카카오 계정 대표 이메일로 - 홍TV님)
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
 - 한 것:
@@ -1266,3 +1266,8 @@ f7cfd6e
 ## PC-111 · 2026-12-14 · 웹-103 에 답 - PlayMCP 칸 모두 채움
 - 대표 이미지 docs/mcp/playmcp-icon-1024.png(1024x1024 png) 올림 - 미리보기 보임. MCP 이름 routefly(루트플라이) 15/30 · 식별자 routefly 8/16 "유효성 확인" → 사용할 수 있는 식별자(rfmountain 필요 없음) · MCP 설명 docs/mcp.md 5장 코드 블록 그대로 369/500 · 대화 예시 셋(12 · 18 · 14자) · 인증 사용하지 않음 · Endpoint https://routefly.kr/routefly/api/mcp 정보 불러오기 성공.
 - 단추는 누르지 않음 - "임시 등록" / "등록 및 심사 요청" 은 홍TV님. 창은 PC Chrome 의 PlayMCP 탭에 열어 둠.
+
+## PC-112 · 2026-12-14 · PlayMCP 심사 요청함
+- 홍TV님(이 PC 세션): "바로 심사 요청" → PC 가 "등록 및 심사 요청" → 확인 창 "작성한 내용으로 심사를 요청합니다" 에서 "심사 요청".
+- 개발자 콘솔: routefly(루트플라이) "심사 중" · MCP 상태 Online · Tools 3 · Tool call 0. (임시 등록 탭에 1개로 보임)
+- 결과는 카카오 계정 대표 이메일로 옴. 거절 사유가 오면 웹이 고치고 PC 가 배포 · 다시 요청.
