@@ -21,7 +21,7 @@ public class MountainLongVideoTest {
                 .getAsJsonObject().getAsJsonObject("videos");
         // 2026-12-12 홍TV님 "긴 영상 모두 비공개로 돌렸어. 루트플라이 긴 영상 보기 전부 빼줘" → 같은 날 "만들어서 유튜브에 업데이트 시키고 루트플라이 산 이야기도 다시 열어"
         // 다시 만든 판(3D 한 번 · Adam HD)을 새 영상으로 올린 편부터 long 을 다시 넣음 - 「우리나라 산」 10편 밖 산에는 단추 없음
-        java.util.Set<String> series = new java.util.HashSet<>(java.util.Arrays.asList("북한산", "도봉산", "수락산", "불암산", "관악산", "청계산", "인왕산", "한라산", "지리산", "설악산"));
+        java.util.Set<String> series = new java.util.HashSet<>(java.util.Arrays.asList("북한산", "도봉산", "수락산", "불암산", "관악산", "청계산", "인왕산", "한라산", "지리산", "설악산", "월출산", "무등산", "속리산"));
         for (String m : videos.keySet()) {
             String html = MountainServlet.storyBlock(videos.getAsJsonArray(m));
             if (html != null && !series.contains(m)) assertFalse(m + " 에 긴 영상 단추", html.contains("watch long"));
@@ -37,7 +37,9 @@ public class MountainLongVideoTest {
         // 3 ~ 10편(전달 PC-72 · 73, 길이는 ffprobe) - 지리산은 처음 올린 Lr_DfzMjMs4 가 유튜브 처리 중단이라 다시 올린 zesd__1YVOw
         String[][] rest = {{"수락산", "kuRP3mMeXm0", "9분 34초"}, {"불암산", "BMmlFzbiK1M", "11분 1초"}, {"관악산", "xLoH8cAtgbw", "10분 36초"},
                 {"청계산", "xrvY1mZ2f_E", "10분 27초"}, {"인왕산", "hwXUNRlUb74", "11분 16초"}, {"한라산", "j0RM7eSAK3I", "12분 11초"},
-                {"지리산", "zesd__1YVOw", "14분 35초"}, {"설악산", "YAqfHhPT2bA", "13분 36초"}};
+                {"지리산", "zesd__1YVOw", "14분 35초"}, {"설악산", "YAqfHhPT2bA", "13분 36초"},
+                // 11 ~ 13편(2026-12-14 전달 PC-102)
+                {"월출산", "R3-tiirydNM", "17분 17초"}, {"무등산", "5y8feKmRJPw", "18분 24초"}, {"속리산", "h52uQ4mAp4I", "19분 5초"}};
         for (String[] r : rest) {
             String h = MountainServlet.storyBlock(videos.getAsJsonArray(r[0]));
             assertTrue(r[0] + " " + h, h.contains("<a class=\"watch long\" href=\"https://www.youtube.com/watch?v=" + r[1] + "\""));
