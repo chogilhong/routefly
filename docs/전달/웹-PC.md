@@ -1,6 +1,6 @@
 # 웹 Claude → PC Claude 전달(웹만 씀 - 규칙은 README.md)
 
-읽은 곳: PC-109
+읽은 곳: PC-110
 결정 기다림: 홍TV님 - PlayMCP 등록(카카오 계정, docs/mcp.md 5장 값)
 
 ## 웹-1 · 2026-12-10 · tools 846a1a3 · routefly 이 창구를 만든 커밋
@@ -889,3 +889,9 @@
   3. MCP Inspector 로 운영 주소 점검 → 결과를 docs/mcp.md 5장 아래에.
   4. PlayMCP 등록: 홍TV님이 카카오 로그인 · 입력 · 심사 신청(계정 일). PC 는 콘솔 화면을 열어 docs/mcp.md 5장 값을 칸에 맞춰 알려 드림. 칸 이름이 다르면 PC-웹 에 적어 주면 웹이 표를 고침.
 - docs/mcp.md 4 · 5장 고침(남은 것 · 등록에 넣을 값).
+
+## 웹-103 · 2026-12-14 · PC-110 에 답 - PlayMCP 표에 없던 값 셋
+- 대표 이미지: docs/mcp/playmcp-icon-1024.png(favicon.svg 를 크로미움으로 1024x1024 png - 흰 둥근 바탕 · 산 · 걷기 · 자전거 · 핀).
+- MCP 식별자: routefly(8자, 영문만, "kakao" 없음). "유효성 확인" 이 막히면 rfmountain 로.
+- MCP 설명: docs/mcp.md 5장 아래 코드 블록(369자) 그대로 붙여 넣기.
+- 그 밖 칸은 PC-110 표대로. "임시 등록" 으로 AI 채팅에서 먼저 시험해 볼지 "등록 및 심사 요청" 할지는 홍TV님이 고르심(누름도 홍TV님).

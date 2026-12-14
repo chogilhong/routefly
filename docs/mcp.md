@@ -45,15 +45,28 @@ curl -s -A "routefly-check" -H "Content-Type: application/json" -H "Accept: appl
 
 | 값 | 넣을 것 |
 |---|---|
-| 서버 이름 | routefly(루트플라이) - "kakao" 없음 |
+| MCP 이름(30자) | routefly(루트플라이) - "kakao" 없음 |
+| MCP 식별자(16자 영문 · 숫자, 툴 이름 앞) | routefly |
+| 대표 이미지 | docs/mcp/playmcp-icon-1024.png(favicon.svg 를 1024x1024 로 - 권장 600x600 넘게) |
 | 주소(Streamable HTTP) | https://routefly.kr/routefly/api/mcp |
 | 인증 | 없음(로그인 · 개인정보 없음, 산 이름만 받음) |
 | 한 줄 설명 | 우리나라 산의 공식 높이 · 통제 · 산 페이지와 정상 둘레 기상청 레이더 비 소식을 알려 주는 등산 도구 |
 | 영문 설명 | Korean mountain info from routefly(루트플라이): official summit heights, closures, trail pages and live KMA radar rain near the summit. |
 | 도구 | find_mountain · mountain_info · rain_near_summit(모두 읽기만) |
 | 예시 질문 | "설악산 높이가 얼마야?" · "무등산 지금 정상 둘레에 비 와?" · "백운산이 어디 어디 있어?" |
+| MCP 설명(500자, 아래 글) | 6장 앞 "MCP 설명" |
 | 만든 이 · 연락 | 홍TV님 계정 정보(PC 가 적지 않음) |
 
+
+MCP 설명(369자):
+
+```
+routefly(루트플라이)는 우리나라 산의 등산 · 걷기 코스를 3D 지형으로 보여 주는 서비스입니다. 이 MCP 는 산 이름 하나로 세 가지를 알려 줍니다.
+1) 산 찾기: 이름 일부로 100대 명산과 이름난 산을 찾아 지역 · 높이 · 산 페이지 주소를 줍니다(같은 이름 산이 여럿이면 모두).
+2) 산 안내: 정상석 · 국토지리정보원 · 산림청 자료로 확인한 공식 높이와 출처, 최고봉과 오를 수 있는 정상, 출입 통제, 산 이야기 영상 · 글 주소를 줍니다.
+3) 정상 둘레 비: 기상청 레이더 10분 관측으로 정상 15km 안 비 오는 지점의 방향 · 거리 · 세기를 줍니다(예보가 아닌 지난 관측).
+읽기만 하며 위치 · 개인정보는 받지 않습니다.
+```
 
 ## 6. 운영 점검 (2026-12-14 PC-109)
 
