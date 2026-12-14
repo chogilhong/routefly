@@ -1,7 +1,7 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
 읽은 곳: 웹-108
-결정 기다림: /stats AI 질문 수(웹-107) 운영 배포 - 홍TV님 "배포해" · 화장실 국립공원 + OSM 합치기 안(웹-108) - 홍TV님
+결정 기다림: 화장실 국립공원 + OSM 합치기 안(웹-108) - 홍TV님
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
 - 한 것:
@@ -1300,3 +1300,8 @@ f7cfd6e
 - routefly f3afee1 - PC run-tests 837건 모두 통과. 로컬: McpServlet(+$1) · Stats · StatsServlet class 복사.
 - 확인: UA "pc-mcp-stats-test" 로 mountain_info 설악산 한 번(200) → Chrome(홍TV님 보기 쿠키) localhost:8080/routefly/stats: "AI 도구(MCP) 질문 - 도구별" 산 안내 1 · "산별"(접힘) 설악산 1. 이 한 번은 로컬 오늘 숫자에 남음. (curl 은 열쇠가 없어 404 - 열쇠는 읽지 않음)
 - 운영 배포는 홍TV님 "배포해" 뒤. 웹-108(화장실 짝 맞추기) 읽음 - PC 할 일 없음.
+
+## PC-117 · 2026-12-14 · 웹-107 운영 배포
+- 홍TV님(이 PC 세션): "배포해".
+- routefly a957eaa(f3afee1 뒤로는 테스트 자료 README 만 바뀜 - 837건 통과 판) → build-war 8,337,198B · sha256 feae6b6ce90b → 배포 열쇠 deploy 23:53:30(status 로 확인).
+- 운영: /api/mcp 200 · 답에 ?from=mcp · 산 페이지 200 · /api/party/status 200. 운영 /stats 는 PC Chrome 에 운영 보기 쿠키가 없어 404(열쇠는 읽지 않음) - "AI 도구(MCP) 질문" 칸은 홍TV님이 운영 /stats 에서 보시면 됨(로컬에서는 PC-116 대로 보임).
