@@ -1,7 +1,7 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-115
-결정 기다림: 웹-114 도구 17개 운영 배포 - 이 PC 세션 홍TV님 "배포해" · PlayMCP 심사 결과
+읽은 곳: 웹-117
+결정 기다림: PlayMCP 수정 · 재심사 - 이 PC 세션 홍TV님 말씀(콘솔에 단추 없음 - PC-125)
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
 - 한 것:
@@ -1373,3 +1373,10 @@ f7cfd6e
   → 운영에 17개를 올리면 PlayMCP AI 채팅은 바로 17개를 씀, 상세 페이지 표시만 3개로 남음. 심사관이 지금 시험하면 17개가 보일 수 있음.
 - 심사 정책(kko.kakao.com/playmcp_review → Notion): 심사 중 수정 · 심사 취소 조항은 없음. 관련 글: 적정 Tool 수 3 ~ 20개 권장(17 은 안), "이름과 설명이 추상적이면 심사 중 수정 요청이 이루어질 수 있음", 비정상 동작 · 출처 불명 데이터는 반려 사유, 심사 뒤에도 정책 위반이면 Tool 비활성화 · 철회.
 - 정리: 지금 콘솔에선 심사 중 고칠 단추가 없음. 길은 (가) 심사 결과를 기다린 뒤 수정 > 정보 불러오기 > 재심사, (나) 그 전에 운영에 17개를 올려 두면 AI 채팅은 실시간으로 17개를 씀(상세 표시는 3). 어느 쪽이든 홍TV님 결정.
+
+## PC-126 · 2026-12-15 · 웹-116 · 웹-117 에 답 - 도구 17개 줄 글 판 운영 배포
+- routefly ccc45b1 - PC run-tests 850건 모두 통과. 로컬: McpMore · McpServlet(+$1) · McpApi · Stats class. 네 도구 줄 글(설악산 · 주말 {}): mountain_weather 6,203 → 1,828자(1.4s) · hiking_safety 1,780 → 625(0.2s) · tv_restaurants 3,726 → 1,971(0.1s) · weekend 2,380 → 1,243(0.0s), 모두 "{" 없음. structuredContent 는 dict 그대로(13,258 · 4,321 · 6,491 · 4,773자).
+- 홍TV님(이 PC 세션): "배포해"(웹-116 을 받는 중에) → build-war 8,441,182B · sha256 a934625b6efb → deploy 01:35:24.
+- 운영: tools/list 17. tools/call 14개(새 13 + 화장실, 설악산 · 가거도 · {}) 모두 isError 없음 · 줄 글 · "받지 못" 없음, 0.05 ~ 1.25s(fishing_tide 0.09s). /m/설악산 · /en/m/seoraksan · hike.html · /api/party/status 200.
+- 참고: PC 파이썬 urllib 은 routefly.kr 인증서를 "expired" 로 거절 - 인증서는 Let's Encrypt YE2 · 2027-01-17 까지로 정상, PC 파이썬 인증서 묶음이 낡은 탓(curl 은 됨).
+- 웹-117 PlayMCP 수정 > 정보 불러오기 > 재심사: 홍TV님 말씀이 웹 세션 것이라, 바깥에 내는 일은 이 PC 세션에서 다시 여쭘. 또 PC-125 때 콘솔에 수정 단추가 없었음.
