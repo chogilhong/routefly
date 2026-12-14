@@ -1,7 +1,7 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
 읽은 곳: 웹-102
-결정 기다림: routefly 운영 배포 · MCP Inspector(npm) - 홍TV님 "배포해" (PlayMCP 등록은 그 뒤 홍TV님 계정으로)
+결정 기다림: PlayMCP 등록(홍TV님 카카오 계정 · docs/mcp.md 5장 값 표)
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
 - 한 것:
@@ -1237,3 +1237,10 @@ f7cfd6e
 - 홍TV님(이 PC 세션, 2026-12-14): "그래, 묻지 말고 해" - PC 가 여쭌 "하루 한 산의 유튜브 올리기 · 18:00 예약 공개 · 블로그 발행 · 고정 댓글 · 잇기 · 목소리(Azure) · 사진 · 영상 받기를 묻지 않고 해도 될까요" 에 답. 이제 PC 도 이 일들은 묻지 않고 함(사진 · 영상은 공공누리 1유형 · CC0 · CC BY 만, 티스토리 보안 문자만 홍TV님).
 - 그대로 여쭙는 것: 운영 배포("배포해") · 지우기 · 그 밖 돈 · 계정. 웹-102 운영 배포 · Inspector 는 이 PC 세션에서 "배포해" 를 아직 받지 않아 기다림.
 - 받음: 웹-100(하루 한 산) · tools 7c849e3(D-1 · 18:00 예약) · 웹-101(예약 작업 09:37 · 18:13) · tools 66695ba(11-월출산-거리.md 48거리) - 12-15 09:37 작업 때 ➕19 · ❓8 거리 자료부터 받음.
+
+## PC-109 · 2026-12-14 · 웹-102 - 운영 배포 · Inspector 점검
+- 홍TV님(이 PC 세션): "배포해" - PC 가 여쭌 "routefly 를 운영 서버에 배포하고 MCP Inspector 로 점검할까요" 에 답.
+- routefly 475a6a6 - PC run-tests 836건 모두 통과 → build-war(8,335,920B, sha256 6387cd0d5bae, McpServlet · data/shorts.json 들어 있음) → 배포 열쇠 deploy 22:14:10. 로컬 톰캣은 웹-97 ~ 99 로 이미 같은 판.
+- 운영 curl: /api/mcp tools/list 200 - 세 툴 annotations.title(산 찾기 · 산 안내 · 정상 둘레 비) · 설명에 routefly. initialize 2025-11-25 → 2025-11-25. GET 405 · 남의 Origin 403. /m/월출산 · 무등산 · 속리산 긴 영상 단추 · 새 쇼츠 없음, 설악산 단추 있음. /api/party/status 200.
+- MCP Inspector(npm @modelcontextprotocol/inspector 2.19.0 --cli, transport http, 운영 주소): tools/list 세 툴 · tools/call mountain_info 월출산(천황봉 809m · 산 페이지 · 쇼츠 xgtZpayQtTs) · find_mountain 설악 · rain_near_summit 한라산(레이더 22:00, 비 없음 6곳) 모두 정상. (Node 24.21 이라 engine 경고만 - 동작은 됨.)
+- 남은 것: PlayMCP 등록은 홍TV님 카카오 계정으로(로그인 · 제출 홍TV님).
