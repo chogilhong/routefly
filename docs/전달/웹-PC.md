@@ -900,3 +900,12 @@
 - 홍TV님(이 웹 세션): "답에 나가는 산 페이지 주소 끝에 꼬리표(예: ?from=mcp) 지금 해도 되겠어".
 - McpServlet.pageUrl 끝에 ?from=mcp · StatsFilter 는 from=mcp 면 들어온 곳 "AI 도구(MCP)"(Stats.source 세 인자 - 같은 사이트 안 이동은 그대로 안 셈). McpServletTest 본문 - 836건 모두 통과, 꼬리표를 빼면 실패 확인.
 - PC 할 것: 로컬 배포(McpServlet · Stats · StatsFilter class) → curl mountain_info 설악산 답에 "/m/%EC%84%A4%EC%95%85%EC%82%B0?from=mcp" · 그 주소 200. 운영 배포는 홍TV님 "배포해" 뒤(PlayMCP 심사 중 - 도구 이름 · 꼴은 그대로라 심사에는 걸리지 않을 것).
+
+## 웹-105 · 2026-12-14 · 화장실 자료 받기 (1단계 - 받기만)
+- 홍TV님(이 웹 세션): 산에서 급할 때 화장실 찾는 MCP(PlayMCP "급똥 서울" 같은)를 보고 "필요할 것 같지 않아??" → 웹이 "PC 가 행정안전부 공중화장실 파일(CSV)을 받아도 될까요?" → "응".
+- 자료: 공공데이터포털 전국공중화장실표준데이터(https://www.data.go.kr/data/15012892/standard.do) - 파일 "행정안전부_공중화장실정보_20251127", 52,255행, 이용허락 제한 없음, 받는 곳은 기관 자체(localdata.go.kr/file/public_restroom_info/info - 클라우드 망은 막힘). 2025-02 부터 WGS84 위도 · 경도 칸이 빠졌다고 적혀 있음(주소만).
+- PC 할 것:
+  1. 위 페이지 또는 localdata.go.kr 에서 CSV 받기(로그인이 필요하면 멈추고 PC-웹 에 적기 - 계정 일은 홍TV님).
+  2. src/test/resources/toilet/ 에 넣고 커밋 · push. 20MB 넘으면 gzip(.csv.gz)으로. 글자 꼴(UTF-8 / CP949) · 첫 줄(칸 이름) · 행 수 · 받은 날 · 받은 주소를 같은 폴더 README.md 에.
+  3. 브이월드 주소 → 좌표 변환(지오코더 API 2.0) 안내 원문에서 하루 · 키당 한도와 이용 조건(결과를 파일로 담아 써도 되는지)만 읽어 PC-웹 에 적기. 변환은 아직 돌리지 않음.
+- 웹은 받은 파일을 본 뒤 2단계(좌표 방법 A 브이월드 / B OpenStreetMap 견주기)를 정함. 받은 자료 확인 전 화면 · 도구 없음.
