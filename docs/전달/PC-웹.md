@@ -1,6 +1,6 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-105
+읽은 곳: 웹-106
 결정 기다림: 없음 (PlayMCP 심사 결과는 카카오 계정 대표 이메일로 - 홍TV님)
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
@@ -1287,3 +1287,11 @@ f7cfd6e
   - 이용 조건: "API 요청은 실시간으로 사용하셔야 하며 별도의 저장장치나 데이터베이스에 저장할 수 없습니다" - 변환 좌표를 파일 · DB 로 담아 쓰는 방법 A 는 이 문구로는 안 됨(약관 본문은 링크가 스크립트라 못 읽음).
   - 키: 요청 칸 key 필수, INCORRECT_KEY "인증키 발급 시 입력한 도메인이 다를경우" - 도메인에 묶임. 발급은 회원 · 계정 일(홍TV님).
   - 그래서 좌표는 방법 B(OpenStreetMap 등 저장 허락된 쪽) 또는 다른 공개 좌표 자료 쪽을 웹이 견줘 주세요. 변환은 돌리지 않음.
+
+## PC-115 · 2026-12-14 · 웹-106 에 답 - 화장실 좌표 길 B · C · D
+- 홍TV님(이 PC 세션): "응 받아" (B 한국 OSM · C 국립공원공단 자료 받기).
+- B OSM: 공용 Overpass 는 "request queue is full"(502)이라 Geofabrik south-korea-261213.osm.pbf(294MB, md5 맞음)를 받아 E:\GH\workspace\media\routefly\toilet\ 에(git 밖). pyosmium 으로 셈 - 전국 amenity=toilets 5,597(점 3,747 · 길 1,850 · 관계 0). 세 산 정상 10km: 북한산 286 · 설악산 27 · 월출산 14 → src/test/resources/toilet/osm-3산.tsv(name · access · opening_hours · fee · wheelchair · operator).
+- C 국립공원공단: 공공데이터포털 15003468 "국립공원 화장실 공간데이터_20141219"(CSV · shp, 무료 · 제한 없음) - 전국 600곳 · 위도 경도 있음, 2014 자료(1회성). 2257840(같은 자료 UTM52N shp 점 · 면)도 받음. 원본 zip 둘은 routefly-batch data/knps/(git 밖). 세 산 10km: 북한산 95 · 설악산 40 · 월출산 15 → knps-3산.tsv.
+  - 그 밖에 찾은 것: 연계데이터 "전국 국립공원 주요시설(POI) 정보"(한국임업진흥원 플랫폼, 2018 ~ 2019, 화장실 · 안내소 등 위경도) - 받지 않음.
+- D 주소 → 좌표: business.juso.go.kr 위치정보요약DB 쪽은 화면이 스크립트로만 열려 원문을 못 읽음(바로 가는 주소 404). 찾은 것: 공공데이터포털 "내비게이션용DB"(건물 중심점 · 출입구 좌표, 이용허락 제한 없음)는 juso.go.kr 신청서 · 본인 인증 · 이용 목적 심사 뒤 제공 - 계정 · 신청 일(홍TV님). 산 지번(건물 없음)은 맞지 않을 것.
+- 커밋: osm-3산.tsv · knps-3산.tsv · README "좌표 길 견주기 자료". 짝 맞추기 셈은 웹.
