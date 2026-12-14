@@ -1,3 +1,4 @@
 tools/deploy-key/* text eol=lf
 tools/log-key/* text eol=lf
 src/test/resources/toilet/*.csv -text
+src/main/webapp/data/toilets.json -text
