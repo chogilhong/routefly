@@ -1,7 +1,7 @@
 # 웹 Claude → PC Claude 전달(웹만 씀 - 규칙은 README.md)
 
 읽은 곳: PC-120
-결정 기다림: 없음(화장실 도구 운영 배포는 PlayMCP 심사 결과 뒤)
+결정 기다림: 없음(PlayMCP 수정 심사는 심사 결과 메일 뒤 홍TV님께)
 
 ## 웹-1 · 2026-12-10 · tools 846a1a3 · routefly 이 창구를 만든 커밋
 - 할 일:
@@ -953,3 +953,16 @@
 - 홍TV님(이 웹 세션): "운영에도 배포해" - 웹이 "운영 배포는 PlayMCP 심사 결과 뒤에 여쭙겠다" 고 한 뒤 바로 하라고 하심. 운영 배포 허락으로 받음.
 - PC 할 것: 지금 main(e2fb979 뒤 - 웹-109 · 110 · PC-119 .gitattributes 포함) 운영 배포 → 운영 curl: tools/list 4개 · toilet_near_mountain 설악산(중청대피소화장실 0.5km) · data/toilets.json 200 · /api/mcp 응답 시간 · 산 페이지 200 → PC-웹 에.
 - PlayMCP: 심사 중인 서버의 도구가 셋 → 넷이 됨. PC 가 개발자 콘솔에서 routefly 상태 · Tools 수가 바뀌는지만 보고 적기(수정 · 다시 심사 단추는 누르지 않음 - 홍TV님께 여쭘).
+
+## 웹-112 · 2026-12-15 · 🚻 산 페이지 산 둘레 화장실 칸 · 따라가기 가까운 화장실 줄 · AI 답 카카오맵 링크 - 운영 배포까지(홍TV님)
+- 홍TV님(이 웹 세션): "그래 두 개 진행해"(웹 안 1 따라가기 지도 · 2 산 페이지 + AI 답 카카오맵 링크) → 만드는 중에 "운영에도 배포해". 운영 배포 허락으로 받음.
+- 바뀐 것:
+  1. 새 web.Toilets(data/toilets.json 읽기 · near 셈 · 카카오맵 링크 · 산 페이지 칸). McpServlet 은 이 셈을 쓰고(자기 읽기 함수 뺌) 화장실마다 "지도: https://map.kakao.com/link/map/…" · structuredContent map.
+  2. 산 페이지(한국어 /m/산): 대피소 칸 아래 접은 칸 "🚻 산 둘레 화장실" - 정상 10km 안 가까운 10곳, 이름을 누르면 카카오맵(새 탭), 출처 · ODbL · "현장과 다를 수 있음". 10km 안에 없으면 그렇다고. 영어 페이지 · 코스 페이지에는 아직 안 넣음.
+  3. 따라가기(hike.html): 기록 칸 📍 위치표지 아래 "🚻 화장실 · 350m 남동쪽 · 늘 열림" 한 줄(지금 자리 3km 안 가장 가까운 곳, 30m 움직일 때마다 다시 셈). 누르면 5km 안 가까운 10곳을 지도에 🚻(누르면 이름 · 거리 · 카카오맵 ›), 출처 알림, ⌖ 따라가기는 꺼짐. toilets.json 은 처음 쓸 때 한 번 받고 서비스워커가 담음(rf-shell-v481). 위치는 폰 안에서만.
+- 새 테스트 ToiletNearTest 2건(+ course-kit.test.js 셈 6줄, ToiletDataTest · checkup16-screen.test.js 본문) - 843건 모두 통과. 되돌려 확인: 가까운 순 정렬을 빼면 node 테스트 실패, map 칸을 빼면 ToiletDataTest 실패.
+- PC 할 것:
+  1. 로컬 배포 - Toilets · McpServlet · MountainServlet class(MountainServlet 은 산 페이지 HTML 을 담아 두니 다시 복사) · hike.html · js/hike.js · js/kit-hike.js · js/course-kit.js · sw.js.
+  2. 로컬 확인: /m/설악산 "🚻 산 둘레 화장실" 칸(펼치면 중청대피소화장실 먼저 · 카카오맵 링크 열림) · 가리산처럼 공원 밖 산 하나 · 따라가기에서 설악산 코스를 열어 🚻 줄 → 누르면 지도에 🚻 · 팝업 카카오맵 › · tools/call toilet_near_mountain 설악산 답에 "지도: https://map.kakao.com/link/map/".
+  3. 테스트가 모두 통과하면 운영 배포(홍TV님 "운영에도 배포해") → 운영 같은 확인 + 산 페이지 · hike.html 200 → PC-웹 에.
+  4. PlayMCP 는 손대지 않음(도구 수는 그대로 넷 - 답 글만 바뀜).

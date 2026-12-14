@@ -570,6 +570,35 @@
         return s.loc_no + " · " + (ns.m < 10 ? "바로 옆" : (ns.m < 100 ? Math.round(ns.m) : Math.round(ns.m / 10) * 10) + "m") + place;
     }
 
+    /**
+     * 순수 함수 - 🚻 가까운 화장실(2026-12-14 홍TV님 "두 개 진행해" - 따라가기 지도). list - data/toilets.json 의 t({a 위도, o 경도, n 이름, s k|o, h 개방, d 장애인 칸, f 유료, c 손님만, e 해발}).
+     * maxM 안 가까운 순 n 곳 [{t, m, az}]. 위치는 폰 안에서만 셈(서버로 안 감).
+     */
+    function nearToilets(list, lat, lon, maxM, n) {
+        lat = +lat; lon = +lon;
+        if (!list || !list.length || !isFinite(lat) || !isFinite(lon)) return [];
+        var dLat = maxM / 111000 + 0.001, dLon = dLat / Math.max(0.2, Math.cos(lat * Math.PI / 180)), out = [];
+        for (var i = 0; i < list.length; i++) {
+            var t = list[i];
+            if (Math.abs(t.a - lat) > dLat || Math.abs(t.o - lon) > dLon) continue;   // 먼 것은 거리 셈 없이 건너뜀
+            var m = distM(lat, lon, t.a, t.o);
+            if (m <= maxM) out.push({ t: t, m: m, az: bearingOf(lat, lon, t.a, t.o) });
+        }
+        out.sort(function (x, y) { return x.m - y.m; });
+        return out.slice(0, n || 10);
+    }
+
+    /** 순수 함수 - 화장실 한 줄: "도선사 화장실 · 350m 남동쪽 · 늘 열림 · 장애인 칸"(이름이 없으면 "화장실", 1km 넘으면 0.1km 단위). */
+    function toiletText(x) {
+        var t = x.t, en = LANG === "en", m = x.m;
+        var far = m < 20 ? (en ? "right here" : "바로 옆")
+            : (m < 1000 ? Math.round(m / 10) * 10 + (en ? " m " : "m ") : (Math.round(m / 100) / 10) + (en ? " km " : "km ")) + (en ? azWord(x.az) : azWord(x.az) + "쪽");
+        var nm = t.n ? (en ? enName(t.n) : t.n) : (en ? "Restroom" : "화장실");
+        var h = t.h ? (en ? (t.h === "늘 열림" ? "open 24 h" : "open " + t.h) : t.h) : "";
+        return [nm, far, h, t.d ? (en ? "accessible" : "장애인 칸") : "", t.f ? (en ? "paid" : "유료") : "", t.c ? (en ? "customers only" : "손님만") : ""]
+            .filter(function (s) { return s; }).join(" · ");
+    }
+
     /** 국립공원 이름(서버 ParkServlet.PARKS 와 같은 차례). */
     var PARKS = ["지리산", "경주", "계룡산", "한려해상", "설악산", "속리산", "한라산", "내장산", "가야산", "덕유산", "오대산", "주왕산",
         "태안해안", "다도해해상", "북한산", "치악산", "월악산", "소백산", "월출산", "변산반도", "무등산", "태백산", "팔공산"];
@@ -4254,6 +4283,14 @@
         return out[0].concat(out[1], out[2]);
     }
 
+    /** 순수 함수 - 숙소 이름 · 좌표 → 카카오맵 자리 링크(좌표가 우리나라 밖이거나 없으면 null). 이름의 쉼표 · / 는 링크를 끊어 빈칸으로. */
+    function stayMapLink(name, lat, lon) {
+        var a = +lat, o = +lon;
+        if (!isFinite(a) || !isFinite(o) || a < 33 || a > 39 || o < 124 || o > 132) return null;
+        var nm = String(name || "").replace(/[,/?#&]/g, " ").replace(/\s+/g, " ").trim().slice(0, 40) || "숙소";
+        return "https://map.kakao.com/link/map/" + encodeURIComponent(nm) + "," + a.toFixed(6) + "," + o.toFixed(6);
+    }
+
     /**
      * 트립닷컴 도시 번호(cityId) - 0 이면 "숙소 검색 결과 0개"(2026-11-22 PC 확인). 숙소는 검색 좌표(searchValue) 둘레로 찾고, cityId 는 0 만 아니면 되며
      * 화면 제목만 그 도시 이름(속초 번호 + 인제 좌표 → 인제 숙소 · 인천 번호 + 가야산 좌표 → 가야산 둘레 숙소). 그래서 표에서 가장 가까운 도시 번호를 씀.
@@ -4412,6 +4449,8 @@
         infoText: infoText,
         nearSign: nearSign,
         signText: signText,
+        nearToilets: nearToilets,
+        toiletText: toiletText,
         spotIcon: spotIcon,
         parkOf: parkOf,
         mountainOf: mountainOf,
@@ -4554,6 +4593,7 @@
         paceDistAt: paceDistAt,
         paceText: paceText,
         fortuneDay: fortuneDay,
+        stayMapLink: stayMapLink,
         summitFirst: summitFirst,
         listBest: listBest,
         gapLines: gapLines,

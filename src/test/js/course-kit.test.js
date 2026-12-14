@@ -2576,3 +2576,17 @@ eq("올린 코스 길 출처", [RF.sourceText({ kind: "maker", text: "routefly",
     RF.courseGpxCredit("u-1", { kind: "maker", text: "routefly", en: "routefly", from: "한국등산·트레킹지원센터" }, false), RF.courseGpxCredit("u-1", { kind: "maker", text: "routefly", en: "routefly", from: "OpenStreetMap" }, false)],
     ["만든 이: routefly · 길: 한국등산·트레킹지원센터", "Made by: routefly · Route data: 산림청",
      "출처: 한국등산·트레킹지원센터 · 지명: © OpenStreetMap contributors (ODbL) · routefly", "출처: © OpenStreetMap contributors (ODbL) · routefly"]);
+// 🚻 가까운 화장실(2026-12-14 홍TV님 - 따라가기 지도): 가까운 순 · 거리 안만 · 이름 없으면 "화장실" · 1km 넘으면 0.1km · 영어
+(function () {
+    var tl = [{ a: 37.6600, o: 126.9800, n: "도선사 화장실", s: "k", h: "늘 열림", d: 1 }, { a: 37.6550, o: 126.9800, s: "o", f: 1 },
+        { a: 37.7000, o: 126.9800, n: "먼 화장실", s: "o" }, { a: 37.6610, o: 126.9800, n: "가게 화장실", s: "o", c: 1 }];
+    var nt = RF.nearToilets(tl, 37.6600, 126.9800, 3000, 10);
+    eq("가까운 순 · 3km 안만", nt.map(function (x) { return x.t.n || "-"; }), ["도선사 화장실", "가게 화장실", "-"]);
+    eq("개수 자름 · 위치 없음 · 빈 목록", [RF.nearToilets(tl, 37.66, 126.98, 3000, 1).length, RF.nearToilets(tl, NaN, 126.98, 3000).length, RF.nearToilets([], 37.66, 126.98, 3000).length, RF.nearToilets(null, 37.66, 126.98, 3000).length], [1, 0, 0, 0]);
+    eq("화장실 한 줄", nt.map(RF.toiletText), ["도선사 화장실 · 바로 옆 · 늘 열림 · 장애인 칸", "가게 화장실 · 110m 북쪽 · 손님만", "화장실 · 560m 남쪽 · 유료"]);
+    eq("1km 넘으면 0.1km", RF.toiletText(RF.nearToilets(tl, 37.6600, 126.9800, 5000, 10)[3]), "먼 화장실 · 4.4km 북쪽");
+    RF.setLang("en");
+    eq("영어", RF.toiletText(nt[0]).replace(/^[^·]+· /, ""), "right here · open 24 h · accessible");
+    eq("영어 이름 없음", RF.toiletText(nt[2]), "Restroom · 560 m south · paid");
+    RF.setLang("ko");
+})();

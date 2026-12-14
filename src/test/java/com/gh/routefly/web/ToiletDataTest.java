@@ -78,11 +78,13 @@ public class ToiletDataTest {
         assertTrue("출처 · ODbL · 현장과 다를 수 있음", text.contains("© OpenStreetMap contributors(ODbL)") && text.contains("현장과 다를 수 있습니다") && text.contains("?from=mcp"));
         JsonArray list = r.getAsJsonObject("structuredContent").getAsJsonArray("toilets");
         assertEquals(10, list.size());
-        assertFalse("같은 자리 겹친 공원 줄은 하나(남설악탐방지원센터)", text.contains("· 해발 430m · 38.08487, 128.44892 (국립공원공단 2014)\n- 간이화장실 · 남쪽 4.1km"));
+        assertFalse("같은 자리 겹친 공원 줄은 하나(남설악탐방지원센터)", java.util.regex.Pattern.compile("· 해발 430m · 38\\.08487, 128\\.44892 \\(국립공원공단 2014\\) 지도: \\S+\n- 간이화장실 · 남쪽 4\\.1km").matcher(text).find());
+        assertTrue("같은 자리 줄이 실제로 있음(위 검사가 헛돌지 않게)", text.contains("· 해발 430m · 38.08487, 128.44892 (국립공원공단 2014) 지도: https://map.kakao.com/link/map/"));
         double last = 0;
         for (var e : list) {   // 가까운 순 · 10km 안
             double km = e.getAsJsonObject().get("km").getAsDouble();
             assertTrue(km >= last && km <= 10);
+            assertTrue("카카오맵 링크(2026-12-14 홍TV님 \"두 개 진행해\")", e.getAsJsonObject().get("map").getAsString().startsWith("https://map.kakao.com/link/map/"));
             last = km;
         }
         // 자료가 없으면 오류로 "준비하지 못함"(지어내지 않음)

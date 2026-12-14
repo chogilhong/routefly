@@ -114,7 +114,13 @@ body.compact #statGrids { display:none; }
 #next { flex:1; min-width:0; font-size:13.5px; color:var(--tx); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 #next b { color:var(--sky); }
 #sign { font-size:12.5px; color:var(--tx); margin:-3px 0 6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; opacity:.85; }
-#sign[hidden], #sosSignRow[hidden], #sosHelpRow[hidden], #sosExitRow[hidden] { display:none; }
+/* 🚻 가까운 화장실(2026-12-14 홍TV님) - 위치표지 아래 한 줄, 누르면 지도에 가까운 화장실 */
+#toiletRow { display:block; width:100%; min-height:30px; font:inherit; font-size:12.5px; color:var(--tx); background:none; border:0; padding:0; margin:-3px 0 6px; text-align:left;
+             white-space:nowrap; overflow:hidden; text-overflow:ellipsis; opacity:.85; cursor:pointer; }
+#toiletRow.on { opacity:1; text-decoration:underline; }
+.toiletMk { font-size:18px; line-height:1; background:#fff; border-radius:50%; width:28px; height:28px; display:flex; align-items:center; justify-content:center;
+            box-shadow:0 1px 5px rgba(0,0,0,0.5); cursor:pointer; }
+#toiletRow[hidden], #sign[hidden], #sosSignRow[hidden], #sosHelpRow[hidden], #sosExitRow[hidden] { display:none; }
 #access { font-size:12.5px; color:var(--tx); margin:-3px 0 6px; display:flex; gap:8px; align-items:baseline; opacity:.85; }
 #access[hidden] { display:none; }
 #made { font-size:11.5px; color:var(--tx); margin:-3px 0 6px; opacity:.6; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }   /* 출처 · 만든 이(2026-11-01 홍TV님) - 작고 흐리게 */
@@ -513,6 +519,7 @@ html.picking #pick { display:flex; }
     <div id="nextRow"><div id="next" data-en="Next point -" data-en-title="The next named point along the trail, with distance and height difference" title="코스를 따라 앞에 나오는 다음 이름표(봉우리 · 갈림 · 쉼터 등)와 거기까지 거리 · 높이 차이">다음 지점 -</div><button type="button" id="boardOpen" data-en-title="📋 Trail board - slope per section and where you are" data-en-aria-label="Trail board" class="boardOpen" hidden title="📋 안내판 - 공단 안내판처럼 구간별 경사 · 현위치" aria-label="안내판">📋</button></div>   <!-- 📋 안내판 - 그래프 안에 두니 "최고" 높이를 가렸음, 글을 넣으니 "다음 지점" 이 잘려 그림만(2026-10-16) -->
     <div id="courseNote" hidden></div>
     <div id="sign" hidden data-en="📍 Location sign -" data-en-title="Nearest national park location sign and distance - if hurt or lost, give this number to 119" title="가까운 국립공원 위치표지판 번호와 거리 - 다치거나 길을 잃으면 119 에 이 번호를 알려 주세요">📍 위치표지 -</div>
+    <button type="button" id="toiletRow" hidden aria-pressed="false" data-en-title="Nearest restrooms - tap to show them on the map (National Park Service 2014 · OpenStreetMap - may differ on site)" title="가까운 화장실 - 누르면 지도에 표시(국립공원공단 2014 · OpenStreetMap - 현장과 다를 수 있음)"></button>
     <div id="access" hidden data-en-title="Park service transport info - from parking to the trailhead" title="공단 교통편 안내 - 차를 대는 곳에서 들머리까지(국립공원공단 누리집)"><span id="accessCar"></span><a id="accessLink" data-en="Transport ›" data-en-title="Korea National Park Service transport info (new window)" target="_blank" rel="noopener" title="국립공원공단 누리집 교통편 안내(새 창)">공단 교통편 ›</a></div>
     <div id="made" hidden></div>
     <div id="statGrids">

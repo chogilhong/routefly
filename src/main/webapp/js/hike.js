@@ -1012,6 +1012,61 @@
         }
         map.easeTo({ center: [lon, lat], zoom: Math.max(z, 15), duration: REDUCED ? 0 : 600 });
     }
+    // 🚻 가까운 화장실(2026-12-14 홍TV님 "두 개 진행해") - data/toilets.json(국립공원공단 2014 + OpenStreetMap, web.ToiletData)을 처음 쓸 때 한 번 받음(서비스워커가 담아 산속에서도).
+    // 지금 자리(산행 중 GPS, 아니면 코스 위 자리) 3km 안 가장 가까운 곳을 위치표지 아래 한 줄로, 누르면 5km 안 가까운 10곳을 지도에 🚻(누르면 이름 · 거리 · 카카오맵). 위치는 폰 안에서만.
+    var TOILET_M = 3000, TOILET_MAP_M = 5000;
+    var toilets = { list: null, asked: false, at: null, near: [], marks: [], key: "" };
+    function toiletTick(here) {
+        if (!here || !isFinite(+here.lat)) return;
+        if (!toilets.list) {
+            if (!toilets.asked) {
+                toilets.asked = true;
+                jsonOnce("data/toilets.json").then(function (j) { toilets.list = (j && j.t) || []; if (c) render(); }, function () { toilets.asked = false; });   // 못 받으면 다음에 다시
+            }
+            return;
+        }
+        if (toilets.at && RF.distM(toilets.at.lat, toilets.at.lon, here.lat, here.lon) < 30) return;   // 30m 움직일 때만 다시 셈
+        toilets.at = { lat: here.lat, lon: here.lon };
+        toilets.near = RF.nearToilets(toilets.list, here.lat, here.lon, TOILET_MAP_M, 10);
+        var n = toilets.near[0] && toilets.near[0].m <= TOILET_M ? toilets.near[0] : null;
+        $("toiletRow").hidden = !n;
+        if (n) $("toiletRow").textContent = "🚻 " + RF.toiletText(n);
+        var key = toilets.near.map(function (x) { return x.t.a + "," + x.t.o; }).join(";");
+        if (toilets.marks.length && (!n || key !== toilets.key)) toiletMarks(!!n);   // 켜 둔 표시는 새 가까운 곳들로(3km 안에 없으면 끔)
+    }
+    function toiletMarks(on) {
+        toilets.marks.forEach(function (m) { m.remove(); });
+        toilets.marks = [];
+        toilets.key = on ? toilets.near.map(function (x) { return x.t.a + "," + x.t.o; }).join(";") : "";
+        $("toiletRow").classList.toggle("on", !!on);
+        $("toiletRow").setAttribute("aria-pressed", on ? "true" : "false");
+        if (!on || !map) return;
+        toilets.near.forEach(function (x) {
+            var e = document.createElement("div"), pop = document.createElement("div"), href = RF.stayMapLink(x.t.n || "화장실", x.t.a, x.t.o);
+            e.className = "toiletMk";
+            e.textContent = "🚻";
+            e.setAttribute("aria-label", RF.toiletText(x));
+            pop.appendChild(document.createTextNode(RF.toiletText(x) + " "));
+            if (href) {
+                var a = document.createElement("a");
+                a.href = href; a.target = "_blank"; a.rel = "noopener";
+                a.textContent = T("카카오맵 ›", "Kakao Map ›");
+                pop.appendChild(a);
+            }
+            toilets.marks.push(marker(e, [x.t.o, x.t.a]).setPopup(new maplibregl.Popup({ offset: 16 }).setDOMContent(pop)));
+        });
+    }
+    $("toiletRow").addEventListener("click", function () {
+        var on = !toilets.marks.length;
+        toiletMarks(on);
+        if (!on || !map || !toilets.near.length) return;
+        toast(T("🚻 가까운 화장실 " + toilets.near.length + "곳 - 국립공원공단(2014) · © OpenStreetMap contributors, 현장과 다를 수 있습니다.",
+            "🚻 " + toilets.near.length + " restrooms nearby - KNPS (2014) · © OpenStreetMap contributors, may differ on site."), 6000);
+        var b = new maplibregl.LngLatBounds([toilets.at.lon, toilets.at.lat], [toilets.at.lon, toilets.at.lat]);
+        toilets.near.slice(0, 3).forEach(function (x) { b.extend([x.t.o, x.t.a]); });
+        setFollow(false);   // 화장실 자리를 보는 동안 내 위치로 끌려가지 않게(⌖ 로 다시)
+        map.fitBounds(b, { padding: 60, duration: 0, maxZoom: 16 });
+    });
     function setFollow(on) {
         hike.follow = on;
         $("follow").classList.toggle("on", on);
@@ -3922,6 +3977,7 @@
         var here = hike.running && !hike.sim && hike.fix ? hike.fix : p, ns = RF.nearSign(c, here.lat, here.lon);
         $("sign").hidden = !ns;
         if (ns) $("sign").textContent = T("📍 위치표지 ", "📍 Location sign ") + RF.signText(ns);
+        toiletTick(here);   // 🚻 가까운 화장실(2026-12-14)
         // 코스에서 벗어남 - 가장 가까운 등산로(지금 코스 · 주변 길)까지 거리 · 방향, 지도에 점선
         if (hike.running && hike.offShown && hike.fix) {
             var me = hike.fix, nt, br, far = hike.off > FAR_M;

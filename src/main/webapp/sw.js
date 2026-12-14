@@ -7,7 +7,7 @@
  *   - MapLibre(vendor): 바뀌지 않으므로 받아 둔 것 먼저
  *   - 판 붙은 js · css(js/x.js?v=내용 해시 - war 만들 때 tools/minify/version.js 가 붙임, 2026-11-01): 내용이 바뀌면 주소가 바뀌므로 받아 둔 것 먼저
  */
-var SHELL = "rf-shell-v480", API = "rf-api-v1", TILES = "rf-tiles-rt-v1", OFFLINE = "rf-offline-v1";
+var SHELL = "rf-shell-v481", API = "rf-api-v1", TILES = "rf-tiles-rt-v1", OFFLINE = "rf-offline-v1";
 var TILE_KEEP = 1500;   // 지나가며 본 타일은 이만큼만 남깁니다(저장 공간)
 // 2026-10-09 점검: API 캐시도 한도 - 지도를 움직일 때마다 목록 주소(bbox)가 하나씩 늘어 끝없이 커졌습니다.
 // 오프라인 저장한 코스는 OFFLINE 캐시에 따로 있어 지워지지 않습니다.
@@ -22,7 +22,7 @@ var SHELL_SETS = {
     map: ["js/map-early.js", "vendor/maplibre-gl-5.24.0/maplibre-gl.js", "vendor/maplibre-gl-5.24.0/maplibre-gl.css", "vendor/rfmap-1.1.8/rfmap.js"],
     app: ["./", "index.html", "js/root-go.js", "js/kit-app.js", "js/app.js", "vendor/pmtiles-4.5.0/pmtiles.js", "data/mountains100.json", "data/park-notes.json"],
     hike: ["hike.html", "js/early.js", "js/kit-hike.js", "js/hike.js", "js/party-kit.js", "js/party-bar.js", "vendor/maplibre-contour-0.1.1/maplibre-contour.min.js", "img/kakaomap.png",
-        "data/series.json", "data/mountains100.json", "data/park-notes.json", "data/knps-close.json", "data/np-stamps.json", "data/peak-elev.json"],
+        "data/series.json", "data/mountains100.json", "data/park-notes.json", "data/knps-close.json", "data/np-stamps.json", "data/peak-elev.json", "data/toilets.json"],   // 🚻 가까운 화장실(2026-12-14) - 산속에서도
     party: ["party.html", "js/kit-party.js", "js/party-kit.js", "js/party.js", "vendor/qrcode-generator-1.4.4/qrcode.js"],
     trip: ["trip.html", "js/kit-trip.js", "js/trip.js", "vendor/pmtiles-4.5.0/pmtiles.js", "vendor/maplibre-contour-0.1.1/maplibre-contour.min.js"],   // 🗺 기록 보기(🛩 3D · 💾 저장이 여기로 옮김) · 따라가기가 부르는 ads.js 도 산속에서(점검 14차 D1)
     park: ["park.html", "js/kit-park.js", "js/park.js", "data/park-notes.json", "data/knps-close.json"],
