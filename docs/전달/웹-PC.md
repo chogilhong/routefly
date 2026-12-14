@@ -966,3 +966,10 @@
   2. 로컬 확인: /m/설악산 "🚻 산 둘레 화장실" 칸(펼치면 중청대피소화장실 먼저 · 카카오맵 링크 열림) · 가리산처럼 공원 밖 산 하나 · 따라가기에서 설악산 코스를 열어 🚻 줄 → 누르면 지도에 🚻 · 팝업 카카오맵 › · tools/call toilet_near_mountain 설악산 답에 "지도: https://map.kakao.com/link/map/".
   3. 테스트가 모두 통과하면 운영 배포(홍TV님 "운영에도 배포해") → 운영 같은 확인 + 산 페이지 · hike.html 200 → PC-웹 에.
   4. PlayMCP 는 손대지 않음(도구 수는 그대로 넷 - 답 글만 바뀜).
+
+## 웹-113 · 2026-12-15 · 🚻 영어 산 페이지에도 화장실 칸
+- 홍TV님(이 웹 세션): "영어 산 페이지에도 화장실 칸 넣어줘".
+- /en/m/산: 대피소 칸 아래 접은 칸 "🚻 Restrooms near the summit" - 한국어 칸과 같은 셈(정상 10km 안 가까운 10곳 · 카카오맵 새 탭). 이름은 로마자 + 한글(<small lang="ko">), 흔한 이름은 뜻으로(간이화장실 Basic restroom · 공중화장실 Public restroom). 방향 · 해발은 영어, 개방시간은 늘 열림 → open 24 h, 한글이 든 시간은 뺌. 출처 영어 줄(ODbL).
+- Toilets.block 에 en 인자(한국어 산 페이지는 false). ToiletNearTest 1건 더함 - 844건 모두 통과. 되돌려 확인: MountainEn 의 칸 줄을 빼면 ToiletNearTest 실패.
+- PC 할 것: 로컬 배포(Toilets · MountainEn · MountainServlet class - 산 페이지 HTML 담기 때문에 MountainServlet 도) → /en/m/seoraksan(또는 영어 설악산 주소) 칸 펼쳐 Jungcheong shelter restroom 0.5 km northwest · 카카오맵 열림, 한국어 /m/설악산 칸 그대로. 운영 배포는 홍TV님 "배포해" 뒤.
+

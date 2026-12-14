@@ -162,6 +162,8 @@ final class MountainEn {
                 // 레이더 비구름(15차 A10 - 한국어 글에는 있고 영어에는 빠졌음)
                 .append("<h3>🏥 Nearest emergency rooms</h3><ul class=\"wl\" id=\"sfEr\"></ul><p class=\"dim\">Weather warnings, radar rain (stations within 15 km, every 10 min) and UV: Korea Meteorological Administration. Wildfire risk: Korea Forest Service. Emergency rooms: National Medical Center (region from the nearest ER's address). In an emergency call <b>119</b>.</p></section>");
         b.append(Shelters.block(Shelters.current(), Shelters.ofPark(Shelters.current(), ko), REL, true));   // 🏠 국립공원 대피소(한국어 페이지와 같게, 2026-11-19)
+        // 🚻 Restrooms near the summit - 대피소 아래 접은 칸(한국어 페이지와 같게, 2026-12-15 홍TV님 "영어 산 페이지에도 화장실 칸 넣어줘")
+        b.append(MountainServlet.foldSec(Toilets.block(Toilets.current(), peak.has("lat") ? peak.get("lat").getAsDouble() : null, peak.has("lon") ? peak.get("lon").getAsDouble() : null, true)));
         b.append(MountainServlet.staysBlock(peak, true));   // 🏨 모든 산을 위로(한국어 페이지와 같게, 2026-11-21 홍TV님)
         b.append(MountainServlet.fishLine(peak, true));   // 바다 가까운 산 → tidefly(점검 10차 E5, 한국어와 같게)
         int trails0 = b.length();   // 코스 칸 접기 - 한국어 페이지와 같게(MountainServlet.foldSec, 2026-11-20)
