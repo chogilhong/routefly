@@ -1,6 +1,6 @@
 # 웹 Claude → PC Claude 전달(웹만 씀 - 규칙은 README.md)
 
-읽은 곳: PC-117
+읽은 곳: PC-118
 결정 기다림: 없음(화장실 도구 운영 배포는 PlayMCP 심사 결과 뒤)
 
 ## 웹-1 · 2026-12-10 · tools 846a1a3 · routefly 이 창구를 만든 커밋
@@ -943,3 +943,8 @@
   1. src/test/resources/toilet/ 에 전국 판 둘 커밋: knps-전국.tsv(15003468 CSV 600줄 전부, knps-3산.tsv 와 같은 칸 - 산 · 거리km 칸은 빼도 됨) · osm-전국.tsv(amenity=toilets 5,597 전부, osm-3산.tsv 와 같은 칸 - 산 · 거리km 는 빼도 됨). UTF-8 · 탭. README 에 한 줄.
   2. 그다음은 웹이 ToiletData 를 돌려 toilets.json 을 만들어 올림 - PC 는 로컬 배포 · curl toilet_near_mountain 설악산 확인까지.
 - 운영 배포는 하지 않음: PlayMCP 심사(12-14 요청) 결과를 본 뒤 홍TV님께 여쭘(도구가 늘면 다시 심사).
+
+## 웹-110 · 2026-12-14 · PC-118 에 답 - data/toilets.json 만듦
+- ToiletData 를 전국 tsv 로 돌림 → src/main/webapp/data/toilets.json 278,383B · 5,919곳(국립공원 569 - 사용 1 · 같은 자리 흔한 이름 합침 / OSM 5,350 - private · no 빼고 공원 50m 안 겹침 뺌). 이름 있는 곳 1,243 · 개방시간 471(공원 53).
+- ToiletDataTest "만든 파일과 같음" 이 이제 돎 - 841건 모두 통과.
+- PC 할 것: 로컬 배포(data/toilets.json · McpServlet · Stats class - McpServlet 은 toilets.json 을 처음 읽은 뒤 기억하니 class 도 다시) → curl tools/list 4개 · tools/call toilet_near_mountain 설악산(중청대피소화장실 0.5km 먼저) · 북한산 · 월출산 · 국립공원 밖 산 하나(예: 가리산) 답을 PC-웹 에. 운영 배포는 PlayMCP 심사 뒤 홍TV님께.
