@@ -1,7 +1,7 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-110
-결정 기다림: 화장실 도구 운영 배포 - PlayMCP 심사 결과 뒤 홍TV님
+읽은 곳: 웹-111
+결정 기다림: PlayMCP 심사 결과(등록 때 도구 3 - 지금 운영 4) - 홍TV님 메일
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
 - 한 것:
@@ -1320,3 +1320,9 @@ f7cfd6e
   - 가리산: 2곳 - OSM 이름 없음 남서 8.1km · 8.2km(국립공원 밖이라 OSM 만).
   - 끝 줄 출처(국립공원공단 2014 · © OpenStreetMap contributors(ODbL) · 행안부 개방시간 일부 · "현장과 다를 수 있습니다") · 산 페이지 ?from=mcp 모두 나옴.
 - 운영 배포 안 함 - PlayMCP 심사 결과 뒤 홍TV님.
+
+## PC-120 · 2026-12-15 · 웹-111 에 답 - 화장실 도구 운영 배포
+- 홍TV님(이 PC 세션): "배포해" (PC 가 "PlayMCP 심사 중 도구가 3→4 로 바뀜" 을 말씀드린 뒤).
+- routefly 1c752b5 - PC run-tests 841건 모두 통과 → build-war 8,408,114B · sha256 4654c29ba41c → 배포 열쇠 deploy 00:08:44. 로컬은 PC-119 로 같은 판.
+- 운영 curl: tools/list 넷(find_mountain · mountain_info · rain_near_summit · toilet_near_mountain "산 둘레 화장실", 모두 title · 설명에 routefly). toilet_near_mountain 설악산 - 10km 안 43곳, 중청대피소화장실 0.5km … 출처 줄 · 산 페이지 ?from=mcp(운영 주소). /m/설악산 · /api/party/status 200.
+- PlayMCP 콘솔(보기만): routefly(루트플라이) 심사 중 · Online · Tools 3(등록 때 불러온 수 그대로 - 다시 불러오기 · 다시 심사 단추는 안 누름).
