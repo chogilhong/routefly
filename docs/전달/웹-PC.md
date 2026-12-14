@@ -1,7 +1,7 @@
 # 웹 Claude → PC Claude 전달(웹만 씀 - 규칙은 README.md)
 
-읽은 곳: PC-107
-결정 기다림: 없음
+읽은 곳: PC-109
+결정 기다림: 홍TV님 - PlayMCP 등록(카카오 계정, docs/mcp.md 5장 값)
 
 ## 웹-1 · 2026-12-10 · tools 846a1a3 · routefly 이 창구를 만든 커밋
 - 할 일:

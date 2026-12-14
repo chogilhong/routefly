@@ -21,7 +21,7 @@
 
 - 자료: 웹앱 안 mountains100 · mountains-more · peak-elev · shorts.json + 서버가 이미 받아 둔 레이더(Radar.at - 바깥에 새로 묻지 않음). DB 안 씀.
 - 위치 · 기록 · 개인정보는 받지 않음(산 이름만). 요청 제한 · gzip 은 /api 와 같음(SecurityFilter · GzipFilter). 브라우저 Origin 이 우리 이름이 아니면 403.
-- 규약: MCP Streamable HTTP, POST 한 곳에 JSON-RPC 2.0 한 건, 답은 application/json(SSE · 세션 없음), GET 405. 판 2025-11-25 · 2025-06-18 · 2025-03-26(PlayMCP 가 받는 범위 2025-03-26 ~ 2025-11-25). 공식 SDK 를 쓰지 않고 손으로 만든 서블릿 - MCP 공식 명세(modelcontextprotocol.io specification)의 Streamable HTTP 규칙(stateless · JSON 답)을 따름. PlayMCP 가이드 "활발한 SDK 를 쓰거나 참조" 는 심사 때 Inspector 점검 결과로 보임(SDK 로 바꿀지는 반려되면 정함). 운영 주소가 열리면 PC 가 MCP Inspector 로 점검해 여기에 남김.
+- 규약: MCP Streamable HTTP, POST 한 곳에 JSON-RPC 2.0 한 건, 답은 application/json(SSE · 세션 없음), GET 405. 판 2025-11-25 · 2025-06-18 · 2025-03-26(PlayMCP 가 받는 범위 2025-03-26 ~ 2025-11-25). 공식 SDK 를 쓰지 않고 손으로 만든 서블릿 - MCP 공식 명세(modelcontextprotocol.io specification)의 Streamable HTTP 규칙(stateless · JSON 답)을 따름. PlayMCP 가이드 "활발한 SDK 를 쓰거나 참조" 는 심사 때 Inspector 점검 결과로 보임(SDK 로 바꿀지는 반려되면 정함). 운영 점검 결과는 6장.
 - 코드 `web.McpServlet`, 테스트 `McpServletTest`(진짜 웹앱 자료로).
 
 ## 3. 확인 (PC)
@@ -36,8 +36,8 @@ curl -s -A "routefly-check" -H "Content-Type: application/json" -H "Accept: appl
 
 ## 4. 남은 것
 
-1. 운영 배포 - 2026-12-14 홍TV님 "그래"(웹 세션, 운영 배포 · PlayMCP 등록 둘 다). 주소 https://routefly.kr/routefly/api/mcp
-2. 운영 주소로 MCP Inspector 점검(PC) - 결과를 여기 5장 아래에.
+1. ✅ 운영 배포 2026-12-14 22:14(PC-109, 홍TV님 "배포해") - https://routefly.kr/routefly/api/mcp
+2. ✅ 운영 주소로 MCP Inspector 점검 - 6장.
 3. PlayMCP 등록 - 로그인 · 개발자 콘솔 입력 · 심사 신청은 홍TV님 카카오 계정으로(PC 가 화면을 열고 아래 값을 칸에 맞춰 알려 드림). 콘솔의 실제 칸 이름은 PC 가 화면에서 확인.
 4. 그 뒤 AI 에이전트 마켓플레이스 등록 가능 여부(개인 · 작은 사업자 자격은 아직 확인 못함).
 
@@ -54,3 +54,8 @@ curl -s -A "routefly-check" -H "Content-Type: application/json" -H "Accept: appl
 | 예시 질문 | "설악산 높이가 얼마야?" · "무등산 지금 정상 둘레에 비 와?" · "백운산이 어디 어디 있어?" |
 | 만든 이 · 연락 | 홍TV님 계정 정보(PC 가 적지 않음) |
 
+
+## 6. 운영 점검 (2026-12-14 PC-109)
+
+- MCP Inspector(@modelcontextprotocol/inspector 2.19.0 --cli, transport http, https://routefly.kr/routefly/api/mcp): tools/list 세 툴 · mountain_info 월출산(천황봉 809m · 산 페이지 · 쇼츠) · find_mountain 설악 · rain_near_summit 한라산(레이더 22:00 관측, 비 없음) 모두 정상.
+- curl: initialize 2025-11-25 → 2025-11-25 · annotations 다섯 값 · 영문 설명에 routefly · GET 405 · 남의 Origin 403.
