@@ -86,7 +86,8 @@ public class McpServletTest {
         String d = text(McpServlet.handle(rpc("tools/call", "{\"name\":\"mountain_info\",\"arguments\":{\"mountain\":\"대암산\"}}"), p, BASE, (x, y) -> null));
         assertTrue("통제 안내", d.contains("⛔ 통제: 정상 일대는 통제구역"));
         String m = text(McpServlet.handle(rpc("tools/call", "{\"name\":\"mountain_info\",\"arguments\":{\"mountain\":\"월출산\"}}"), p, BASE, (x, y) -> null));
-        assertTrue("두 번째 쇼츠도", m.contains("https://www.youtube.com/shorts/X3vLyX5IR18"));
+        assertTrue("산 이야기 쇼츠", m.contains("https://www.youtube.com/shorts/xgtZpayQtTs"));
+        assertFalse("비공개로 돌린 새 쇼츠 · 긴 영상은 안 나옴(2026-12-14)", m.contains("X3vLyX5IR18") || m.contains("R3-tiirydNM"));
 
         JsonObject f = McpServlet.handle(rpc("tools/call", "{\"name\":\"find_mountain\",\"arguments\":{\"query\":\"불암\"}}"), p, BASE, (x, y) -> null);
         JsonObject first = f.getAsJsonObject("result").getAsJsonObject("structuredContent").getAsJsonArray("mountains").get(0).getAsJsonObject();

@@ -43,7 +43,7 @@ public class MountainLongVideoTest {
             assertTrue(r[0] + " " + h, h.contains("<a class=\"watch long\" href=\"https://www.youtube.com/watch?v=" + r[1] + "\""));
             assertTrue(r[0] + " " + h, h.contains(">▶ 긴 영상으로 보기 (" + r[2] + ")</a>"));
         }
-        // 2026-12-14 홍TV님 "산 페이지에 쇼츠가 하나만 있으면 되지" - 새 쇼츠(두 번째)는 한국어 · 영어 산 페이지 모두 안 보임
+        // 2026-12-14 홍TV님 "산 페이지에 쇼츠가 하나만 있으면 되지" - 새 쇼츠(두 번째)는 한국어 · 영어 산 페이지 모두 안 보임(그 뒤 새 쇼츠는 비공개로 돌려 shorts.json 에서도 뺌)
         JsonObject wol = new JsonObject();
         wol.add("shorts", videos.getAsJsonArray("월출산"));
         String en = MountainServlet.shortsBlock(wol, true), ko = MountainServlet.shortsBlock(wol, false);
