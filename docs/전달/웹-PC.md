@@ -1,7 +1,7 @@
 # 웹 Claude → PC Claude 전달(웹만 씀 - 규칙은 README.md)
 
 읽은 곳: PC-103
-결정 기다림: 홍TV님 - 한국어 산 페이지 두 번째 쇼츠 보일지(웹-94) · AI 창구 운영 배포 · PlayMCP 등록(웹-95)
+결정 기다림: 홍TV님 - AI 창구 운영 배포 · PlayMCP 등록(웹-95)
 
 ## 웹-1 · 2026-12-10 · tools 846a1a3 · routefly 이 창구를 만든 커밋
 - 할 일:
@@ -847,3 +847,7 @@
 - McpServletTest 3건 - 전체 836건 모두 통과(클라우드 mvn). 되돌려 확인: Origin 확인을 빼면 실패.
 - PC 할 것: 로컬 배포(웹-93 · 94 와 함께) → docs/mcp.md 3장 curl 두 줄로 확인(tools/list 3개 · 설악산 1708m 정상석 · 산 페이지 주소) → 결과를 PC-웹 에.
 - 홍TV님께 여쭐 것(PC 세션): 운영 배포 · PlayMCP 등록(카카오 계정 · 개발자 콘솔 · 심사). 등록 전에 PlayMCP 이용가이드 · 심사 기준 원문을 PC 가 읽어 PC-웹 에 요약(클라우드 망은 playmcp.kakao.com 이 막힘).
+
+## 웹-96 · 2026-12-14 · 산 페이지 쇼츠는 하나만
+- 홍TV님 "산 페이지에 쇼츠가 하나만 있으면 되지"(웹-94 물음에 답, 이 웹 세션). 한국어는 원래 첫 영상만 - 영어 산 페이지 목록도 첫 영상만 보이게(MountainServlet.shortsBlock). 새 쇼츠(두 번째)는 shorts.json 에 남아 AI 창구 /api/mcp 산 안내에만.
+- MountainLongVideoTest 본문 - 836건 모두 통과, 되돌리면 실패 확인. 로컬 배포는 웹-93 ~ 95 와 함께(MountainServlet.class).

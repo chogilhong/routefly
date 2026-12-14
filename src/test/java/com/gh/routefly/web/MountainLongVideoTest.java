@@ -45,6 +45,12 @@ public class MountainLongVideoTest {
             assertTrue(r[0] + " " + h, h.contains("<a class=\"watch long\" href=\"https://www.youtube.com/watch?v=" + r[1] + "\""));
             assertTrue(r[0] + " " + h, h.contains(">▶ 긴 영상으로 보기 (" + r[2] + ")</a>"));
         }
+        // 2026-12-14 홍TV님 "산 페이지에 쇼츠가 하나만 있으면 되지" - 새 쇼츠(두 번째)는 한국어 · 영어 산 페이지 모두 안 보임
+        JsonObject wol = new JsonObject();
+        wol.add("shorts", videos.getAsJsonArray("월출산"));
+        String en = MountainServlet.shortsBlock(wol, true), ko = MountainServlet.shortsBlock(wol, false);
+        assertTrue(en, en.contains("xgtZpayQtTs") && !en.contains("X3vLyX5IR18"));
+        assertTrue(ko, ko.contains("xgtZpayQtTs") && !ko.contains("X3vLyX5IR18"));
         assertFalse("처리 중단된 지리산 첫 업로드는 안 씀", MountainServlet.storyBlock(videos.getAsJsonArray("지리산")).contains("Lr_DfzMjMs4"));
         String bh = MountainServlet.storyBlock(videos.getAsJsonArray("북한산"));
         assertTrue("쇼츠 단추는 그대로", bh.contains("https://www.youtube.com/shorts/rFFbcMN-rTA"));

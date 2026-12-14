@@ -1080,7 +1080,8 @@ public class MountainServlet extends HttpServlet {
             if (story != null) return story;
         }
         StringBuilder b = new StringBuilder("<section class=\"shorts\"><h2>").append(en ? "▶ Story of this mountain (in Korean)" : "▶ 이 산 이야기").append("</h2><ul class=\"tips\">");
-        for (JsonElement e : peak.getAsJsonArray("shorts")) {
+        for (JsonElement e : peak.getAsJsonArray("shorts")) {   // 산 페이지에는 쇼츠 하나만(2026-12-14 홍TV님 "산 페이지에 쇼츠가 하나만 있으면 되지" - 두 번째부터는 AI 창구 /api/mcp 에만)
+            if (b.indexOf("<li>") >= 0) break;
             JsonObject v = e.getAsJsonObject();
             String vid = str(v, "id");
             if (vid == null || !vid.matches("[A-Za-z0-9_-]{6,20}")) continue;
