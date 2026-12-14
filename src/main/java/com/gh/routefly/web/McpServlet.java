@@ -63,6 +63,8 @@ public class McpServlet extends HttpServlet {
         String base = ShareServlet.baseUrl(RouteflyConfig.get("site.baseUrl"), req.getScheme(), req.getServerName(), req.getServerPort(),
                 req.getContextPath(), req.getHeader("X-Forwarded-Proto"));
         JsonObject out = handle(body, peaks(), base, Radar::at);
+        String[] c = counted(body, out);   // AI 질문 수 - /stats(2026-12-14 홍TV님 "진행해"), PC 확인용(routefly-check)은 뺌
+        if (c != null && !StatsFilter.selfCheck(req.getHeader("User-Agent"))) Stats.mcp(c[0], c[1], c[2] != null);
         if (out == null) {   // 알림(id 없음) - 답 없이 202
             resp.setStatus(HttpServletResponse.SC_ACCEPTED);
             return;
@@ -248,6 +250,22 @@ public class McpServlet extends HttpServlet {
             default:
                 return error(id, -32602, "없는 도구입니다: " + name);
         }
+    }
+
+    /**
+     * 순수 함수 - 통계에 셀 질문인가. tools/call 이면 {도구 이름, 답을 준 산 id(찾기 · 못 찾음이면 null), 못 줬으면 "miss" 아니면 null}, 아니면 null.
+     * 산 id 는 답(structuredContent.id - 우리 자료에서 찾은 산)에서만 읽음 - 묻는 글은 세지 않음.
+     */
+    static String[] counted(JsonElement body, JsonObject out) {
+        if (body == null || !body.isJsonObject() || out == null || !out.has("result") || !out.get("result").isJsonObject()) return null;
+        JsonObject b = body.getAsJsonObject();
+        if (!"tools/call".equals(MountainServlet.str(b, "method")) || !b.has("params") || !b.get("params").isJsonObject()) return null;
+        String tool = MountainServlet.str(b.getAsJsonObject("params"), "name");
+        JsonObject r = out.getAsJsonObject("result");
+        boolean miss = r.has("isError") && r.get("isError").getAsBoolean();
+        String id = null;
+        if (!miss && r.has("structuredContent") && r.get("structuredContent").isJsonObject()) id = MountainServlet.str(r.getAsJsonObject("structuredContent"), "id");
+        return new String[] {tool, id, miss ? "miss" : null};
     }
 
     /** 순수 함수 - 묻는 말 다듬기(앞뒤 빈칸 · 40자까지), 비면 null. */

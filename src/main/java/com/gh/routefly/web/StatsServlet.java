@@ -230,6 +230,8 @@ public class StatsServlet extends HttpServlet {
         Map<String, Integer> adClicks = new HashMap<>(), mountains = new HashMap<>(), enMountains = new HashMap<>(), courses = new HashMap<>(), pages = new HashMap<>(), refs = new HashMap<>(), devs = new HashMap<>(), bots = new HashMap<>(), engines = new HashMap<>();
         // 사람 확인 순위(2026-11-26 홍TV님) - 화면 js 가 돈 사람만, 한 사람 · 한 화면 하루 한 번(Stats.jsPage)
         Map<String, Integer> jsMountains = new HashMap<>(), jsEn = new HashMap<>(), jsCourses = new HashMap<>(), jsPages = new HashMap<>();
+        Map<String, Integer> mcp = new HashMap<>(), mcpMountains = new HashMap<>();   // AI 창구 질문(2026-12-14 홍TV님 "진행해", Stats.mcp)
+        int mcpMiss = 0;
         StringBuilder rows = new StringBuilder();
         int tu = 0, tp = 0, tb = 0;
         for (int i = last.size() - 1; i >= 0; i--) {
@@ -254,6 +256,9 @@ public class StatsServlet extends HttpServlet {
             if (d.has("refs")) for (Map.Entry<String, com.google.gson.JsonElement> e : d.getAsJsonObject("refs").entrySet()) refs.merge(e.getKey(), e.getValue().getAsInt(), Integer::sum);
             int u = d.get("uniq").getAsInt(), b = d.get("bots").getAsInt();
             tu += u; tp += views; tb += b;
+            if (d.has("mcp")) for (var e : d.getAsJsonObject("mcp").entrySet()) mcp.merge(e.getKey(), e.getValue().getAsInt(), Integer::sum);
+            if (d.has("mcpMountains")) for (var e : d.getAsJsonObject("mcpMountains").entrySet()) mcpMountains.merge(e.getKey(), e.getValue().getAsInt(), Integer::sum);
+            if (d.has("mcpMiss")) mcpMiss += d.get("mcpMiss").getAsInt();
             if (d.has("adClicks")) for (var e : d.getAsJsonObject("adClicks").entrySet()) adClicks.merge(e.getKey(), e.getValue().getAsInt(), Integer::sum);   // 광고 카드 누름(2026-11-24)
             if (d.has("courses")) for (var e : d.getAsJsonObject("courses").entrySet()) courses.merge(e.getKey(), e.getValue().getAsInt(), Integer::sum);
             if (d.has("botKinds")) for (var e : d.getAsJsonObject("botKinds").entrySet()) bots.merge(e.getKey(), e.getValue().getAsInt(), Integer::sum);
@@ -290,6 +295,10 @@ public class StatsServlet extends HttpServlet {
         // 날마다 바로 아래 · 늘 펼침(2026-11-25 홍TV님 "광고 화면별 통계는 아직 안 보이네" - 맨 아래 접힌 칸이라 못 찾음)
         out.append(top("광고 카드 누름 - 자리별(" + last.size() + "일 - 쿠팡 카드, 사람 확인된 방문자만 · 한 사람 · 한 자리 하루 한 번)", adClicks, 20)
                 .replace("<tr><td>아직 없음</td></tr>", "<tr><td>아직 없음 - 쿠팡 카드를 누른 사람이 없음(애드센스 광고는 구글 칸 안이라 여기서 못 셈 - 애드센스 관리 화면에서)</td></tr>"));
+        // AI 창구(/api/mcp) - 광고 바로 아래 · 늘 펼침. 질문 수(사람 수 아님), AI 답의 링크로 들어온 사람은 "들어온 곳" 의 AI 도구(MCP)
+        out.append(top("AI 도구(MCP) 질문 - 도구별(" + last.size() + "일 - 12-14 부터, AI 가 /api/mcp 에 물어 온 수" + (mcpMiss > 0 ? " · 그중 답을 못 준 것 " + n(mcpMiss) : "") + ")", mcp, 5)
+                .replace("<tr><td>아직 없음</td></tr>", "<tr><td>아직 없음 - PlayMCP · ChatGPT · Claude 등에서 routefly 도구를 부른 질문이 없음</td></tr>"))
+                .append(top("AI 도구(MCP) 질문 - 산별(" + last.size() + "일 - 답을 준 산)", mcpMountains, 20));
         String hs = last.size() + "일 - 11-26 부터, 화면 js 가 돈 사람 수 · 한 사람 하루 한 번";
         out.append(top("모바일 · PC 방문자(" + last.size() + "일 - 10-20 부터 셈)", devs, 5))
                 .append(top("인기 산 페이지(" + last.size() + "일)", mountains, 20))
@@ -310,7 +319,7 @@ public class StatsServlet extends HttpServlet {
 
     /** 늘 펼친 칸(제목 앞글자) - 접지 않음(2026-10-21 홍TV님). */
     // "사람 확인 <small" - 사람 확인 표만(2026-11-30 홍TV님 "접고 펴고 할 수 있게 해줘. 다른 것처럼": "사람 확인" 으로 시작하는 인기 산 · 코스 · 화면별 순위까지 늘 펼쳐져 있었음)
-    static final List<String> ALWAYS = List.of("방문 추세", "사람 확인 <small", "오늘 접속 분석", "날마다", "광고 카드 누름", "모바일 · PC 방문자");
+    static final List<String> ALWAYS = List.of("방문 추세", "사람 확인 <small", "오늘 접속 분석", "날마다", "광고 카드 누름", "AI 도구(MCP) 질문 - 도구별", "모바일 · PC 방문자");   // AI 질문 도구별은 늘 펼침 · 산별은 접음(2026-12-14)
 
     /**
      * 순수 함수 - 칸(section 의 h2 제목)마다 누르면 접고 펴는 details 로 감쌈(처음엔 접힘). {@link #ALWAYS} 칸은 그대로 늘 보임.
@@ -421,6 +430,7 @@ public class StatsServlet extends HttpServlet {
             + "<tr><td>인기 산 페이지 - 영어</td><td>외국 손님용 영어 산 소개(/en/m/영문이름, 예: daeamsan = 대암산)</td></tr>"
             + "<tr><td>인기 코스 상위 20</td><td>코스 하나짜리 소개(/c/코스번호 - 주로 네이버 · 구글 검색 손님). 이름을 누르면 그 페이지. 화면별 표의 \"코스 소개 페이지\" 는 이것을 모두 더한 한 줄</td></tr>"
             + "<tr><td>들어온 곳</td><td>바깥(네이버 · 구글 · 카톡 등)에서 처음 들어온 화면 수. 우리 화면끼리 옮긴 것은 안 셈</td></tr>"
+            + "<tr><td>AI 도구(MCP) 질문</td><td>PlayMCP · ChatGPT · Claude 같은 AI 가 우리 창구(/api/mcp)에 물어 온 수 - 사람 수가 아니라 질문 수(12-14 부터). 산별은 답을 준 산. AI 답의 링크로 들어온 사람은 들어온 곳의 \"AI 도구(MCP)\"</td></tr>"
             // 2026-10-22 홍TV님 "금방 대화를 정리해서" - 숨은 로봇 · 사람 확인 읽는 법
             + "<tr><td>방문 추세 점선</td><td>오늘 - 아직 세는 중이라 낮게 보임(새벽에 0 이어도 정상)</td></tr>"
             + "<tr><td>숨은 로봇</td><td>브라우저 이름을 대지만 언어 설정을 안 보내는 수집 프로그램(진짜 브라우저 · 앱은 늘 보냄). 언어 설정까지 흉내 내면 여기서는 못 거르고 사람으로 셈 - 그래서 아래 사람 확인으로 한 번 더 봄</td></tr>"

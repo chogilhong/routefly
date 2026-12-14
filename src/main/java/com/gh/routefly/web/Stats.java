@@ -317,27 +317,7 @@ final class Stats {
     /** engine - 검색 로봇이면 어느 검색엔진(searchEngine), 아니면 null. sus - 사람이지만 의심스러운 까닭(suspect), 없으면 null. */
     static synchronized void hit(String page, String course, String ip, String bot, String engine, String src, String device, String sus) {
         load();
-        String d = LocalDate.now(WeatherServlet.KST).toString();
-        if (!d.equals(today)) {   // 날이 바뀜 - 어제 방문자 집합 · 소금은 버림
-            // 서버를 다시 켠 날(15차 A6): 파일에서 읽은 오늘 숫자는 남았는데 오늘 본 사람 집합은 비어 같은 사람을 다시 첫 방문으로 셈 - 막을 수 없어 /stats 에 표시
-            if (today.isEmpty() && DAYS.containsKey(d)) restartMark(DAYS.get(d));
-            today = d;
-            seen.clear();
-            jsSeen.clear();
-            susSeen.clear();
-            appSeen.clear();
-            appSigSeen.clear();
-            adSeen.clear();
-            jsPageSeen.clear();
-            new SecureRandom().nextBytes(salt);
-        }
-        JsonObject day = DAYS.computeIfAbsent(d, k -> {
-            JsonObject o = new JsonObject();
-            o.add("pages", new JsonObject());
-            o.addProperty("uniq", 0);
-            o.addProperty("bots", 0);
-            return o;
-        });
+        JsonObject day = dayNow();
         if (bot != null) {   // bot - 로봇 종류(botKind), null 이면 사람
             day.addProperty("bots", day.get("bots").getAsInt() + 1);
             if (!day.has("botKinds")) day.add("botKinds", new JsonObject());
@@ -374,6 +354,54 @@ final class Stats {
             }
         }
         while (DAYS.size() > KEEP_DAYS) DAYS.pollFirstEntry();
+        dirty = true;
+    }
+
+    /** 오늘 칸(없으면 만듦). 날이 바뀌면 어제 방문자 집합 · 소금을 버림 - hit · mcp 가 함께 씀. load() 뒤에 부름. */
+    private static JsonObject dayNow() {
+        String d = LocalDate.now(WeatherServlet.KST).toString();
+        if (!d.equals(today)) {   // 날이 바뀜 - 어제 방문자 집합 · 소금은 버림
+            // 서버를 다시 켠 날(15차 A6): 파일에서 읽은 오늘 숫자는 남았는데 오늘 본 사람 집합은 비어 같은 사람을 다시 첫 방문으로 셈 - 막을 수 없어 /stats 에 표시
+            if (today.isEmpty() && DAYS.containsKey(d)) restartMark(DAYS.get(d));
+            today = d;
+            seen.clear();
+            jsSeen.clear();
+            susSeen.clear();
+            appSeen.clear();
+            appSigSeen.clear();
+            adSeen.clear();
+            jsPageSeen.clear();
+            new SecureRandom().nextBytes(salt);
+        }
+        return DAYS.computeIfAbsent(d, k -> {
+            JsonObject o = new JsonObject();
+            o.add("pages", new JsonObject());
+            o.addProperty("uniq", 0);
+            o.addProperty("bots", 0);
+            return o;
+        });
+    }
+
+    /** AI 창구 질문 칸 - 도구 이름(McpServlet 의 세 도구만) → 통계에 보이는 이름. */
+    static final Map<String, String> MCP_TOOLS = Map.of("find_mountain", "산 찾기", "mountain_info", "산 안내", "rain_near_summit", "정상 둘레 비");
+
+    /**
+     * AI 창구(/api/mcp) 질문 한 번(2026-12-14 홍TV님 "진행해" - AI 가 우리에게 물어 온 횟수를 /stats 에서).
+     * 그 날 "mcp"(도구별) · "mcpMiss"(못 찾음 · 여럿 등 답을 못 준 수) · "mcpMountains"(답을 준 산 id 별)에 숫자만 - IP · 질문 글은 남기지 않음.
+     * 사람 수가 아니라 질문 수(같은 AI 가 여러 번 물으면 여러 번). 모르는 도구는 안 셈. 산 id 는 우리 자료에서 찾은 것만이라 칸이 늘지 않음.
+     */
+    static synchronized void mcp(String tool, String mountain, boolean miss) {
+        String label = tool == null ? null : MCP_TOOLS.get(tool);
+        if (label == null) return;
+        load();
+        JsonObject day = dayNow();
+        if (!day.has("mcp")) day.add("mcp", new JsonObject());
+        add(day.getAsJsonObject("mcp"), label);
+        if (miss) day.addProperty("mcpMiss", (day.has("mcpMiss") ? day.get("mcpMiss").getAsInt() : 0) + 1);
+        else if (mountain != null) {
+            if (!day.has("mcpMountains")) day.add("mcpMountains", new JsonObject());
+            add(day.getAsJsonObject("mcpMountains"), mountain);
+        }
         dirty = true;
     }
 

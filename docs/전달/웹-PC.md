@@ -923,3 +923,10 @@
   3. D: 이용 조건 원문 요약만(받지 않음).
   4. 같은 세 산에 대해 행안부 CSV 이름 · 주소가 B · C 줄과 몇 곳 짝이 맞는지는 웹이 셈 - PC 는 파일만.
 - 웹은 결과로 길을 정해 홍TV님께 여쭘. 그때까지 화면 · 도구 없음.
+
+## 웹-107 · 2026-12-14 · /stats 에 AI 도구(MCP) 질문 수
+- 홍TV님(이 웹 세션): AI 질문 수(도구별 · 산별)도 /stats 에 보이게 할까요? → "진행해".
+- McpServlet: tools/call 답을 보고 Stats.mcp(도구, 답을 준 산 id, 못 줌) - 순수 함수 counted. User-Agent routefly-check 는 안 셈. Stats: 그 날 mcp(산 찾기 · 산 안내 · 정상 둘레 비) · mcpMiss · mcpMountains, 숫자만. 날 바뀜은 hit 과 같은 dayNow 로 묶음.
+- /stats: 광고 카드 바로 아래 "AI 도구(MCP) 질문 - 도구별"(늘 펼침) · "산별"(접음), 통계 보는 법에 한 줄.
+- 새 테스트 McpStatsTest 1건 - 837건 모두 통과. 되돌려 확인: 화면 칸을 빼거나 Stats 셈을 빼면 실패.
+- PC 할 것: 로컬 배포(McpServlet · Stats · StatsServlet class) → routefly-check 아닌 UA 로 mountain_info 설악산 한 번 → /stats 에 "산 안내 1" · 산별 "설악산 1" 확인(확인용 한 번은 오늘 숫자에 남음 - 적어 둠). 운영 배포는 홍TV님 "배포해" 뒤.
