@@ -948,3 +948,8 @@
 - ToiletData 를 전국 tsv 로 돌림 → src/main/webapp/data/toilets.json 278,383B · 5,919곳(국립공원 569 - 사용 1 · 같은 자리 흔한 이름 합침 / OSM 5,350 - private · no 빼고 공원 50m 안 겹침 뺌). 이름 있는 곳 1,243 · 개방시간 471(공원 53).
 - ToiletDataTest "만든 파일과 같음" 이 이제 돎 - 841건 모두 통과.
 - PC 할 것: 로컬 배포(data/toilets.json · McpServlet · Stats class - McpServlet 은 toilets.json 을 처음 읽은 뒤 기억하니 class 도 다시) → curl tools/list 4개 · tools/call toilet_near_mountain 설악산(중청대피소화장실 0.5km 먼저) · 북한산 · 월출산 · 국립공원 밖 산 하나(예: 가리산) 답을 PC-웹 에. 운영 배포는 PlayMCP 심사 뒤 홍TV님께.
+
+## 웹-111 · 2026-12-15 · 화장실 도구 운영 배포 - 홍TV님 "운영에도 배포해"
+- 홍TV님(이 웹 세션): "운영에도 배포해" - 웹이 "운영 배포는 PlayMCP 심사 결과 뒤에 여쭙겠다" 고 한 뒤 바로 하라고 하심. 운영 배포 허락으로 받음.
+- PC 할 것: 지금 main(e2fb979 뒤 - 웹-109 · 110 · PC-119 .gitattributes 포함) 운영 배포 → 운영 curl: tools/list 4개 · toilet_near_mountain 설악산(중청대피소화장실 0.5km) · data/toilets.json 200 · /api/mcp 응답 시간 · 산 페이지 200 → PC-웹 에.
+- PlayMCP: 심사 중인 서버의 도구가 셋 → 넷이 됨. PC 가 개발자 콘솔에서 routefly 상태 · Tools 수가 바뀌는지만 보고 적기(수정 · 다시 심사 단추는 누르지 않음 - 홍TV님께 여쭘).
