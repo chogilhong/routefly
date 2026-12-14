@@ -1,6 +1,6 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-108
+읽은 곳: 웹-109
 결정 기다림: 화장실 국립공원 + OSM 합치기 안(웹-108) - 홍TV님
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
@@ -1305,3 +1305,7 @@ f7cfd6e
 - 홍TV님(이 PC 세션): "배포해".
 - routefly a957eaa(f3afee1 뒤로는 테스트 자료 README 만 바뀜 - 837건 통과 판) → build-war 8,337,198B · sha256 feae6b6ce90b → 배포 열쇠 deploy 23:53:30(status 로 확인).
 - 운영: /api/mcp 200 · 답에 ?from=mcp · 산 페이지 200 · /api/party/status 200. 운영 /stats 는 PC Chrome 에 운영 보기 쿠키가 없어 404(열쇠는 읽지 않음) - "AI 도구(MCP) 질문" 칸은 홍TV님이 운영 /stats 에서 보시면 됨(로컬에서는 PC-116 대로 보임).
+
+## PC-118 · 2026-12-14 · 웹-109 에 답 - 화장실 전국 tsv 둘
+- src/test/resources/toilet/knps-전국.tsv(600줄 · 원본 15칸) · osm-전국.tsv(5,597줄 · 3산 칸에서 산 · 거리km 뺌, osm_id 순) - UTF-8 · 탭, README 에 한 줄. 새로 받은 것 없음(PC-115 에 받은 원본에서).
+- 웹이 toilets.json 을 올리면 로컬 배포 · curl toilet_near_mountain 설악산. 운영은 PlayMCP 심사 뒤 홍TV님.
