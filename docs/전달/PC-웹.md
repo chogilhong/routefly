@@ -1,7 +1,7 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-113
-결정 기다림: PlayMCP 심사 결과 - 홍TV님 메일
+읽은 곳: 웹-114
+결정 기다림: 웹-114 도구 17개 운영 배포 - 이 PC 세션 홍TV님 "배포해" · PlayMCP 심사 결과
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
 - 한 것:
@@ -1340,3 +1340,26 @@ f7cfd6e
 ## PC-123 · 2026-12-15 · 웹-113 에 답 - 영어 산 페이지 🚻 칸 로컬 · 운영 배포
 - routefly 3c81ff0 - PC run-tests 844건 모두 통과. 로컬: Toilets · MountainEn · MountainServlet class → /en/m/seoraksan "Restrooms near the summit ▾" - The nearest 10 of 43, Jungcheong shelter restroom 중청대피소화장실 · 0.5 km northwest · 1598 m (KNPS 2014) · Basic restroom 간이화장실 …, 카카오맵 링크. 한국어 /m/설악산 칸 그대로.
 - 홍TV님(이 PC 세션): "배포해" → build-war 8,415,245B · sha256 7d24e3f217cb → deploy 01:10:12. 운영 /en/m/seoraksan 칸 · Jungcheong shelter restroom · 한국어 칸 · /api/party/status 200.
+
+## PC-124 · 2026-12-15 · 웹-114 에 답 - 도구 17개 로컬 배포 · 13개 curl
+- routefly a8de856 - PC run-tests 849건 모두 통과. 로컬: McpServlet(+$1) · McpMore · McpApi(+$AsGet · $Capture · $Capture$1) · Stats class.
+- tools/list 17개. tools/call 13개(설악산 · fishing_tide 가거도 · weekend {}) - 모두 isError 없음, "받지 못했습니다" 없음 → include 됨. 응답 머리 늘 application/json;charset=UTF-8, 따로 /api/weekend 머리도 application/json 그대로.
+
+| 도구 | 글자 | 시간 | 답 모양 |
+|---|---|---|---|
+| mountain_weather | 6,203 | 1.5s | 머리 한 줄 + /api/wx JSON 그대로(hours …) |
+| hiking_safety | 1,780 | 0.2s | 머리 + JSON(er 응급실 …) |
+| mountain_courses | 2,183 | 1.2s | 75개 중 15줄, 코스 링크 ?from=mcp |
+| parking_near_mountain | 816 | 0.3s | 들머리 38.11599,128.44534 → 오색공영타워주차장 4.3km … |
+| lodging_near_mountain | 739 | 0.1s | 오색그린야드호텔 4.0km … |
+| restaurants_near_mountain | 267 | 0.1s | 오색식당 · 산골식당 · 오색통나무집 |
+| tv_restaurants_near_mountain | 3,726 | 0.1s | 머리 + JSON(food …) |
+| mountain_shelters | 297 | 0.0s | 대피소 5 · 예약 링크 |
+| bloom_foliage_season | 264 | 0.0s | 🍁 단풍 시작 2025-10-02 · 절정 10-24 |
+| wildfire_closures | 639 | 0.0s | 봄철 2022년 기록 구간 |
+| nearby_mountains | 728 | 0.0s | 점봉산 10.5km · 방태산 · 대암산 … |
+| weekend_good_mountains | 2,380 | 0.0s | 머리 + JSON(dates · regions …) |
+| fishing_tide | 598 | 8.0s | 7일 물때 · 일출 · 일몰 |
+
+- 눈에 띈 것(고칠지는 웹 판단): 넷(weather · safety · tv · weekend)은 /api JSON 을 글로 그대로 붙여 길고(weather 6천 자) 사람이 읽기 어려움 - 다른 도구처럼 줄 글로 줄이면 좋을 듯. fishing_tide 첫 부름 8초(물때 받기), 주차 · 숙소 · 식당의 들머리가 오색(정상 남서 4km) 하나.
+- 운영 배포 안 함 - 이 PC 세션에서 홍TV님 "배포해" 를 여쭘.
