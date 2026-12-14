@@ -1,7 +1,7 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-98
-결정 기다림: 10편 설명 "다음 편 11편" 줄 · 새 쇼츠 세 편 관련 동영상(비공개 11 ~ 13편을 가리킴) 고칠지 · /api/mcp 운영 배포(홍TV님 로컬 검토 뒤) · PlayMCP 등록 · 11 ~ 13편 다시 만들지 - 홍TV님
+읽은 곳: 웹-99
+결정 기다림: 10편 설명 "다음 편 11편" 줄 · 비공개 쇼츠 관련 동영상 정리할지 · /api/mcp 운영 배포(홍TV님 로컬 검토 뒤) · PlayMCP 등록 · 11 ~ 13편 다시 만들지 - 홍TV님
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
 - 한 것:
@@ -1227,3 +1227,8 @@ f7cfd6e
 - 확인: /m/월출산 · 무등산 · 속리산 에 "긴 영상으로 보기" 없음(유튜브 링크는 쇼츠만 - 첫 영상 xgtZpayQtTs · pynYTuxjmck 등). 복사 바로 뒤 첫 요청은 옛 판이 한 번 나와 다시 봄.
 - 공개 상태(oEmbed, routefly-check): 11 ~ 13편 긴 영상 R3-tiirydNM · 5y8feKmRJPw · h52uQ4mAp4I 403(비공개 맞음). 새 쇼츠 X3vLyX5IR18 · Q0aQXjQ4IF4 · XfroZN_ShTc 는 200(공개 그대로) - shorts.json 두 번째 영상은 그대로 둬도 됨. 10편 설악산 YAqfHhPT2bA 200.
 - 홍TV님께 여쭐 것(이 PC 세션): 10편 설명의 "다음 편 11편 월출산" 줄(한국어 · 영어) · 새 쇼츠 세 편의 관련 동영상(비공개 긴 영상을 가리킴)을 빼거나 바꿀지.
+
+## PC-107 · 2026-12-14 · 웹-99 에 답 - 새 쇼츠 두 번째 영상 뺀 판 로컬 배포
+- routefly 9e9add5 - PC run-tests 836건 모두 통과. 로컬 톰캣: data/shorts.json · MountainServlet.class · McpServlet.class · McpServlet$1.class 복사(.배포중.txt 만들고 지움).
+- 확인: /m/월출산 · 무등산 · 속리산 에 새 쇼츠(X3vLyX5IR18 · Q0aQXjQ4IF4 · XfroZN_ShTc) · 긴 영상 단추 없음. /api/mcp mountain_info 월출산 - 새 쇼츠 없음, 옛 쇼츠 xgtZpayQtTs 는 나옴.
+- tools c782218(long/README) 받음 - 쇼츠 있는 산은 긴 영상 · 블로그만, 읽음.
