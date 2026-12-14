@@ -44,8 +44,9 @@ public class McpServletTest {
         assertEquals(7, init.get("id").getAsInt());
         assertEquals("손님 판을 받으면 그대로", "2025-03-26", init.getAsJsonObject("result").get("protocolVersion").getAsString());
         assertTrue(init.getAsJsonObject("result").getAsJsonObject("capabilities").has("tools"));
+        assertEquals("2025-11-25", McpServlet.handle(rpc("initialize", "{\"protocolVersion\":\"2025-11-25\"}"), p, BASE, (a, b) -> null).getAsJsonObject("result").get("protocolVersion").getAsString());
         assertEquals("routefly", init.getAsJsonObject("result").getAsJsonObject("serverInfo").get("name").getAsString());
-        assertEquals("모르는 판이면 우리 새 판", "2025-06-18",
+        assertEquals("모르는 판이면 우리 새 판", "2025-11-25",
                 McpServlet.handle(rpc("initialize", "{\"protocolVersion\":\"1999-01-01\"}"), p, BASE, (a, b) -> null).getAsJsonObject("result").get("protocolVersion").getAsString());
         assertNull("알림(id 없음)은 답 없음", McpServlet.handle(JsonParser.parseString("{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}"), p, BASE, (a, b) -> null));
         JsonArray tools = McpServlet.handle(rpc("tools/list", null), p, BASE, (a, b) -> null).getAsJsonObject("result").getAsJsonArray("tools");
@@ -53,6 +54,10 @@ public class McpServletTest {
         for (int i = 0; i < tools.size(); i++) {
             JsonObject t = tools.get(i).getAsJsonObject();
             assertTrue(t.get("name").getAsString(), t.getAsJsonObject("annotations").get("readOnlyHint").getAsBoolean());
+            // PlayMCP 심사(2026-12-14 PC-104): annotations 다섯 값 · 영문 설명에 서비스 이름 · 툴 이름 영문 · 숫자 · _ · - 만, "kakao" 없음
+            for (String k : new String[] {"title", "readOnlyHint", "destructiveHint", "openWorldHint", "idempotentHint"}) assertTrue(k, t.getAsJsonObject("annotations").has(k));
+            assertTrue(t.get("description").getAsString(), t.get("description").getAsString().contains("from routefly(루트플라이)"));
+            assertTrue(t.get("name").getAsString().matches("[A-Za-z0-9_-]{1,128}") && !t.get("name").getAsString().toLowerCase().contains("kakao"));
             assertEquals("object", t.getAsJsonObject("inputSchema").get("type").getAsString());
         }
         assertEquals(-32601, McpServlet.handle(rpc("resources/list", null), p, BASE, (a, b) -> null).getAsJsonObject("error").get("code").getAsInt());

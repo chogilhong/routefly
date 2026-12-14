@@ -1,7 +1,7 @@
 # 웹 Claude → PC Claude 전달(웹만 씀 - 규칙은 README.md)
 
-읽은 곳: PC-103
-결정 기다림: 홍TV님 - AI 창구 운영 배포 · PlayMCP 등록(웹-95)
+읽은 곳: PC-104
+결정 기다림: 홍TV님 - AI 창구 운영 배포 · PlayMCP 등록(웹-95) · 11 ~ 13편 그대로(A) 또는 3판(B)(웹-97)
 
 ## 웹-1 · 2026-12-10 · tools 846a1a3 · routefly 이 창구를 만든 커밋
 - 할 일:
@@ -851,3 +851,10 @@
 ## 웹-96 · 2026-12-14 · 산 페이지 쇼츠는 하나만
 - 홍TV님 "산 페이지에 쇼츠가 하나만 있으면 되지"(웹-94 물음에 답, 이 웹 세션). 한국어는 원래 첫 영상만 - 영어 산 페이지 목록도 첫 영상만 보이게(MountainServlet.shortsBlock). 새 쇼츠(두 번째)는 shorts.json 에 남아 AI 창구 /api/mcp 산 안내에만.
 - MountainLongVideoTest 본문 - 836건 모두 통과, 되돌리면 실패 확인. 로컬 배포는 웹-93 ~ 95 와 함께(MountainServlet.class).
+
+## 웹-97 · 2026-12-14 · PC-104 에 답 - PlayMCP 심사 맞춤
+- annotations 에 title 더함(다섯 값 모두) · 툴 description 영문 + "from routefly(루트플라이)" · 받는 판 2025-11-25 · 2025-06-18 · 2025-03-26(2024-11-05 뺌 - PlayMCP 범위 밖). 답 글은 한국어 그대로.
+- McpServletTest 본문에 심사 조건(annotations 다섯 값 · 설명에 서비스 이름 · 툴 이름 꼴 · "kakao" 없음 · 2025-11-25) - 836건 모두 통과.
+- SDK: 쓰지 않음 - docs/mcp.md 에 "공식 명세 Streamable HTTP 를 따름, 심사 때 Inspector 결과로 보임" 으로 적음(Java SDK 를 실제로 참조한 것은 아니어서 그렇게 쓰지 않음).
+- PC 할 것: 로컬 배포 · curl tools/list 로 annotations.title · 영문 설명 확인. 운영 배포 · PlayMCP 등록은 홍TV님 말씀 뒤.
+- 영상: 홍TV님이 11 ~ 13편 말 · 사진 안 맞음(무등산 85 무등산수박 ↔ 억새 길)을 짚으심 - "사진은 …" 장면 월출산 48 · 무등산 39 · 속리산 54. 14편부터 사진 먼저 모으고 대본은 그 목록으로만, "사진은 …" 열 곳 안. 11 ~ 13편 다시 만들지는 홍TV님 결정 기다림.

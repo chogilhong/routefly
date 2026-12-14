@@ -35,7 +35,7 @@ public class McpServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
 
     /** 받는 프로토콜 판(새 것부터). 손님이 이 가운데 하나를 말하면 그대로, 아니면 맨 앞 것. */
-    static final List<String> VERSIONS = List.of("2025-06-18", "2025-03-26", "2024-11-05");
+    static final List<String> VERSIONS = List.of("2025-11-25", "2025-06-18", "2025-03-26");
     static final int MAX_BODY = 64 * 1024, MAX_FOUND = 10;
     static final String NAME = "routefly";
 
@@ -174,14 +174,14 @@ public class McpServlet extends HttpServlet {
     static JsonArray tools() {
         JsonArray a = new JsonArray();
         a.add(tool("find_mountain", "산 찾기",
-                "산 이름(일부도 됨)으로 우리나라 산(100대 명산 · 이름난 산)을 찾아 이름 · 지역 · 공식 높이 · routefly 산 페이지 주소를 돌려줍니다. 같은 이름 산이 여럿이면 모두(최대 10).",
-                "query", "산 이름 또는 그 일부(예: 북한산, 백운산, 설악)"));
+                "Find Korean mountains (Korea Forest Service top 100 and other well-known mountains) by Korean name or part of it, with region, official height and the mountain page URL, from routefly(루트플라이). Same-name mountains are all listed (up to 10).",
+                "query", "Mountain name in Korean or part of it (e.g. 북한산, 백운산, 설악)"));
         a.add(tool("mountain_info", "산 안내",
-                "산 하나의 공식 높이(정상석 · 국토지리정보원 · 산림청 중 출처), 정상 이름, 통제 안내, routefly 산 페이지(등산 코스 · 3D 비행 · 폰 따라가기) 주소, 산 이야기 영상 · 블로그 주소를 돌려줍니다.",
-                "mountain", "산 이름 또는 산 페이지 id(예: 설악산, 백운산(광양))"));
+                "Get one Korean mountain's official height and its source (summit stone, NGII or Korea Forest Service), summit name, closure notice, routefly(루트플라이) mountain page URL (hiking courses, 3D flyover, phone trail guide) and story video / blog links, from routefly(루트플라이). Answers are in Korean.",
+                "mountain", "Mountain name in Korean or routefly page id (e.g. 설악산, 백운산(광양))"));
         a.add(tool("rain_near_summit", "정상 둘레 비",
-                "산 정상 둘레 15km 기상청 레이더 지점 관측(지난 10분 강우강도)으로 지금 비가 오는 곳이 있는지 돌려줍니다. 예보가 아니라 관측입니다.",
-                "mountain", "산 이름 또는 산 페이지 id"));
+                "Check whether it is raining within 15 km of a Korean mountain summit, using KMA radar rain-rate observations of the last 10 minutes, from routefly(루트플라이). This is an observation, not a forecast.",
+                "mountain", "Mountain name in Korean or routefly page id"));
         return a;
     }
 
@@ -201,6 +201,7 @@ public class McpServlet extends HttpServlet {
         schema.add("required", req);
         t.add("inputSchema", schema);
         JsonObject ann = new JsonObject();
+        ann.addProperty("title", title);   // PlayMCP 심사 - annotations 다섯 값 모두(PC-104)
         ann.addProperty("readOnlyHint", true);
         ann.addProperty("destructiveHint", false);
         ann.addProperty("idempotentHint", true);
