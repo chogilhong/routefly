@@ -1,0 +1,431 @@
+package com.gh.routefly.web;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.BiFunction;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+/**
+ * 🤖 AI 가 붙어 쓰는 routefly 창구(MCP - Model Context Protocol, Streamable HTTP). {@code POST /api/mcp} 한 곳에 JSON-RPC 2.0 한 건씩.
+ * 2026-12-14 홍TV님 "모두의 AI 가 우리 루트플라이와 접목 시켜볼 것" → "routefly 에 접목할 만한 것 작업 해": 카카오 PlayMCP(톡톡박사 · 카카오 쪽 에이전트) ·
+ * 과기정통부 AI 에이전트 마켓플레이스 · ChatGPT · Claude 같은 AI 가 산 이름으로 묻고 routefly 산 페이지로 잇게(docs/mcp.md).
+ * <ul>
+ *   <li>읽기만 - 웹앱 안 자료(mountains100 · mountains-more · peak-elev · shorts.json)와 서버가 이미 받아 둔 레이더(Radar.at - 바깥에 새로 묻지 않음).</li>
+ *   <li>위치 · 기록 · 개인정보는 받지 않음(산 이름만). DB 도 쓰지 않음. 요청 제한 · gzip 은 /api 와 같음(SecurityFilter · GzipFilter).</li>
+ *   <li>세션 없음(Mcp-Session-Id 를 주지 않음) · 답은 늘 application/json 한 덩이(SSE 없음) · GET 은 405(서버가 먼저 보낼 것이 없음).</li>
+ * </ul>
+ */
+@WebServlet(urlPatterns = {"/api/mcp"})
+public class McpServlet extends HttpServlet {
+
+    private static final long serialVersionUID = 1L;
+
+    /** 받는 프로토콜 판(새 것부터). 손님이 이 가운데 하나를 말하면 그대로, 아니면 맨 앞 것. */
+    static final List<String> VERSIONS = List.of("2025-06-18", "2025-03-26", "2024-11-05");
+    static final int MAX_BODY = 64 * 1024, MAX_FOUND = 10;
+    static final String NAME = "routefly";
+
+    private volatile JsonArray peaks;
+
+    @Override
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        resp.setHeader("Allow", "POST");
+        resp.sendError(HttpServletResponse.SC_METHOD_NOT_ALLOWED);
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        if (!originOk(req.getHeader("Origin"), ShareServlet.hosts(RouteflyConfig.get("site.hosts")))) {   // 브라우저에서 남의 사이트가 부르는 것 막기(MCP 규약 - Origin 확인)
+            resp.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return;
+        }
+        JsonElement body;
+        try (Reader r = new InputStreamReader(limited(req.getInputStream()), StandardCharsets.UTF_8)) {
+            body = JsonParser.parseReader(r);
+        } catch (RuntimeException e) {
+            write(resp, error(null, -32700, "JSON 을 읽지 못했습니다."));
+            return;
+        }
+        String base = ShareServlet.baseUrl(RouteflyConfig.get("site.baseUrl"), req.getScheme(), req.getServerName(), req.getServerPort(),
+                req.getContextPath(), req.getHeader("X-Forwarded-Proto"));
+        JsonObject out = handle(body, peaks(), base, Radar::at);
+        if (out == null) {   // 알림(id 없음) - 답 없이 202
+            resp.setStatus(HttpServletResponse.SC_ACCEPTED);
+            return;
+        }
+        write(resp, out);
+    }
+
+    private static void write(HttpServletResponse resp, JsonObject o) throws IOException {
+        resp.setContentType("application/json");
+        resp.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        resp.setHeader("Cache-Control", "no-store");
+        resp.getWriter().print(o.toString());
+    }
+
+    /** MAX_BODY 까지만 읽는 입력(넘으면 JSON 이 끊겨 -32700). */
+    private static InputStream limited(InputStream in) {
+        return new InputStream() {
+            int left = MAX_BODY;
+
+            @Override
+            public int read() throws IOException {
+                if (left <= 0) return -1;
+                left--;
+                return in.read();
+            }
+
+            @Override
+            public int read(byte[] b, int off, int len) throws IOException {
+                if (left <= 0) return -1;
+                int n = in.read(b, off, Math.min(len, left));
+                if (n > 0) left -= n;
+                return n;
+            }
+        };
+    }
+
+    /** 산 목록(100대 + 이름난 산, 공식 높이 · 영상) - 한 번 읽어 둠(MountainServlet 과 같은 파일 · 같은 붙이기). */
+    private JsonArray peaks() {
+        JsonArray p = peaks;
+        if (p != null) return p;
+        jakarta.servlet.ServletContext ctx = getServletContext();
+        try (InputStream in = ctx.getResourceAsStream("/data/mountains100.json")) {
+            JsonElement e = in == null ? null : JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8));
+            p = e != null && e.isJsonObject() && e.getAsJsonObject().has("peaks") ? e.getAsJsonObject().getAsJsonArray("peaks").deepCopy() : new JsonArray();
+        } catch (Exception e) {
+            p = new JsonArray();
+        }
+        p = MountainServlet.plusMore(p, MountainServlet.readMore(ctx));
+        MountainServlet.withElev(p, MountainServlet.readElev(ctx));
+        MountainServlet.withShorts(p, MountainServlet.readShorts(ctx));
+        peaks = p;
+        return p;
+    }
+
+    /** 순수 함수 - Origin 이 없으면(서버끼리 부름) 받고, 있으면 우리 이름(site.hosts)일 때만. */
+    static boolean originOk(String origin, List<String> hosts) {
+        if (origin == null || origin.isBlank()) return true;
+        String h = origin.replaceFirst("^https?://", "").replaceFirst("[:/].*$", "").toLowerCase(Locale.ROOT);
+        return hosts.contains(h);
+    }
+
+    /**
+     * 순수 함수 - JSON-RPC 한 건 → 답(알림이면 null). rain 은 (위도, 경도) → Radar.at 꼴 답(모르면 null).
+     * 묶음(배열)은 2025-06-18 판에서 빠져 받지 않음.
+     */
+    static JsonObject handle(JsonElement body, JsonArray peaks, String base, BiFunction<Double, Double, JsonObject> rain) {
+        if (body == null || !body.isJsonObject()) return error(null, -32600, "요청 하나(JSON 객체)만 받습니다.");
+        JsonObject m = body.getAsJsonObject();
+        JsonElement id = m.get("id");
+        String method = MountainServlet.str(m, "method");
+        if (!"2.0".equals(MountainServlet.str(m, "jsonrpc")) || method == null) return error(id, -32600, "jsonrpc 2.0 요청이 아닙니다.");
+        if (id == null || id.isJsonNull()) return null;   // 알림(notifications/initialized 등)
+        JsonObject params = m.has("params") && m.get("params").isJsonObject() ? m.getAsJsonObject("params") : new JsonObject();
+        switch (method) {
+            case "initialize":
+                return result(id, initialize(MountainServlet.str(params, "protocolVersion")));
+            case "ping":
+                return result(id, new JsonObject());
+            case "tools/list": {
+                JsonObject r = new JsonObject();
+                r.add("tools", tools());
+                return result(id, r);
+            }
+            case "tools/call":
+                return call(id, MountainServlet.str(params, "name"),
+                        params.has("arguments") && params.get("arguments").isJsonObject() ? params.getAsJsonObject("arguments") : new JsonObject(), peaks, base, rain);
+            default:
+                return error(id, -32601, "없는 방법입니다: " + method);
+        }
+    }
+
+    static JsonObject initialize(String asked) {
+        JsonObject r = new JsonObject();
+        r.addProperty("protocolVersion", asked != null && VERSIONS.contains(asked) ? asked : VERSIONS.get(0));
+        JsonObject caps = new JsonObject();
+        caps.add("tools", new JsonObject());
+        r.add("capabilities", caps);
+        JsonObject info = new JsonObject();
+        info.addProperty("name", NAME);
+        info.addProperty("title", "routefly - 우리나라 산 · 등산 코스");
+        info.addProperty("version", "1.0.0");
+        r.add("serverInfo", info);
+        r.addProperty("instructions", "우리나라 산(산림청 100대 명산과 이름난 산)의 공식 높이, routefly 산 페이지(코스 · 3D 영상 · 따라가기) 주소, 산 이야기 영상, "
+                + "정상 둘레 15km 레이더 비 관측을 알려 줍니다. 위치나 개인정보는 받지 않습니다. 비 정보는 지난 10분 관측이며 예보가 아닙니다. 산행 중 위급하면 119 입니다.");
+        return r;
+    }
+
+    /** 도구 목록(이름 · 설명 · 받는 값) - 모두 읽기만. */
+    static JsonArray tools() {
+        JsonArray a = new JsonArray();
+        a.add(tool("find_mountain", "산 찾기",
+                "산 이름(일부도 됨)으로 우리나라 산(100대 명산 · 이름난 산)을 찾아 이름 · 지역 · 공식 높이 · routefly 산 페이지 주소를 돌려줍니다. 같은 이름 산이 여럿이면 모두(최대 10).",
+                "query", "산 이름 또는 그 일부(예: 북한산, 백운산, 설악)"));
+        a.add(tool("mountain_info", "산 안내",
+                "산 하나의 공식 높이(정상석 · 국토지리정보원 · 산림청 중 출처), 정상 이름, 통제 안내, routefly 산 페이지(등산 코스 · 3D 비행 · 폰 따라가기) 주소, 산 이야기 영상 · 블로그 주소를 돌려줍니다.",
+                "mountain", "산 이름 또는 산 페이지 id(예: 설악산, 백운산(광양))"));
+        a.add(tool("rain_near_summit", "정상 둘레 비",
+                "산 정상 둘레 15km 기상청 레이더 지점 관측(지난 10분 강우강도)으로 지금 비가 오는 곳이 있는지 돌려줍니다. 예보가 아니라 관측입니다.",
+                "mountain", "산 이름 또는 산 페이지 id"));
+        return a;
+    }
+
+    private static JsonObject tool(String name, String title, String desc, String arg, String argDesc) {
+        JsonObject t = new JsonObject();
+        t.addProperty("name", name);
+        t.addProperty("title", title);
+        t.addProperty("description", desc);
+        JsonObject schema = new JsonObject(), props = new JsonObject(), p = new JsonObject();
+        schema.addProperty("type", "object");
+        p.addProperty("type", "string");
+        p.addProperty("description", argDesc);
+        props.add(arg, p);
+        schema.add("properties", props);
+        JsonArray req = new JsonArray();
+        req.add(arg);
+        schema.add("required", req);
+        t.add("inputSchema", schema);
+        JsonObject ann = new JsonObject();
+        ann.addProperty("readOnlyHint", true);
+        ann.addProperty("destructiveHint", false);
+        ann.addProperty("idempotentHint", true);
+        ann.addProperty("openWorldHint", false);
+        t.add("annotations", ann);
+        return t;
+    }
+
+    static JsonObject call(JsonElement id, String name, JsonObject args, JsonArray peaks, String base, BiFunction<Double, Double, JsonObject> rain) {
+        if (name == null) return error(id, -32602, "도구 이름(name)이 없습니다.");
+        switch (name) {
+            case "find_mountain": {
+                String q = clean(MountainServlet.str(args, "query"));
+                if (q == null) return toolText(id, "산 이름(query)을 적어 주세요.", null, true);
+                List<JsonObject> found = search(peaks, q);
+                JsonObject s = new JsonObject();
+                JsonArray arr = new JsonArray();
+                StringBuilder t = new StringBuilder();
+                for (JsonObject p : found) {
+                    JsonObject o = brief(p, base);
+                    arr.add(o);
+                    t.append("- ").append(MountainServlet.str(o, "name"))
+                            .append(o.has("region") ? " (" + MountainServlet.str(o, "region") + ")" : "")
+                            .append(o.has("height_m") ? " " + o.get("height_m").getAsInt() + "m" : "")
+                            .append(" · ").append(MountainServlet.str(o, "url")).append('\n');
+                }
+                s.add("mountains", arr);
+                return toolText(id, found.isEmpty() ? "'" + q + "' 에 맞는 산을 찾지 못했습니다(routefly 는 100대 명산과 이름난 산을 다룹니다)." : t.toString().trim(), s, false);
+            }
+            case "mountain_info":
+            case "rain_near_summit": {
+                String q = clean(MountainServlet.str(args, "mountain"));
+                if (q == null) return toolText(id, "산 이름(mountain)을 적어 주세요.", null, true);
+                JsonObject p = one(peaks, q);
+                if (p == null) {
+                    List<JsonObject> many = search(peaks, q);
+                    if (many.isEmpty()) return toolText(id, "'" + q + "' 산을 찾지 못했습니다. find_mountain 으로 먼저 찾아 보세요.", null, true);
+                    StringBuilder t = new StringBuilder("'" + q + "' 에 맞는 산이 여럿입니다. id 로 다시 물어 주세요:");
+                    for (JsonObject o : many) t.append(' ').append(MountainServlet.str(o, "id")).append(';');
+                    return toolText(id, t.substring(0, t.length() - 1), null, true);
+                }
+                return "mountain_info".equals(name) ? info(id, p, base) : rain(id, p, base, rain);
+            }
+            default:
+                return error(id, -32602, "없는 도구입니다: " + name);
+        }
+    }
+
+    /** 순수 함수 - 묻는 말 다듬기(앞뒤 빈칸 · 40자까지), 비면 null. */
+    static String clean(String s) {
+        if (s == null) return null;
+        s = s.strip();
+        if (s.length() > 40) s = s.substring(0, 40);
+        return s.isEmpty() ? null : s;
+    }
+
+    /** 순수 함수 - 이름이 딱 맞는 산 하나(MountainServlet.find - id 같음, 아니면 같은 이름이 하나뿐일 때), 없으면 null. */
+    static JsonObject one(JsonArray peaks, String q) {
+        JsonObject p = MountainServlet.find(peaks, q);
+        if (p == null && !q.endsWith("산")) p = MountainServlet.find(peaks, q + "산");   // "설악" → 설악산
+        if (p == null) {
+            List<JsonObject> s = search(peaks, q);
+            if (s.size() == 1) p = s.get(0);
+        }
+        return p;
+    }
+
+    /** 순수 함수 - id · 이름에 묻는 말이 들어간 산(빈칸 무시, 최대 MAX_FOUND). 100대 명산이 앞. */
+    static List<JsonObject> search(JsonArray peaks, String q) {
+        String k = q.replaceAll("\\s+", "");
+        List<JsonObject> out = new ArrayList<>();
+        for (JsonElement e : peaks) {
+            if (!e.isJsonObject()) continue;
+            JsonObject o = e.getAsJsonObject();
+            String id = MountainServlet.str(o, "id"), nm = MountainServlet.str(o, "name");
+            if (id != null && id.contains(k) || nm != null && nm.contains(k)) out.add(o);
+            if (out.size() >= MAX_FOUND) break;
+        }
+        return out;
+    }
+
+    /** 순수 함수 - 산 페이지 주소(base + /m/ + id). */
+    static String pageUrl(String base, String id) {
+        return base + "/m/" + URLEncoder.encode(id, StandardCharsets.UTF_8).replace("+", "%20");
+    }
+
+    /** 순수 함수 - 찾기 결과 한 줄 {id, name, region, height_m, height_src, hundred, url}. 높이는 공식 값(elev)만. */
+    static JsonObject brief(JsonObject p, String base) {
+        JsonObject o = new JsonObject();
+        String id = MountainServlet.str(p, "id") != null ? MountainServlet.str(p, "id") : MountainServlet.str(p, "name");
+        o.addProperty("id", id);
+        o.addProperty("name", MountainServlet.str(p, "name") != null ? MountainServlet.str(p, "name") : id);
+        if (MountainServlet.str(p, "region") != null) o.addProperty("region", MountainServlet.str(p, "region"));
+        Integer h = MountainServlet.elev(p);
+        if (h != null) {
+            o.addProperty("height_m", h);
+            o.addProperty("height_src", srcName(MountainServlet.str(p, "elev_src")));
+        }
+        o.addProperty("hundred", !MountainServlet.isMore(p));
+        o.addProperty("url", pageUrl(base, id));
+        return o;
+    }
+
+    /** 순수 함수 - 높이 출처 이름(peak-elev.json src). */
+    static String srcName(String s) {
+        if ("stone".equals(s)) return "정상석";
+        if ("ngii".equals(s)) return "국토지리정보원";
+        return "산림청 100대 명산 자료";
+    }
+
+    private static JsonObject info(JsonElement id, JsonObject p, String base) {
+        JsonObject s = brief(p, base);
+        StringBuilder t = new StringBuilder(MountainServlet.str(s, "name"));
+        if (s.has("region")) t.append(" (").append(MountainServlet.str(s, "region")).append(')');
+        t.append(s.get("hundred").getAsBoolean() ? " - 산림청 100대 명산" : " - 이름난 산(100대 명산 밖)").append('\n');
+        String top = MountainServlet.topName(p), climb = MountainServlet.climbName(p);
+        if (top != null) s.addProperty("summit", top);
+        if (climb != null) s.addProperty("climb_summit", climb);
+        if (s.has("height_m"))
+            t.append("높이: ").append(top != null ? top + " " : "").append(s.get("height_m").getAsInt()).append("m(").append(MountainServlet.str(s, "height_src")).append(")\n");
+        if (climb != null) t.append("오를 수 있는 정상: ").append(climb).append('\n');
+        String closed = MountainServlet.closed(p);
+        if (closed != null) {
+            s.addProperty("closed", closed);
+            t.append("⛔ 통제: ").append(closed).append('\n');
+        }
+        t.append("routefly 산 페이지(등산 코스 · 3D 비행 · 폰 따라가기): ").append(MountainServlet.str(s, "url")).append('\n');
+        JsonArray shorts = p.has("shorts") && p.get("shorts").isJsonArray() ? p.getAsJsonArray("shorts") : new JsonArray();
+        JsonArray vids = new JsonArray();
+        for (int i = 0; i < shorts.size(); i++) {
+            if (!shorts.get(i).isJsonObject()) continue;
+            JsonObject v = shorts.get(i).getAsJsonObject();
+            String vid = MountainServlet.str(v, "id");
+            if (vid == null || !vid.matches("[A-Za-z0-9_-]{6,20}")) continue;
+            vids.add(video("shorts", MountainServlet.str(v, "title"), "https://www.youtube.com/shorts/" + vid));
+            if (i == 0 && v.has("long") && v.get("long").isJsonObject()) {
+                String lid = MountainServlet.str(v.getAsJsonObject("long"), "id");
+                if (lid != null && lid.matches("[A-Za-z0-9_-]{6,20}")) vids.add(video("long", "「우리나라 산」 긴 영상", "https://www.youtube.com/watch?v=" + lid));
+            }
+            String blog = i == 0 ? MountainServlet.str(v, "blog") : null;
+            if (blog != null && blog.matches("https://hongtv\\.tistory\\.com/\\d{1,6}")) vids.add(video("blog", "산 이야기 블로그 글", blog));
+        }
+        if (vids.size() > 0) {
+            s.add("stories", vids);
+            t.append("산 이야기:");
+            for (JsonElement e : vids) {
+                JsonObject v = e.getAsJsonObject();
+                t.append("\n- ").append(MountainServlet.str(v, "title") != null ? MountainServlet.str(v, "title") : MountainServlet.str(v, "kind")).append(" · ").append(MountainServlet.str(v, "url"));
+            }
+        }
+        return toolText(id, t.toString().trim(), s, false);
+    }
+
+    private static JsonObject video(String kind, String title, String url) {
+        JsonObject o = new JsonObject();
+        o.addProperty("kind", kind);
+        if (title != null) o.addProperty("title", title);
+        o.addProperty("url", url);
+        return o;
+    }
+
+    private static JsonObject rain(JsonElement id, JsonObject p, String base, BiFunction<Double, Double, JsonObject> rain) {
+        JsonObject s = brief(p, base);
+        String name = MountainServlet.str(s, "name");
+        Double lat = num(p, "lat"), lon = num(p, "lon");
+        JsonObject r = lat == null || lon == null ? null : rain.apply(lat, lon);
+        if (r == null) {
+            s.addProperty("known", false);
+            return toolText(id, name + " - 지금은 레이더 관측을 받지 못했습니다(비가 없다는 뜻이 아닙니다). 기상청 날씨누리를 함께 보세요.", s, false);
+        }
+        s.addProperty("known", true);
+        s.add("radar", r);
+        int count = r.has("count") ? r.get("count").getAsInt() : 0;
+        StringBuilder t = new StringBuilder(name).append(" 정상 둘레 15km - 기상청 레이더 ").append(MountainServlet.str(r, "tm")).append(" 관측(예보 아님): ");
+        if (count == 0) t.append("비 오는 지점 없음(본 지점 ").append(r.get("seen").getAsInt()).append("곳).");
+        else {
+            t.append("비 오는 지점 ").append(count).append("곳, 가장 센 곳 시간당 ").append(r.get("max").getAsDouble()).append("mm.");
+            for (JsonElement e : r.getAsJsonArray("rain")) {
+                JsonObject w = e.getAsJsonObject();
+                String dir = MountainServlet.str(w, "dir");
+                t.append("\n- ").append(dir == null || dir.isEmpty() ? "바로 둘레" : dir + "쪽 " + w.get("km").getAsDouble() + "km").append(" 시간당 ").append(w.get("mmh").getAsDouble()).append("mm");
+            }
+        }
+        t.append("\n산 페이지: ").append(MountainServlet.str(s, "url"));
+        return toolText(id, t.toString(), s, false);
+    }
+
+    private static Double num(JsonObject o, String k) {
+        JsonElement e = o.get(k);
+        try {
+            return e == null || e.isJsonNull() ? null : e.getAsDouble();
+        } catch (RuntimeException x) {
+            return null;
+        }
+    }
+
+    /** 도구 답 - 글 한 칸 + (있으면) structuredContent. isError 는 도구 안 잘못(묻는 말이 틀림). */
+    static JsonObject toolText(JsonElement id, String text, JsonObject structured, boolean isError) {
+        JsonObject r = new JsonObject();
+        JsonArray content = new JsonArray();
+        JsonObject c = new JsonObject();
+        c.addProperty("type", "text");
+        c.addProperty("text", text);
+        content.add(c);
+        r.add("content", content);
+        if (structured != null) r.add("structuredContent", structured);
+        if (isError) r.addProperty("isError", true);
+        return result(id, r);
+    }
+
+    static JsonObject result(JsonElement id, JsonObject r) {
+        JsonObject o = new JsonObject();
+        o.addProperty("jsonrpc", "2.0");
+        o.add("id", id);
+        o.add("result", r);
+        return o;
+    }
+
+    static JsonObject error(JsonElement id, int code, String message) {
+        JsonObject o = new JsonObject(), e = new JsonObject();
+        o.addProperty("jsonrpc", "2.0");
+        o.add("id", id == null ? com.google.gson.JsonNull.INSTANCE : id);
+        e.addProperty("code", code);
+        e.addProperty("message", message);
+        o.add("error", e);
+        return o;
+    }
+}

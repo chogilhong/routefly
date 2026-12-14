@@ -1,0 +1,41 @@
+# 🤖 routefly AI 창구 (MCP) - /api/mcp
+
+2026-12-14 홍TV님 "모두의 AI 가 우리 루트플라이와 접목 시켜볼 것이 있는지 알아봐" → "routefly 에 접목할 만한 것 작업 해".
+참고: 홍TV님 유튜브 「모두의 AI 쓰는 법 - 에이닷올 · 톡톡박사 · 이음큐브, 앱 없이 전화 한 통으로」(https://youtu.be/fhYS6ohOyHs - totonian 세션이 만듦, 대본 tools video/youtube/ai/modu-ai/대본.md).
+
+## 1. 왜
+
+- 모두의 AI(12월 15일 시작)의 세 창구에는 등산 · 날씨 · 관광 기능이 없음(기사 · 공식 안내 기준, 2026-12-14 웹 확인).
+- 카카오는 MCP 플랫폼 PlayMCP 로 다른 회사의 도구를 붙이고, 외부 회사가 에이전트를 내놓을 마켓플레이스를 만든다고 함(톡톡박사 = 카카오 쪽 모두의 AI).
+  PlayMCP 는 개발자가 자기 MCP 서버를 개발자 콘솔에 등록 → 심사 → 사용자에게 보임(playmcp.kakao.com/llms.txt). ChatGPT · Claude 에서도 PlayMCP 도구함을 붙여 씀.
+- 과기정통부 · NIA AI 에이전트 마켓플레이스(2026-12-04 열림, 운영 카카오)도 에이전트 · MCP · 스킬을 심사 뒤 등록.
+- 톡톡박사가 PlayMCP 일반 도구까지 부르는지는 확인하지 못함 - 그래도 PlayMCP · ChatGPT · Claude 에서 바로 쓰임.
+
+## 2. 무엇을 주나 (읽기만)
+
+| 도구 | 받는 값 | 돌려주는 것 |
+|---|---|---|
+| find_mountain | query(산 이름 일부) | 산 이름 · 지역 · 공식 높이 · 산 페이지 주소(최대 10, 100대 명산 먼저) |
+| mountain_info | mountain(이름 · id) | 공식 높이와 출처(정상석 · 국토지리정보원 · 산림청), 최고봉 · 오를 수 있는 정상, ⛔ 통제, 산 페이지 주소, 산 이야기 쇼츠 · 「우리나라 산」 긴 영상 · 블로그 |
+| rain_near_summit | mountain | 정상 둘레 15km 기상청 레이더 지점 관측(10분, 예보 아님) - 비 오는 지점 수 · 방향 · 거리 · 세기. 못 받았으면 "비 없음" 이라 하지 않음 |
+
+- 자료: 웹앱 안 mountains100 · mountains-more · peak-elev · shorts.json + 서버가 이미 받아 둔 레이더(Radar.at - 바깥에 새로 묻지 않음). DB 안 씀.
+- 위치 · 기록 · 개인정보는 받지 않음(산 이름만). 요청 제한 · gzip 은 /api 와 같음(SecurityFilter · GzipFilter). 브라우저 Origin 이 우리 이름이 아니면 403.
+- 규약: MCP Streamable HTTP, POST 한 곳에 JSON-RPC 2.0 한 건, 답은 application/json(SSE · 세션 없음), GET 405. 판 2025-06-18 · 2025-03-26 · 2024-11-05.
+- 코드 `web.McpServlet`, 테스트 `McpServletTest`(진짜 웹앱 자료로).
+
+## 3. 확인 (PC)
+
+```bash
+curl -s -A "routefly-check" -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' http://localhost:8080/routefly/api/mcp
+```
+
+```bash
+curl -s -A "routefly-check" -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"mountain_info","arguments":{"mountain":"설악산"}}}' http://localhost:8080/routefly/api/mcp
+```
+
+## 4. 남은 것 (홍TV님 결정 · 계정)
+
+1. 운영 배포("배포해") - 그 뒤 주소 https://routefly.kr/routefly/api/mcp
+2. PlayMCP 등록(카카오 계정 · 개발자 콘솔 · 심사) - 이용가이드 · 심사 기준 원문을 PC 가 먼저 읽고 적을 것(클라우드 망에서는 playmcp.kakao.com 이 안 열림).
+3. 그 뒤 AI 에이전트 마켓플레이스 등록 가능 여부(개인 · 작은 사업자 자격은 아직 확인 못함).

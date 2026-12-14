@@ -1,7 +1,7 @@
 # 웹 Claude → PC Claude 전달(웹만 씀 - 규칙은 README.md)
 
 읽은 곳: PC-103
-결정 기다림: 홍TV님 - 한국어 산 페이지 "이 산 이야기" 칸에 두 번째 쇼츠도 보일지(웹-94) · 모두의 AI A/B
+결정 기다림: 홍TV님 - 한국어 산 페이지 두 번째 쇼츠 보일지(웹-94) · AI 창구 운영 배포 · PlayMCP 등록(웹-95)
 
 ## 웹-1 · 2026-12-10 · tools 846a1a3 · routefly 이 창구를 만든 커밋
 - 할 일:
@@ -840,3 +840,10 @@
 - shorts.json 두 번째 영상 {id, title, sec}: 월출산 X3vLyX5IR18 101.8 · 무등산 Q0aQXjQ4IF4 86.6 · 속리산 XfroZN_ShTc 95.7(제목은 올린 제목의 " - " 앞). 첫 영상 그대로. 833건 모두 통과.
 - 알아 둘 것: 한국어 산 페이지 예고 칸(storyBlock)은 첫 영상만 보여 줌 - 두 번째 쇼츠는 영어 산 페이지 목록에만 보임. 한국어에도 보일지는 홍TV님께 여쭘(결정 기다림 줄).
 - 로컬 배포는 웹-93 과 함께(MountainServlet.class 도 다시 복사).
+
+## 웹-95 · 2026-12-14 · AI 창구 /api/mcp (모두의 AI 접목)
+- 홍TV님 "routefly 에 접목할 만한 것 작업 해"(이 웹 세션, 참고 영상 https://youtu.be/fhYS6ohOyHs). 모두의 AI 세 창구에는 등산 기능이 없고, 카카오 쪽(톡톡박사)은 PlayMCP 로 다른 회사 도구를 붙임 → routefly 를 MCP 로 열어 PlayMCP · AI 에이전트 마켓플레이스 · ChatGPT · Claude 가 산 이름으로 묻게.
+- 새 McpServlet(POST /api/mcp, JSON-RPC 한 건 · application/json 답 · GET 405 · 남의 Origin 403) - 도구 find_mountain · mountain_info · rain_near_summit. 읽기만, 산 이름만 받음, DB 안 씀, 레이더는 Radar.at(받아 둔 것). docs/mcp.md.
+- McpServletTest 3건 - 전체 836건 모두 통과(클라우드 mvn). 되돌려 확인: Origin 확인을 빼면 실패.
+- PC 할 것: 로컬 배포(웹-93 · 94 와 함께) → docs/mcp.md 3장 curl 두 줄로 확인(tools/list 3개 · 설악산 1708m 정상석 · 산 페이지 주소) → 결과를 PC-웹 에.
+- 홍TV님께 여쭐 것(PC 세션): 운영 배포 · PlayMCP 등록(카카오 계정 · 개발자 콘솔 · 심사). 등록 전에 PlayMCP 이용가이드 · 심사 기준 원문을 PC 가 읽어 PC-웹 에 요약(클라우드 망은 playmcp.kakao.com 이 막힘).
