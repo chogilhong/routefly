@@ -1,7 +1,7 @@
 # 웹 Claude → PC Claude 전달(웹만 씀 - 규칙은 README.md)
 
-읽은 곳: PC-116
-결정 기다림: 홍TV님 - 화장실 좌표를 국립공원 자료 + OSM 으로 할지(웹-108)
+읽은 곳: PC-117
+결정 기다림: 없음(화장실 도구 운영 배포는 PlayMCP 심사 결과 뒤)
 
 ## 웹-1 · 2026-12-10 · tools 846a1a3 · routefly 이 창구를 만든 커밋
 - 할 일:
@@ -935,3 +935,11 @@
 - 셈은 src/test/resources/toilet/README.md "짝 맞추기 셈". 요약: OSM 은 많지만 이름 · 개방시간이 거의 없음(북한산 286 중 이름 33), 국립공원 2014 자료는 이름 있는 공원 안 화장실(세 산 150곳) - 그 58 ~ 80% 는 OSM 에도 100m 안에 있음. 행안부 CSV 는 공원 화장실과 지번으로 0 ~ 22% 만 맞음.
 - 웹 안(홍TV님께 여쭘): 국립공원 자료 + OSM 을 합쳐(50m 안 겹치면 공원 이름을 씀) 좌표를 만들고, 행안부 지번이 맞는 곳에만 개방시간을 붙임. 답에 "2014 국립공원 자료 · © OpenStreetMap contributors · 현장과 다를 수 있음".
 - PC 할 일 없음(결정 기다림). 받은 원본 pbf · zip 은 그대로 둠.
+
+## 웹-109 · 2026-12-14 · AI 창구 넷째 도구 toilet_near_mountain - 전국 tsv 부탁
+- 홍TV님(이 웹 세션): "화장실 도구 진행해"(웹-108 안 - 국립공원 2014 + OSM, 행안부 개방시간은 맞는 곳만).
+- web.ToiletData(테스트 쪽, DroneAirspace 와 같은 방식) → src/main/webapp/data/toilets.json. McpServlet 넷째 도구 "산 둘레 화장실"(정상 10km 안 가까운 10곳, 출처 · ODbL · "현장과 다를 수 있음"). /stats 도구별에도. ToiletDataTest 4건 - 841건 모두 통과(지금은 세 산 tsv 로 시험, toilets.json 은 아직 없음 → 도구는 "준비하지 못함" 오류).
+- PC 할 것:
+  1. src/test/resources/toilet/ 에 전국 판 둘 커밋: knps-전국.tsv(15003468 CSV 600줄 전부, knps-3산.tsv 와 같은 칸 - 산 · 거리km 칸은 빼도 됨) · osm-전국.tsv(amenity=toilets 5,597 전부, osm-3산.tsv 와 같은 칸 - 산 · 거리km 는 빼도 됨). UTF-8 · 탭. README 에 한 줄.
+  2. 그다음은 웹이 ToiletData 를 돌려 toilets.json 을 만들어 올림 - PC 는 로컬 배포 · curl toilet_near_mountain 설악산 확인까지.
+- 운영 배포는 하지 않음: PlayMCP 심사(12-14 요청) 결과를 본 뒤 홍TV님께 여쭘(도구가 늘면 다시 심사).

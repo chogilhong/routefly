@@ -23,19 +23,19 @@ public class McpStatsTest {
         String base = McpServletTest.BASE;
         // 산 안내 - 답을 준 산 id(우리 자료의 것)
         JsonObject q = rpc("{\"name\":\"mountain_info\",\"arguments\":{\"mountain\":\"설악\"}}");
-        String[] c = McpServlet.counted(q, McpServlet.handle(q, p, base, (x, y) -> null));
+        String[] c = McpServlet.counted(q, McpServlet.handle(q, p, null, base, (x, y) -> null));
         assertArrayEquals(new String[] {"mountain_info", "설악산", null}, c);
         // 산 찾기 - 산은 안 셈(묻는 글은 남기지 않음)
         q = rpc("{\"name\":\"find_mountain\",\"arguments\":{\"query\":\"백운\"}}");
-        assertArrayEquals(new String[] {"find_mountain", null, null}, McpServlet.counted(q, McpServlet.handle(q, p, base, (x, y) -> null)));
+        assertArrayEquals(new String[] {"find_mountain", null, null}, McpServlet.counted(q, McpServlet.handle(q, p, null, base, (x, y) -> null)));
         // 못 찾음 · 여럿 - miss
         q = rpc("{\"name\":\"rain_near_summit\",\"arguments\":{\"mountain\":\"없는산이름\"}}");
-        assertArrayEquals(new String[] {"rain_near_summit", null, "miss"}, McpServlet.counted(q, McpServlet.handle(q, p, base, (x, y) -> null)));
+        assertArrayEquals(new String[] {"rain_near_summit", null, "miss"}, McpServlet.counted(q, McpServlet.handle(q, p, null, base, (x, y) -> null)));
         // 도구 부름이 아니거나 없는 도구(오류 답)는 안 셈
         JsonObject list = JsonParser.parseString("{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\"}").getAsJsonObject();
-        assertNull(McpServlet.counted(list, McpServlet.handle(list, p, base, (x, y) -> null)));
+        assertNull(McpServlet.counted(list, McpServlet.handle(list, p, null, base, (x, y) -> null)));
         q = rpc("{\"name\":\"no_such_tool\",\"arguments\":{}}");
-        assertNull(McpServlet.counted(q, McpServlet.handle(q, p, base, (x, y) -> null)));
+        assertNull(McpServlet.counted(q, McpServlet.handle(q, p, null, base, (x, y) -> null)));
         assertNull(McpServlet.counted(null, null));
 
         // Stats.mcp - 그 날 도구별 · 산별 · 못 줌

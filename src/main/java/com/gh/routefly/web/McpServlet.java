@@ -39,7 +39,7 @@ public class McpServlet extends HttpServlet {
     static final int MAX_BODY = 64 * 1024, MAX_FOUND = 10;
     static final String NAME = "routefly";
 
-    private volatile JsonArray peaks;
+    private volatile JsonArray peaks, toilets;
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
@@ -62,7 +62,7 @@ public class McpServlet extends HttpServlet {
         }
         String base = ShareServlet.baseUrl(RouteflyConfig.get("site.baseUrl"), req.getScheme(), req.getServerName(), req.getServerPort(),
                 req.getContextPath(), req.getHeader("X-Forwarded-Proto"));
-        JsonObject out = handle(body, peaks(), base, Radar::at);
+        JsonObject out = handle(body, peaks(), toilets(), base, Radar::at);
         String[] c = counted(body, out);   // AI 질문 수 - /stats(2026-12-14 홍TV님 "진행해"), PC 확인용(routefly-check)은 뺌
         if (c != null && !StatsFilter.selfCheck(req.getHeader("User-Agent"))) Stats.mcp(c[0], c[1], c[2] != null);
         if (out == null) {   // 알림(id 없음) - 답 없이 202
@@ -130,7 +130,7 @@ public class McpServlet extends HttpServlet {
      * 순수 함수 - JSON-RPC 한 건 → 답(알림이면 null). rain 은 (위도, 경도) → Radar.at 꼴 답(모르면 null).
      * 묶음(배열)은 2025-06-18 판에서 빠져 받지 않음.
      */
-    static JsonObject handle(JsonElement body, JsonArray peaks, String base, BiFunction<Double, Double, JsonObject> rain) {
+    static JsonObject handle(JsonElement body, JsonArray peaks, JsonArray toilets, String base, BiFunction<Double, Double, JsonObject> rain) {
         if (body == null || !body.isJsonObject()) return error(null, -32600, "요청 하나(JSON 객체)만 받습니다.");
         JsonObject m = body.getAsJsonObject();
         JsonElement id = m.get("id");
@@ -150,7 +150,7 @@ public class McpServlet extends HttpServlet {
             }
             case "tools/call":
                 return call(id, MountainServlet.str(params, "name"),
-                        params.has("arguments") && params.get("arguments").isJsonObject() ? params.getAsJsonObject("arguments") : new JsonObject(), peaks, base, rain);
+                        params.has("arguments") && params.get("arguments").isJsonObject() ? params.getAsJsonObject("arguments") : new JsonObject(), peaks, toilets, base, rain);
             default:
                 return error(id, -32601, "없는 방법입니다: " + method);
         }
@@ -168,7 +168,7 @@ public class McpServlet extends HttpServlet {
         info.addProperty("version", "1.0.0");
         r.add("serverInfo", info);
         r.addProperty("instructions", "우리나라 산(산림청 100대 명산과 이름난 산)의 공식 높이, routefly 산 페이지(코스 · 3D 영상 · 따라가기) 주소, 산 이야기 영상, "
-                + "정상 둘레 15km 레이더 비 관측을 알려 줍니다. 위치나 개인정보는 받지 않습니다. 비 정보는 지난 10분 관측이며 예보가 아닙니다. 산행 중 위급하면 119 입니다.");
+                + "정상 둘레 15km 레이더 비 관측, 정상 둘레 화장실을 알려 줍니다. 위치나 개인정보는 받지 않습니다. 비 정보는 지난 10분 관측이며 예보가 아닙니다. 산행 중 위급하면 119 입니다.");
         return r;
     }
 
@@ -183,6 +183,10 @@ public class McpServlet extends HttpServlet {
                 "mountain", "Mountain name in Korean or routefly page id (e.g. 설악산, 백운산(광양))"));
         a.add(tool("rain_near_summit", "정상 둘레 비",
                 "Check whether it is raining within 15 km of a Korean mountain summit, using KMA radar rain-rate observations of the last 10 minutes, from routefly(루트플라이). This is an observation, not a forecast.",
+                "mountain", "Mountain name in Korean or routefly page id"));
+        a.add(tool("toilet_near_mountain", "산 둘레 화장실",
+                "List public restrooms near a Korean mountain summit (nearest first, within 10 km) with direction, distance and, when known, opening hours, "
+                        + "from routefly(루트플라이). Data: Korea National Park Service restroom data (2014) and OpenStreetMap; may differ on site.",
                 "mountain", "Mountain name in Korean or routefly page id"));
         return a;
     }
@@ -212,7 +216,7 @@ public class McpServlet extends HttpServlet {
         return t;
     }
 
-    static JsonObject call(JsonElement id, String name, JsonObject args, JsonArray peaks, String base, BiFunction<Double, Double, JsonObject> rain) {
+    static JsonObject call(JsonElement id, String name, JsonObject args, JsonArray peaks, JsonArray toilets, String base, BiFunction<Double, Double, JsonObject> rain) {
         if (name == null) return error(id, -32602, "도구 이름(name)이 없습니다.");
         switch (name) {
             case "find_mountain": {
@@ -234,7 +238,8 @@ public class McpServlet extends HttpServlet {
                 return toolText(id, found.isEmpty() ? "'" + q + "' 에 맞는 산을 찾지 못했습니다(routefly 는 100대 명산과 이름난 산을 다룹니다)." : t.toString().trim(), s, false);
             }
             case "mountain_info":
-            case "rain_near_summit": {
+            case "rain_near_summit":
+            case "toilet_near_mountain": {
                 String q = clean(MountainServlet.str(args, "mountain"));
                 if (q == null) return toolText(id, "산 이름(mountain)을 적어 주세요.", null, true);
                 JsonObject p = one(peaks, q);
@@ -245,6 +250,7 @@ public class McpServlet extends HttpServlet {
                     for (JsonObject o : many) t.append(' ').append(MountainServlet.str(o, "id")).append(';');
                     return toolText(id, t.substring(0, t.length() - 1), null, true);
                 }
+                if ("toilet_near_mountain".equals(name)) return toilet(id, p, base, toilets);
                 return "mountain_info".equals(name) ? info(id, p, base) : rain(id, p, base, rain);
             }
             default:
@@ -379,6 +385,75 @@ public class McpServlet extends HttpServlet {
         if (title != null) o.addProperty("title", title);
         o.addProperty("url", url);
         return o;
+    }
+
+    static final double TOILET_KM = 10;
+    static final int TOILET_MAX = 10;
+    static final String TOILET_SRC = "자료: 국립공원공단 국립공원 화장실(2014) · © OpenStreetMap contributors(ODbL) · 개방시간 일부 행정안전부 공중화장실정보 - 현장과 다를 수 있습니다.";
+
+    /**
+     * 순수 함수 - 정상 둘레 화장실(2026-12-14 홍TV님 "화장실 도구 진행해"). toilets - data/toilets.json 의 t(web.ToiletData 가 만듦, 없으면 null).
+     * 정상 10km 안 가까운 순 10곳 - 방향 · 거리 · 개방시간 · 장애인 칸 · 유료 · 손님만 · 고도 · 출처. 위치는 받지 않음(산 이름만).
+     */
+    static JsonObject toilet(JsonElement id, JsonObject p, String base, JsonArray toilets) {
+        JsonObject s = brief(p, base);
+        String name = MountainServlet.str(s, "name");
+        Double lat = num(p, "lat"), lon = num(p, "lon");
+        if (toilets == null || toilets.isEmpty() || lat == null || lon == null)
+            return toolText(id, name + " - 화장실 자료를 아직 준비하지 못했습니다.", s, true);
+        List<double[]> near = new ArrayList<>();   // {km, 줄 번호}
+        for (int i = 0; i < toilets.size(); i++) {
+            JsonObject t = toilets.get(i).getAsJsonObject();
+            double km = Radar.km(lat, lon, t.get("a").getAsDouble(), t.get("o").getAsDouble());
+            if (km <= TOILET_KM) near.add(new double[] {km, i});
+        }
+        near.sort((x, y) -> Double.compare(x[0], y[0]));
+        JsonArray arr = new JsonArray();
+        StringBuilder t = new StringBuilder(name).append(" 정상 둘레 화장실(").append((int) TOILET_KM).append("km 안 ").append(near.size()).append("곳");
+        if (near.isEmpty()) t.append(" - 찾지 못했습니다. 들머리 마을 · 주차장 화장실을 미리 이용하세요.");
+        else t.append(", 가까운 ").append(Math.min(TOILET_MAX, near.size())).append("곳):");
+        for (double[] n : near.subList(0, Math.min(TOILET_MAX, near.size()))) {
+            JsonObject r = toilets.get((int) n[1]).getAsJsonObject();
+            double la = r.get("a").getAsDouble(), lo = r.get("o").getAsDouble();
+            double km = Math.round(n[0] * 10) / 10.0;
+            String dir = Radar.dir(lat, lon, la, lo), nm = MountainServlet.str(r, "n"), src = "k".equals(MountainServlet.str(r, "s")) ? "국립공원공단 2014" : "OpenStreetMap";
+            JsonObject o = new JsonObject();
+            o.addProperty("name", nm);
+            o.addProperty("lat", la);
+            o.addProperty("lon", lo);
+            o.addProperty("km", km);
+            o.addProperty("dir", dir);
+            if (r.has("h")) o.addProperty("hours", r.get("h").getAsString());
+            o.addProperty("disabled", r.has("d"));
+            o.addProperty("fee", r.has("f"));
+            o.addProperty("customers_only", r.has("c"));
+            if (r.has("e")) o.addProperty("ele_m", r.get("e").getAsInt());
+            o.addProperty("source", src);
+            arr.add(o);
+            t.append("\n- ").append(nm == null ? "이름 없는 화장실" : nm).append(" · ").append(km < 0.05 ? "정상 바로 둘레" : dir + "쪽 " + km + "km")
+                    .append(r.has("e") ? " · 해발 " + r.get("e").getAsInt() + "m" : "")
+                    .append(r.has("h") ? " · 개방 " + r.get("h").getAsString() : "")
+                    .append(r.has("d") ? " · 장애인 칸" : "").append(r.has("f") ? " · 유료" : "").append(r.has("c") ? " · 손님만" : "")
+                    .append(" · ").append(String.format(Locale.ROOT, "%.5f, %.5f", la, lo)).append(" (").append(src).append(")");
+        }
+        s.addProperty("toilet_count", near.size());
+        s.add("toilets", arr);
+        t.append("\n").append(TOILET_SRC).append("\n산 페이지: ").append(MountainServlet.str(s, "url"));
+        return toolText(id, t.toString(), s, false);
+    }
+
+    /** 화장실 목록 - data/toilets.json 의 t 를 한 번 읽어 둠(없으면 빈 목록 - 도구가 "준비하지 못함"). */
+    private JsonArray toilets() {
+        JsonArray t = toilets;
+        if (t != null) return t;
+        try (InputStream in = getServletContext().getResourceAsStream("/data/toilets.json")) {
+            JsonElement e = in == null ? null : JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8));
+            t = e != null && e.isJsonObject() && e.getAsJsonObject().has("t") ? e.getAsJsonObject().getAsJsonArray("t") : new JsonArray();
+        } catch (Exception e) {
+            t = new JsonArray();
+        }
+        toilets = t;
+        return t;
     }
 
     private static JsonObject rain(JsonElement id, JsonObject p, String base, BiFunction<Double, Double, JsonObject> rain) {
