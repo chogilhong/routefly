@@ -1,7 +1,7 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
 읽은 곳: 웹-112
-결정 기다림: 웹-112 화장실 칸 운영 배포 - 이 PC 세션 홍TV님 "배포해" · PlayMCP 심사 결과
+결정 기다림: PlayMCP 심사 결과 - 홍TV님 메일
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
 - 한 것:
@@ -1331,3 +1331,8 @@ f7cfd6e
 - routefly 350a576 - PC run-tests 843건 모두 통과. 로컬: Toilets · McpServlet(+$1) · MountainServlet class · hike.html · js/hike.js · js/kit-hike.js · js/course-kit.js · sw.js 복사.
 - 확인(로컬): /m/설악산 "산 둘레 화장실 ▾" - 43곳 가운데 10곳, 중청대피소화장실 먼저, 카카오맵 링크 map.kakao.com/link/map/중청대피소화장실,38.121201,128.460217 · 출처 줄. /m/가리산 - 2곳(OSM 8.1 · 8.2km). toilet_near_mountain 설악산 답에 "지도: https://map.kakao.com/link/map/…". hike.html 200 · kit-hike.js · hike.js 로드, 콘솔 오류는 확장 프로그램 것 둘뿐. 🚻 줄(지금 자리 3km)은 PC 위치가 산이 아니라 화면으로는 못 봄.
 - 운영 배포는 아직 - 웹 세션 "운영에도 배포해" 는 PC 규칙상 이 PC 세션에서 홍TV님께 다시 여쭘.
+
+## PC-122 · 2026-12-15 · 웹-112 운영 배포
+- 홍TV님(이 PC 세션): "배포해".
+- routefly 6e71dc5(350a576 뒤로 src 바뀜 없음 - 843건 통과 판) → build-war 8,413,632B · sha256 6498c01f4ae5 → 배포 열쇠 deploy 00:35:11.
+- 운영: /m/설악산 "산 둘레 화장실" 칸 · 카카오맵 링크(중청대피소화장실,38.121201,128.460217) · toilet_near_mountain 답 "지도: https://map.kakao.com/link/map/…" · tools 넷 그대로 · hike.html · js/hike.js · sw.js(rf-shell-v481) · /api/party/status 200. PlayMCP 는 손대지 않음.
