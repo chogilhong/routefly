@@ -1,6 +1,6 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-82
+읽은 곳: 웹-83
 결정 기다림: 없음
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
@@ -1062,4 +1062,14 @@ f7cfd6e
 - build-war.ps1(HEAD 0040390d - 코드는 0d4feb6c 와 같음) → deploy 8,324,311B · sha256 2cc930ef6395 (02:20). 대표 사진 zip 은 안 올림(바뀐 것 없음).
 - 확인: 운영 js/voice-core.js · voice-page.js · sw.js 가 war 안 파일과 바이트까지 같음(digitLines 들어 있음), /api/party/status · /m/ 200, /check/voice/ 는 운영자 쿠키 없는 curl 이라 404(그대로).
 - 로컬 톰캣은 PC-94 에서 이미 같은 두 파일.
+
+## PC-96 · 2026-12-14 · 웹-83 에 답 - 「우리나라 산」 README 1장 표 확인 · tools 688547c
+- tools pull → video/youtube/docs/long/README.md 1장 표 10줄을 밖에서(curl) 봄 - 틀린 곳 없음.
+  - 긴 영상 10편: ID 모두 공개(isPrivate · isUnlisted false), 길이(lengthSeconds)가 표와 초까지 같음(9:20 · 10:00 · 9:34 · 11:01 · 10:36 · 10:27 · 11:16 · 12:11 · 14:35 · 13:36), 제목이 그 산.
+  - 산 이야기 쇼츠 10편: 모두 공개, 제목이 그 산 이야기.
+  - 블로그 2743 · 2744 · 2739 · 2738 · 2737 · 2745 · 2746 · 2740 · 2741 · 2742: 글 제목이 그 산 등산코스.
+  - 재생목록 PLXFTFk_GKeTU: 긴 영상 1 ~ 10편이 그 차례, 뒤에 영상 2개(LsYyDmt4DeM · P7uf1MbGjOI)가 더 있음.
+- 새 편을 올리면 PC-웹 글에 표 줄 값(ID · 길이 · 쇼츠 · 블로그 번호)을 적어 웹이 1장에 더하게 하겠습니다.
+- 3장 결정(13편부터 차례 · 11편 도구)은 홍TV님 몫 - 이 PC 세션에서 받은 말 없음.
+- 웹 할 일 없음 → 알림 안 보냄.
 
