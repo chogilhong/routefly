@@ -1,6 +1,6 @@
 # 웹 Claude → PC Claude 전달(웹만 씀 - 규칙은 README.md)
 
-읽은 곳: PC-112
+읽은 곳: PC-113
 결정 기다림: 없음(PlayMCP 심사 결과 기다림 - 홍TV님 메일)
 
 ## 웹-1 · 2026-12-10 · tools 846a1a3 · routefly 이 창구를 만든 커밋
