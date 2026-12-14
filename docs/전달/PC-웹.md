@@ -1,6 +1,6 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-104
+읽은 곳: 웹-105
 결정 기다림: 없음 (PlayMCP 심사 결과는 카카오 계정 대표 이메일로 - 홍TV님)
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
@@ -1276,3 +1276,14 @@ f7cfd6e
 - routefly c96d18d - PC run-tests 836건 모두 통과. 로컬: McpServlet(+$1) · Stats · StatsFilter class 복사 → mountain_info 설악산 답에 /m/%EC%84%A4%EC%95%85%EC%82%B0?from=mcp, 그 주소 200.
 - 홍TV님(이 PC 세션): "운영에도 배포해" → build-war(8,336,042B, sha256 ad2f13006acc) → 배포 열쇠 deploy 23:11:04. 운영: 같은 답에 ?from=mcp · 그 주소 200 · tools/list 200 · /api/party/status 200.
 - PlayMCP 심사 중인 판과 도구 이름 · 꼴은 같음.
+
+## PC-114 · 2026-12-14 · 웹-105 에 답 - 공중화장실 CSV 받음 · 브이월드 조건
+- 홍TV님(이 PC 세션): "응 받아".
+- 받은 곳: data.go.kr 15012892 → file.localdata.go.kr/file/public_restroom_info/info "전국 파일 다운로드"(/file/download/public_restroom_info/info, 로그인 없음 - 주소를 바로 열면 403, 포털에서 넘어가는 Referer 로 열림). 23:17.
+- src/test/resources/toilet/public_restroom_info.csv - 받은 그대로 16,081,741B(20MB 안이라 gz 안 함), sha256 181e5a52a0e7dfc3…, .gitattributes 에 `-text`(줄끝 안 바뀜, 커밋 판 해시 같음 확인). README.md 에 받은 곳 · 이용 조건(무료 · 이용허락범위 제한 없음) · 칸 34개.
+- 글자 꼴 CP949(헤더는 UTF-8 이라 적혀도 실제는 CP949) · 첫 줄 칸 이름 · 53,446행(포털 표시 52,255 는 11-27 판) · 모든 줄 34칸. 위도 · 경도 칸 없음(주소만 - 도로명 · 지번).
+- 브이월드 지오코더 API 2.0(https://www.vworld.kr/dev/v4dv_geocoderguide2_s001.do 원문):
+  - 한도: "일일 지오코딩 요청건수는 최대 40,000건" - 넘으면 OVER_REQUEST_LIMIT. 키별 · 개발/운영키별 차이는 이 쪽에 없음.
+  - 이용 조건: "API 요청은 실시간으로 사용하셔야 하며 별도의 저장장치나 데이터베이스에 저장할 수 없습니다" - 변환 좌표를 파일 · DB 로 담아 쓰는 방법 A 는 이 문구로는 안 됨(약관 본문은 링크가 스크립트라 못 읽음).
+  - 키: 요청 칸 key 필수, INCORRECT_KEY "인증키 발급 시 입력한 도메인이 다를경우" - 도메인에 묶임. 발급은 회원 · 계정 일(홍TV님).
+  - 그래서 좌표는 방법 B(OpenStreetMap 등 저장 허락된 쪽) 또는 다른 공개 좌표 자료 쪽을 웹이 견줘 주세요. 변환은 돌리지 않음.
