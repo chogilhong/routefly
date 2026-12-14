@@ -117,10 +117,10 @@ final class McpMore {
         switch (name) {
             case "mountain_weather":
                 return fromApi(id, s, nm + " 정상 자리 날씨 - 단기예보(시간별) · 중기예보(4 ~ 10일) · 미세먼지(가까운 측정소). 자료: 기상청 · 에어코리아. 정상은 보통 더 춥고 바람이 셉니다.",
-                        api.apply("/api/wx?" + at), "weather");
+                        api.apply("/api/wx?" + at), "weather", McpMore::wxText);
             case "hiking_safety":
                 return fromApi(id, s, nm + " 둘레 오늘의 산행 안전 - 기상특보 · 레이더 비(15km, 지난 10분 관측) · 산불위험 · 자외선 · 가까운 응급실. 자료: 기상청 · 산림청 · 국립중앙의료원. 위급하면 119.",
-                        api.apply("/api/safety?" + at), "safety");
+                        api.apply("/api/safety?" + at), "safety", McpMore::safetyText);
             case "mountain_courses":
                 return courses(id, s, nm, courseRows(api, lat, lon), base);
             case "parking_near_mountain":
@@ -128,7 +128,7 @@ final class McpMore {
             case "restaurants_near_mountain":
                 return nearTrailheads(id, s, nm, name, courseRows(api, lat, lon), api);
             case "tv_restaurants_near_mountain":
-                return fromApi(id, s, nm + " 정상 30km 안 TV 프로그램에 나온 맛집(카카오 장소 검색, 가까운 순). 영업 · 휴무는 가게에 확인하세요.", api.apply("/api/food?" + at), "tv_food");
+                return fromApi(id, s, nm + " 정상 30km 안 TV 프로그램에 나온 맛집(카카오 장소 검색, 가까운 순). 영업 · 휴무는 가게에 확인하세요.", api.apply("/api/food?" + at), "tv_food", McpMore::foodText);
             case "mountain_shelters":
                 return shelters(id, s, nm, Shelters.current());
             case "bloom_foliage_season":
@@ -143,10 +143,10 @@ final class McpMore {
     }
 
     /** 산 이름 없이 받는 도구. */
-    static JsonObject callFree(JsonElement id, String name, JsonObject args, String base, Function<String, JsonElement> api) {
+    static JsonObject callFree(JsonElement id, String name, JsonObject args, JsonArray peaks, String base, Function<String, JsonElement> api) {
         if ("weekend_good_mountains".equals(name))
             return fromApi(id, new JsonObject(), "이번 주말(토 · 일) 낮 날씨가 좋은 지역과 그 지역의 100대 명산. 자료: 기상청 단기 · 중기예보. 나라 전체 구역 예보라 산 위 날씨는 산 날씨(mountain_weather)로 다시 보세요.",
-                    api.apply("/api/weekend"), "weekend");
+                    api.apply("/api/weekend"), "weekend", o -> weekendText(o, peakNames(peaks)));
         String q = McpServlet.clean(MountainServlet.str(args, "place"));
         if (q == null) return McpServlet.toolText(id, "출조 포인트 · 항구 이름(place)을 적어 주세요.", null, true);
         return tide(id, q, tidePoints == null ? new JsonArray() : tidePoints, tideRegs == null ? new JsonObject() : tideRegs, LocalDate.now(WeatherServlet.KST), base, api);
@@ -159,20 +159,280 @@ final class McpMore {
     }
 
     /**
-     * 순수 함수 - 우리 /api 답 → 도구 답: 머리 글 + 받은 JSON(success 는 뺌, TEXT_MAX 자까지). 못 받았거나 unavailable 이면 오류(지어내지 않음).
-     * 구조 답(structuredContent)은 산 요약 s + key 칸에 받은 JSON 그대로.
+     * 순수 함수 - 우리 /api 답 → 도구 답: 머리 글 + fmt 가 만든 줄 글(TEXT_MAX 자까지). 못 받았거나 unavailable 이면 오류(지어내지 않음).
+     * 구조 답(structuredContent)은 산 요약 s + key 칸에 받은 JSON 그대로(success 는 뺌).
+     * 안전(safety)은 공공데이터 키가 없어 unavailable 이어도 레이더 비(rain)가 있으면 그것만 보임(화면 course-kit safetyRows 와 같음).
      */
-    static JsonObject fromApi(JsonElement id, JsonObject s, String head, JsonElement got, String key) {
+    static JsonObject fromApi(JsonElement id, JsonObject s, String head, JsonElement got, String key, Function<JsonObject, String> fmt) {
         String nm = MountainServlet.str(s, "name");
-        if (got == null || !got.isJsonObject() || got.getAsJsonObject().has("unavailable") || got.getAsJsonObject().has("success") && !got.getAsJsonObject().get("success").getAsBoolean())
+        JsonObject g = got != null && got.isJsonObject() ? got.getAsJsonObject() : null;
+        boolean bad = g == null || g.has("success") && !g.get("success").getAsBoolean() || g.has("unavailable") && !("safety".equals(key) && g.has("rain"));
+        String body = bad ? null : fmt.apply(g);
+        if (body == null || body.isBlank())
             return McpServlet.toolText(id, (nm != null ? nm + " - " : "") + "지금 이 자료를 받지 못했습니다. 잠시 뒤 다시 물어 주세요.", s.size() > 0 ? s : null, true);
-        JsonObject o = got.getAsJsonObject().deepCopy();
+        JsonObject o = g.deepCopy();
         o.remove("success");
         s.add(key, o);
-        String j = o.toString();
-        StringBuilder t = new StringBuilder(head).append('\n').append(j.length() > TEXT_MAX ? j.substring(0, TEXT_MAX) + " …(잘림 - 전체는 structuredContent)" : j);
+        StringBuilder t = new StringBuilder(head).append('\n').append(body.length() > TEXT_MAX ? body.substring(0, TEXT_MAX) + " …(잘림 - 전체는 structuredContent)" : body);
         if (s.has("url")) t.append("\n산 페이지: ").append(MountainServlet.str(s, "url"));
         return McpServlet.toolText(id, t.toString(), s, false);
+    }
+
+    private static String str(JsonObject o, String k) {
+        return o != null && o.has(k) && o.get(k).isJsonPrimitive() ? o.get(k).getAsString() : null;
+    }
+
+    private static JsonObject obj(JsonObject o, String k) {
+        return o != null && o.has(k) && o.get(k).isJsonObject() ? o.getAsJsonObject(k) : null;
+    }
+
+    private static JsonArray arr(JsonObject o, String k) {
+        return o != null && o.has(k) && o.get(k).isJsonArray() ? o.getAsJsonArray(k) : null;
+    }
+
+    /** 순수 함수 - 숫자 글(소수 .0 은 뺌). 없으면 null. */
+    static String n(JsonObject o, String k) {
+        Double v = dbl(o, k);
+        if (v == null) return null;
+        return v == Math.rint(v) ? String.valueOf(v.longValue()) : String.valueOf(Math.round(v * 10) / 10.0);
+    }
+
+    /** "2026-12-15" → "12-15(월)". 모양이 다르면 그대로. */
+    static String dayName(String date) {
+        try {
+            LocalDate d = LocalDate.parse(date);
+            return date.substring(5) + "(" + d.getDayOfWeek().getDisplayName(TextStyle.SHORT, Locale.KOREAN) + ")";
+        } catch (RuntimeException e) {
+            return date;
+        }
+    }
+
+    static final String[] SKY = {null, "맑음", null, "구름많음", "흐림"}, PTY = {null, "비", "비/눈", "눈", "소나기"};
+
+    /** 순수 함수 - /api/wx({weather, mid, air}) → 줄 글. 받지 못한 부분은 그렇게 적음. 셋 다 없으면 null. */
+    static String wxText(JsonObject o) {
+        StringBuilder t = new StringBuilder();
+        int got = 0;
+        JsonObject w = obj(o, "weather");
+        if (w != null && !w.has("unavailable") && arr(w, "hours") != null) {
+            got++;
+            t.append("[단기예보] ").append(str(w, "base") != null ? str(w, "base") + " 발표" : "").append(" (시간별 중 3시간마다, 06 ~ 21시)\n");
+            JsonObject days = obj(w, "days");
+            String cur = null;
+            for (JsonElement e : arr(w, "hours")) {
+                JsonObject h = e.getAsJsonObject();
+                String tm = str(h, "t");
+                if (tm == null || tm.length() < 16) continue;
+                int hh = Integer.parseInt(tm.substring(11, 13));
+                if (hh < 6 || hh > 21 || hh % 3 != 0) continue;
+                String date = tm.substring(0, 10);
+                if (!date.equals(cur)) {
+                    cur = date;
+                    t.append("- ").append(dayName(date));
+                    JsonObject d = obj(days, date);
+                    if (n(d, "tmn") != null) t.append(" 최저 ").append(n(d, "tmn")).append("°C");
+                    if (n(d, "tmx") != null) t.append(" 최고 ").append(n(d, "tmx")).append("°C");
+                    t.append('\n');
+                }
+                t.append("  ").append(tm.substring(11, 13)).append("시");
+                if (n(h, "tmp") != null) t.append(" ").append(n(h, "tmp")).append("°C");
+                Double pty = dbl(h, "pty"), sky = dbl(h, "sky");
+                String word = pty != null && pty >= 1 && pty <= 4 ? PTY[pty.intValue()] : sky != null && sky >= 1 && sky <= 4 ? SKY[sky.intValue()] : null;
+                if (word != null) t.append(" ").append(word);
+                if (n(h, "pop") != null) t.append(" · 강수확률 ").append(n(h, "pop")).append("%");
+                String pcp = str(h, "pcp");   // "1.0mm" · "1mm 미만" 처럼 mm 가 붙은 것만(뒷날은 "0" · "1" 처럼 와 뜻을 모름)
+                if (pcp != null && pcp.contains("mm")) t.append(" · 강수 ").append(pcp);
+                if (n(h, "wsd") != null) t.append(" · 바람 ").append(n(h, "wsd")).append("m/s");
+                t.append('\n');
+            }
+        } else t.append("[단기예보] 지금 받지 못했습니다.\n");
+        JsonObject m = obj(o, "mid");
+        if (m != null && !m.has("unavailable") && obj(m, "days") != null) {
+            got++;
+            t.append("[중기예보] ").append(str(m, "region") != null ? str(m, "region") : "").append(str(m, "city") != null ? "(" + str(m, "city") + " 기준)" : "")
+                    .append(str(m, "tmFc") != null ? " " + str(m, "tmFc") + " 발표" : "").append('\n');
+            for (java.util.Map.Entry<String, JsonElement> e : obj(m, "days").entrySet()) {
+                JsonObject d = e.getValue().getAsJsonObject();
+                t.append("- ").append(dayName(e.getKey()));
+                if (str(d, "wfAm") != null) t.append(" 오전 ").append(str(d, "wfAm")).append(n(d, "popAm") != null ? "(" + n(d, "popAm") + "%)" : "");
+                if (str(d, "wfPm") != null) t.append(" · 오후 ").append(str(d, "wfPm")).append(n(d, "popPm") != null ? "(" + n(d, "popPm") + "%)" : "");
+                if (n(d, "tmn") != null) t.append(" · 최저 ").append(n(d, "tmn")).append("°C");
+                if (n(d, "tmx") != null) t.append(" · 최고 ").append(n(d, "tmx")).append("°C");
+                t.append('\n');
+            }
+        } else t.append("[중기예보] 지금 받지 못했습니다.\n");
+        JsonObject a = obj(o, "air");
+        if (a != null && !a.has("unavailable") && (str(a, "pm10") != null || str(a, "pm25") != null)) {
+            got++;
+            t.append("[미세먼지] ").append(str(a, "station") != null ? str(a, "station") + " 측정소" : "").append(str(a, "dist_km") != null ? "(" + str(a, "dist_km") + "km)" : "")
+                    .append(str(a, "time") != null ? " " + str(a, "time") : "").append(": ");
+            if (str(a, "pm10") != null) t.append("미세먼지 ").append(str(a, "pm10")).append("㎍/㎥").append(str(a, "pm10Word") != null ? " " + str(a, "pm10Word") : "");
+            if (str(a, "pm25") != null) t.append(" · 초미세먼지 ").append(str(a, "pm25")).append("㎍/㎥").append(str(a, "pm25Word") != null ? " " + str(a, "pm25Word") : "");
+            t.append('\n');
+            JsonObject f = obj(a, "forecast");
+            if (f != null) for (java.util.Map.Entry<String, JsonElement> e : f.entrySet()) {
+                JsonObject d = e.getValue().isJsonObject() ? e.getValue().getAsJsonObject() : null;
+                if (d == null) continue;
+                t.append("- 예보 ").append(dayName(e.getKey())).append(": 미세먼지 ").append(str(d, "pm10") != null ? str(d, "pm10") : "-")
+                        .append(" · 초미세먼지 ").append(str(d, "pm25") != null ? str(d, "pm25") : "-").append('\n');
+            }
+        } else t.append("[미세먼지] 지금 받지 못했습니다.\n");
+        return got == 0 ? null : t.toString().trim();
+    }
+
+    static final String[] FIRE = {"낮음", "다소 높음", "높음", "매우 높음"};
+
+    /** 자외선 지수 말(course-kit uvWord 와 같은 기상청 단계). */
+    static String uvWord(int v) {
+        return v <= 2 ? "낮음" : v <= 5 ? "보통" : v <= 7 ? "높음" : v <= 10 ? "매우 높음" : "위험";
+    }
+
+    /** 비의 세기 말(course-kit rainWord 와 같은 기상청 강수강도). */
+    static String rainWord(double mmh) {
+        return mmh >= 15 ? "강한 비" : mmh >= 3 ? "보통 비" : "약한 비";
+    }
+
+    /** 순수 함수 - /api/safety → 줄 글(특보 · 레이더 비 · 산불위험 · 자외선 · 응급실). 화면 course-kit safetyRows 와 같은 말. */
+    static String safetyText(JsonObject o) {
+        StringBuilder t = new StringBuilder();
+        JsonObject w = obj(o, "warn");
+        if (w != null && arr(w, "lines") != null) {
+            List<String> mine = new ArrayList<>(), all = new ArrayList<>();
+            for (JsonElement e : arr(w, "lines")) {
+                JsonObject l = e.getAsJsonObject();
+                if (str(l, "type") == null) continue;
+                all.add(str(l, "type"));
+                if (l.has("mine") && l.get("mine").getAsBoolean()) mine.add(str(l, "type"));
+            }
+            t.append("- 기상특보: ").append(mine.isEmpty() ? "이 산 시도에 발효 중인 특보 없음" : "⚠ 이 산 시도에 " + String.join(" · ", mine) + " 발효 중").append('\n');
+            if (!all.isEmpty()) t.append("- 전국 특보: ").append(String.join(" · ", all)).append(" (지역은 https://www.weather.go.kr/w/special-report/overall.do)\n");
+        }
+        JsonObject r = obj(o, "rain");
+        if (r != null && str(r, "tm") != null) {
+            JsonArray rs = arr(r, "rain");
+            Double cnt = dbl(r, "count");
+            if (cnt == null || cnt == 0 || rs == null || rs.size() == 0) t.append("- 레이더 비(15km 안 관측 지점): 비 없음 · ").append(str(r, "tm")).append(" 기준\n");
+            else {
+                JsonObject n0 = rs.get(0).getAsJsonObject();
+                String dir = str(n0, "dir");
+                Double max = dbl(r, "max");
+                t.append("- 레이더 비(15km 안 관측 지점): ").append(n(r, "count")).append("곳 · 가까운 곳 ")
+                        .append(dir == null || dir.isEmpty() ? "바로 이 근처" : dir + "쪽 " + n(n0, "km") + "km")
+                        .append(max != null ? " · 가장 센 곳 " + rainWord(max) + "(시간당 " + n(r, "max") + "mm)" : "").append(" · ").append(str(r, "tm")).append(" 기준\n");
+            }
+        }
+        if (o.has("unavailable")) {
+            t.append("- 특보 · 산불위험 · 자외선 · 응급실은 지금 받지 못했습니다.");
+            return t.toString().trim();
+        }
+        JsonObject f = obj(o, "fire");
+        if (f != null && dbl(f, "level") != null) {
+            int lv = Math.max(0, Math.min(3, dbl(f, "level").intValue()));
+            t.append("- 산불위험(산림청): ").append(FIRE[lv]).append(" (").append(str(f, "name") != null ? str(f, "name") : "")
+                    .append(n(f, "meanavg") != null ? " 평균 지수 " + n(f, "meanavg") : "").append(str(f, "date") != null ? " · " + str(f, "date") + "시 분석" : "").append(")\n");
+        }
+        JsonObject u = obj(o, "uv");
+        String ud = str(u, "date");
+        if (ud != null && ud.matches("\\d{10}") && arr(u, "hours") != null) {
+            java.time.LocalDateTime b = java.time.LocalDateTime.of(Integer.parseInt(ud.substring(0, 4)), Integer.parseInt(ud.substring(4, 6)), Integer.parseInt(ud.substring(6, 8)), Integer.parseInt(ud.substring(8, 10)), 0);
+            java.util.Map<LocalDate, Integer> max = new java.util.TreeMap<>();
+            for (JsonElement e : arr(u, "hours")) {
+                JsonObject p = e.getAsJsonObject();
+                Double h = dbl(p, "h"), v = dbl(p, "v");
+                if (h == null || v == null) continue;
+                max.merge(b.plusHours(h.longValue()).toLocalDate(), v.intValue(), Math::max);
+            }
+            if (!max.isEmpty()) {
+                List<String> ds = new ArrayList<>();
+                max.forEach((d, v) -> ds.add(dayName(d.toString()) + " " + v + " " + uvWord(v)));
+                t.append("- 자외선 지수(하루 가장 높을 때): ").append(String.join(" · ", ds)).append('\n');
+            }
+        }
+        JsonArray er = arr(o, "er");
+        if (er != null && er.size() > 0) {
+            t.append("- 가까운 응급실(직선 거리):\n");
+            for (JsonElement e : er) {
+                JsonObject x = e.getAsJsonObject();
+                t.append("  ").append(str(x, "name"));
+                if (str(x, "kind") != null) t.append("(").append(str(x, "kind")).append(")");
+                if (n(x, "km") != null) t.append(" ").append(n(x, "km")).append("km");
+                if (str(x, "tel") != null) t.append(" · ").append(str(x, "tel"));
+                if (str(x, "addr") != null) t.append(" · ").append(str(x, "addr"));
+                t.append('\n');
+            }
+        }
+        return t.toString().trim();
+    }
+
+    /** 순수 함수 - /api/food → 줄 글(가까운 순): 이름(종류) 거리 · 나온 프로그램 · 전화 · 주소 · 카카오맵. 없으면 null. */
+    static String foodText(JsonObject o) {
+        JsonArray fs = arr(o, "food");
+        if (fs == null || fs.size() == 0) return null;
+        StringBuilder t = new StringBuilder();
+        for (JsonElement e : fs) {
+            JsonObject x = e.getAsJsonObject();
+            t.append("- ").append(str(x, "name"));
+            if (str(x, "kind") != null) t.append("(").append(str(x, "kind")).append(")");
+            Double d = dbl(x, "dist_m");
+            if (d != null) t.append(" ").append(d < 1000 ? d.longValue() + "m" : Math.round(d / 100) / 10.0 + "km");
+            JsonArray sh = arr(x, "shows");
+            if (sh != null && sh.size() > 0) {
+                List<String> ss = new ArrayList<>();
+                sh.forEach(v -> ss.add(v.getAsString()));
+                t.append(" · ").append(String.join(", ", ss));
+            }
+            if (str(x, "tel") != null && !str(x, "tel").isBlank()) t.append(" · ").append(str(x, "tel"));
+            if (str(x, "addr") != null) t.append(" · ").append(str(x, "addr"));
+            if (str(x, "url") != null) t.append(" · ").append(str(x, "url"));
+            t.append('\n');
+        }
+        return t.toString().trim();
+    }
+
+    /** 산 id → 이름(주말 지역의 산). */
+    static java.util.Map<String, String> peakNames(JsonArray peaks) {
+        java.util.Map<String, String> m = new java.util.HashMap<>();
+        if (peaks != null) for (JsonElement e : peaks) {
+            JsonObject p = e.getAsJsonObject();
+            String nm = str(p, "name");
+            if (nm == null) continue;
+            m.put(str(p, "id") != null ? str(p, "id") : nm, nm);
+        }
+        return m;
+    }
+
+    /** 순수 함수 - /api/weekend → 줄 글: 좋은 날이 있는 지역부터, 지역마다 날별 날씨(강수확률) · 좋음 표시 · 그 지역 100대 명산. 지역이 없으면 null. */
+    static String weekendText(JsonObject o, java.util.Map<String, String> names) {
+        JsonArray rs = arr(o, "regions");
+        if (rs == null || rs.size() == 0) return null;
+        List<String> good = new ArrayList<>(), rest = new ArrayList<>();
+        for (JsonElement e : rs) {
+            JsonObject r = e.getAsJsonObject();
+            JsonObject days = obj(r, "days");
+            if (days == null) continue;
+            StringBuilder l = new StringBuilder("- ").append(str(r, "name")).append(": ");
+            List<String> ds = new ArrayList<>();
+            boolean any = false;
+            for (java.util.Map.Entry<String, JsonElement> d : days.entrySet()) {
+                JsonObject x = d.getValue().getAsJsonObject();
+                boolean ok = x.has("good") && x.get("good").getAsBoolean();
+                any |= ok;
+                ds.add(dayName(d.getKey()) + " " + str(x, "word") + (n(x, "pop") != null ? "(" + n(x, "pop") + "%)" : "") + (ok ? " 좋음" : ""));
+            }
+            l.append(String.join(" · ", ds));
+            JsonArray ps = arr(r, "peaks");
+            if (ps != null && ps.size() > 0) {
+                List<String> pn = new ArrayList<>();
+                ps.forEach(p -> pn.add(names.getOrDefault(p.getAsString(), p.getAsString())));
+                l.append("\n  산: ").append(String.join(", ", pn));
+            }
+            (any ? good : rest).add(l.toString());
+        }
+        if (good.isEmpty() && rest.isEmpty()) return null;
+        StringBuilder t = new StringBuilder("(좋음 = 비 · 눈 · 흐림 없고 강수확률 30% 이하)\n");
+        t.append(good.isEmpty() ? "[좋은 날이 있는 지역] 없음\n" : "[좋은 날이 있는 지역]\n" + String.join("\n", good) + "\n");
+        if (!rest.isEmpty()) t.append("[나머지 지역]\n").append(String.join("\n", rest));
+        return t.toString().trim();
     }
 
     /** 정상 둘레(약 ±5km 사각형)를 지나는 등산 코스 줄(/api/courses, 가까운 출발점 순). 못 받으면 null. */

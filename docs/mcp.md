@@ -34,7 +34,7 @@
 | rain_near_summit | mountain | 정상 둘레 15km 기상청 레이더 지점 관측(10분, 예보 아님) - 비 오는 지점 수 · 방향 · 거리 · 세기. 못 받았으면 "비 없음" 이라 하지 않음 |
 
 - 자료: 웹앱 안 mountains100 · mountains-more · peak-elev · shorts.json + 서버가 이미 받아 둔 레이더(Radar.at - 바깥에 새로 묻지 않음).
-- 2026-12-15 홍TV님 "얼마나 사람들이 몰리겠어? 최대로 많이 넣어 줘" - 도구 4 → 17(McpMore). 날씨 · 안전 · 코스 · 주차 · 숙소 · 식당 · TV 맛집 · 주말 · 만조 간조는 화면이 쓰는 우리 /api 를 서버 안에서 부름(McpApi - RequestDispatcher.include, 같은 담아 두기라 바깥 호출이 크게 늘지 않음). 코스는 DB 읽기. 답 글은 머리 줄 + 받은 JSON(6,000자까지), 못 받으면 오류(지어내지 않음).
+- 2026-12-15 홍TV님 "얼마나 사람들이 몰리겠어? 최대로 많이 넣어 줘" - 도구 4 → 17(McpMore). 날씨 · 안전 · 코스 · 주차 · 숙소 · 식당 · TV 맛집 · 주말 · 만조 간조는 화면이 쓰는 우리 /api 를 서버 안에서 부름(McpApi - RequestDispatcher.include, 같은 담아 두기라 바깥 호출이 크게 늘지 않음). 코스는 DB 읽기. 답 글은 머리 줄 + 줄 글(6,000자까지 - 날씨 · 안전 · TV 맛집 · 주말도 2026-12-15 홍TV님 "그래 그렇게 해" 로 JSON 대신 줄 글, McpMore wxText · safetyText · foodText · weekendText, structuredContent 는 받은 JSON 그대로), 못 받으면 오류(지어내지 않음). 안전은 공공데이터 키가 없어도 레이더 비가 있으면 그것만 답함(화면과 같음).
 - 요청 제한: PlayMCP 처럼 한 곳(같은 IP)에서 여럿이 물으면 /api 분당 120번 남짓 제한에 걸릴 수 있음 - 몰리면 그때 SecurityFilter 에서 /api/mcp 몫을 따로 정함.
 - 위치 · 기록 · 개인정보는 받지 않음(산 이름만). 요청 제한 · gzip 은 /api 와 같음(SecurityFilter · GzipFilter). 브라우저 Origin 이 우리 이름이 아니면 403.
 - 규약: MCP Streamable HTTP, POST 한 곳에 JSON-RPC 2.0 한 건, 답은 application/json(SSE · 세션 없음), GET 405. 판 2025-11-25 · 2025-06-18 · 2025-03-26(PlayMCP 가 받는 범위 2025-03-26 ~ 2025-11-25). 공식 SDK 를 쓰지 않고 손으로 만든 서블릿 - MCP 공식 명세(modelcontextprotocol.io specification)의 Streamable HTTP 규칙(stateless · JSON 답)을 따름. PlayMCP 가이드 "활발한 SDK 를 쓰거나 참조" 는 심사 때 Inspector 점검 결과로 보임(SDK 로 바꿀지는 반려되면 정함). 운영 점검 결과는 6장.
@@ -59,6 +59,7 @@ curl -s -A "routefly-check" -H "Content-Type: application/json" -H "Accept: appl
 3. ⏳ PlayMCP 2026-12-14 심사 요청(PC-112, 홍TV님 "바로 심사 요청") - 심사 중 · Online · Tools 3, 결과는 홍TV님 카카오 대표 이메일로. 거절 사유가 오면 웹이 고치고 PC 가 배포 · 다시 요청. (등록 때: 로그인 · 개발자 콘솔 입력 · 심사 신청은 홍TV님 카카오 계정으로(PC 가 화면을 열고 아래 값을 칸에 맞춰 알려 드림). 콘솔의 실제 칸 이름은 PC 가 화면에서 확인.)
 4. 그 뒤 AI 에이전트 마켓플레이스 등록 가능 여부(개인 · 작은 사업자 자격은 아직 확인 못함).
 
+- PlayMCP 심사 중 수정(PC-125, 2026-12-15 콘솔 · 도움말 확인): 심사 중에는 콘솔에 수정 · 정보 불러오기 · 취소 단추가 없음. 상세 페이지 도구 목록은 수정 > 정보 불러오기 > 재심사 통과 뒤에만 바뀌고, AI 채팅은 부를 때마다 운영 서버의 최신 도구를 실시간으로 씀. 심사 정책은 도구 3 ~ 20개 권장.
 - 화장실 도구는 2026-12-15 00:08 운영에 올림(PC-120, 홍TV님 "운영에도 배포해"). PlayMCP 콘솔은 아직 Tools 3 - 심사 결과 뒤 콘솔 "정보 불러오기" → 수정 심사(홍TV님께 여쭘).
 
 ## 5. PlayMCP 등록에 넣을 값 (칸 이름은 콘솔 화면을 따름)

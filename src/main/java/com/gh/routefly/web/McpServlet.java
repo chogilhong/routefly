@@ -233,7 +233,7 @@ public class McpServlet extends HttpServlet {
     static JsonObject call(JsonElement id, String name, JsonObject args, JsonArray peaks, JsonArray toilets, String base, BiFunction<Double, Double, JsonObject> rain,
             Function<String, JsonElement> api) {
         if (name == null) return error(id, -32602, "도구 이름(name)이 없습니다.");
-        if (McpMore.freeTool(name)) return McpMore.callFree(id, name, args, base, api);
+        if (McpMore.freeTool(name)) return McpMore.callFree(id, name, args, peaks, base, api);
         switch (name) {
             case "find_mountain": {
                 String q = clean(MountainServlet.str(args, "query"));

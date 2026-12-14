@@ -56,23 +56,86 @@ public class McpMoreTest {
     public void 바깥_자료는_우리_api_로() throws Exception {
         JsonArray p = McpServletTest.peaks();
         List<String> asked = new ArrayList<>();
+        JsonElement wx = JsonParser.parseString(read("wx/wx-baekdam.json"));
         Function<String, JsonElement> api = path -> {
             asked.add(path);
-            if (path.startsWith("/api/wx?")) return JsonParser.parseString("{\"success\":true,\"weather\":{\"days\":[{\"date\":\"2026-12-15\",\"t\":-8}]},\"mid\":{},\"air\":{\"station\":\"설악\"}}");
+            if (path.startsWith("/api/wx?")) return wx;
             if (path.startsWith("/api/safety?")) return JsonParser.parseString("{\"success\":true,\"unavailable\":true}");
             return null;
         };
         JsonObject r = call(p, "mountain_weather", "{\"mountain\":\"설악산\"}", api);
         assertFalse(text(r), err(r));
-        assertTrue(text(r), text(r).startsWith("설악산 정상 자리 날씨") && text(r).contains("\"t\":-8") && !text(r).contains("\"success\"") && text(r).contains("?from=mcp"));
+        assertTrue(text(r), text(r).startsWith("설악산 정상 자리 날씨") && text(r).contains("[단기예보]") && !text(r).contains("{\"") && !text(r).contains("\"success\"") && text(r).contains("?from=mcp"));
         assertTrue("정상 좌표로 물음", asked.get(0).matches("/api/wx\\?lat=38\\.\\d{5}&lon=128\\.\\d{5}"));
-        assertEquals("설악", r.getAsJsonObject("structuredContent").getAsJsonObject("weather").getAsJsonObject("air").get("station").getAsString());
+        assertEquals("구조 답은 받은 JSON 그대로", "간성읍", r.getAsJsonObject("structuredContent").getAsJsonObject("weather").getAsJsonObject("air").get("station").getAsString());
         // 못 받음 · unavailable 은 오류(지어내지 않음)
         JsonObject s = call(p, "hiking_safety", "{\"mountain\":\"설악산\"}", api);
         assertTrue(err(s) && text(s).contains("받지 못했습니다"));
         assertTrue(err(call(p, "tv_restaurants_near_mountain", "{\"mountain\":\"설악산\"}", api)));
         assertTrue("주말(받는 값 없음)도 못 받으면 오류", err(call(p, "weekend_good_mountains", "{}", api)));
         assertTrue("산을 모르면 오류", err(call(p, "mountain_weather", "{\"mountain\":\"없는산이름\"}", api)));
+    }
+
+    private static String read(String res) throws Exception {
+        return new String(Files.readAllBytes(Paths.get("src/test/resources/" + res)), StandardCharsets.UTF_8);
+    }
+
+    /** 2026-12-15 홍TV님 "그래 그렇게 해" - 날씨 · 안전 · TV 맛집 · 주말 네 도구도 JSON 덩어리가 아니라 읽기 쉬운 줄 글로(받은 실제 응답으로 봄). */
+    @Test
+    public void 네_도구_줄_글() throws Exception {
+        String w = McpMore.wxText(JsonParser.parseString(read("wx/wx-baekdam.json")).getAsJsonObject());
+        assertTrue(w, w.startsWith("[단기예보] 2026-11-24 11:00 발표"));
+        assertTrue(w, w.contains("- 11-25(수) 최저 -12°C 최고 -2°C\n"));
+        assertTrue(w, w.contains("  12시 -7°C 맑음 · 강수확률 0% · 바람 8.6m/s\n"));
+        assertTrue(w, w.contains("[중기예보] 강원 영동(강릉 기준) 2026-11-24 06:00 발표\n- 11-28(토) 오전 구름많음(20%) · 오후 구름많음(20%) · 최저 7°C · 최고 12°C"));
+        assertTrue(w, w.contains("[미세먼지] 간성읍 측정소(14.8km) 2026-11-24 13:00: 미세먼지 25㎍/㎥ 좋음 · 초미세먼지 2㎍/㎥ 좋음"));
+        assertFalse("3시간마다만", w.contains("  13시 "));
+        assertTrue(w, w.contains("  15시 9°C 비 · 강수확률 60% · 바람 2m/s\n"));   // pcp "1" 은 뜻을 몰라 안 적음
+        JsonObject part = JsonParser.parseString(read("wx/wx-baekdam.json")).getAsJsonObject();
+        part.getAsJsonObject("mid").addProperty("unavailable", true);
+        assertTrue("못 받은 부분은 그렇게 적음", McpMore.wxText(part).contains("[중기예보] 지금 받지 못했습니다."));
+
+        JsonObject sf = new JsonObject();
+        sf.add("er", SafetyServlet.er(read("safety/er-near.xml")));
+        sf.add("fire", SafetyServlet.pickFire(SafetyServlet.fire(read("safety/fire-sido.json")), "서울특별시"));
+        sf.add("uv", SafetyServlet.uv(read("safety/uv.json")));
+        sf.add("warn", SafetyServlet.mark(SafetyServlet.warn(read("safety/warn-status.json")), "서울특별시"));
+        sf.add("rain", JsonParser.parseString("{\"tm\":\"14:30\",\"seen\":9,\"count\":2,\"max\":4.5,\"rain\":[{\"km\":3.2,\"dir\":\"북동\",\"mmh\":1.0}]}"));
+        String t = McpMore.safetyText(sf);
+        assertTrue(t, t.contains("- 기상특보: "));
+        assertTrue(t, t.contains("- 레이더 비(15km 안 관측 지점): 2곳 · 가까운 곳 북동쪽 3.2km · 가장 센 곳 보통 비(시간당 4.5mm) · 14:30 기준"));
+        assertTrue(t, t.contains("- 산불위험(산림청): 낮음 (서울특별시 평균 지수 12 · 2026-10-18 17시 분석)"));
+        assertTrue(t, t.contains("- 자외선 지수(하루 가장 높을 때): 10-18(일) "));
+        assertTrue(t, t.contains("- 가까운 응급실(직선 거리):\n  "));
+        JsonObject noKey = JsonParser.parseString("{\"success\":true,\"unavailable\":true,\"rain\":{\"tm\":\"14:30\",\"seen\":9,\"count\":0,\"max\":0,\"rain\":[]}}").getAsJsonObject();
+        assertEquals("키가 없어도 레이더는", "- 레이더 비(15km 안 관측 지점): 비 없음 · 14:30 기준\n- 특보 · 산불위험 · 자외선 · 응급실은 지금 받지 못했습니다.", McpMore.safetyText(noKey));
+        JsonObject r = McpMore.fromApi(null, new JsonObject(), "머리", noKey, "safety", McpMore::safetyText).getAsJsonObject("result");
+        assertFalse("레이더만 있어도 답함", err(r));
+        assertTrue(text(r), text(r).startsWith("머리\n- 레이더 비"));
+
+        String f = McpMore.foodText(JsonParser.parseString(read("food/tv30-seoraksan.json")).getAsJsonObject());
+        assertTrue(f, f.startsWith("- 신토불이(한식) 2.8km · 백반기행 · 033-672-3539 · 강원특별자치도 양양군 서면 설악로 1165 · https://place.map.kakao.com/10609225\n"));
+
+        JsonObject wk = new JsonObject();
+        JsonArray rs = new JsonArray();
+        for (Object[] x : new Object[][] {{"서울, 인천, 경기도", "맑음", 10, "bukhansan"}, {"강원도영동", "비", 60, "seoraksan"}}) {
+            JsonObject g = new JsonObject(), days = new JsonObject();
+            g.addProperty("code", "x");
+            g.addProperty("name", (String) x[0]);
+            days.add("2026-12-19", WeekendServlet.day((String) x[1], (Integer) x[2]));
+            days.add("2026-12-20", WeekendServlet.day("흐림", 20));
+            g.add("days", days);
+            JsonArray ps = new JsonArray();
+            ps.add((String) x[3]);
+            g.add("peaks", ps);
+            rs.add(g);
+        }
+        wk.add("regions", rs);
+        java.util.Map<String, String> names = new java.util.HashMap<>();
+        names.put("bukhansan", "북한산");
+        String k = McpMore.weekendText(wk, names);
+        assertTrue(k, k.contains("[좋은 날이 있는 지역]\n- 서울, 인천, 경기도: 12-19(토) 맑음(10%) 좋음 · 12-20(일) 흐림(20%)\n  산: 북한산\n[나머지 지역]\n- 강원도영동: 12-19(토) 비(60%) · 12-20(일) 흐림(20%)\n  산: seoraksan"));
+        assertNull("지역이 없으면 오류로", McpMore.weekendText(new JsonObject(), names));
     }
 
     @Test
