@@ -50,7 +50,7 @@ public class McpServletTest {
                 McpServlet.handle(rpc("initialize", "{\"protocolVersion\":\"1999-01-01\"}"), p, null, BASE, (a, b) -> null).getAsJsonObject("result").get("protocolVersion").getAsString());
         assertNull("알림(id 없음)은 답 없음", McpServlet.handle(JsonParser.parseString("{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}"), p, null, BASE, (a, b) -> null));
         JsonArray tools = McpServlet.handle(rpc("tools/list", null), p, null, BASE, (a, b) -> null).getAsJsonObject("result").getAsJsonArray("tools");
-        assertEquals("산 찾기 · 산 안내 · 정상 둘레 비 · 산 둘레 화장실(2026-12-14)", 4, tools.size());
+        assertEquals("산 찾기 · 산 안내 · 정상 둘레 비 · 산 둘레 화장실(2026-12-14) + 13개(2026-12-15 \"최대로 많이 넣어 줘\")", 17, tools.size());
         for (int i = 0; i < tools.size(); i++) {
             JsonObject t = tools.get(i).getAsJsonObject();
             assertTrue(t.get("name").getAsString(), t.getAsJsonObject("annotations").get("readOnlyHint").getAsBoolean());

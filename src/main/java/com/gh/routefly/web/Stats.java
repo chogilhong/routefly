@@ -383,7 +383,14 @@ final class Stats {
     }
 
     /** AI 창구 질문 칸 - 도구 이름(McpServlet 의 세 도구만) → 통계에 보이는 이름. */
-    static final Map<String, String> MCP_TOOLS = Map.of("find_mountain", "산 찾기", "mountain_info", "산 안내", "rain_near_summit", "정상 둘레 비", "toilet_near_mountain", "산 둘레 화장실");
+    /** AI 창구 도구 이름 → 통계 칸 이름(도구 목록의 title - 도구를 더하면 저절로, 2026-12-15 17개). */
+    static final Map<String, String> MCP_TOOLS = mcpTools();
+
+    private static Map<String, String> mcpTools() {
+        Map<String, String> m = new java.util.LinkedHashMap<>();
+        for (com.google.gson.JsonElement e : McpServlet.tools()) m.put(e.getAsJsonObject().get("name").getAsString(), e.getAsJsonObject().get("title").getAsString());
+        return java.util.Collections.unmodifiableMap(m);
+    }
 
     /**
      * AI 창구(/api/mcp) 질문 한 번(2026-12-14 홍TV님 "진행해" - AI 가 우리에게 물어 온 횟수를 /stats 에서).

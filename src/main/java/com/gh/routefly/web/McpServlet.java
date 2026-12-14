@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.BiFunction;
+import java.util.function.Function;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -25,7 +26,8 @@ import com.google.gson.JsonParser;
  * 과기정통부 AI 에이전트 마켓플레이스 · ChatGPT · Claude 같은 AI 가 산 이름으로 묻고 routefly 산 페이지로 잇게(docs/mcp.md).
  * <ul>
  *   <li>읽기만 - 웹앱 안 자료(mountains100 · mountains-more · peak-elev · shorts.json)와 서버가 이미 받아 둔 레이더(Radar.at - 바깥에 새로 묻지 않음).</li>
- *   <li>위치 · 기록 · 개인정보는 받지 않음(산 이름만). DB 도 쓰지 않음. 요청 제한 · gzip 은 /api 와 같음(SecurityFilter · GzipFilter).</li>
+ *   <li>위치 · 기록 · 개인정보는 받지 않음(산 이름만). 요청 제한 · gzip 은 /api 와 같음(SecurityFilter · GzipFilter).</li>
+ *   <li>2026-12-15 홍TV님 "최대로 많이 넣어 줘" - 도구 13개 더함(McpMore): 날씨 · 안전 · 코스(DB 읽기) · 주차 · 숙소 · 식당 · TV 맛집 · 주말 · 만조 간조는 우리 /api 를 서버 안에서 부름(McpApi).</li>
  *   <li>세션 없음(Mcp-Session-Id 를 주지 않음) · 답은 늘 application/json 한 덩이(SSE 없음) · GET 은 405(서버가 먼저 보낼 것이 없음).</li>
  * </ul>
  */
@@ -62,7 +64,8 @@ public class McpServlet extends HttpServlet {
         }
         String base = ShareServlet.baseUrl(RouteflyConfig.get("site.baseUrl"), req.getScheme(), req.getServerName(), req.getServerPort(),
                 req.getContextPath(), req.getHeader("X-Forwarded-Proto"));
-        JsonObject out = handle(body, peaks(), Toilets.load(getServletContext()), base, Radar::at);
+        McpMore.load(getServletContext());   // 대피소 · 산불예방 통제 · 출조 포인트(2026-12-15)
+        JsonObject out = handle(body, peaks(), Toilets.load(getServletContext()), base, Radar::at, McpApi.of(getServletContext(), req, resp));
         String[] c = counted(body, out);   // AI 질문 수 - /stats(2026-12-14 홍TV님 "진행해"), PC 확인용(routefly-check)은 뺌
         if (c != null && !StatsFilter.selfCheck(req.getHeader("User-Agent"))) Stats.mcp(c[0], c[1], c[2] != null);
         if (out == null) {   // 알림(id 없음) - 답 없이 202
@@ -115,6 +118,7 @@ public class McpServlet extends HttpServlet {
         p = MountainServlet.plusMore(p, MountainServlet.readMore(ctx));
         MountainServlet.withElev(p, MountainServlet.readElev(ctx));
         MountainServlet.withShorts(p, MountainServlet.readShorts(ctx));
+        MountainServlet.withSeason(p, MountainServlet.readSeason(ctx));   // 꽃 · 단풍 관측(bloom_foliage_season, 2026-12-15)
         peaks = p;
         return p;
     }
@@ -131,6 +135,11 @@ public class McpServlet extends HttpServlet {
      * 묶음(배열)은 2025-06-18 판에서 빠져 받지 않음.
      */
     static JsonObject handle(JsonElement body, JsonArray peaks, JsonArray toilets, String base, BiFunction<Double, Double, JsonObject> rain) {
+        return handle(body, peaks, toilets, base, rain, path -> null);
+    }
+
+    /** api - 우리 /api 를 서버 안에서 부르기(McpApi, 2026-12-15 더한 도구 - 날씨 · 안전 · 코스 · 주차 · 숙소 · 식당 · TV 맛집 · 주말 · 만조 간조). */
+    static JsonObject handle(JsonElement body, JsonArray peaks, JsonArray toilets, String base, BiFunction<Double, Double, JsonObject> rain, Function<String, JsonElement> api) {
         if (body == null || !body.isJsonObject()) return error(null, -32600, "요청 하나(JSON 객체)만 받습니다.");
         JsonObject m = body.getAsJsonObject();
         JsonElement id = m.get("id");
@@ -150,7 +159,7 @@ public class McpServlet extends HttpServlet {
             }
             case "tools/call":
                 return call(id, MountainServlet.str(params, "name"),
-                        params.has("arguments") && params.get("arguments").isJsonObject() ? params.getAsJsonObject("arguments") : new JsonObject(), peaks, toilets, base, rain);
+                        params.has("arguments") && params.get("arguments").isJsonObject() ? params.getAsJsonObject("arguments") : new JsonObject(), peaks, toilets, base, rain, api);
             default:
                 return error(id, -32601, "없는 방법입니다: " + method);
         }
@@ -168,7 +177,8 @@ public class McpServlet extends HttpServlet {
         info.addProperty("version", "1.0.0");
         r.add("serverInfo", info);
         r.addProperty("instructions", "우리나라 산(산림청 100대 명산과 이름난 산)의 공식 높이, routefly 산 페이지(코스 · 3D 영상 · 따라가기) 주소, 산 이야기 영상, "
-                + "정상 둘레 15km 레이더 비 관측, 정상 둘레 화장실을 알려 줍니다. 위치나 개인정보는 받지 않습니다. 비 정보는 지난 10분 관측이며 예보가 아닙니다. 산행 중 위급하면 119 입니다.");
+                + "정상 둘레 15km 레이더 비 관측, 정상 둘레 화장실, 산 날씨(기상청 예보 · 미세먼지), 오늘의 산행 안전(특보 · 산불위험 · 자외선 · 응급실), 등산 코스, 들머리 주차장 · 숙소 · 식당, TV 맛집, "
+                + "국립공원 대피소, 꽃 · 단풍 시기(지난 관측), 국립공원 산불예방 통제, 가까운 산, 이번 주말 날씨 좋은 산, 바다낚시 출조 물때를 알려 줍니다. 위치나 개인정보는 받지 않습니다(산 · 포인트 이름만). 비 정보는 지난 10분 관측이며 예보가 아닙니다. 산행 중 위급하면 119 입니다.");
         return r;
     }
 
@@ -188,23 +198,27 @@ public class McpServlet extends HttpServlet {
                 "List public restrooms near a Korean mountain summit (nearest first, within 10 km) with direction, distance and, when known, opening hours, "
                         + "from routefly(루트플라이). Data: Korea National Park Service restroom data (2014) and OpenStreetMap; may differ on site.",
                 "mountain", "Mountain name in Korean or routefly page id"));
+        McpMore.addTools(a);   // 더한 도구 13개(2026-12-15 홍TV님 "최대로 많이 넣어 줘")
         return a;
     }
 
-    private static JsonObject tool(String name, String title, String desc, String arg, String argDesc) {
+    /** 도구 하나(받는 값 arg 가 null 이면 받는 값 없음). */
+    static JsonObject tool(String name, String title, String desc, String arg, String argDesc) {
         JsonObject t = new JsonObject();
         t.addProperty("name", name);
         t.addProperty("title", title);
         t.addProperty("description", desc);
         JsonObject schema = new JsonObject(), props = new JsonObject(), p = new JsonObject();
         schema.addProperty("type", "object");
-        p.addProperty("type", "string");
-        p.addProperty("description", argDesc);
-        props.add(arg, p);
         schema.add("properties", props);
-        JsonArray req = new JsonArray();
-        req.add(arg);
-        schema.add("required", req);
+        if (arg != null) {
+            p.addProperty("type", "string");
+            p.addProperty("description", argDesc);
+            props.add(arg, p);
+            JsonArray req = new JsonArray();
+            req.add(arg);
+            schema.add("required", req);
+        }
         t.add("inputSchema", schema);
         JsonObject ann = new JsonObject();
         ann.addProperty("title", title);   // PlayMCP 심사 - annotations 다섯 값 모두(PC-104)
@@ -216,8 +230,10 @@ public class McpServlet extends HttpServlet {
         return t;
     }
 
-    static JsonObject call(JsonElement id, String name, JsonObject args, JsonArray peaks, JsonArray toilets, String base, BiFunction<Double, Double, JsonObject> rain) {
+    static JsonObject call(JsonElement id, String name, JsonObject args, JsonArray peaks, JsonArray toilets, String base, BiFunction<Double, Double, JsonObject> rain,
+            Function<String, JsonElement> api) {
         if (name == null) return error(id, -32602, "도구 이름(name)이 없습니다.");
+        if (McpMore.freeTool(name)) return McpMore.callFree(id, name, args, base, api);
         switch (name) {
             case "find_mountain": {
                 String q = clean(MountainServlet.str(args, "query"));
@@ -239,7 +255,9 @@ public class McpServlet extends HttpServlet {
             }
             case "mountain_info":
             case "rain_near_summit":
-            case "toilet_near_mountain": {
+            case "toilet_near_mountain":
+            default: {
+                if (!McpMore.mountainTool(name) && !List.of("mountain_info", "rain_near_summit", "toilet_near_mountain").contains(name)) return error(id, -32602, "없는 도구입니다: " + name);
                 String q = clean(MountainServlet.str(args, "mountain"));
                 if (q == null) return toolText(id, "산 이름(mountain)을 적어 주세요.", null, true);
                 JsonObject p = one(peaks, q);
@@ -250,11 +268,10 @@ public class McpServlet extends HttpServlet {
                     for (JsonObject o : many) t.append(' ').append(MountainServlet.str(o, "id")).append(';');
                     return toolText(id, t.substring(0, t.length() - 1), null, true);
                 }
+                if (McpMore.mountainTool(name)) return McpMore.call(id, name, p, peaks, base, api);
                 if ("toilet_near_mountain".equals(name)) return toilet(id, p, base, toilets);
                 return "mountain_info".equals(name) ? info(id, p, base) : rain(id, p, base, rain);
             }
-            default:
-                return error(id, -32602, "없는 도구입니다: " + name);
         }
     }
 

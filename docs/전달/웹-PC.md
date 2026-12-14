@@ -973,3 +973,13 @@
 - Toilets.block 에 en 인자(한국어 산 페이지는 false). ToiletNearTest 1건 더함 - 844건 모두 통과. 되돌려 확인: MountainEn 의 칸 줄을 빼면 ToiletNearTest 실패.
 - PC 할 것: 로컬 배포(Toilets · MountainEn · MountainServlet class - 산 페이지 HTML 담기 때문에 MountainServlet 도) → /en/m/seoraksan(또는 영어 설악산 주소) 칸 펼쳐 Jungcheong shelter restroom 0.5 km northwest · 카카오맵 열림, 한국어 /m/설악산 칸 그대로. 운영 배포는 홍TV님 "배포해" 뒤.
 
+## 웹-114 · 2026-12-15 · 🤖 AI 창구 도구 4 → 17
+- 홍TV님(이 웹 세션): "PlayMCP 에서 3개 밖에 안 돼?" 에 웹이 첫 판 기준(DB · 바깥 호출 안 씀)을 말씀드리자 "얼마나 사람들이 몰리겠어? 최대로 많이 넣어 줘".
+- 더한 13개(McpMore): mountain_weather(/api/wx) · hiking_safety(/api/safety) · mountain_courses(/api/courses 정상 ±5km, DB 읽기) · parking_near_mountain(코스 출발점 1km 넘게 떨어진 들머리 3곳 → /api/parking) · lodging_near_mountain · restaurants_near_mountain(첫 들머리 → /api/stays) · tv_restaurants_near_mountain(/api/food) · mountain_shelters · bloom_foliage_season · wildfire_closures · nearby_mountains · weekend_good_mountains(받는 값 없음, /api/weekend) · fishing_tide(place - 포인트 384곳, 7일 물때 계산 + /api/tide).
+- 바깥 자료는 새 McpApi 가 RequestDispatcher.include 로 우리 /api 를 서버 안에서 GET 처럼 부름(같은 담아 두기 · 필터는 안 거침 · 진짜 응답에 머리를 안 남김). 클라우드에는 톰캣이 없어 include 는 시험하지 못함 - 시험은 받은 답을 흉내 냄.
+- /stats 도구별 칸 이름은 도구 title 에서 저절로(Stats.MCP_TOOLS). 새 테스트 McpMoreTest 5건(+ McpServletTest 본문 17개) - 849건 모두 통과. 되돌려 확인: 들머리 1km 묶기를 빼면 실패.
+- PC 할 것:
+  1. 로컬 배포 - McpServlet · McpMore · McpApi · Stats class.
+  2. 로컬 curl(routefly-check): tools/list 17개 → tools/call 13개를 설악산으로 하나씩(fishing_tide 는 place 가거도, weekend 는 {}) - 답이 "받지 못했습니다" 오류인 것은 무엇인지(설정 키 없음 · include 문제) 적기. 특히 include 가 되는지(mountain_weather 답에 JSON) · 진짜 응답 머리(Content-Type application/json)가 그대로인지.
+  3. 답 글 길이 · 걸린 시간을 PC-웹 에. 운영 배포는 홍TV님 "배포해" 뒤. PlayMCP 는 심사 결과 뒤 "정보 불러오기"(17개) → 수정 심사(홍TV님).
+

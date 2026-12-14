@@ -18,9 +18,24 @@
 | find_mountain | query(산 이름 일부) | 산 이름 · 지역 · 공식 높이 · 산 페이지 주소(최대 10, 100대 명산 먼저) |
 | mountain_info | mountain(이름 · id) | 공식 높이와 출처(정상석 · 국토지리정보원 · 산림청), 최고봉 · 오를 수 있는 정상, ⛔ 통제, 산 페이지 주소, 산 이야기 쇼츠 · 「우리나라 산」 긴 영상 · 블로그 |
 | toilet_near_mountain | mountain | 정상 10km 안 화장실 가까운 순 10곳 - 방향 · 거리 · 해발 · 개방시간(아는 곳만) · 장애인 칸 · 유료 · 손님만 · 위경도 · 출처 · 카카오맵 링크(map, 2026-12-14 "두 개 진행해"). 셈은 Toilets.near(산 페이지 🚻 칸과 같음). 자료 data/toilets.json(web.ToiletData - 국립공원공단 국립공원 화장실 15003468(2014) + OpenStreetMap amenity=toilets(ODbL, 50m 안 겹치면 공원 것) + 행안부 공중화장실정보 개방시간(지번 · 이름이 맞을 때만)). 자료가 없으면 오류로 "준비하지 못함". 2026-12-14 홍TV님 "화장실 도구 진행해" |
+| mountain_weather · 산 날씨 | mountain | /api/wx(정상 좌표) - 단기예보 · 중기예보 · 미세먼지 |
+| hiking_safety · 오늘의 산행 안전 | mountain | /api/safety - 기상특보 · 레이더 비 · 산불위험 · 자외선 · 가까운 응급실 |
+| mountain_courses · 등산 코스 | mountain | /api/courses(정상 ±5km 사각형, kind=hike, DB 읽기) - 가까운 출발점 15개 · 거리 · 오르막 · 최고 높이 · /c/코스?from=mcp |
+| parking_near_mountain · 들머리 주차장 | mountain | 코스 출발점 가운데 1km 넘게 떨어진 들머리 3곳 → /api/parking |
+| lodging_near_mountain · 들머리 숙소 | mountain | 첫 들머리 → /api/stays(TourAPI, 제휴 링크 아님) |
+| restaurants_near_mountain · 들머리 식당 | mountain | 첫 들머리 → /api/stays?kind=food |
+| tv_restaurants_near_mountain · TV 맛집 | mountain | /api/food(정상 30km) |
+| mountain_shelters · 국립공원 대피소 | mountain | data/knps-shelters.json(Shelters) - 이름 · 예약 받음 · 공단 예약시스템 |
+| bloom_foliage_season · 꽃 · 단풍 시기 | mountain | data/season.json - 산 페이지 철 칸 글(지난 관측, 올해 예측 아님) |
+| wildfire_closures · 산불예방 통제 | mountain | data/knps-close.json - 해마다 통제된 구간(공단 기록) · 오늘 상태 링크 |
+| nearby_mountains · 가까운 산 | mountain | 60km 안 100대 · 이름난 산(MountainServlet.nearbyBoth) |
+| weekend_good_mountains · 이번 주말 날씨 좋은 산 | (없음) | /api/weekend |
+| fishing_tide · 출조 물때 | place | tidefly 포인트 384곳 - 7일 음력 · 물때 · 일출몰(계산) + 오늘 만조 · 간조 /api/tide |
 | rain_near_summit | mountain | 정상 둘레 15km 기상청 레이더 지점 관측(10분, 예보 아님) - 비 오는 지점 수 · 방향 · 거리 · 세기. 못 받았으면 "비 없음" 이라 하지 않음 |
 
-- 자료: 웹앱 안 mountains100 · mountains-more · peak-elev · shorts.json + 서버가 이미 받아 둔 레이더(Radar.at - 바깥에 새로 묻지 않음). DB 안 씀.
+- 자료: 웹앱 안 mountains100 · mountains-more · peak-elev · shorts.json + 서버가 이미 받아 둔 레이더(Radar.at - 바깥에 새로 묻지 않음).
+- 2026-12-15 홍TV님 "얼마나 사람들이 몰리겠어? 최대로 많이 넣어 줘" - 도구 4 → 17(McpMore). 날씨 · 안전 · 코스 · 주차 · 숙소 · 식당 · TV 맛집 · 주말 · 만조 간조는 화면이 쓰는 우리 /api 를 서버 안에서 부름(McpApi - RequestDispatcher.include, 같은 담아 두기라 바깥 호출이 크게 늘지 않음). 코스는 DB 읽기. 답 글은 머리 줄 + 받은 JSON(6,000자까지), 못 받으면 오류(지어내지 않음).
+- 요청 제한: PlayMCP 처럼 한 곳(같은 IP)에서 여럿이 물으면 /api 분당 120번 남짓 제한에 걸릴 수 있음 - 몰리면 그때 SecurityFilter 에서 /api/mcp 몫을 따로 정함.
 - 위치 · 기록 · 개인정보는 받지 않음(산 이름만). 요청 제한 · gzip 은 /api 와 같음(SecurityFilter · GzipFilter). 브라우저 Origin 이 우리 이름이 아니면 403.
 - 규약: MCP Streamable HTTP, POST 한 곳에 JSON-RPC 2.0 한 건, 답은 application/json(SSE · 세션 없음), GET 405. 판 2025-11-25 · 2025-06-18 · 2025-03-26(PlayMCP 가 받는 범위 2025-03-26 ~ 2025-11-25). 공식 SDK 를 쓰지 않고 손으로 만든 서블릿 - MCP 공식 명세(modelcontextprotocol.io specification)의 Streamable HTTP 규칙(stateless · JSON 답)을 따름. PlayMCP 가이드 "활발한 SDK 를 쓰거나 참조" 는 심사 때 Inspector 점검 결과로 보임(SDK 로 바꿀지는 반려되면 정함). 운영 점검 결과는 6장.
 - 산 페이지 주소에 꼬리표 ?from=mcp(2026-12-14 홍TV님 "지금 해도 되겠어") - AI 답의 링크로 들어온 사람은 /stats 들어온 곳 "AI 도구(MCP)" 로 따로 셈.
