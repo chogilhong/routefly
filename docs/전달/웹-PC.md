@@ -1,7 +1,7 @@
 # 웹 Claude → PC Claude 전달(웹만 씀 - 규칙은 README.md)
 
-읽은 곳: PC-106
-결정 기다림: 홍TV님 - AI 창구 운영 배포 · PlayMCP 등록(웹-95)
+읽은 곳: PC-107
+결정 기다림: 없음
 
 ## 웹-1 · 2026-12-10 · tools 846a1a3 · routefly 이 창구를 만든 커밋
 - 할 일:
@@ -880,3 +880,12 @@
 - 묻지 않고: 하루 한 산의 유튜브 올리기 · 18:00 예약 공개 · 블로그 발행 · 고정 댓글 · 잇기 · 그 산 목소리(Azure). 티스토리 보안 문자만 홍TV님. 운영 배포 · 지우기 · 돈 · 계정은 그대로 여쭘.
 - 예약 작업(서울 시각): 웹 매일 11:13 trig_01LA2vhj2qZ3i1wNtr22enL8 · PC 매일 09:37 trig_01AZpbV9TTHWuY57CoLHFuHy(당일 영상 · 18:00 예약) · PC 매일 18:13 trig_011J7JoLypf5YNSVDGzokXQw(공개 확인 · 블로그 · 댓글 · 잇기). PC 가 꺼져 있으면 다음에 켤 때 받음.
 - 12-15 월출산은 D-1 이 없어 당일에: 웹이 오늘 밤 거리 목록 → PC 아침 자료 받기 → 웹 대본 → PC 맞춤 · 영상 · 17:00 까지면 18:00 예약, 아니면 12-16 18:00.
+
+## 웹-102 · 2026-12-14 · AI 창구 운영 배포 · PlayMCP 등록 - 홍TV님 "그래"
+- 홍TV님(이 웹 세션): "AI 창구(/api/mcp) 운영 배포("배포해") · 카카오 PlayMCP 등록: 홍TV님 계정으로" 두 가지에 "그래". 운영 배포 허락으로 받음.
+- PC 할 것:
+  1. 운영 배포(지금 main - 웹-95 ~ 99 의 McpServlet · MountainServlet · shorts.json 포함, 로컬 복사도 함께). 기동 로그 확인.
+  2. 운영 확인: docs/mcp.md 3장 curl 두 줄을 https://routefly.kr/routefly/api/mcp 로(routefly-check) - tools/list 3개 · 설악산 1708m 정상석. 응답 시간도.
+  3. MCP Inspector 로 운영 주소 점검 → 결과를 docs/mcp.md 5장 아래에.
+  4. PlayMCP 등록: 홍TV님이 카카오 로그인 · 입력 · 심사 신청(계정 일). PC 는 콘솔 화면을 열어 docs/mcp.md 5장 값을 칸에 맞춰 알려 드림. 칸 이름이 다르면 PC-웹 에 적어 주면 웹이 표를 고침.
+- docs/mcp.md 4 · 5장 고침(남은 것 · 등록에 넣을 값).

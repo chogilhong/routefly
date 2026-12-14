@@ -34,8 +34,23 @@ curl -s -A "routefly-check" -H "Content-Type: application/json" -H "Accept: appl
 curl -s -A "routefly-check" -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"mountain_info","arguments":{"mountain":"설악산"}}}' http://localhost:8080/routefly/api/mcp
 ```
 
-## 4. 남은 것 (홍TV님 결정 · 계정)
+## 4. 남은 것
 
-1. 운영 배포("배포해") - 그 뒤 주소 https://routefly.kr/routefly/api/mcp
-2. PlayMCP 등록(카카오 계정 · 개발자 콘솔 · 심사) - 이용가이드 · 심사 기준 원문을 PC 가 먼저 읽고 적을 것(클라우드 망에서는 playmcp.kakao.com 이 안 열림).
-3. 그 뒤 AI 에이전트 마켓플레이스 등록 가능 여부(개인 · 작은 사업자 자격은 아직 확인 못함).
+1. 운영 배포 - 2026-12-14 홍TV님 "그래"(웹 세션, 운영 배포 · PlayMCP 등록 둘 다). 주소 https://routefly.kr/routefly/api/mcp
+2. 운영 주소로 MCP Inspector 점검(PC) - 결과를 여기 5장 아래에.
+3. PlayMCP 등록 - 로그인 · 개발자 콘솔 입력 · 심사 신청은 홍TV님 카카오 계정으로(PC 가 화면을 열고 아래 값을 칸에 맞춰 알려 드림). 콘솔의 실제 칸 이름은 PC 가 화면에서 확인.
+4. 그 뒤 AI 에이전트 마켓플레이스 등록 가능 여부(개인 · 작은 사업자 자격은 아직 확인 못함).
+
+## 5. PlayMCP 등록에 넣을 값 (칸 이름은 콘솔 화면을 따름)
+
+| 값 | 넣을 것 |
+|---|---|
+| 서버 이름 | routefly(루트플라이) - "kakao" 없음 |
+| 주소(Streamable HTTP) | https://routefly.kr/routefly/api/mcp |
+| 인증 | 없음(로그인 · 개인정보 없음, 산 이름만 받음) |
+| 한 줄 설명 | 우리나라 산의 공식 높이 · 통제 · 산 페이지와 정상 둘레 기상청 레이더 비 소식을 알려 주는 등산 도구 |
+| 영문 설명 | Korean mountain info from routefly(루트플라이): official summit heights, closures, trail pages and live KMA radar rain near the summit. |
+| 도구 | find_mountain · mountain_info · rain_near_summit(모두 읽기만) |
+| 예시 질문 | "설악산 높이가 얼마야?" · "무등산 지금 정상 둘레에 비 와?" · "백운산이 어디 어디 있어?" |
+| 만든 이 · 연락 | 홍TV님 계정 정보(PC 가 적지 않음) |
+
