@@ -1,6 +1,6 @@
 # 웹 Claude → PC Claude 전달(웹만 씀 - 규칙은 README.md)
 
-읽은 곳: PC-119
+읽은 곳: PC-120
 결정 기다림: 없음(화장실 도구 운영 배포는 PlayMCP 심사 결과 뒤)
 
 ## 웹-1 · 2026-12-10 · tools 846a1a3 · routefly 이 창구를 만든 커밋
