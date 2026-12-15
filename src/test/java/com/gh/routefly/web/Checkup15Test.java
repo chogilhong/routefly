@@ -62,7 +62,7 @@ public class Checkup15Test {
     public void A2_목소리_한_달_상한() throws Exception {
         Path f = Files.createTempDirectory("voice15").resolve("voice-usage.txt");
         VoiceServlet.resetUsage(f);
-        assertEquals("설정이 없으면 60만 자", 600_000L, VoiceServlet.monthMax());
+        assertEquals("설정이 없으면 300만 자(2026-12-15 홍TV님)", 3_000_000L, VoiceServlet.monthMax());
         assertTrue(VoiceServlet.reserve(300, 1000));
         assertTrue(VoiceServlet.reserve(700, 1000));
         assertFalse("상한을 넘는 줄은 막음", VoiceServlet.reserve(1, 1000));

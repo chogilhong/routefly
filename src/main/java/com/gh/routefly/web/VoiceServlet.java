@@ -50,9 +50,10 @@ public class VoiceServlet extends HttpServlet {
     /**
      * 한 달에 Azure 로 보낼 글자 상한(점검 15차 A2 · B1, 2026-11-29) - 넘으면 서버가 Azure 를 부르지 않고 429.
      * S0 유료라 전에는 화면 표시만 하고 막는 곳이 없었음(열쇠가 새면 스크립트로 1분에 50만 자). 홍TV님 Azure 예산 10달러(Korea Central 신경망 100만 자 15달러 → 약 66만 자)에 여유를 둔 60만 자.
+     * 2026-12-15 홍TV님 "300만 자로 두기" - 운영자만 쓰는 화면이라 사람을 막는 선이 아니라 사고(스크립트 되풀이 · 열쇠 유출) 때 요금을 멈추는 선(HD 100만 자 22달러 → 약 66달러).
      * Azure 예산은 알림만 보내고 멈추지 않으므로 이 선이 실제로 멈추는 곳. 설정 voice.monthMax 로 바꿈.
      */
-    static final long MONTH_MAX = 600_000;
+    static final long MONTH_MAX = 3_000_000;
 
     private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
     private static volatile String voicesJson;
