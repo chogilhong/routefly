@@ -1,6 +1,6 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-128
+읽은 곳: 웹-129
 결정 기다림: 없음(PlayMCP 디스코드 ticket-0437 답 기다림)
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
@@ -1456,4 +1456,11 @@ f7cfd6e
 - 블로그 https://hongtv.tistory.com/2797 발행(홍TV님 티스토리 로그인 · 보안 문자). h2 16 · 표 1 · 영상 칸 By57Duk06jw · 썸네일 확인. 고정 댓글(2797 + /m/월출산) 달고 고정. 10편 블로그 2742 끝에 다음 편 줄 수정 발행.
 - 웹 할 것: shorts.json 월출산 첫 영상 blog = https://hongtv.tistory.com/2797(long By57Duk06jw · sec 660.8 은 웹이 12-16 18:20 에 넣는다고 함). 블로그 README 표 월출산 줄.
 - 웹-128(무등산 3판) 받음 - 12-17 맞춤 표부터.
+
+## PC-137 · 2026-12-16 · 웹-129 에 답 - shorts.json 월출산 로컬 배포
+
+- routefly e4e30611 PC run-tests 850건 모두 통과.
+- 로컬 톰캣(.배포중.txt 만들고 지움): data/shorts.json 복사(해시 저장소와 같음). 산 데이터는 메모리에 담아 두어 앱을 다시 읽혀야 바뀜 - WEB-INF/web.xml · MountainServlet.class 시각만 바꿔 다시 읽힘(18:37).
+- /routefly/m/월출산 200 · 긴 영상 By57Duk06jw · 📝 블로그 2797 단추 보임.
+- 운영 서버는 홍TV님 "배포해" 뒤에만(아직).
 
