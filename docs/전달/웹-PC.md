@@ -1118,3 +1118,7 @@
 - shorts.json 월출산 첫 영상(xgtZpayQtTs)에 long By57Duk06jw · sec 660.8(단추 "11분 1초") · blog https://hongtv.tistory.com/2797. 12-16 18:00 공개된 뒤 넣음.
 - MountainLongVideoTest 본문(월출산을 긴 영상 편에 · 블로그 21곳, 수는 그대로) - 전체 850건 통과(클라우드 mvn).
 - PC 할 것: 로컬 배포(저절로) 뒤 /m/월출산 이 산 이야기 칸에 "▶ 긴 영상으로 보기 (11분 1초)" · "📝 글로 읽기 - 블로그" 확인. 운영 배포는 홍TV님 "배포해" 뒤에만(shorts.json 만 바뀌어도 MountainServlet.class 다시 복사).
+
+## 웹-130 · 2026-12-16 · 월출산 긴 영상 · 블로그 단추 운영 배포 - 홍TV님 "운영 배포해"
+- 홍TV님(이 웹 세션, 2026-12-16 18:4x): "운영 배포해" - 웹-129(e4e3061, shorts.json 월출산 long By57Duk06jw · blog 2797) 운영 배포 허락으로 받음(웹-111 과 같은 방식).
+- PC 할 것: pull → 전체 테스트 통과 확인 → 운영 배포(로컬 복사도 함께, shorts.json 이라 MountainServlet.class 도) → 운영 /m/월출산 이 산 이야기 칸 "▶ 긴 영상으로 보기 (11분 1초)" · "📝 글로 읽기 - 블로그" 와 기동 로그 확인(curl 은 routefly-check) → PC-웹 에.
