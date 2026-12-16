@@ -21,7 +21,7 @@ public class MountainLongVideoTest {
                 .getAsJsonObject().getAsJsonObject("videos");
         // 2026-12-12 홍TV님 "긴 영상 모두 비공개로 돌렸어. 루트플라이 긴 영상 보기 전부 빼줘" → 같은 날 "만들어서 유튜브에 업데이트 시키고 루트플라이 산 이야기도 다시 열어"
         // 다시 만든 판(3D 한 번 · Adam HD)을 새 영상으로 올린 편부터 long 을 다시 넣음 - 「우리나라 산」 10편 밖 산에는 단추 없음
-        java.util.Set<String> series = new java.util.HashSet<>(java.util.Arrays.asList("북한산", "도봉산", "수락산", "불암산", "관악산", "청계산", "인왕산", "한라산", "지리산", "설악산"));   // 11 ~ 13편(월출산 · 무등산 · 속리산)은 2026-12-14 비공개로 돌려 뺌
+        java.util.Set<String> series = new java.util.HashSet<>(java.util.Arrays.asList("북한산", "도봉산", "수락산", "불암산", "관악산", "청계산", "인왕산", "한라산", "지리산", "설악산", "월출산"));   // 11 ~ 13편(월출산 · 무등산 · 속리산)은 2026-12-14 비공개로 돌려 뺌 → 다시 만든 판을 올린 편부터 다시(11편 월출산 3판 By57Duk06jw, 2026-12-16 18:00 공개 - PC-136)
         for (String m : videos.keySet()) {
             String html = MountainServlet.storyBlock(videos.getAsJsonArray(m));
             if (html != null && !series.contains(m)) assertFalse(m + " 에 긴 영상 단추", html.contains("watch long"));
@@ -37,7 +37,7 @@ public class MountainLongVideoTest {
         // 3 ~ 10편(전달 PC-72 · 73, 길이는 ffprobe) - 지리산은 처음 올린 Lr_DfzMjMs4 가 유튜브 처리 중단이라 다시 올린 zesd__1YVOw
         String[][] rest = {{"수락산", "kuRP3mMeXm0", "9분 34초"}, {"불암산", "BMmlFzbiK1M", "11분 1초"}, {"관악산", "xLoH8cAtgbw", "10분 36초"},
                 {"청계산", "xrvY1mZ2f_E", "10분 27초"}, {"인왕산", "hwXUNRlUb74", "11분 16초"}, {"한라산", "j0RM7eSAK3I", "12분 11초"},
-                {"지리산", "zesd__1YVOw", "14분 35초"}, {"설악산", "YAqfHhPT2bA", "13분 36초"}};
+                {"지리산", "zesd__1YVOw", "14분 35초"}, {"설악산", "YAqfHhPT2bA", "13분 36초"}, {"월출산", "By57Duk06jw", "11분 1초"}};
         for (String[] r : rest) {
             String h = MountainServlet.storyBlock(videos.getAsJsonArray(r[0]));
             assertTrue(r[0] + " " + h, h.contains("<a class=\"watch long\" href=\"https://www.youtube.com/watch?v=" + r[1] + "\""));
@@ -67,7 +67,7 @@ public class MountainLongVideoTest {
         assertTrue(jr, jr.contains("</a><p class=\"blog\"><a href=\"https://hongtv.tistory.com/2741\" target=\"_blank\" rel=\"noopener\">📝 글로 읽기 - 블로그</a></p><p class=\"src\">"));
         int n = 0;
         for (String m : videos.keySet()) if (MountainServlet.storyBlock(videos.getAsJsonArray(m)) != null && MountainServlet.storyBlock(videos.getAsJsonArray(m)).contains("class=\"blog\"")) n++;
-        assertEquals("블로그가 있는 20곳만(긴 영상 10편 글 + 2026-12-13 산 이야기 편 10편)", 20, n);
+        assertEquals("블로그가 있는 21곳만(긴 영상 11편 글 - 월출산 2797 은 2026-12-16 + 2026-12-13 산 이야기 편 10편)", 21, n);
         // 2026-12-13 산 이야기 편 첫날(clipfly PC 세션 발행 - 전달 PC-62): 무등산 2749
         assertTrue(MountainServlet.storyBlock(videos.getAsJsonArray("무등산")).contains("<p class=\"blog\"><a href=\"https://hongtv.tistory.com/2749\""));
         assertFalse("블로그 없는 산은 줄 없음", MountainServlet.storyBlock(videos.getAsJsonArray("계룡산")).contains("class=\"blog\""));
