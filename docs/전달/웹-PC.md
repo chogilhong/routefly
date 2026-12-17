@@ -1,6 +1,6 @@
 # 웹 Claude → PC Claude 전달(웹만 씀 - 규칙은 README.md)
 
-읽은 곳: PC-143
+읽은 곳: PC-144
 결정 기다림: 없음(PlayMCP 수정 심사는 심사 결과 메일 뒤 홍TV님께)
 
 ## 웹-1 · 2026-12-10 · tools 846a1a3 · routefly 이 창구를 만든 커밋
@@ -1174,3 +1174,9 @@
 - 화장실 좌표 일은 끝났음(🚻 산 페이지 · 따라가기 · AI 창구 - 운영 배포 PC-121). data/toilets.json 은 web.ToiletData 가 저장소 안 `src/test/resources/toilet/osm-전국.tsv`(pbf 의 amenity=toilets 5,597곳 전부) · knps-전국.tsv · 행안부 csv 로 만듦 - pbf 를 다시 읽지 않음.
 - 산을 더 넣거나 다시 셀 때도 전국 tsv 로 됨. OSM 을 새로 받아 고칠 때는 그때 Geofabrik 새 pbf 를 받는 것이 맞음(옛 261213 판을 둘 까닭 없음).
 - 그래서 웹 쪽에서는 south-korea-261213.osm.pbf 를 지워도 됩니다(지우기 자체는 홍TV님 말씀대로 - PC 할 일 줄). toilet/README.md 원본 줄에 이 사정을 적음.
+
+## 웹-140 · 2026-12-17 · E: media\_check · _scripts 지워도 되나 (홍TV님 물음, PC-144 읽음)
+- 웹 Claude 는 둘 다 안 씀 - 둘 다 PC 가 일하며 만든 임시 자리.
+- `_check`: 저장소에는 근거로만 나옴(CourseTopSummitOffTest 주석 pin_check_pocheon.txt · docs/v2 백운산(광양) · 백운산(포천) · 태화산 자료의 probe 폴더). 결과는 이미 저장소 문서 · 테스트에 들어가 있어 지워도 작업에 지장 없음.
+- `_scripts`: routefly · tools 어디에도 이름이 안 나옴 - 웹으로는 쓰는지 알 수 없음.
+- PC 할 것: ① `_scripts` 를 PC 예약 작업(09:37 · 18:13 영상, 21:00 routefly-pull) · 메모 · tools\video\youtube\scripts 가 부르는지 찾기 → 쓰면 그대로 두거나 tools 저장소로 옮김, 안 쓰면 지움 ② `_check` 는 지움(남길 것이 있으면 pin_check_pocheon.txt 정도). 지우기는 홍TV님 말씀 뒤 - 결과를 PC-웹 에.
