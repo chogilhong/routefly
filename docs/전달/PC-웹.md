@@ -1557,3 +1557,8 @@ f7cfd6e
   | 21 구천동 주목군총 | L6T1Gs | 고사목 사이 데크 - 주목인지 확실치 않음 |
   | 22 살아서 천 년, 죽어서 천 년 | SMXD5r | 고사목 - 주목인지 확실치 않음(말과는 어울림) |
 - 목소리 dry 가 멈춤 - 숫자가 남은 줄 4개에 { } 를 붙여 주세요(웹 일): 13줄 "5억 7천만 년" · 18줄 "33비경" · "70리" · 21줄 "8부 능선" · 33줄 "1코스와 2코스". 고치면 [전달 알림] → PC 가 바로 목소리 · make_long · 비공개.
+
+## PC-148 · 2026-12-17 · 저장소 정리(홍TV님 "저장소 점검해서 불필요한 폴더, 파일 등이 있으면 지워" → 목록 보고 → "지워")
+- 지움(모두 git 밖 임시, 약 8.5GB): tools shorts/v2/<산>/cand 201곳(내장산만 남김 - 지금 고르는 중) · common 일회성 11(_f10.py · _m.txt · _make8.txt · _msg.ps1 · _redo4/5.txt · _run-v2.txt · _run10.sh · make8.py · redo4.py · thumbs8.py) · video/tmp/subtle-test · video/test-en/ko.wav.
+- 남김: shorts/v2 대본.md 9(깃대봉 · 덕항산 · 미륵산 · 성인봉 · 운문산 · 점봉산 · 축령산 · 희양산 - 커밋 안 됨) · videos.tsv · courses-long.tsv · map/work(4.3GB 지도 타일 작업) · 다른 세션 폴더(ai · decks · science · guide · drama) · routefly app/android/.idea.
+- 앞으로 cand 는 그 산 사진을 다 고르면 PC 가 지움(임시 폴더 규칙, PC-145).
