@@ -363,6 +363,17 @@
    * 순수 함수 - 목소리 칸 저장소 이름(2026-12-01 아이디마다 작업을 따로) - 설치 프로그램은 목소리 칸 주소에 ?u=<아이디> 가 붙으면 그 아이디 것만.
    * u 가 없으면(웹 · 이 PC 의 예전 주인) 예전 그대로. → { ns(localStorage 열쇠 앞에), db(IndexedDB 이름) }.
    */
+  /**
+   * 만들기 화면이 맡긴 대본(localStorage 'clipfly-voice-handoff' = {name, text, at}) → {name, text}, 아니면 null.
+   * 글이 비었거나 · 깨졌거나 · 10분이 지났으면(예전에 맡기고 안 연 것) null(2026-12-17 "목소리 만들기로 →" 바로 채우기).
+   */
+  var HANDOFF_MS = 10 * 60 * 1000;
+  function handoff(raw, now) {
+    var j = null;
+    try { j = JSON.parse(raw || 'null'); } catch (e) { return null; }
+    if (!j || typeof j.text !== 'string' || !j.text.trim() || !(now - j.at >= 0 && now - j.at <= HANDOFF_MS)) return null;
+    return { name: String(j.name || '').trim().slice(0, 40) || '대본', text: j.text };
+  }
   function space(search) {
     var m = /[?&]u=([^&#]*)/.exec(String(search || '')), u = m ? decodeURIComponent(m[1]).toLowerCase().replace(/[^a-z0-9_]/g, '_').slice(0, 40) : '';
     return u ? { ns: 'u:' + u + ':', db: 'clipfly-voice-' + u } : { ns: '', db: 'clipfly-voice' };
@@ -421,7 +432,7 @@
 
   var api = { failText: failText, lines: lines, castOf: castOf, castLine: castLine, voiced: voiced, spoken: spoken, shown: shown, clock: clock, cacheKey: cacheKey, parseWav: parseWav, joinWav: joinWav, srtTime: srtTime, srt: srt, enSrt: enSrt,
     sinoNum: sinoNum, autoNum: autoNum, digitLines: digitLines, lineAt: lineAt, lineStart: lineStart, voiceLabel: voiceLabel, parseDict: parseDict, setDict: setDict, fromFile: fromFile, projKeys: projKeys, projFile: projFile, readProj: readProj, usageLine: usageLine, b64: b64, unb64: unb64,
-    lineNumbers: lineNumbers, isNewText: isNewText, space: space, playSig: playSig, resumeFrom: resumeFrom, usageText: usageText, billedGuess: billedGuess, favSplit: favSplit, favToggle: favToggle, voiceGroups: voiceGroups };
+    lineNumbers: lineNumbers, isNewText: isNewText, handoff: handoff, space: space, playSig: playSig, resumeFrom: resumeFrom, usageText: usageText, billedGuess: billedGuess, favSplit: favSplit, favToggle: favToggle, voiceGroups: voiceGroups };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.VC = api;
 })(this);

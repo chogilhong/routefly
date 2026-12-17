@@ -426,6 +426,16 @@
     gutter(true);
     info(msg);
   }
+  /** 만들기 화면 "목소리 만들기로 →" 가 맡긴 대본을 해설 칸에(한 번 읽고 지움) - 저장 안 한 다른 글이 있으면 먼저 물음. */
+  function takeHandoff() {
+    var raw = null;
+    try { raw = localStorage.getItem('clipfly-voice-handoff'); localStorage.removeItem('clipfly-voice-handoff'); } catch (e) { return; }
+    var h = V.handoff(raw, Date.now());
+    if (!h || h.text === $('vcText').value) return;
+    if (dirty && $('vcText').value.trim() && !window.confirm('💾 파일로 저장하지 않은 고친 글 · 만든 소리가 있습니다.\n만들기 화면에서 넘긴 대본(' + lines(h.text).length + '줄)으로 바꿀까요?')) { info('넘긴 대본은 넣지 않았습니다 - 클립보드에 있으니 붙여 넣어도 됩니다'); return; }
+    setText(h.name, h.text, '만들기 화면에서 대본 ' + lines(h.text).length + '줄을 받았습니다 - 목소리 · 빠르기를 고르고 만드세요');
+    setDirty(true);
+  }
   function fileName() { return ($('vcName').value.trim() || 'voice').replace(/[\\/:*?"<>|]/g, ''); }
 
   /** ❓ 쓰는 법(2026-12-02 홍TV님 "설명서 같은 글은 별도 오른쪽에") - 넓으면 처음부터 오른쪽 칸, 좁으면 눌러서 열기. 보이기 · 숨기기를 기억. */
@@ -462,6 +472,7 @@
       });
     });
     V.setDict(V.parseDict($('vcDict').value));
+    takeHandoff();
     dropOld().then(function () { return getProj(KEEP); }).then(function (p) {   // 다시 열면 만들어 둔 소리를 되살림
       var k = putSnd(p);
       if (k) { restored = '만들어 둔 소리 ' + k + '줄을 되살렸습니다'; info(restored); }

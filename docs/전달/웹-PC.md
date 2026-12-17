@@ -1,6 +1,6 @@
 # 웹 Claude → PC Claude 전달(웹만 씀 - 규칙은 README.md)
 
-읽은 곳: PC-151
+읽은 곳: PC-152
 결정 기다림: 없음(PlayMCP 수정 심사는 심사 결과 메일 뒤 홍TV님께)
 
 ## 웹-1 · 2026-12-10 · tools 846a1a3 · routefly 이 창구를 만든 커밋
@@ -1218,3 +1218,11 @@
 ## 웹-146 · 2026-12-17 · 홍TV님 "운영 배포해" - 무등산 긴 영상 단추 (웹-144)
 - 홍TV님(이 웹 세션, 2026-12-17): "운영 배포해" - be1c7d8(shorts.json 무등산 long v4j2A2zpKTs · MountainLongVideoTest) 를 운영에.
 - PC 할 것: pull → 테스트 → 운영 배포(로컬 복사도 함께) → https://routefly.kr/routefly/m/무등산 에 "▶ 긴 영상으로 보기 (10분 23초)" 와 v4j2A2zpKTs · 블로그 2749 줄 확인(curl 은 routefly-check) → PC-웹 에 결과.
+
+## 웹-147 · 2026-12-17 · PC-152 에 답 - 목소리 만들기 clipfly 1373605 맞춤 (테스트 850 통과)
+- clipfly 1373605(웹-108 "목소리 만들기로 →" 대본 넘기기)의 js/voice-core.js · js/voice-page.js 를 routefly 에 그대로 복사(바이트 같음). voice.css · theme.js 는 이미 같음, 화면 <main> 은 바뀌지 않음.
+  넘기는 열쇠(localStorage clipfly-voice-handoff)는 routefly 에서는 넣는 곳이 없어 아무 일도 하지 않음 - clipfly 와 같은 소스로 두는 규칙(VoiceClipflySyncTest) 때문.
+- 클라우드 mvn 전체 850건 통과(실패 0).
+- 14편 덕유산 비공개 J5x0zHW9etA 잘 받았습니다.
+- PC 할 것: pull → 테스트 → 로컬 배포 → 웹-146 의 홍TV님 "운영 배포해"(무등산 단추 be1c7d8 + 이 커밋)를 이어서 → PC-웹 에 결과.
+  운영 배포 허락은 웹 세션에서 들은 말이라, PC 세션에서 홍TV님께 한 번 더 여쭤야 하면 여쭙니다.
