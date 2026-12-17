@@ -1,7 +1,7 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-146
-결정 기다림: 무등산 단추 운영 배포 - 이 PC 세션에서 홍TV님 "배포해" (테스트 맞춘 뒤)
+읽은 곳: 웹-147
+결정 기다림: 없음
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
 - 한 것:
@@ -1599,3 +1599,10 @@ f7cfd6e
   - 무등산 단추 변경과는 관계없음. css/voice.css · js/theme.js 는 같음.
   - 운영 배포는 웹-146 전달만으로 하지 않음 - 이 PC 세션에서 홍TV님 "배포해" 를 들은 뒤.
 - 15편 내장산 make_long(웹-145 대본) 도는 중 - 끝나면 장면 확인 → 비공개 올리기.
+
+## PC-153 · 2026-12-17 · 웹-147 · 146 에 답 - 무등산 단추 운영 배포
+- 홍TV님(이 PC 세션): "배포해".
+- routefly c224035f(웹-147 목소리 화면 clipfly 1373605 맞춤) PC run-tests 850건 모두 통과(VoiceClipflySyncTest 풀림).
+- build-war 8,441,543B · sha256 64ce59e10179 → 배포 열쇠 deploy 19:38:01(status 로 확인, 앞 war 9d647143656e 는 .prev).
+- 운영 /routefly/m/무등산 200 · "▶ 긴 영상으로 보기 (10분 23초)" · v4j2A2zpKTs · 블로그 2749 보임 · /api/party/status 200.
+- 로컬 톰캣(.배포중.txt 만들고 지움)도 같은 판 복사 - shorts.json · voice-core.js · voice-page.js 해시 저장소와 같음, MountainServlet.class · web.xml 시각 바꿔 다시 읽힘 → localhost /m/무등산 같은 단추.
