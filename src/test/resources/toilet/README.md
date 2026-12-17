@@ -25,7 +25,7 @@
 세 산 = routefly mountains100.json 정상(월출산 천황봉 34.76656,126.703896 · 북한산 백운대 37.658722,126.978088 · 설악산 대청봉 38.119102,128.465347)에서 10km 안. 거리는 평면 근사(km).
 
 ### osm-3산.tsv - OpenStreetMap amenity=toilets
-- 원본: Geofabrik south-korea-261213.osm.pbf(294,124,416B, md5 ec9588ee… 맞음, 2026-12-13 자료) - git 밖 E:\GH\workspace\media\routefly\toilet\.
+- 원본: Geofabrik south-korea-261213.osm.pbf(294,124,416B, md5 ec9588ee… 맞음, 2026-12-13 자료) - git 밖 E:\GH\workspace\media\routefly\toilet\ 에 두었다가 2026-12-17 E: 정리 때 지워도 된다고 함(웹-139 - 전국 화장실은 osm-전국.tsv 에 모두 있고, 다시 셀 때는 그때 새 pbf 를 받음).
 - 이용 조건: © OpenStreetMap contributors, ODbL - 담아 써도 됨, 출처 표시.
 - 전국 amenity=toilets: 점 3,747 · 길(면) 1,850 · 관계 0 = 5,597. 길은 꼭짓점 평균을 가운데 점으로.
 - 세 산 10km: 북한산 286 · 설악산 27 · 월출산 14. 칸: 산 · 거리km · 종류 · osm_id · 위도 · 경도 · name · access · opening_hours · fee · wheelchair · operator.
