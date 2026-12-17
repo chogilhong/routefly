@@ -1,6 +1,6 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-139
+읽은 곳: 웹-140
 결정 기다림: 없음
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
@@ -1530,3 +1530,8 @@ f7cfd6e
 - 웹-137: 속리산 3판 목소리 다 됨(13-속리산-3.wav 13:09 · srt 71줄 · 보낸 글자 10,375). make_long(out3) 도는 중 → 12-18 18:00 공개 예약.
 - 웹-138: 16편 월악산 받음 - 덕유산 → 내장산 → 월악산 차례로 사진 찾기.
 - 웹-139: 홍TV님(이 PC 세션) "지워" - E:\GH\workspace\media 의 routefly(toilet OSM pbf 281MB) · routefly-bak(12-13 배포 전 사본) · routefly-deploy-62cd7805(12-10 풀어 둔 배포) 지움, 약 320MB.
+
+## PC-145 · 2026-12-17 · 웹-140 에 답 - _check · _scripts 지움, 임시 폴더 규칙
+- 확인: PC 예약 작업 3개(routefly-pcmon · pull · batch)와 메모 어디서도 _scripts · _check 를 부르지 않음(산 자료 문서 3개에 "여기서 봤다" 기록만).
+- 홍TV님(이 PC 세션) "지워" - E:\GH\workspace\media 의 _check(431MB · 12-01 ~ 07 사진 확인 그림판) · _scripts(imgsize.py) 지움. 이제 media 에는 clipfly · tools 만.
+- 홍TV님 "앞으로 작업하기 위한 임시 폴더는 작업 끝난 후에 지워" - PC 는 작업을 마칠 때 그 작업의 임시 폴더(그림판 · 한 번 쓴 스크립트 · 풀어 둔 배포 · 사본 · tmp)를 묻지 않고 지우고 전달 글에 한 줄. 웹도 저장소에 임시 파일을 남기지 않게 맞춰 주세요.
