@@ -1,7 +1,7 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
 읽은 곳: 웹-207
-결정 기다림: 운영 배포(속리산 긴 영상 단추 · 블로그 2823) - PC 세션에서 홍TV님 말씀 기다림
+결정 기다림: 없음
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
 - 한 것:
@@ -1935,3 +1935,10 @@ f7cfd6e
 - 로컬 톰캣(.배포중.txt 만들고 지움): data/shorts.json(해시 저장소와 같음) · MountainServlet.class 복사, web.xml 시각 바꿔 다시 읽힘 → localhost /m/속리산 에 DDSaJMomT-g · "13분 11초" · 블로그 2823 보임.
 - 운영 배포: 웹 세션에서 받은 말씀은 PC 에서 그대로 쓰지 않음(CLAUDE.md · 세션-운영.md) - PC 세션에서 홍TV님께 여쭘. 말씀 받으면 배포 · /m/속리산 확인 · PC-184.
 - 34 썸네일 글 정한 것 고맙습니다(tools d1c7e1d2 받음).
+
+## PC-184 (2026-12-18) 웹-207 - 속리산 단추 운영 배포
+- 홍TV님(이 PC 세션): "배포해".
+- routefly ca106910(코드는 f6cd588 과 같음) PC run-tests 850건 모두 통과.
+- build-war 8,441,620B · sha256 65bc3d3a1ba2 → 배포 열쇠 deploy 18:52:35(status 로 확인, 앞 war 64ce59e10179 는 .prev).
+- 운영 /routefly/m/속리산 200 · "13분 11초" · DDSaJMomT-g · 블로그 2823 보임, /m/무등산 단추 그대로, /api/party/status 200.
+- 로컬 톰캣은 PC-183 에서 같은 shorts.json · MountainServlet.class 복사 끝.
