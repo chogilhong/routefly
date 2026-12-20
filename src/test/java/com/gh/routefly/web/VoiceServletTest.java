@@ -41,7 +41,7 @@ public class VoiceServletTest {
         assertTrue(p.contains("<meta name=\"robots\" content=\"noindex\">"));
         assertTrue("/check/ 아래라 한 칸 위 - clipfly 화면 파일 + routefly 연결", p.contains("<script src=\"../js/voice-core.js\"></script><script src=\"../js/voice-rf.js\"></script><script src=\"../js/voice-page.js\"></script>"));
         assertTrue("읽는 말 안내(2026-11-25)", p.contains("대가야{대 가야}"));
-        assertTrue("붙여 읽기는 그대로 · 다르게 읽을 때만 [ ] 안내(2026-11-26)", p.contains("<code>리만 가설{리만가설}</code>") && p.contains("<code>[켜 두어야]{켜 두워야}</code>"));
+        assertTrue("붙여 읽기는 그대로 · 다르게 읽을 때만 [ ] 안내(2026-11-26)", p.contains("<code>[리만 가설]{리만가설}</code>") && p.contains("<code>[켜 두어야]{켜 두워야}</code>"));
         // 화면 꾸밈(2026-11-25 홍TV님 "화면 디자인이 영 없어") - 설정 · 해설 · 줄 카드, 줄 요약, 아래 고정 단추 줄 · 진행 막대
         assertTrue(p.contains("<div class=\"vc-card\"><h2>설정</h2>") && p.contains("id=\"vcSum\"") && p.contains("<div class=\"vc-bar\">") && p.contains("id=\"vcProg\"")
                 && new String(java.nio.file.Files.readAllBytes(java.nio.file.Path.of("src/main/webapp/css/voice.css")), java.nio.charset.StandardCharsets.UTF_8).contains("position:sticky;bottom:0"));

@@ -215,9 +215,15 @@
   var NAME_KO = { 'ko-KR-SunHiNeural': '선희', 'ko-KR-HyunsuNeural': '현수' };   // 현수: 보통 목소리 LocalName(실제 목록) - HD 목록에는 "Hyunsu Dragon HD Latest" 로 옴(PC-28)
   /** HD 목소리(2026-12-11 - 이름 가운데 ":모델", 예 ko-KR-SunHi:DragonHDLatestNeural): 같은 사람 보통 목소리 이름으로 한글 이름을 찾음 */
   function voiceBase(n) { var i = String(n || '').indexOf(':'); return i < 0 ? n : n.slice(0, i) + 'Neural'; }
-  function voiceName(x) { var b = voiceBase(x.name); return NAME_KO[b] || (b !== x.name ? String(x.local || x.name).replace(/\s*Dragon\s*HD.*$/i, '') : x.local || x.name); }   // HD 는 이름 뒤 "Dragon HD …" 를 떼고 " HD" 한 번만(PC-28)
+  function voiceName(x) { var b = voiceBase(x.name); return NAME_KO[b] || (b !== x.name ? String(x.local || x.name).replace(/\s*(Dragon\s*HD|MAI).*$/i, '') : x.local || x.name); }   // HD 는 이름 뒤 "Dragon HD …" · "MAI …" 를 떼고 뒤 표시 한 번만(PC-28 · PC-150)
+  /** 이름 뒤 표시 - HD 는 " HD", MAI 목소리(ko-KR-Haena:MAI-Voice-2.1 · …-Flash, 2026-12-18 PC-150)는 판이 여럿이라 " MAI 2.1" · " MAI 2.1 Flash" 처럼 판까지. */
+  function voiceTag(n) {
+    var m = /:MAI-Voice-(.+)$/.exec(String(n));
+    if (m) return ' MAI ' + m[1].replace(/-/g, ' ');
+    return String(n).indexOf(':') > 0 ? ' HD' : '';
+  }
   function voiceLabel(x) {
-    return (x.multi ? '🌐 ' : '') + voiceName(x) + (String(x.name).indexOf(':') > 0 ? ' HD' : '') + ' (' + String(x.name).split('-').slice(0, 2).join('-') + ')';
+    return (x.multi ? '🌐 ' : '') + voiceName(x) + voiceTag(x.name) + ' (' + String(x.name).split('-').slice(0, 2).join('-') + ')';
   }
   /**
    * 순수 함수 - 찜한 목소리(2026-12-09 홍TV님 "목소리를 찜할 수 있도록 … 내가 선택한 것을 좀 더 빠르게 찾을 수 있도록").
