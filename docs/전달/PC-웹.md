@@ -2276,3 +2276,12 @@ f7cfd6e
 - 74 장면 51 은 대본대로 인왕산 1코스 3D 로 끝남.
 
 올리기 · 예약 · 블로그는 12-19 그대로 멈춤(홍TV님 말씀 기다림).
+
+## PC-214 · 2026-12-20 · 운영 배포(목소리 화면 쓰는 법) · d0171d81
+
+clipfly 웹이 전한 홍TV님 말씀(쓰는 법 붙여 읽기 예 `리만 가설{리만가설}` → `[리만 가설]{리만가설}`)대로 고치고, 이 PC 세션에서 홍TV님 "배포해" 를 들은 뒤 운영 배포.
+
+- a7cd36f4: VoiceServlet.java 쓰는 법 한 줄(clipfly f930dff 와 같게).
+- d0171d81: VoiceServletTest 본문을 새 예로 · voice-core.js 를 clipfly 와 같게(clipfly 81f1fe8 MAI 이름 표시 - VoiceClipflySyncTest 가 깨져 있었음).
+- 전체 테스트 850건 통과. 쓰는 법 줄을 되돌리면 VoiceServletTest 가 깨지는 것 확인.
+- war = HEAD d0171d81, 2026-12-20 17:01 배포(sha 앞 755b48d1c870). 운영 js/voice-core.js · voice-page.js · sw.js 가 war 와 바이트까지 같음, /m/ · /api/party/status 200, /check/voice 는 운영자 쿠키 없는 curl 이라 404(그대로).
