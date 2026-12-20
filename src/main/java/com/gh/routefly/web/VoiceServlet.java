@@ -369,7 +369,7 @@ public class VoiceServlet extends HttpServlet {
     <section><h3>✍ 해설</h3><p>한 줄 = 한 장면. 줄마다 목소리를 만들어 이어 붙여 &lt;이름&gt;.wav · &lt;이름&gt;.srt 로.</p></section>
     <section><h3>🗣 읽는 말 { }</h3><ul>
       <li>발음이 어색한 낱말 바로 뒤에 - <code>대가야{대 가야}</code> → 소리는 { } 안 말, 자막 · srt 는 대가야 그대로</li>
-      <li>띄어 쓴 낱말을 붙여 읽기 - <code>리만 가설{리만가설}</code></li>
+      <li>띄어 쓴 낱말을 붙여 읽기 - <code>[리만 가설]{리만가설}</code></li>
       <li>여러 낱말을 다르게 읽기는 [ ] 로 묶기 - <code>[켜 두어야]{켜 두워야}</code></li>
       <li>쉬어 읽기는 쉼표만 - <code>하산까지{,}</code> · <code>하산까지 {,}</code>(<code>하산까지{하산까지,}</code> 도 같음) → 소리만 쉬고 자막은 그대로</li></ul></section>
     <section><h3>💾 저장</h3><p>작업은 💾 저장 파일(.rfvoice)로 보관 - 글 · 목소리 · 빠르기 · 만든 소리 · 영어 글까지. 📂 열기로 그대로 돌아옵니다.</p>
