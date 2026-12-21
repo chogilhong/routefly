@@ -23,6 +23,7 @@
   "공작산": [
    {
     "id": "dHGzzqRUsCE",
+    "long": {"id": "OEbfTCGdMM8", "sec": 469},
     "title": "호랑이 때문에 이사 온 절? 공작산 이야기",
     "sights": [
      "수타사",
@@ -58,6 +59,7 @@
   "가리왕산": [
    {
     "id": "bFC_tTjoaFA",
+    "long": {"id": "BQN5i4qadmc", "sec": 280},
     "title": "왕이 숨었던 산? 가리왕산 이야기",
     "sights": [
      "8경",
@@ -111,6 +113,7 @@
   "용문산": [
    {
     "id": "wyo-8TdOXsQ",
+    "long": {"id": "CJaiwB6t0Po", "sec": 383},
     "title": "1,100살 은행나무가 사는 산? 용문산 이야기",
     "sights": [
      "용문사",
@@ -185,6 +188,7 @@
   "적상산": [
    {
     "id": "GKlusMikJvI",
+    "long": {"id": "HJUujkfxZqw", "sec": 392},
     "title": "붉은 치마를 두른 산? 적상산 이야기",
     "sights": [
      "최영의 산성",
@@ -254,6 +258,7 @@
   "백운산(정선)": [
    {
     "id": "nc2cHCHNr_k",
+    "long": {"id": "X59uln7ARPk", "sec": 372},
     "title": "하얀 용이 솟은 동굴이 있는 산? 백운산(정선) 이야기",
     "sights": [
      "동강",
@@ -271,6 +276,7 @@
   "대암산": [
    {
     "id": "JkNWEU9SGgM",
+    "long": {"id": "A0YQuDXndr0", "sec": 426},
     "title": "용이 쉬어 가는 늪이 산꼭대기에? 대암산 이야기",
     "sights": [
      "용늪",
@@ -287,6 +293,7 @@
   "재약산": [
    {
     "id": "nqLq_YegQXk",
+    "long": {"id": "tL4c3kC6Yfc", "sec": 387},
     "title": "여름엔 얼고 겨울엔 녹는다, 재약산 얼음골 이야기",
     "hook": "여름엔 얼고 겨울엔 녹는다!",
     "sights": [
@@ -304,6 +311,7 @@
   "태백산": [
    {
     "id": "NowM2MZfCDI",
+    "long": {"id": "RqveAua97cA", "sec": 291},
     "title": "산꼭대기에서 하늘에 제사를 지낸다! 태백산 이야기",
     "hook": "산꼭대기에서 하늘에 제사를 지낸다!",
     "sights": [
@@ -321,6 +329,7 @@
   "화왕산": [
    {
     "id": "hm56jt5CDpc",
+    "long": {"id": "8pJcPtxSAHk", "sec": 501},
     "title": "용 9마리 · 못 3개 · 성 2개, 화왕산 이야기",
     "hook": "용 9마리 · 못 3개 · 성 2개",
     "sights": [
@@ -1282,6 +1291,7 @@
   "감악산": [
    {
     "id": "ckESKx2jNss",
+    "long": {"id": "ou_OlNRWwHc", "sec": 425},
     "title": "글자가 다 사라진 비석, 누가 세웠을까? 감악산 이야기",
     "sights": [
      "몰자비",
@@ -1313,6 +1323,7 @@
   "계족산": [
    {
     "id": "VIpwbQQ5TF0",
+    "long": {"id": "64Yw3pS4xPw", "sec": 357},
     "title": "산에 14km 황톳길이? 계족산 이야기",
     "sights": [
      "봉황산",
@@ -1329,6 +1340,7 @@
   "광교산": [
    {
     "id": "8ALMFhCbu6w",
+    "long": {"id": "ZGbIQr0Dv1E", "sec": 456},
     "title": "정상에서 광채가 솟았다? 광교산 이야기",
     "sights": [
      "왕건 전설",
@@ -1345,6 +1357,7 @@
   "남한산": [
    {
     "id": "bhmIHyRpenQ",
+    "long": {"id": "gad88ddETiQ", "sec": 566},
     "title": "밤보다 낮이 긴 산? 남한산 이야기",
     "sights": [
      "남한산성",
@@ -1391,6 +1404,7 @@
   "토함산": [
    {
     "id": "m1MvXOf2Kbo",
+    "long": {"id": "LavXU26y7uo", "sec": 711},
     "title": "안개를 삼켰다 토해 내는 산? 토함산 이야기",
     "sights": [
      "석굴암",
@@ -1423,6 +1437,7 @@
   "고려산": [
    {
     "id": "YWn2fWXKGH0",
+    "long": {"id": "vgcWBRCWbyw", "sec": 296},
     "title": "연꽃 다섯 송이가 절이 된 산? 고려산 이야기",
     "sights": [
      "오련산",
@@ -1439,6 +1454,7 @@
   "민둥산": [
    {
     "id": "qR5g17-pouw",
+    "long": {"id": "GZ81_K3OD2Q", "sec": 375},
     "title": "해마다 불을 지른 산? 민둥산 이야기",
     "sights": [
      "억새",
@@ -1454,6 +1470,7 @@
   "북악산": [
    {
     "id": "Y2We3qScQJE",
+    "long": {"id": "UU-IurYr-3Y", "sec": 475},
     "title": "조선 땐 백악산이었다? 북악산 이야기",
     "sights": [
      "한양도성",
@@ -1500,6 +1517,7 @@
   "운길산": [
    {
     "id": "88kAZC1jIcU",
+    "long": {"id": "uNkN3fxNC0c", "sec": 341},
     "title": "물방울이 종소리로 울린 산? 운길산 이야기",
     "sights": [
      "수종사",
@@ -1551,6 +1569,7 @@
   "천생산": [
    {
     "id": "5Y9_Sj-mAHM",
+    "long": {"id": "BgM4DZ_myWg", "sec": 315},
     "title": "하늘이 낸 산? 천생산 이야기",
     "sights": [
      "천생산성",
@@ -1614,6 +1633,7 @@
   "보문산": [
    {
     "id": "4LAGFSrzuxE",
+    "long": {"id": "jetuOxOR0Ps", "sec": 279},
     "title": "백제 사람의 낙서가 나온 산? 보문산 이야기",
     "sights": [
      "보문산성",
@@ -1630,6 +1650,7 @@
   "감악산(경남)": [
    {
     "id": "JuLxqKCTkeQ",
+    "long": {"id": "zBsJxXACFi4", "sec": 375},
     "title": "산 이름이 여신? 거창 감악산 이야기",
     "sights": [
      "감뫼",
