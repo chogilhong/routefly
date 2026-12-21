@@ -1124,7 +1124,7 @@ public class MountainServlet extends HttpServlet {
         // 블로그 글(2026-12-12 홍TV님 "추천한 데로 작업하자" - 단추 아래 링크 한 줄, 새 탭): 첫 영상의 blog 가 우리 티스토리 글 주소일 때만.
         // 새 블로그를 올리면 그 산 첫 영상에 blog 칸만 더하면 됨(tools docs/long/블로그/README.md). 긴 영상을 비공개로 돌려 long 은 모두 뺐음(같은 날)
         String blog = str(v, "blog");
-        if (blog != null && blog.matches("https://hongtv\\.tistory\\.com/\\d{1,6}"))
+        if (blogOk(blog))
             b.append("<p class=\"blog\"><a href=\"").append(blog).append("\" target=\"_blank\" rel=\"noopener\">📝 글로 읽기 - 블로그</a></p>");
         if (v.has("src") && v.get("src").isJsonArray()) {
             List<String> src = new ArrayList<>();
@@ -1132,6 +1132,15 @@ public class MountainServlet extends HttpServlet {
             if (!src.isEmpty()) b.append("<p class=\"src\">자료: ").append(String.join(" · ", src)).append("</p>");
         }
         return b.append("</section>").toString();
+    }
+
+    /**
+     * 순수 함수 - 산 이야기 블로그 글 주소로 받는 꼴인지. 우리 티스토리(1 ~ 13편, 숫자 글) 또는 2026-12-21 부터 블로그스팟
+     * (홍TV님 "블로그 글은 블로그스팟(hong-tv.blogspot.com) 으로" - 글 주소 /yyyy/mm/이름.html, 14편부터). 다른 곳 · 다른 꼴은 false.
+     */
+    static boolean blogOk(String url) {
+        return url != null && (url.matches("https://hongtv\\.tistory\\.com/\\d{1,6}")
+                || url.matches("https://hong-tv\\.blogspot\\.com/20\\d\\d/(0[1-9]|1[0-2])/[a-z0-9_-]{1,120}\\.html"));
     }
 
     /** 순수 함수 - 영상 길이(초) → "2분 33초"(반올림, 1분이 안 되면 "45초"). 0 이하는 null. */

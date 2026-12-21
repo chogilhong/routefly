@@ -383,7 +383,7 @@ public class McpServlet extends HttpServlet {
                 if (lid != null && lid.matches("[A-Za-z0-9_-]{6,20}")) vids.add(video("long", "「우리나라 산」 긴 영상", "https://www.youtube.com/watch?v=" + lid));
             }
             String blog = i == 0 ? MountainServlet.str(v, "blog") : null;
-            if (blog != null && blog.matches("https://hongtv\\.tistory\\.com/\\d{1,6}")) vids.add(video("blog", "산 이야기 블로그 글", blog));
+            if (MountainServlet.blogOk(blog)) vids.add(video("blog", "산 이야기 블로그 글", blog));
         }
         if (vids.size() > 0) {
             s.add("stories", vids);
