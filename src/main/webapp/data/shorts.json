@@ -365,6 +365,7 @@
   "가야산": [
    {
     "id": "7z0FJ8ViUj4",
+    "long": {"id": "C900nrNzlIc", "sec": 565},
     "title": "수천만 글자에 틀린 글자가 없다? 가야산 이야기",
     "sights": [
      "해인사",
@@ -455,6 +456,7 @@
   "치악산": [
    {
     "id": "xRDKMHTRlQc",
+    "long": {"id": "vae178jXzbE", "sec": 480},
     "title": "꿩이 종을 울려 사람을 살렸다? 치악산 이야기",
     "sights": [
      "상원사",
@@ -533,6 +535,7 @@
   "덕유산": [
    {
     "id": "Lv9kHqv79jg",
+    "long": {"id": "J5x0zHW9etA", "sec": 408},
     "title": "신라 · 백제의 문이 아니라고? 덕유산 이야기",
     "sights": [
      "향적봉",
@@ -550,6 +553,7 @@
   "내장산": [
    {
     "id": "2EsoKxZhkxI",
+    "long": {"id": "Kv_MRKlkmGc", "sec": 427},
     "title": "숨겨진 것이 끝이 없는 산? 내장산 이야기",
     "sights": [
      "단풍",
@@ -630,6 +634,7 @@
   "소백산": [
    {
     "id": "V9vdfNPxiwo",
+    "long": {"id": "Kfo5W8H6IlM", "sec": 545},
     "title": "용이 된 여인이 바위를 띄웠다? 소백산 이야기",
     "sights": [
      "비로봉",
@@ -648,6 +653,7 @@
   "월악산": [
    {
     "id": "KHz6joAWjdE",
+    "long": {"id": "5ulRkxr1OWw", "sec": 515},
     "title": "신라 마지막 공주와 태자가 마주 본다? 월악산 이야기",
     "sights": [
      "영봉",
@@ -666,6 +672,7 @@
   "변산": [
    {
     "id": "DV3NTznd8Zc",
+    "long": {"id": "Shc04Y97hvs", "sec": 603},
     "title": "이태백이 놀던 강을 닮았다? 변산 이야기",
     "sights": [
      "직소폭포",
@@ -683,6 +690,7 @@
   "남산": [
    {
     "id": "9lasPnRWgsc",
+    "long": {"id": "ow2OcFSsaS8", "sec": 624},
     "title": "산 전체가 박물관? 경주 남산 이야기",
     "sights": [
      "칠불암",
