@@ -22,7 +22,8 @@ public class MountainLongVideoTest {
         // 2026-12-12 홍TV님 "긴 영상 모두 비공개로 돌렸어. 루트플라이 긴 영상 보기 전부 빼줘" → 같은 날 "만들어서 유튜브에 업데이트 시키고 루트플라이 산 이야기도 다시 열어"
         // 다시 만든 판(3D 한 번 · Adam HD)을 새 영상으로 올린 편부터 long 을 다시 넣음 - 「우리나라 산」 10편 밖 산에는 단추 없음
         java.util.Set<String> series = new java.util.HashSet<>(java.util.Arrays.asList("북한산", "도봉산", "수락산", "불암산", "관악산", "청계산", "인왕산", "한라산", "지리산", "설악산", "월출산", "무등산", "속리산",
-                "덕유산", "내장산", "월악산", "소백산", "치악산", "가야산", "변산", "남산"));   // 14 ~ 21편은 비공개로 올렸다가 2026-12-21 홍TV님 "전부 공개로 올리고 링크 걸어"   // 11 ~ 13편(월출산 · 무등산 · 속리산)은 2026-12-14 비공개로 돌려 뺌 → 다시 만든 판을 올린 편부터 다시(11편 월출산 3판 By57Duk06jw, 2026-12-16 18:00 공개 - PC-136 · 12편 무등산 3판 v4j2A2zpKTs, 2026-12-17 18:00 공개 - PC-150 · 13편 속리산 3판 DDSaJMomT-g, 2026-12-18 18:00 공개 - PC-182)
+                "덕유산", "내장산", "월악산", "소백산", "치악산", "가야산", "변산", "남산",
+                "선운산", "마이산", "조계산", "백암산", "대둔산", "내연산", "금정산", "팔공산", "깃대봉"));   // 22 ~ 30편 2026-12-21 공개(PC-218)   // 14 ~ 21편은 비공개로 올렸다가 2026-12-21 홍TV님 "전부 공개로 올리고 링크 걸어"   // 11 ~ 13편(월출산 · 무등산 · 속리산)은 2026-12-14 비공개로 돌려 뺌 → 다시 만든 판을 올린 편부터 다시(11편 월출산 3판 By57Duk06jw, 2026-12-16 18:00 공개 - PC-136 · 12편 무등산 3판 v4j2A2zpKTs, 2026-12-17 18:00 공개 - PC-150 · 13편 속리산 3판 DDSaJMomT-g, 2026-12-18 18:00 공개 - PC-182)
         for (String m : videos.keySet()) {
             String html = MountainServlet.storyBlock(videos.getAsJsonArray(m));
             if (html != null && !series.contains(m)) assertFalse(m + " 에 긴 영상 단추", html.contains("watch long"));
@@ -40,7 +41,8 @@ public class MountainLongVideoTest {
                 {"청계산", "xrvY1mZ2f_E", "10분 27초"}, {"인왕산", "hwXUNRlUb74", "11분 16초"}, {"한라산", "j0RM7eSAK3I", "12분 11초"},
                 {"지리산", "zesd__1YVOw", "14분 35초"}, {"설악산", "YAqfHhPT2bA", "13분 36초"}, {"월출산", "By57Duk06jw", "11분 1초"}, {"무등산", "v4j2A2zpKTs", "10분 23초"}, {"속리산", "DDSaJMomT-g", "13분 11초"},
                 {"덕유산", "J5x0zHW9etA", "6분 48초"}, {"내장산", "Kv_MRKlkmGc", "7분 7초"}, {"월악산", "5ulRkxr1OWw", "8분 35초"}, {"소백산", "Kfo5W8H6IlM", "9분 5초"},
-                {"치악산", "vae178jXzbE", "8분"}, {"가야산", "C900nrNzlIc", "9분 25초"}, {"변산", "Shc04Y97hvs", "10분 3초"}, {"남산", "ow2OcFSsaS8", "10분 24초"}};
+                {"치악산", "vae178jXzbE", "8분"}, {"가야산", "C900nrNzlIc", "9분 25초"}, {"변산", "Shc04Y97hvs", "10분 3초"}, {"남산", "ow2OcFSsaS8", "10분 24초"},
+                {"선운산", "aG5ijNDekKE", "11분 49초"}, {"마이산", "wJT17uCBo3k", "8분 41초"}, {"조계산", "ZcLiHuxmuW4", "10분 37초"}, {"백암산", "yW233pFpo6s", "10분 32초"}, {"대둔산", "tnNaJsJkA7Q", "8분 17초"}, {"내연산", "75Zu6e23udc", "9분 33초"}, {"금정산", "QmRxYDPnVvY", "9분 35초"}, {"팔공산", "PNTaguSkdIU", "13분 30초"}, {"깃대봉", "tIubLFCYrb0", "6분 18초"}};
         for (String[] r : rest) {
             String h = MountainServlet.storyBlock(videos.getAsJsonArray(r[0]));
             assertTrue(r[0] + " " + h, h.contains("<a class=\"watch long\" href=\"https://www.youtube.com/watch?v=" + r[1] + "\""));

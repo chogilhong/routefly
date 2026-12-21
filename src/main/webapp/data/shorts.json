@@ -348,6 +348,7 @@
   "조계산": [
    {
     "id": "uOaY93h58DU",
+    "long": {"id": "ZcLiHuxmuW4", "sec": 637},
     "title": "이 돌을 뽑으면 다리가 무너진다? 조계산 이야기",
     "sights": [
      "송광사",
@@ -383,6 +384,7 @@
   "백암산": [
    {
     "id": "cIrihN0ipak",
+    "long": {"id": "yW233pFpo6s", "sec": 632},
     "title": "흰 양이 불경을 들으러 왔다? 백암산 이야기",
     "sights": [
      "백양사",
@@ -439,6 +441,7 @@
   "마이산": [
    {
     "id": "x2ssEkOJXIE",
+    "long": {"id": "wJT17uCBo3k", "sec": 521},
     "title": "혼자 30년 동안 쌓은 돌탑? 마이산 이야기",
     "sights": [
      "탑사 돌탑",
@@ -474,6 +477,7 @@
   "내연산": [
    {
     "id": "0AmMq5qZbfM",
+    "long": {"id": "75Zu6e23udc", "sec": 573},
     "title": "연못에 거울을 묻고 절을 세웠다? 내연산 이야기",
     "sights": [
      "열두 폭포",
@@ -708,6 +712,7 @@
   "선운산": [
    {
     "id": "4bcpL5BTOTE",
+    "long": {"id": "aG5ijNDekKE", "sec": 709},
     "title": "꿈에 부처가 바위를 가르고 나왔다? 선운산 이야기",
     "sights": [
      "선운사",
@@ -725,6 +730,7 @@
   "대둔산": [
    {
     "id": "IlX3AfLCS_A",
+    "long": {"id": "tnNaJsJkA7Q", "sec": 497},
     "title": "원효가 3일 동안 춤췄다? 대둔산 이야기",
     "sights": [
      "구름다리",
@@ -761,6 +767,7 @@
   "금정산": [
    {
     "id": "xPzgsVl2mdg",
+    "long": {"id": "QmRxYDPnVvY", "sec": 575},
     "title": "금빛 물고기가 놀던 우물? 금정산 이야기",
     "sights": [
      "금샘",
@@ -882,6 +889,7 @@
   "팔공산": [
    {
     "id": "cOAc9YyLyb8",
+    "long": {"id": "PNTaguSkdIU", "sec": 810},
     "title": "한 가지 소원은 꼭 들어준다? 팔공산 이야기",
     "sights": [
      "갓바위",
@@ -1176,6 +1184,7 @@
   "깃대봉": [
    {
     "id": "fu-CUYoWGww",
+    "long": {"id": "tIubLFCYrb0", "sec": 378},
     "title": "깃대처럼 솟은 섬 봉우리? 홍도 깃대봉 이야기",
     "sights": [
      "붉은 섬",
