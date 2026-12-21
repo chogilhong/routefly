@@ -190,7 +190,7 @@
     box.hidden = false; if (box.dataset.sig === sig) return; box.dataset.sig = sig; box.innerHTML = '';
     var hd = document.createElement('b'); hd.textContent = '화자 목소리'; box.appendChild(hd);
     c.names.forEach(function (name) {
-      var row = document.createElement('label'), sel = document.createElement('select'), rate = document.createElement('input'), v = c.cast[name];
+      var row = document.createElement('label'), sel = document.createElement('select'), rate = document.createElement('input'), sx = document.createElement('select'), v = c.cast[name];
       row.style.cssText = 'display:flex;gap:6px;align-items:center;white-space:nowrap'; row.appendChild(document.createTextNode(name));
       sel.appendChild(new Option('작업 목소리 그대로', ''));
       [].forEach.call($('vcVoice').querySelectorAll('option'), function (op) { if (op.value) sel.appendChild(new Option(op.textContent, op.value)); });
@@ -198,11 +198,13 @@
       sel.value = v.voice; rate.type = 'number'; rate.min = -50; rate.max = 50; rate.step = 5; rate.placeholder = '빠르기'; rate.title = '빠르기 %(비우면 작업 빠르기)'; rate.style.width = '70px'; rate.value = v.rate == null ? '' : v.rate;
       var put = function () {   // 글의 "@이름:" 줄을 고쳐 씀
         var re = new RegExp('^\\s*@' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*[:：].*$', 'm');
-        $('vcText').value = $('vcText').value.replace(re, V.castLine(name, sel.value, rate.value === '' ? null : rate.value));
+        $('vcText').value = $('vcText').value.replace(re, V.castLine(name, sel.value, rate.value === '' ? null : rate.value, sx.value));
         save('vcText', $('vcText').value); setDirty(true); render();
       };
-      sel.onchange = put; rate.onchange = put;
-      row.appendChild(sel); row.appendChild(rate); row.appendChild(document.createTextNode('%')); box.appendChild(row);
+      [['', '성별 모름'], ['F', '여'], ['M', '남']].forEach(function (o) { sx.appendChild(new Option(o[1], o[0])); });   // 화자 성별(2026-12-22) - 편집기 화자 캐릭터 머리
+      sx.value = v.sex || ''; sx.title = '성별 - 편집기가 화자 캐릭터를 그릴 때 씀(모르면 목소리 이름으로)';
+      sel.onchange = put; rate.onchange = put; sx.onchange = put;
+      row.appendChild(sel); row.appendChild(rate); row.appendChild(document.createTextNode('%')); row.appendChild(sx); box.appendChild(row);
     });
   }
 

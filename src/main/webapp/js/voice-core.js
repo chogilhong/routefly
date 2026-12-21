@@ -20,15 +20,18 @@
     var cast = {}, names = [];
     String(text || '').split(/\r?\n/).forEach(function (s) {
       var m = CAST_LINE.exec(s.trim()); if (!m) return;
-      var name = m[1].trim(), rest = m[2].trim().split(/\s+/).filter(Boolean), voice = '', rate = null;
-      rest.forEach(function (w) { if (/^[+-]?\d{1,2}%?$/.test(w)) rate = Math.max(-50, Math.min(50, parseInt(w, 10))); else if (!voice) voice = w; });
+      var name = m[1].trim(), rest = m[2].trim().split(/\s+/).filter(Boolean), voice = '', rate = null, sex = '';
+      rest.forEach(function (w) { if (/^[+-]?\d{1,2}%?$/.test(w)) rate = Math.max(-50, Math.min(50, parseInt(w, 10))); else if (SEX_WORD[w]) sex = SEX_WORD[w]; else if (!voice) voice = w; });
       if (!cast[name]) names.push(name);
       cast[name] = { voice: voice, rate: rate };
+      if (sex) cast[name].sex = sex;   // 성별(2026-12-22) - 편집기가 화자 캐릭터 머리를 그 성별로(목소리 표에 없는 목소리도)
     });
     return { cast: cast, names: names };
   }
-  /** 순수 함수 - 화자 표 줄 하나("@이름: 목소리 +빠르기"). */
-  function castLine(name, voice, rate) { return '@' + name + ':' + (voice ? ' ' + voice : '') + (rate != null && rate !== '' ? ' ' + (+rate > 0 ? '+' : '') + (+rate) : ''); }
+  /** 화자 표 줄의 성별 낱말("@민서: ko-KR-SunHiNeural 여") - F 여자 · M 남자. */
+  var SEX_WORD = { '여': 'F', '여자': 'F', '남': 'M', '남자': 'M' };
+  /** 순수 함수 - 화자 표 줄 하나("@이름: 목소리 +빠르기 여|남"). sex = 'F' · 'M' · 없음. */
+  function castLine(name, voice, rate, sex) { return '@' + name + ':' + (voice ? ' ' + voice : '') + (rate != null && rate !== '' ? ' ' + (+rate > 0 ? '+' : '') + (+rate) : '') + (sex === 'F' ? ' 여' : sex === 'M' ? ' 남' : ''); }
   /** 순수 함수 - 대사 줄 하나 → { who(화자 이름 또는 ''), text(이름 뺀 대사), voice, rate }. cast = castOf(…).cast. */
   function voiced(x, cast, voice, rate) {
     var m = /^([^:：\s][^:：]{0,19})[:：]\s*(.+)$/.exec(String(x)), c = m && cast && Object.prototype.hasOwnProperty.call(cast, m[1].trim()) ? cast[m[1].trim()] : null;
