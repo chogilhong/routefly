@@ -4,6 +4,7 @@
   "계룡산": [
    {
     "id": "Elzwl8pQ8vQ",
+    "long": {"id": "_nS2JwozNy4", "sec": 612},
     "title": "닭볏 쓴 용이 사는 산? 계룡산 이야기",
     "sights": [
      "무학대사",
@@ -39,6 +40,7 @@
   "금산": [
    {
     "id": "eWfqp97Uwco",
+    "long": {"id": "uRiWzTjZccY", "sec": 402},
     "title": "이성계가 비단으로 덮겠다던 산? 남해 금산 이야기",
     "sights": [
      "보리암",
@@ -73,6 +75,7 @@
   "명성산": [
    {
     "id": "Vq2UPp31dtM",
+    "long": {"id": "wx9C61lqokk", "sec": 284},
     "title": "산이 울었다? 울음산 명성산 이야기",
     "sights": [
      "궁예 전설",
@@ -90,6 +93,7 @@
   "강천산": [
    {
     "id": "icz6CCy-hBE",
+    "long": {"id": "m4h5Q_fLSOo", "sec": 399},
     "title": "비구니 절에 구름다리까지? 강천산 이야기",
     "sights": [
      "강천사",
@@ -124,6 +128,7 @@
   "오봉산": [
    {
     "id": "VwPdgUtgg0g",
+    "long": {"id": "foz9mVl0cqc", "sec": 394},
     "title": "호랑이도 도적도 사라진 산? 오봉산 이야기",
     "sights": [
      "청평사",
@@ -141,6 +146,7 @@
   "칠갑산": [
    {
     "id": "cAi60TLaI_w",
+    "long": {"id": "6W4wIHnFa00", "sec": 353},
     "title": "대웅전이 두 개인 절이 있는 산? 칠갑산 이야기",
     "sights": [
      "장곡사",
@@ -195,6 +201,7 @@
   "오대산": [
    {
     "id": "DbQOtOK3rnk",
+    "long": {"id": "66QQv1oB9sg", "sec": 618},
     "title": "고양이가 왕을 구한 절이 있는 산? 오대산 이야기",
     "sights": [
      "월정사",
@@ -211,6 +218,7 @@
   "두타산": [
    {
     "id": "R8yW3K7rDvk",
+    "long": {"id": "e0Z4fT1Vz0c", "sec": 453},
     "title": "밟으면 흔들리는 바위가 있다고? 두타산 이야기",
     "sights": [
      "무릉계곡",
@@ -228,6 +236,7 @@
   "주왕산": [
    {
     "id": "n2BHPYH3QXQ",
+    "long": {"id": "M2-dua7g-ag", "sec": 447},
     "title": "피가 꽃이 된 전설? 주왕산 이야기",
     "sights": [
      "기암",
@@ -402,6 +411,7 @@
   "덕숭산": [
    {
     "id": "Q6jGk_qwRUQ",
+    "long": {"id": "u8_2L_elvJo", "sec": 561},
     "title": "지은 해가 적힌 가장 오래된 나무 건물? 덕숭산 이야기",
     "sights": [
      "수덕사 대웅전",
@@ -749,6 +759,7 @@
   "청량산": [
    {
     "id": "2gdCnHt8ebc",
+    "long": {"id": "eE-VkZCEYdo", "sec": 617},
     "title": "퇴계가 '우리 집 산'이라 부른 산? 청량산 이야기",
     "sights": [
      "청량사",
@@ -808,6 +819,7 @@
   "두륜산": [
    {
     "id": "7VxguyoIh9w",
+    "long": {"id": "FvxoTauioxw", "sec": 812},
     "title": "삼재가 들지 않는 천하의 요새? 두륜산 이야기",
     "sights": [
      "대흥사",
@@ -908,6 +920,7 @@
   "금오산": [
    {
     "id": "ZzjIcKhcqvI",
+    "long": {"id": "azx0g1JLXlE", "sec": 625},
     "title": "황금 까마귀가 날던 산? 금오산 이야기",
     "sights": [
      "명금폭포",
@@ -925,6 +938,7 @@
   "천관산": [
    {
     "id": "O3Tf054TWl0",
+    "long": {"id": "7d2IKk0gY0s", "sec": 358},
     "title": "천자의 면류관을 닮은 산? 천관산 이야기",
     "sights": [
      "천관녀",
@@ -942,6 +956,7 @@
   "모악산": [
    {
     "id": "3GAepa_ufi4",
+    "long": {"id": "Q0jhx4Ny_4Y", "sec": 687},
     "title": "옛말 엄뫼, 어머니 산? 모악산 이야기",
     "sights": [
      "금산사 미륵전",
@@ -959,6 +974,7 @@
   "주흘산": [
    {
     "id": "x65vBMSbN9E",
+    "long": {"id": "HGN9J9QTfdg", "sec": 496},
     "title": "임금님이 머문 산? 주흘산 이야기",
     "sights": [
      "문경새재",
@@ -997,6 +1013,7 @@
   "소요산": [
    {
     "id": "YhDkCg7tInc",
+    "long": {"id": "OPUyswgLfaE", "sec": 309},
     "title": "원효와 요석공주의 옛터? 소요산 이야기",
     "sights": [
      "자재암",
@@ -1013,6 +1030,7 @@
   "팔영산": [
    {
     "id": "jd4uZR1Cwac",
+    "long": {"id": "8Mv9xNVFsHk", "sec": 616},
     "title": "세숫대야에 비친 여덟 봉우리? 팔영산 이야기",
     "sights": [
      "여덟 그림자",
@@ -1030,6 +1048,7 @@
   "운악산": [
    {
     "id": "gMXXUHk3tQc",
+    "long": {"id": "KhWSRfrgDZo", "sec": 387},
     "title": "구름 위에 뜬 바위산? 운악산 이야기",
     "sights": [
      "미륵바위",
@@ -1047,6 +1066,7 @@
   "황매산": [
    {
     "id": "NqoqIeogJx0",
+    "long": {"id": "oqxsbYkbWAg", "sec": 485},
     "title": "철쭉 산에 젖소 목장이? 황매산 이야기",
     "sights": [
      "철쭉 평원",
@@ -1064,6 +1084,7 @@
   "신불산": [
    {
     "id": "ATcXIqj9YlY",
+    "long": {"id": "lpxKcyJjuus", "sec": 369},
     "title": "하늘 위 억새 바다? 신불산 이야기",
     "sights": [
      "간월재",
@@ -1080,6 +1101,7 @@
   "비슬산": [
    {
     "id": "zWQcHAv__3M",
+    "long": {"id": "mlN7nzXIZWU", "sec": 476},
     "title": "바위가 강처럼 흐르는 산? 비슬산 이야기",
     "sights": [
      "참꽃",
@@ -1097,6 +1119,7 @@
   "삼악산": [
    {
     "id": "TIUDmoRxBqE",
+    "long": {"id": "u8zDtvhWVfI", "sec": 387},
     "title": "봉우리가 셋이라 삼악산? 삼악산 이야기",
     "sights": [
      "의암호",
@@ -1114,6 +1137,7 @@
   "미륵산": [
    {
     "id": "kI-dRt_Tvvs",
+    "long": {"id": "LG1yzpMI-DQ", "sec": 618},
     "title": "미래의 부처가 머무는 산? 미륵산 이야기",
     "sights": [
      "한려수도",
@@ -1131,6 +1155,7 @@
   "성인봉": [
    {
     "id": "MCcwMjXPvA8",
+    "long": {"id": "HGkjVWiEnQE", "sec": 669},
     "title": "성인들이 노는 봉우리? 성인봉 이야기",
     "sights": [
      "원시림",
@@ -1148,6 +1173,7 @@
   "희양산": [
    {
     "id": "VxiOmFtWjFs",
+    "long": {"id": "nwZinv-sRc0", "sec": 625},
     "title": "울산바위에 필적할 바위산? 희양산 이야기",
     "sights": [
      "봉암사",
@@ -1166,6 +1192,7 @@
   "점봉산": [
    {
     "id": "J039ZUMXNJo",
+    "long": {"id": "m3nLlGRSUnU", "sec": 535},
     "title": "정상은 못 가는 100대 명산? 점봉산 이야기",
     "sights": [
      "곰배령",
@@ -1202,6 +1229,7 @@
   "덕항산": [
    {
     "id": "uEMhy95d3oo",
+    "long": {"id": "G-FVh1KQvJo", "sec": 417},
     "title": "신선이 돌아온 동굴? 덕항산 이야기",
     "sights": [
      "환선굴",
@@ -1219,6 +1247,7 @@
   "운문산": [
    {
     "id": "v7U3U_7FaNY",
+    "long": {"id": "aRikhiEP9d8", "sec": 571},
     "title": "절 이름에서 온 산? 운문산 이야기",
     "sights": [
      "영남알프스",
@@ -1236,6 +1265,7 @@
   "축령산": [
    {
     "id": "dP7QqjOMeRg",
+    "long": {"id": "-VzqZ_GX7iw", "sec": 369},
     "title": "이성계가 산신제를 지낸 산? 축령산 이야기",
     "sights": [
      "남이바위",
