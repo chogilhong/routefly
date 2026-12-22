@@ -2347,3 +2347,10 @@ PC 차례: 53 → 54 → 55 → 65 → 66 → 67 → 68 맞춤 · 목소리 · �
 - /en/m/: 설명 줄 아래 · 검색 칸 위 "▶ routefly video  1 min · what it does · English subtitles ›" 한 줄(MountainEn.INTRO_VIDEO, 한국어와 같은 .adVid 모양 · 줄 하나라 밑줄 없음 - 사용자 매뉴얼(한국어 영상)은 그대로 없음), PC 넓은 화면 빈 오른쪽 자리에 같은 영상 소리 없이 저절로(영어 화면은 영어 자막 켜서 cc_load_policy=1&cc_lang_pref=en, 위 글 "▶ routefly in 1 minute"). 개인정보처리방침 영어판은 웹-275 글 그대로 맞음.
 - AdVideoRailTest · GuideVideoLinkTest · FullReviewStage2Test 본문(되돌리면 깨짐 확인), 전체 855건 통과.
 - 할 것: 로컬 배포 평소대로(MountainEn · MountainServlet class · css/mountain.css · js/ads.js). 운영은 홍TV님 말씀 뒤.
+
+## 웹-278 (2026-12-22) 쿠팡이 왼쪽에 나오는 모든 화면의 오른쪽에 광고 영상 - 홍TV님 "이런 곳에도 넣어야지"(/m/지리산) → "왼쪽에 쿠팡 광고 잇는 곳에는 오른쪽에는 모두 넣어"
+
+- 웹-275 · 277 의 오른쪽 영상을 코스 모음만이 아니라 PC 넓은 화면 양옆 광고 자리가 있는 모든 화면으로: 산 페이지(한 · 영) · 코스 모음(한 · 영) · 출조 · 드론 · 도장 · 별거별거 · 게임 · 산악회(방 · 사무실 · 안내) · 따라가기 첫 화면(코스 목록) 등 - 애드센스 설정이 없어 왼쪽에 쿠팡 카드가 나오는 곳 모두. 영어 화면은 영어 자막 켬.
+- 한 벌로 바꿈: 서버 data-vid(Ads.rails(rel, vid))는 지우고 js/ads.js 의 VIDEO(= MountainServlet.AD_VIDEO, AdVideoRailTest 가 견줌)를 coupangRails 가 오른쪽 자리마다 넣음. 개인정보처리방침 10번 글도 "양옆 광고 자리 중 오른쪽" 으로(한 · 영).
+- AdVideoRailTest 새로 씀 · checkup16-screen.test.js 본문(오른쪽은 쿠팡 없이 영상 iframe), ads.js 를 되돌리면 둘 다 깨짐 확인. 전체 855건 통과.
+- 할 것: 로컬 배포 평소대로(Ads · MountainServlet · MountainEn class · js/ads.js · privacy.html · privacy-en.html). 확인: localhost 넓은 창에서 /m/지리산 · /en/m/Jirisan · tidefly.html · hike.html 목록 오른쪽에 영상. 운영은 홍TV님 말씀 뒤.

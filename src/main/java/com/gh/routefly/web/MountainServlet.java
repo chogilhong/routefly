@@ -2049,7 +2049,7 @@ public class MountainServlet extends HttpServlet {
      * 올린 주소는 docs/youtube/guide/manual/올리기.md · guide/사용법-올리기.txt(전체 사용법 13분 32초).
      */
     // 2026-11-28 홍TV님 "잘 보이게" → "평범한 것이 좋아": 빨간 알약 단추 대신 아래 "📍 내 근처 100대 명산" 과 같은 접는 칸(제목 · 설명 · ▾)
-    /** routefly 광고 영상(쇼츠 1분, 2026-12-22 PC-224) - 사용자 매뉴얼 위 줄 · PC 넓은 화면 오른쪽 자리. */
+    /** routefly 광고 영상(쇼츠 1분, 2026-12-22 PC-224) - 사용자 매뉴얼 위 줄(영어는 MountainEn.INTRO_VIDEO). PC 넓은 화면 오른쪽 자리는 js/ads.js 의 VIDEO(같은 값 - AdVideoRailTest). */
     static final String AD_VIDEO = "m8H_qN4twAg";
     static final String GUIDE_VIDEOS = "<nav class=\"vids\" id=\"vids\" aria-label=\"설명 영상\">"
             + "<a class=\"adVid\" href=\"https://youtu.be/" + AD_VIDEO + "\" target=\"_blank\" rel=\"noopener\"><b>▶ routefly 광고 영상</b><small>1분 · 무엇을 할 수 있는지 한눈에</small><i>›</i></a>"
@@ -2142,7 +2142,7 @@ public class MountainServlet extends HttpServlet {
                 .append(tips())
                 .append(staySearchBox(null, false))   // 🏨 근처 숙소 찾기(2026-10-29 홍TV님 - 펴 둔 채, js/mountain.js · course-kit staySearch)
                 .append(Ads.box("m"))   // 광고(설정이 있을 때만)
-                .append(Ads.rails(REL, AD_VIDEO))   // PC 넓은 화면 양옆 광고(2026-11-24, 설정이 있을 때만 · 폰 · 앱은 없음) - 비어 있던 오른쪽은 routefly 광고 영상(2026-12-22)
+                .append(Ads.rails())   // PC 넓은 화면 양옆 광고(2026-11-24, 설정이 있을 때만 · 폰 · 앱은 없음) - 비어 있던 오른쪽은 routefly 광고 영상(2026-12-22, js/ads.js)
                 .append(foot(base, REL + "/en/m/"));
         return b.toString();
     }

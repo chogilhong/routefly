@@ -13,8 +13,9 @@ import org.junit.Test;
 import com.google.gson.JsonArray;
 
 /**
- * 2026-12-22 홍TV님 "pc 로 열면 오른쪽 화면에 자동으로 틀어주던가" - 코스 모음(/m/) PC 넓은 화면의 빈 오른쪽 자리에 routefly 광고 영상(쇼츠 1분)을
- * 소리 없이 저절로(youtube-nocookie), 애드센스 설정이 없을 때만. 영어 코스 모음 · 산 페이지 오른쪽은 그대로 빈 자리.
+ * 2026-12-22 홍TV님 "pc 로 열면 오른쪽 화면에 자동으로 틀어주던가" → "en 에도 넣어야지" → "이런 곳에도 넣어야지"(산 페이지) →
+ * "왼쪽에 쿠팡 광고 잇는 곳에는 오른쪽에는 모두 넣어": PC 넓은 화면 양옆 광고 자리 중 오른쪽(애드센스가 없어 비워 두던 곳)에
+ * routefly 광고 영상(쇼츠 1분)을 소리 없이 저절로(youtube-nocookie) - 자리는 Ads.rails 그대로, 영상은 js/ads.js 가 모든 화면에 한 벌로.
  */
 public class AdVideoRailTest {
 
@@ -23,25 +24,37 @@ public class AdVideoRailTest {
     }
 
     @Test
-    public void 코스_모음_오른쪽_자리에_소개_영상() throws Exception {
-        String ko = MountainServlet.indexPage(new JsonArray(), new JsonArray(), "https://r.kr", false, "", "", new JsonArray());
-        assertTrue(ko.contains("<div class=\"adSpot adRail right\" data-where=\"side\" data-vid=\"m8H_qN4twAg\"></div>"));
-        assertEquals("사용자 매뉴얼 위 줄과 같은 영상", "m8H_qN4twAg", MountainServlet.AD_VIDEO);
-        // 2026-12-22 홍TV님 "en 에도 넣어야지" - 영어 코스 모음도 오른쪽 자리 · 검색 칸 위 광고 영상 줄(영어 자막)
+    public void 쿠팡_왼쪽_화면의_오른쪽_자리에_소개_영상() throws Exception {
+        String js = read("js/ads.js");
+        assertTrue("서버 줄과 같은 영상", js.contains("var VIDEO = \"" + MountainServlet.AD_VIDEO + "\";"));
+        assertEquals("m8H_qN4twAg", MountainServlet.AD_VIDEO);
+        assertTrue("소리 없이 되풀이 · 개인정보 보호 강화 모드", js.contains("\"https://www.youtube-nocookie.com/embed/\" + id + \"?autoplay=\" + (still ? 0 : 1) + \"&mute=1&loop=1&playlist=\" + id"));
+        assertTrue("움직임 줄이기면 저절로 틀지 않음", js.contains("matchMedia(\"(prefers-reduced-motion: reduce)\")"));
+        assertTrue("영어 화면은 영어 자막", js.contains("(en ? \"&cc_load_policy=1&cc_lang_pref=en\" : \"\")"));
+        // 쿠팡을 넣는 곳(애드센스 설정이 없을 때 side 자리 모두)에서 오른쪽만 영상 - 왼쪽은 쿠팡 그대로
+        int cr = js.indexOf("function coupangRails(spots) {"), end = js.indexOf("fetch(root + \"api/partners\")", cr);
+        String head = js.substring(cr, end);
+        assertTrue(head.contains("spots.filter(right).forEach(videoRail);") && head.contains("spots = spots.filter(function (s) { return !right(s); });"));
+        assertTrue("애드센스 설정이 없을 때만 coupangRails", js.contains("if (where === \"side\") { coupangRails(byWhere[where]); return; }"));
+        assertFalse("화면마다 따로 표시하지 않음(한 벌)", js.contains("data-vid"));
+
+        // 자리는 코스 모음 · 산 페이지 · 정적 화면 모두 같은 빈 자리 한 쌍
+        String pair = "<div class=\"adSpot adRail left\" data-where=\"side\"></div><div class=\"adSpot adRail right\" data-where=\"side\"></div>";
+        assertTrue(MountainServlet.indexPage(new JsonArray(), new JsonArray(), "https://r.kr", false, "", "", new JsonArray()).contains(pair));
         String en = MountainEn.indexPage(new JsonArray(), new JsonArray(), "https://r.kr", "");
-        assertTrue(en.contains("<div class=\"adSpot adRail right\" data-where=\"side\" data-vid=\"m8H_qN4twAg\"></div>"));
+        assertTrue(en.contains(pair));
+        com.google.gson.JsonObject peak = com.google.gson.JsonParser.parseString("{\"id\":\"지리산\",\"name\":\"지리산\",\"lat\":35.337,\"lon\":127.731}").getAsJsonObject();
+        assertTrue(MountainServlet.page(peak, java.util.List.of(), java.util.List.of(), null, "https://r.kr", 12).contains(pair));
+        assertTrue(MountainEn.page(peak, java.util.List.of(), java.util.List.of(), null, "https://r.kr").contains(pair));
+        for (String f : new String[] {"tidefly.html", "dronefly.html", "series.html", "games.html", "party.html", "hike.html"})
+            assertTrue(f, read(f).contains("adRail right"));
+
+        // 영어 코스 모음 - 검색 칸 위 ▶ routefly video 한 줄(2026-12-22 홍TV님 "en 에도 넣어야지")
         int lead = en.indexOf("<p class=\"lead\">"), nav = en.indexOf("<nav class=\"vids\" id=\"vids\" aria-label=\"Intro video\"><a class=\"adVid\" href=\"https://youtu.be/m8H_qN4twAg\""), form = en.indexOf("<form");
         assertTrue("설명 아래 · 찾기 칸 위", lead >= 0 && nav > lead && form > nav);
         assertTrue(en.contains("<b>▶ routefly video</b><small>1 min · what it does · English subtitles</small>"));
-        assertTrue("영어 화면 영상은 영어 자막을 켜서", read("js/ads.js").contains("(en ? \"&cc_load_policy=1&cc_lang_pref=en\" : \"\")"));
         assertTrue("줄 하나뿐이면 밑줄 없음", read("css/mountain.css").contains("\n.adVid:last-child { border-bottom-color:transparent; }"));
-        assertTrue("다른 화면 양옆은 그대로", Ads.rails().contains("<div class=\"adSpot adRail right\" data-where=\"side\"></div>"));
-        assertFalse("id 꼴이 아니면 넣지 않음", Ads.rails("..", "x\" onload=\"").contains("data-vid"));
-
-        String js = read("js/ads.js");
-        assertTrue("소리 없이 되풀이 · 개인정보 보호 강화 모드", js.contains("\"https://www.youtube-nocookie.com/embed/\" + id + \"?autoplay=\" + (still ? 0 : 1) + \"&mute=1&loop=1&playlist=\" + id"));
-        assertTrue("움직임 줄이기면 저절로 틀지 않음", js.contains("matchMedia(\"(prefers-reduced-motion: reduce)\")"));
-        assertTrue("애드센스가 없을 때 비우던 오른쪽 자리에만", js.contains("spots.filter(right).forEach(videoRail);"));
-        assertTrue("개인정보처리방침 10번", read("privacy.html").contains("youtube-nocookie.com") && read("privacy-en.html").contains("youtube-nocookie.com"));
+        assertTrue("개인정보처리방침 10번", read("privacy.html").contains("양옆 광고 자리 중 오른쪽") && read("privacy.html").contains("youtube-nocookie.com")
+                && read("privacy-en.html").contains("youtube-nocookie.com"));
     }
 }

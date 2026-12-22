@@ -83,13 +83,13 @@
     var LAW_KO = "이 안내는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";   // course-kit COUPANG_NOTE 와 같은 글(공정위 추천 · 보증 심사지침)
     var LAW_EN = "As part of Coupang Partners, routefly receives a commission from this.";
     /**
-     * 오른쪽 자리에 routefly 소개 영상(data-vid - 코스 모음, 2026-12-22 홍TV님 "pc 로 열면 오른쪽 화면에 자동으로 틀어주던가") - 애드센스가 없을 때 비워 두던 자리.
+     * 오른쪽 자리에 routefly 소개 영상 - 애드센스가 없을 때 비워 두던 자리(2026-12-22 홍TV님 "pc 로 열면 오른쪽 화면에 자동으로 틀어주던가" → "왼쪽에 쿠팡 광고 잇는 곳에는 오른쪽에는 모두 넣어").
      * 브라우저가 소리 있는 자동 재생을 막아 소리 없이(mute) 되풀이, 소리는 영상의 소리 단추로. 움직임 줄이기 설정이면 저절로 틀지 않음.
      * 개인정보 보호 강화 모드(youtube-nocookie.com) - 개인정보처리방침 10번에 적음.
      */
+    var VIDEO = "m8H_qN4twAg";   // routefly 광고 쇼츠(MountainServlet.AD_VIDEO 와 같은 값)
     function videoRail(spot) {
-        var id = spot.getAttribute("data-vid");
-        if (!/^[A-Za-z0-9_-]{11}$/.test(id || "")) return false;
+        var id = VIDEO;
         var still = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
         whenShown(spot, function () {
             var box = document.createElement("aside"), note = document.createElement("p"), f = document.createElement("iframe");
@@ -109,12 +109,11 @@
             box.appendChild(note); box.appendChild(f);
             spot.appendChild(box);
         });
-        return true;
     }
     function coupangRails(spots) {
         // 오른쪽 자리는 쿠팡을 넣지 않고 빈 채로 둠(2026-12-02 홍TV님 "왼쪽은 놔 두고 오른쪽만" 쿠팡 사진을 뺌) - 자리는 지우지 않아 애드센스 설정이 생기면 fill 이 채움
         function right(s) { return s.classList.contains("adRail") && s.classList.contains("right"); }
-        spots.filter(right).forEach(videoRail);   // 그 빈 오른쪽 자리에 우리 소개 영상(data-vid 가 있는 화면만 - 코스 모음)
+        spots.filter(right).forEach(videoRail);   // 그 빈 오른쪽 자리에 우리 소개 영상(쿠팡이 왼쪽에 나오는 모든 화면)
         spots = spots.filter(function (s) { return !right(s); });
         if (!spots.length) return;
         // 산 · 코스 페이지가 이미 받은 것이 있으면 그것(window.rfPartnersP - 같은 화면에서 두 번 나가던 것, 점검 15차 D8)
