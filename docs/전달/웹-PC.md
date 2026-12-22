@@ -2328,3 +2328,10 @@ PC 차례: 53 → 54 → 55 → 65 → 66 → 67 → 68 맞춤 · 목소리 · �
 - 홍TV님(웹, 운영 /m/ 화면을 보여 주심) "1분 소개 로 넣었어? routefly 광고 영상으로 사용자 매뉴얼 위로 올려" → 처음이라면 줄의 "▶ 1분 소개" 를 빼고, 같은 칸(#vids) 맨 위에 따로 줄 "▶ routefly 광고 영상  1분 · 무엇을 할 수 있는지 한눈에 ›"(a.adVid, youtu.be/m8H_qN4twAg 새 탭, 접는 칸 제목과 같은 높이 · 17px · 밑줄 선). 사용자 매뉴얼은 다시 "영상 8편".
 - MountainServlet.GUIDE_VIDEOS · mountain.css .adVid. ManualVideoLinksTest · GuideVideoLinkTest 본문(되돌리면 깨짐 확인), 전체 854건 통과. 밝은 · 어두운 화면 모양 확인.
 - 할 것: 로컬 배포 평소대로(MountainServlet.class · mountain.css). 운영은 홍TV님 말씀 뒤(이 세션에서 아직 안 받음).
+
+## 웹-275 (2026-12-22) 코스 모음 PC 오른쪽 자리에 광고 영상 저절로 - 홍TV님 "pc 로 열면 오른쪽 화면에 자동으로 틀어주던가"
+
+- 홍TV님(웹, 운영 /m/ PC 화면 - 왼쪽 쿠팡 카드 · 오른쪽 빈 자리) → 코스 모음(/m/, 한국어만)의 오른쪽 양옆 자리(애드센스 설정이 없어 비워 두던 곳)에 routefly 광고 쇼츠(m8H_qN4twAg)를 160 × 284 로, 소리 없이 저절로 되풀이(youtube-nocookie.com embed, autoplay=1&mute=1&loop=1). 위에 "▶ routefly 1분 소개". 소리는 영상의 소리 단추로. 움직임 줄이기 설정이면 저절로 틀지 않음. 폰 · 앱 · 1200px 아래는 전처럼 자리 자체가 없음. 애드센스 설정이 생기면 그 자리는 애드센스.
+- Ads.rails(rel, vid) · MountainServlet.AD_VIDEO · js/ads.js videoRail. 개인정보처리방침 10번(한 · 영)에 한 줄(영상을 부르면 브라우저가 유튜브(구글)에 연결 · routefly 는 누가 봤는지 받지 않음).
+- 새 AdVideoRailTest(되돌리면 깨짐 확인), 전체 855건 통과. 클라우드는 youtube-nocookie 에 못 닿아 자리 · 틀만 확인(빈 흰 칸) - PC 브라우저에서 실제로 소리 없이 도는지 봐 주세요.
+- 할 것: 로컬 배포 평소대로(Ads · MountainServlet class · js/ads.js · privacy.html · privacy-en.html). 운영은 홍TV님 말씀 뒤.

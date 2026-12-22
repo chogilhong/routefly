@@ -57,7 +57,16 @@ final class Ads {
 
     /** 영어 산 페이지 · 코스 모음(/en/m/ - 한 단 더 깊음)은 rel "../.."(MountainEn.REL). */
     static String rails(String rel) {
-        return "<div class=\"adSpot adRail left\" data-where=\"side\"></div><div class=\"adSpot adRail right\" data-where=\"side\"></div>"
+        return rails(rel, null);
+    }
+
+    /**
+     * 오른쪽 자리에 우리 소개 영상(유튜브 id)을 - 애드센스 설정이 없어 비워 두던 자리(2026-12-22 홍TV님 "pc 로 열면 오른쪽 화면에 자동으로 틀어주던가", 코스 모음 /m/).
+     * js/ads.js 가 소리 없이 저절로 틀음(youtube-nocookie). 애드센스 설정이 생기면 그 자리는 애드센스가 먼저.
+     */
+    static String rails(String rel, String vid) {
+        String v = vid != null && vid.matches("[A-Za-z0-9_-]{11}") ? " data-vid=\"" + vid + "\"" : "";
+        return "<div class=\"adSpot adRail left\" data-where=\"side\"></div><div class=\"adSpot adRail right\" data-where=\"side\"" + v + "></div>"
                 + "<script src=\"" + rel + "/" + AssetVersion.of("js/ads.js") + "\" defer></script>";
     }
 
