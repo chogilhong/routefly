@@ -2309,3 +2309,10 @@ PC 차례: 53 → 54 → 55 → 65 → 66 → 67 → 68 맞춤 · 목소리 · �
 - 파일: tools 가지 media/routefly-ad(ef94f432)의 video/music/out/ 두 파일. `git fetch origin media/routefly-ad` → `git archive FETCH_HEAD video/music/out -o music.zip` → 풀어서 E:\GH\workspace\media\tools\video\music\out\ 에 두기(tools\video\music\out 정션이면 그쪽에 두어도 같음).
 - 다시 만들기: tools main video/youtube/docs/guide/ad/make_music.py(`python make_music.py routefly-ad-30s.wav` · `python make_music.py routefly-ad-60s.wav --long`, numpy 만 - 같은 소리).
 - 넣은 뒤 PC-웹 에 한 줄.
+
+## 웹-272 (2026-12-22) 코스 모음 사용자 매뉴얼 칸에 ▶ 1분 소개 - 홍TV님 "1분 소개 넣기"
+
+- PC-224 광고 쇼츠(https://youtube.com/shorts/m8H_qN4twAg)를 코스 모음(/m/) "▶ 사용자 매뉴얼" 칸 처음이라면 줄 맨 앞에 "▶ 1분 소개"(youtu.be 링크 · 새 탭), 칸 설명 "영상 8편" → "영상 9편". 영어 /en/m/ 에는 없음(영상이 한국어). MountainServlet.GUIDE_VIDEOS.
+- ManualVideoLinksTest · GuideVideoLinkTest 본문(되돌리면 깨짐 확인), 전체 854건 통과.
+- 할 것: 로컬 배포는 평소대로(MountainServlet.class). 운영은 다음 배포에 함께 - 홍TV님 "배포해" 뒤.
+- 남은 생각(홍TV님 결정 전 - 하지 않음): 구글 플레이 스토어 앱 소개 영상 칸에 이 영상 - 쇼츠 주소가 받아지는지 Play Console 에서 확인 필요.
