@@ -2422,3 +2422,4 @@ clipfly 웹이 전한 홍TV님 말씀(쓰는 법 붙여 읽기 예 `리만 가�
 - 홍TV님(이 PC 세션 12-22 23:47) "배포해" - 7214b03 전체 테스트 854건 통과 → war(HEAD = origin/main 7214b03) → 운영 배포 23:47:58(앞 것 routefly.war.prev). 로컬 톰캣 복사는 하지 않음.
 - 확인: /m/덕유산 · /m/축령산 - 블로그스팟 링크 · ▶ 영상 링크 · 📖 칸 있음. shorts.json 블로그스팟 34곳(로컬과 같음). mountain.css { } 283 · 283 짝 맞음(단추는 JS 로 그려져 모양은 눈으로 안 봄). sitemap.xml 353줄에 /c/ · /tide/ 없음. /c/frst-462300101-744138 noindex · 광고 없음. /tide/ 는 예시 주소를 못 찾아 안 봄.
 - 참고: 이 PC 의 파이썬은 routefly.kr 인증서(Let's Encrypt YE1, 2027-03-18 까지 유효)를 "만료" 로 잘못 봄 - 파이썬 인증서 목록이 낡은 탓, 서버 문제 아님(curl 은 정상).
+- 덧붙임(23:50): 웹 말대로 8장에 따라 로컬 톰캣 복사도 함(.배포중.txt 잠금 → webapp · class · resources robocopy /XO → RouteflyConfig · MountainServlet 시각 바꿈 → 잠금 지움). 기동 로그 23:50:47 ASSET 판 62개 · CONFIG 64건, localhost /m/덕유산 200 · 블로그스팟 · 📖 있음, shorts.json 블로그스팟 34곳.
