@@ -158,6 +158,7 @@ DB 는 routefly-batch 가 채우고, 웹은 읽기만 합니다 - 산악회 방 
 
 ### 배포 - PC Claude 가 이클립스 F5 대신 복사 배포
 - `target\claude-test\main` 의 class · webapp 파일을 `wtpwebapps\<앱>` 으로 복사(robocopy /XO), 리소스(src/main/resources)도 `WEB-INF\classes` 로.
+- war 를 만들었으면(운영 배포 때) war 의 `WEB-INF\asset-versions.json` 도 로컬 `wtpwebapps\routefly\WEB-INF\` 로 복사합니다(2026-12-22 홍TV님 "넣어주세요" - 로컬 표가 12-11 것으로 남아 화면이 옛 `?v=` 로 css 를 불러, 고친 산 페이지 저장 단추가 회색으로 보였음 · PC-223).
 - 새 클래스만 복사하면 재로드가 안 걸립니다. 이미 로드된 설정 클래스(AppVersion · InvestingConfig · RouteflyConfig)의 시각을 바꿔 재시작을 유도합니다.
 - static final 상수가 바뀌면 그 값을 쓰는 클래스도 같이 복사합니다(예: AppVersion.VERSION → AppLifecycleListener).
 - `data/mountains100.json` · `mountains-more.json` · `peak-elev.json` · `mountain-info.json` · `series.json` · `park-notes.json` · `season.json` · `shorts.json` · `curious.json` · `long-text.json` 은 MountainServlet 이 처음 읽은 뒤 기억해 둡니다. 이 파일만 바뀌어도 MountainServlet.class 를 다시 복사해 재로드합니다(2026-10-18 PC: 대암산 문구가 옛것으로 보였음).
