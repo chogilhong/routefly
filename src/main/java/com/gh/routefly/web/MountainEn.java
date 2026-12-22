@@ -266,6 +266,10 @@ final class MountainEn {
 
     /** 순수 함수 - 영어 목록(/en/m/): 로마자 차례, 한글 이름 · 좌표(내 근처 찾기 - js/mountain-en.js), 아래에 걷기 · 자전거 길(groups - data/series.json). */
     /** steep - 🧗 Steepest mountains(SteepRank.html, 없으면 ""). */
+    /** 영어 코스 모음의 routefly 광고 영상 줄(한국어 /m/ 사용자 매뉴얼 위 줄과 같은 모양, 영상 글은 한국어 · 영어 자막이 있음). */
+    static final String INTRO_VIDEO = "<nav class=\"vids\" id=\"vids\" aria-label=\"Intro video\"><a class=\"adVid\" href=\"https://youtu.be/" + MountainServlet.AD_VIDEO
+            + "\" target=\"_blank\" rel=\"noopener\"><b>▶ routefly video</b><small>1 min · what it does · English subtitles</small><i>›</i></a></nav>";
+
     static String indexPage(JsonArray peaks, JsonArray groups, String base, String steep) {
         String desc = "Hiking trails, weather and sunrise for all " + peaks.size() + " of Korea's 100 Famous Mountains (Korea Forest Service) - "
                 + "Seoraksan, Jirisan, Hallasan, Bukhansan and more. Preview trails in 3D and follow them on your phone.";
@@ -275,6 +279,7 @@ final class MountainEn {
                 .append("<h1 class=\"idx\">Hike · Walk · Bike · Fish</h1>")   // 한국어 "· 출조" 와 같게 - 긴 말은 375 에서 두 줄이라 짧게(2026-12-06 PC)
                   // 한국어 제목과 같게(2026-10-17 홍TV님)
                 .append("<p class=\"lead\">Pick a mountain to see its trails to the summit, the weather, air quality and sunrise time - or pick a walking trail or bike path to see its route map.</p>")
+                .append(INTRO_VIDEO)   // ▶ routefly 광고 영상(2026-12-22 홍TV님 "en 에도 넣어야지") - 사용자 매뉴얼(한국어 영상)은 없이 이 한 줄만
                 .append(MountainServlet.searchForm(true))
                 .append("<section id=\"near\"><details class=\"fold kind\" name=\"kind\" id=\"nearFold\"><summary><span class=\"ft\">📍 Near me</span>")
                 .append("<span class=\"fs\">8 closest famous mountains</span><span class=\"fa\">▾</span></summary><div class=\"fb\"><div id=\"nearList\"></div></div></details></section>")
@@ -334,7 +339,7 @@ final class MountainEn {
         b.append(tips());
         return b.append(MountainServlet.staySearchBox(null, true))
                 .append(Ads.box("m", true))
-                .append(Ads.rails(REL))   // PC 넓은 화면 양옆 광고(2026-11-24), 주소는 /en/m/ 깊이(../..)
+                .append(Ads.rails(REL, MountainServlet.AD_VIDEO))   // PC 넓은 화면 양옆 광고(2026-11-24), 주소는 /en/m/ 깊이(../..) - 비어 있던 오른쪽은 routefly 광고 영상(영어 자막, 2026-12-22)
                 .append(foot(REL + "/m/")).toString();
     }
 

@@ -84,6 +84,7 @@ ul { margin:0; padding:0; list-style:none; }
 .vids > .fold > summary { padding-top:10px; padding-bottom:10px; }   /* 높이도 📍 내 근처 칸과 같게(48px, 2026-11-28 PC 대조) */
 .adVid { display:flex; align-items:center; gap:8px; padding:10px 4px; border-bottom:1px solid var(--ln); color:inherit; text-decoration:none; }   /* ▶ routefly 광고 영상 - 사용자 매뉴얼 위 따로 줄(2026-12-22 홍TV님) */
 .adVid b { font-size:17px; word-break:keep-all; }
+.adVid:last-child { border-bottom-color:transparent; }   /* 영어 코스 모음처럼 이 줄 하나뿐일 때 밑줄 없음 */
 .adVid small { flex:1; min-width:0; font-size:12.5px; color:var(--dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .adVid i { font-style:normal; color:var(--dim); }
 .vidMore dl { display:grid; grid-template-columns:max-content 1fr; gap:8px 12px; margin:4px 0 10px; font-size:14px; }   /* 처음이라면 · 기능별 · 산악회(2026-11-28 1안) */

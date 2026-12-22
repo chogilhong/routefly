@@ -24,7 +24,7 @@ public class GuideVideoLinkTest {
         long autumn = java.time.Instant.parse("2026-11-25T03:00:00Z").toEpochMilli();
         String fire = MountainServlet.withFire(ko, autumn);
         assertTrue("산불 안내 다음에 영상", fire.indexOf("<p class=\"fire\">") > lead && fire.indexOf("<nav class=\"vids\"") > fire.indexOf("<p class=\"fire\">"));
-        assertFalse("영어 코스 모음에는 없음(영상이 한국어)", MountainEn.indexPage(new JsonArray(), new JsonArray(), "https://r.kr", "").contains("class=\"vids\""));
+        assertFalse("영어 코스 모음에는 사용자 매뉴얼 없음(영상이 한국어) - 광고 영상 줄만(2026-12-22)", MountainEn.indexPage(new JsonArray(), new JsonArray(), "https://r.kr", "").contains("vidMore"));
         String css = new String(Files.readAllBytes(Paths.get("src/main/webapp/css/mountain.css")), StandardCharsets.UTF_8);
         assertTrue("📍 내 근처 칸과 같은 상자(2026-11-28)", css.contains(".vids { background:var(--panel);"));
     }

@@ -27,7 +27,14 @@ public class AdVideoRailTest {
         String ko = MountainServlet.indexPage(new JsonArray(), new JsonArray(), "https://r.kr", false, "", "", new JsonArray());
         assertTrue(ko.contains("<div class=\"adSpot adRail right\" data-where=\"side\" data-vid=\"m8H_qN4twAg\"></div>"));
         assertEquals("사용자 매뉴얼 위 줄과 같은 영상", "m8H_qN4twAg", MountainServlet.AD_VIDEO);
-        assertFalse("영어 코스 모음은 영상 없음(한국어 영상)", MountainEn.indexPage(new JsonArray(), new JsonArray(), "https://r.kr", "").contains("data-vid="));
+        // 2026-12-22 홍TV님 "en 에도 넣어야지" - 영어 코스 모음도 오른쪽 자리 · 검색 칸 위 광고 영상 줄(영어 자막)
+        String en = MountainEn.indexPage(new JsonArray(), new JsonArray(), "https://r.kr", "");
+        assertTrue(en.contains("<div class=\"adSpot adRail right\" data-where=\"side\" data-vid=\"m8H_qN4twAg\"></div>"));
+        int lead = en.indexOf("<p class=\"lead\">"), nav = en.indexOf("<nav class=\"vids\" id=\"vids\" aria-label=\"Intro video\"><a class=\"adVid\" href=\"https://youtu.be/m8H_qN4twAg\""), form = en.indexOf("<form");
+        assertTrue("설명 아래 · 찾기 칸 위", lead >= 0 && nav > lead && form > nav);
+        assertTrue(en.contains("<b>▶ routefly video</b><small>1 min · what it does · English subtitles</small>"));
+        assertTrue("영어 화면 영상은 영어 자막을 켜서", read("js/ads.js").contains("(en ? \"&cc_load_policy=1&cc_lang_pref=en\" : \"\")"));
+        assertTrue("줄 하나뿐이면 밑줄 없음", read("css/mountain.css").contains("\n.adVid:last-child { border-bottom-color:transparent; }"));
         assertTrue("다른 화면 양옆은 그대로", Ads.rails().contains("<div class=\"adSpot adRail right\" data-where=\"side\"></div>"));
         assertFalse("id 꼴이 아니면 넣지 않음", Ads.rails("..", "x\" onload=\"").contains("data-vid"));
 

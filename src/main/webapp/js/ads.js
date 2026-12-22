@@ -99,7 +99,7 @@
             note.className = "adNote";
             note.textContent = en ? "▶ routefly in 1 minute" : "▶ routefly 1분 소개";
             note.style.cssText = "margin:0 0 4px;font-size:12px;color:var(--dim,#6b7684)";
-            f.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=" + (still ? 0 : 1) + "&mute=1&loop=1&playlist=" + id + "&playsinline=1&rel=0";
+            f.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=" + (still ? 0 : 1) + "&mute=1&loop=1&playlist=" + id + "&playsinline=1&rel=0" + (en ? "&cc_load_policy=1&cc_lang_pref=en" : "");   // 영어 화면은 영어 자막을 켜서
             f.title = en ? "routefly video" : "routefly 소개 영상";
             f.width = "160"; f.height = "284";
             f.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; fullscreen");

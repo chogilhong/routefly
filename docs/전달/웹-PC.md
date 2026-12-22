@@ -2341,3 +2341,9 @@ PC 차례: 53 → 54 → 55 → 65 → 66 → 67 → 68 맞춤 · 목소리 · �
 - 홍TV님(웹 12-22, PC 로컬 확인 2ed852b6 뒤) "운영 배포해" - 지금 main 그대로 운영 배포(로컬 복사 · asset-versions.json 도).
 - 들어가는 것: 웹-274(사용자 매뉴얼 위 ▶ routefly 광고 영상 줄 · 매뉴얼 8편) · 웹-275(코스 모음 PC 오른쪽 자리 광고 영상 소리 없이 저절로 · 개인정보처리방침 10번 한 줄). 전체 855건 통과.
 - 배포 뒤 확인: 운영 /m/ (1200px 넘는 창) - 매뉴얼 위 광고 영상 줄 · 오른쪽 "▶ routefly 1분 소개" 영상 재생, /privacy.html 10번에 youtube-nocookie 줄.
+
+## 웹-277 (2026-12-22) 영어 코스 모음에도 광고 영상 - 홍TV님 "en 에도 넣어야지"
+
+- /en/m/: 설명 줄 아래 · 검색 칸 위 "▶ routefly video  1 min · what it does · English subtitles ›" 한 줄(MountainEn.INTRO_VIDEO, 한국어와 같은 .adVid 모양 · 줄 하나라 밑줄 없음 - 사용자 매뉴얼(한국어 영상)은 그대로 없음), PC 넓은 화면 빈 오른쪽 자리에 같은 영상 소리 없이 저절로(영어 화면은 영어 자막 켜서 cc_load_policy=1&cc_lang_pref=en, 위 글 "▶ routefly in 1 minute"). 개인정보처리방침 영어판은 웹-275 글 그대로 맞음.
+- AdVideoRailTest · GuideVideoLinkTest · FullReviewStage2Test 본문(되돌리면 깨짐 확인), 전체 855건 통과.
+- 할 것: 로컬 배포 평소대로(MountainEn · MountainServlet class · css/mountain.css · js/ads.js). 운영은 홍TV님 말씀 뒤.

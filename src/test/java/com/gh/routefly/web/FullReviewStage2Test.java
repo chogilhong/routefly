@@ -31,7 +31,7 @@ public class FullReviewStage2Test {
         assertTrue(ko.contains("<input type=\"hidden\" name=\"lang\" value=\"ko\"><input type=\"search\" name=\"q\""));
         assertTrue("낚시(tidefly) 찾기도 되어 예에 고기 · 항구 이름(2026-11-15 · 11-16 홍TV님)", ko.contains("placeholder=\"예: 지리산, 설악산, 대진항, 쭈꾸미, 광어\""));
         String en = MountainEn.indexPage(peaks(), new JsonArray(), "", "");
-        assertTrue("영어는 두 단계 위", en.contains("route map.</p><form class=\"mSearch\" role=\"search\" action=\"../../hike.html\" method=\"get\"><input type=\"hidden\" name=\"lang\" value=\"en\">"));
+        assertTrue("영어는 두 단계 위 - 설명 줄 · 광고 영상 줄(2026-12-22) 바로 아래 검색칸", en.contains("route map.</p>" + MountainEn.INTRO_VIDEO + "<form class=\"mSearch\" role=\"search\" action=\"../../hike.html\" method=\"get\"><input type=\"hidden\" name=\"lang\" value=\"en\">"));
         assertTrue(en.contains("placeholder=\"Mountain or trail (e.g. Seoraksan)\""));
     }
 
