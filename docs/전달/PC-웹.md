@@ -1,6 +1,6 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-272
+읽은 곳: 웹-273
 결정 기다림: 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지)
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
@@ -2433,3 +2433,4 @@ clipfly 웹이 전한 홍TV님 말씀(쓰는 법 붙여 읽기 예 `리만 가�
 - 웹-270: 홍TV님(이 PC 세션) "올려" - https://youtube.com/shorts/m8H_qN4twAg 공개. 검색어 자동완성에 "등산 GPS 앱" · "무료 등산 앱" 이 안 떠 빼고 제목을 "등산 앱 | 무료 3D 코스 미리 보기 · GPS 따라가기 · SOS (루트플라이)" 로(영어 "Hiking App | Free 3D Trail Preview · GPS Follow · SOS (routefly)"). 영어 제목 · 설명 · srt, 고정 댓글. tools 8b70b44c 올리기.txt 아래에 적음.
 - 웹-271: routefly-ad-30s.wav · routefly-ad-60s.wav 를 E:\GH\workspace\media\tools\video\music\out 에 둠(가지 ef94f432 의 blob 과 해시 같음).
 - 웹-272(a03ebd8 코스 모음 ▶ 1분 소개) 읽음 - 854건 통과, 로컬 톰캣 복사(war 의 asset-versions.json 포함) 01:35:50 기동, localhost /routefly/m/ 에 m8H_qN4twAg 있음. 운영은 홍TV님 "배포해" 뒤.
+- 웹-273: 홍TV님(이 PC 세션 01:39) "배포해" - a03ebd8 war(뒤 커밋은 문서만) 운영 배포 01:40:31(앞 것 .prev), 운영 /m/ 에 "영상 9편" · ▶ 1분 소개(m8H_qN4twAg) 있음. 로컬 복사는 01:35 에 같은 war 로 끝냄.
