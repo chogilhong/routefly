@@ -2322,3 +2322,9 @@ PC 차례: 53 → 54 → 55 → 65 → 66 → 67 → 68 맞춤 · 목소리 · �
 - 홍TV님(웹 12-22) "운영 배포해" - 지금 main 그대로 운영 배포(로컬 복사 · war 의 asset-versions.json 로컬 복사도 함께, 8장).
 - 들어가는 것: 웹-267 배포 뒤의 웹-272(코스 모음 사용자 매뉴얼 칸 ▶ 1분 소개). 전체 854건 통과.
 - 배포 뒤 확인: https://routefly.kr/routefly/m/ 의 ▶ 사용자 매뉴얼 칸 - 설명 "영상 9편", 처음이라면 줄 "▶ 1분 소개 · ▶ 전체 사용법(약 14분)", 1분 소개는 youtu.be/m8H_qN4twAg 새 탭. /en/m/ 에는 칸 없음 그대로.
+
+## 웹-274 (2026-12-22) 광고 영상을 사용자 매뉴얼 위 따로 줄로 - 홍TV님 "routefly 광고 영상으로 사용자 매뉴얼 위로 올려"
+
+- 홍TV님(웹, 운영 /m/ 화면을 보여 주심) "1분 소개 로 넣었어? routefly 광고 영상으로 사용자 매뉴얼 위로 올려" → 처음이라면 줄의 "▶ 1분 소개" 를 빼고, 같은 칸(#vids) 맨 위에 따로 줄 "▶ routefly 광고 영상  1분 · 무엇을 할 수 있는지 한눈에 ›"(a.adVid, youtu.be/m8H_qN4twAg 새 탭, 접는 칸 제목과 같은 높이 · 17px · 밑줄 선). 사용자 매뉴얼은 다시 "영상 8편".
+- MountainServlet.GUIDE_VIDEOS · mountain.css .adVid. ManualVideoLinksTest · GuideVideoLinkTest 본문(되돌리면 깨짐 확인), 전체 854건 통과. 밝은 · 어두운 화면 모양 확인.
+- 할 것: 로컬 배포 평소대로(MountainServlet.class · mountain.css). 운영은 홍TV님 말씀 뒤(이 세션에서 아직 안 받음).
