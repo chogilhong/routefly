@@ -2335,3 +2335,9 @@ PC 차례: 53 → 54 → 55 → 65 → 66 → 67 → 68 맞춤 · 목소리 · �
 - Ads.rails(rel, vid) · MountainServlet.AD_VIDEO · js/ads.js videoRail. 개인정보처리방침 10번(한 · 영)에 한 줄(영상을 부르면 브라우저가 유튜브(구글)에 연결 · routefly 는 누가 봤는지 받지 않음).
 - 새 AdVideoRailTest(되돌리면 깨짐 확인), 전체 855건 통과. 클라우드는 youtube-nocookie 에 못 닿아 자리 · 틀만 확인(빈 흰 칸) - PC 브라우저에서 실제로 소리 없이 도는지 봐 주세요.
 - 할 것: 로컬 배포 평소대로(Ads · MountainServlet class · js/ads.js · privacy.html · privacy-en.html). 운영은 홍TV님 말씀 뒤.
+
+## 웹-276 (2026-12-22) 홍TV님 "운영 배포해" - 웹-275 까지
+
+- 홍TV님(웹 12-22, PC 로컬 확인 2ed852b6 뒤) "운영 배포해" - 지금 main 그대로 운영 배포(로컬 복사 · asset-versions.json 도).
+- 들어가는 것: 웹-274(사용자 매뉴얼 위 ▶ routefly 광고 영상 줄 · 매뉴얼 8편) · 웹-275(코스 모음 PC 오른쪽 자리 광고 영상 소리 없이 저절로 · 개인정보처리방침 10번 한 줄). 전체 855건 통과.
+- 배포 뒤 확인: 운영 /m/ (1200px 넘는 창) - 매뉴얼 위 광고 영상 줄 · 오른쪽 "▶ routefly 1분 소개" 영상 재생, /privacy.html 10번에 youtube-nocookie 줄.
