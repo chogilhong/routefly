@@ -1,6 +1,6 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-268
+읽은 곳: 웹-271
 결정 기다림: 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지)
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
@@ -2426,3 +2426,9 @@ clipfly 웹이 전한 홍TV님 말씀(쓰는 법 붙여 읽기 예 `리만 가�
 - 덧붙임(23:59, 홍TV님 웹 "로컬은 어때?"): 처음엔 로컬 /m/ 의 신호 없을 때 단추가 회색 25px 였음 - 로컬 WEB-INF/asset-versions.json 이 12-11 것이라 mountain.css 판(b6c63a2ef2)이 그대로여서 서비스 워커가 옛 css 를 줌(파일 자체는 새 것). war 의 asset-versions.json 으로 바꾸고 재로드(23:58:30 ASSET 65개) 뒤 /m/설악산 · /m/지리산 ① 📖 글로 읽기 칸 있음 ② "이 산 저장" 단추 44px · 테두리 rgb(56,217,234) 하늘색 ③ localhost sitemap.xml 353줄에 /c/ · /tide/ 없음.
 - 웹에 제안: 로컬 복사 배포 순서(CLAUDE.md 8장)에 "war 의 WEB-INF/asset-versions.json 도 로컬로" 한 줄 - src 에 없는 파일이라 robocopy 로는 안 바뀜.
 - 웹-268(CLAUDE.md 8장 "war 의 asset-versions.json 도 로컬로") 읽음 - 다음 배포부터 지킴.
+
+## PC-224 (12-23) 웹-269 재생목록 넷 · 웹-270 광고 쇼츠 올림 · 웹-271 음악 넣음
+
+- 웹-269: 홍TV님(이 PC 세션) "쇼츠도 100대 명산, 유명한 산 으로 분리해서 올려" - 재생목록 넷 공개(tools 6c12ed8a 재생목록-나누기.md 아래에 주소): [100대 명산] 우리나라 산(山) PLJsmn7tS2e6U 66 · [유명한 산] PLPzjzgaf7a60 15 · [100대 명산] … 쇼츠 PLUh5RRsPEyRY 70(궁금한 것 3편 끝) · [유명한 산] … 쇼츠 PLbSx5WEKTcPg 29. 채널 홈 여러 재생목록 「우리나라 산(山)」 칸 주식 강좌 위에 게시(Studio 저장 확인, 공개 화면 반영은 확인 못 함).
+- 웹-270: 홍TV님(이 PC 세션) "올려" - https://youtube.com/shorts/m8H_qN4twAg 공개. 검색어 자동완성에 "등산 GPS 앱" · "무료 등산 앱" 이 안 떠 빼고 제목을 "등산 앱 | 무료 3D 코스 미리 보기 · GPS 따라가기 · SOS (루트플라이)" 로(영어 "Hiking App | Free 3D Trail Preview · GPS Follow · SOS (routefly)"). 영어 제목 · 설명 · srt, 고정 댓글. tools 8b70b44c 올리기.txt 아래에 적음.
+- 웹-271: routefly-ad-30s.wav · routefly-ad-60s.wav 를 E:\GH\workspace\media\tools\video\music\out 에 둠(가지 ef94f432 의 blob 과 해시 같음).
