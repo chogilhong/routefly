@@ -487,6 +487,7 @@ public class MountainServlet extends HttpServlet {
         withElev(p, readElev(getServletContext()));
         withInfo(p, readInfo(getServletContext()));
         withShorts(p, readShorts(getServletContext()));
+        withLongText(p, readJsonObj(getServletContext(), "/data/long-text.json", "mountains"));   // 📖 긴 영상 해설 글로 읽기(2026-12-22)
         withFlights(p, readJsonVideos(getServletContext(), "/data/flights.json"));   // 🛩 3D 종주 영상(2026-11-23)
         JsonArray cu = readCurious(getServletContext());   // ▶ 산에서 궁금한 것(2026-11-27) - 코스 모음 칸 · 산 페이지 문답 한 목록
         withCurious(p, cu);
@@ -1160,6 +1161,49 @@ public class MountainServlet extends HttpServlet {
         if (!m.matches()) return html == null ? "" : html;
         return "<section" + m.group(1) + "><details class=\"fold sec\" name=\"msec\"><summary><h2 class=\"ft\">" + m.group(2)
                 + "</h2><span class=\"fa\">▾</span></summary><div class=\"fb\">" + m.group(3) + "</div></details></section>";
+    }
+
+    /** data 의 JSON 에서 칸 하나(객체) - 없거나 못 읽으면 빈 것. */
+    static JsonObject readJsonObj(jakarta.servlet.ServletContext ctx, String path, String key) {
+        try (InputStream in = ctx.getResourceAsStream(path)) {
+            JsonElement e = in == null ? null : JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8));
+            return e != null && e.isJsonObject() && e.getAsJsonObject().has(key) ? e.getAsJsonObject().getAsJsonObject(key) : new JsonObject();
+        } catch (Exception e) {
+            return new JsonObject();
+        }
+    }
+
+    /** 순수 함수 - 산마다 긴 영상 해설(longText {no, video, chapters})을 붙임(id 로 맞춤 - withShorts 와 같게). */
+    static void withLongText(JsonArray peaks, JsonObject texts) {
+        for (JsonElement e : peaks) {
+            JsonObject o = e.getAsJsonObject();
+            String id = str(o, "id") != null ? str(o, "id") : str(o, "name");
+            JsonElement v = id == null ? null : texts.get(id);
+            if (v != null && v.isJsonObject()) o.add("longText", v);
+        }
+    }
+
+    /**
+     * 순수 함수 - 📖 "이 산 이야기 - 글로 읽기" 칸(해설이 없으면 ""). 「우리나라 산」 긴 영상 해설(원문으로 확인한 말만 쓴 대본, tools 저장소 docs/long)을
+     * 장(이제 X입니다)마다 제목 · 문단으로. 2026-12-22 홍TV님 "1,2 둘 다 진행하자" - 애드센스 "가치가 별로 없는 콘텐츠" 뒤, 자동 자료만이 아닌 사람이 쓴 글.
+     */
+    static String longTextBlock(JsonObject peak, String name) {
+        if (!peak.has("longText") || !peak.get("longText").isJsonObject()) return "";
+        JsonObject t = peak.getAsJsonObject("longText");
+        if (!t.has("chapters") || !t.get("chapters").isJsonArray()) return "";
+        StringBuilder b = new StringBuilder("<section class=\"longText\"><h2>📖 ").append(esc(name)).append(" 이야기 - 글로 읽기</h2>");
+        String vid = str(t, "video");
+        b.append("<p class=\"dim\">「우리나라 산」").append(t.has("no") ? " " + t.get("no").getAsInt() + "편" : "").append(" 영상의 해설을 글로 옮겼습니다. 백과사전 · 국가유산청 · 산림청 같은 원문에서 확인한 내용만 담았고, 자료와 사진 출처는 영상 설명란에 있습니다.");
+        if (vid != null && vid.matches("[A-Za-z0-9_-]{6,20}"))
+            b.append(" <a href=\"https://www.youtube.com/watch?v=").append(vid).append("\" target=\"_blank\" rel=\"noopener\">▶ 영상으로 보기</a>");
+        b.append("</p>");
+        for (JsonElement ce : t.getAsJsonArray("chapters")) {
+            if (!ce.isJsonObject()) continue;
+            JsonObject c = ce.getAsJsonObject();
+            if (str(c, "t") != null) b.append("<h3>").append(esc(str(c, "t"))).append("</h3>");
+            if (c.has("p") && c.get("p").isJsonArray()) for (JsonElement pe : c.getAsJsonArray("p")) if (pe.isJsonPrimitive()) b.append("<p>").append(esc(pe.getAsString())).append("</p>");
+        }
+        return b.append("</section>").toString();
     }
 
     /** 순수 함수 - 산 페이지 "산림청이 고른 까닭" 칸(선정 이유가 없으면 ""). 출처를 함께. */
@@ -1879,7 +1923,8 @@ public class MountainServlet extends HttpServlet {
         b.setLength(trails0);
         b.append(foldSec(trails));
         if (!seasonUp) b.append(foldSec(seasonBlock(peak, name, month)));   // 🌸 벚꽃 · 🌺 철쭉 · 🍁 단풍 시기 - 철이 아니면 여기(기상청 관측이 있는 산만, 2026-11-14 홍TV님 "만들어 보자")
-        b.append(foldSec(reasonBlock(peak, name)));   // 산림청 선정 이유(data/mountain-info.json 이 있을 때만, 2026-11-07)
+        b.append(foldSec(reasonBlock(peak, name)));
+        b.append(foldSec(longTextBlock(peak, name)));   // 📖 「우리나라 산」 해설 글로 읽기(data/long-text.json, 2026-12-22 홍TV님 "1,2 둘 다 진행하자" - 애드센스 "가치가 별로 없는 콘텐츠" 뒤 사람이 쓴 글)   // 산림청 선정 이유(data/mountain-info.json 이 있을 때만, 2026-11-07)
         // 광고 한 칸(설정이 있을 때만, 2026-10-28) - 코스 목록 다음 · 자주 묻는 질문 앞(2026-11-07 전체 점검 4단계: 맨 아래라 거의 안 보였음).
         // 코스 단추 · 따라가기와 붙지 않게 안내 글 뒤에, 한 페이지 한 칸만
         b.append(Ads.rails());   // PC 넓은 화면 양옆 광고 - 산 페이지도(2026-11-24 홍TV님 "넣어줘. 승인나면 구글 그 전에는 쿠팡으로"), 폰 · 앱은 없음 - 화면 양옆 고정이라 HTML 자리는 상관없음

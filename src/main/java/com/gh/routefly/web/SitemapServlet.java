@@ -46,7 +46,7 @@ public class SitemapServlet extends HttpServlet {
             JsonObject o = p.getAsJsonObject();
             if (o.has("id") && !o.get("id").isJsonNull()) (MountainServlet.isMore(o) ? more : names).add(o.get("id").getAsString());   // 지역 붙은 id(백운산(광양)), 이름난 산은 한국어만
         }
-        List<String[]> courses = courses(peaks);
+        List<String[]> courses = CoursePageServlet.SEARCH ? courses(peaks) : List.of();   // 코스 페이지를 검색에 내지 않는 동안은 DB 도 묻지 않음(2026-12-22)
         if (courses == null) resp.setHeader("Cache-Control", "no-store");   // DB 가 안 되면 코스 없이 - 담아 두지 않음
         resp.setContentType("application/xml");
         // 만든 글을 코스 목록과 함께 담아 둠(점검 11차 B6 - 요청마다 산 200 · 코스 수천 줄을 새로 이어 붙였음)
@@ -54,7 +54,7 @@ public class SitemapServlet extends HttpServlet {
         String xml;
         if (courses != null && pg != null && cs != null && pg[0] == cs[0] && base.equals(pg[1])) xml = (String) pg[2];
         else {
-            xml = sitemap(base, names, more, courses == null ? List.of() : courses).replace("</urlset>\n", tideUrls(base, TidePointServlet.names(getServletContext())) + "</urlset>\n");
+            xml = sitemap(base, names, more, courses == null ? List.of() : courses).replace("</urlset>\n", (TidePointServlet.SEARCH ? tideUrls(base, TidePointServlet.names(getServletContext())) : "") + "</urlset>\n");
             if (courses != null && cs != null) page = new Object[] {cs[0], base, xml};
         }
         resp.getWriter().print(xml);

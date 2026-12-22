@@ -38,6 +38,9 @@ import com.google.gson.JsonParser;
 @WebServlet(urlPatterns = {"/tide/*", "/tide"})
 public class TidePointServlet extends HttpServlet {
 
+    /** 출조 포인트 페이지를 검색에 내는가 - 계산값(음력 · 물때 · 일출몰)만이라 2026-12-22 홍TV님 "1,2 둘 다 진행하자" - 애드센스 세 번째 "가치가 별로 없는 콘텐츠"(빈약한 콘텐츠 - 사이트맵 1만 1천여 줄이 자동 생성 페이지) 뒤로 noindex · 사이트맵에서 뺌 · 광고 없음. 다시 내려면 true. */
+    static final boolean SEARCH = false;
+
     private static final long serialVersionUID = 1L;
     static final String REL = MountainServlet.REL;
     /** 물때 칸 날 수(오늘 포함). */
@@ -102,7 +105,7 @@ public class TidePointServlet extends HttpServlet {
         String url = base + "/tide/" + enc(name);
         String title = name + " 물때표 · 바다낚시 물때 · 일출 일몰";
         String desc = name + "(" + area + " · " + kind(p) + ") 오늘부터 " + DAYS + "일 물때 이름 · 음력 · 일출 · 일몰. 만조 · 간조 · 파고 · 바람 · 특보는 tidefly 에서.";
-        StringBuilder b = new StringBuilder(MountainServlet.head(title, desc, url, base, null, null, true));
+        StringBuilder b = new StringBuilder(MountainServlet.head(title, desc, url, base, null, null, SEARCH));
         b.append(MountainServlet.breadcrumb(new String[][] {{"출조 포인트", base + "/tide/"}, {name, url}}));
         b.append(MountainServlet.topBar("🎣 " + esc(name) + " 물때", null)).append("<main>");   // 위 줄(2026-12-06 - "‹ 출조 포인트" 는 뺌, 목록은 맨 아래 자료 줄의 글 링크)
         b.append("<h1>").append(esc(name)).append(" 물때</h1>");
@@ -128,7 +131,7 @@ public class TidePointServlet extends HttpServlet {
                 .append("만조 · 간조 시각과 바다 예측 · 기상특보 판단은 tidefly 에서 받은 자료로 봅니다.</p></section>");
         b.append("<p class=\"dim\">자료: ").append(bool(p, "port") ? "해양수산부 어항정보" : "국립해양조사원 바다낚시지수 포인트").append(" (공공데이터포털). ")
                 .append("낚시 금지 · 출입통제 구역은 현지 공고를 꼭 확인하세요. <a href=\"").append(REL).append("/tide/\">다른 출조 포인트 ›</a></p>");   // 위 "‹ 출조 포인트" 를 빼며 목록으로 가는 글 링크(검색 로봇도 따라감, 2026-12-06)
-        b.append(Ads.rails());   // PC 넓은 화면 양옆 광고 - 출조 화면과 같은 규칙(폰 · 앱은 없음)
+        if (SEARCH) b.append(Ads.rails());   // PC 넓은 화면 양옆 광고(검색에 낼 때만 - noindex 계산값 페이지에 광고를 붙이지 않음) - 출조 화면과 같은 규칙(폰 · 앱은 없음)
         b.append(MountainServlet.foot(null, false));
         return b.toString();
     }
@@ -142,7 +145,7 @@ public class TidePointServlet extends HttpServlet {
             byArea.computeIfAbsent(TideflyServlet.area(TideflyServlet.regIds(regs, n)), k -> new ArrayList<>()).add(n);
         }
         StringBuilder b = new StringBuilder(MountainServlet.head("바다낚시 출조 포인트 물때표 " + points.size() + "곳", "서해 · 남해 · 제주 · 동해 바다낚시 포인트 · 항구 " + points.size()
-                + "곳의 물때 이름 · 일출 · 일몰. 만조 · 간조 · 파고 · 바람 · 특보는 tidefly 에서.", base + "/tide/", base, null, null, true));
+                + "곳의 물때 이름 · 일출 · 일몰. 만조 · 간조 · 파고 · 바람 · 특보는 tidefly 에서.", base + "/tide/", base, null, null, SEARCH));
         b.append(MountainServlet.topBar("🎣 출조 포인트", null)).append("<main><h1>출조 포인트 물때</h1>");   // 위 줄(2026-12-06)
         for (Map.Entry<String, List<String>> a : byArea.entrySet()) {
             if (a.getValue().isEmpty()) continue;
@@ -150,7 +153,8 @@ public class TidePointServlet extends HttpServlet {
             for (String n : a.getValue()) b.append("<li><a href=\"").append(href(n)).append("\">").append(esc(n)).append("</a></li>");
             b.append("</ul></section>");
         }
-        b.append(Ads.rails()).append(MountainServlet.foot(null, false));
+        if (SEARCH) b.append(Ads.rails());
+        b.append(MountainServlet.foot(null, false));
         return b.toString();
     }
 

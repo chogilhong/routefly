@@ -41,6 +41,11 @@ public class CoursePageServlet extends HttpServlet {
     private static final Logger log = LogManager.getLogger(CoursePageServlet.class);
     /** 화면 안 링크는 상대 주소(/c/코스 는 한 단계 아래 - 산 페이지와 같음). */
     static final String REL = MountainServlet.REL;
+    /**
+     * 코스 페이지를 검색에 내는가. 2026-12-22 홍TV님 "1,2 둘 다 진행하자" - 애드센스 세 번째 "가치가 별로 없는 콘텐츠"(빈약한 콘텐츠 - 사이트맵 1만 1천여 줄이 자동 생성 페이지) 뒤로 모두 noindex · 사이트맵에서 뺌 · 광고 없음.
+     * 페이지는 그대로 열림(따라가기 · 공유 링크). 다시 내려면 true - 그때는 {@link #indexable} 대로.
+     */
+    static final boolean SEARCH = false;
     /** 검색에 내는 공식 · 이름 있는 코스 ID 앞머리. */
     // 2026-11-07 애드센스 "가치가 별로 없는 콘텐츠": 등산·트레킹지원센터 봉우리 코스(kmp, 6,697개 - 사이트맵 8,692 가운데)는 숫자만 다른 같은 틀이라
     // 산림청 코스처럼 100대 명산 정상에 닿는 등산 코스만(약 350개) 검색에 냈었음.
@@ -160,7 +165,7 @@ public class CoursePageServlet extends HttpServlet {
                 Peaks.passed(Peaks.tops(getServletContext()), plat, plon));
         if (top != null) course.addProperty("ele_max_m", top);
         JsonObject peak = peakOf(peaks(), course);
-        boolean index = indexable(id, rawName, str(course, "kind"), peak, pk);
+        boolean index = SEARCH && indexable(id, rawName, str(course, "kind"), peak, pk);
         // 정상에서 시작하게 적힌 코스는 산 페이지처럼 들머리부터(점검 16차 G2 - 같은 MountainServlet.upward): 이름 · 오르막 · 내리막 · 따라가기 &rev=1,
         // 고도 그림 · 지나는 곳 · 스탬프 차례도 거꾸로(전에는 🚌 출발점 가는 길은 들머리인데 따라가기는 정상에서 시작했음)
         if (peak != null && MountainServlet.fromTop(course, peak)) {

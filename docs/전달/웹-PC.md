@@ -2237,3 +2237,11 @@ PC 차례: 53 → 54 → 55 → 65 → 66 → 67 → 68 맞춤 · 목소리 · �
 
 - PC 가 전한 clipfly 알림: 화자 줄 성별(여 · 남, "@민서: ko-KR-SunHiNeural +5 여") · castLine 넷째 인자 · 화자 줄마다 성별 고르기. CLAUDE.md 규칙("clipfly 먼저 고치고 그대로 복사", 홍TV님 "맞추시오")대로 js/voice-core.js · voice-page.js 를 clipfly d21a364 웹 사본과 같게 복사. voice.css · theme.js 는 이미 같음. 전체 851건 통과(VoiceClipflySyncTest 포함).
 - 운영 배포는 따로 하지 않고 웹-256 의 마지막 한 번 배포에 함께 나감(목소리 화면은 운영자만).
+
+## 웹-261 (2026-12-22) 애드센스 세 번째 "가치가 별로 없는 콘텐츠" - 홍TV님 "1,2 둘 다 진행하자"
+
+- 홍TV님(웹 12-22): 애드센스 검토 결과 "광고 게재가 준비되지 않은 사이트" · 정책 위반 "가치가 별로 없는 콘텐츠"(세 번째, 다시 요청은 12-25 부터). 운영 사이트맵이 코스 /c/ 11,212 · 출조 포인트 /tide/ 385 · 산 335 로 자동 생성 페이지가 거의 다라 웹이 두 길을 권했고 "1,2 둘 다 진행하자".
+- 1) 자동 생성 페이지를 검색에서 뺌: CoursePageServlet.SEARCH · TidePointServlet.SEARCH = false → 코스 · 출조 포인트 페이지 모두 noindex, follow · 사이트맵에서 뺌(코스는 DB 도 안 물음) · 광고 없음. 페이지는 그대로 열림(따라가기 · 공유 · 산 페이지 링크). 다시 내려면 true 로.
+- 2) 산 페이지 📖 "○○산 이야기 - 글로 읽기" 칸(접는 칸, 산림청 선정 이유 아래): 공개한 긴 영상 81편 해설(3D 장면 말은 빼고, 읽는 말 표시는 자막 글로, "이제 X입니다" 마다 소제목) - data/long-text.json(27만 자) 을 tools/long-text/make.py 가 tools 대본 · 올린-주소.tsv 에서 만듦. 보류편을 나중에 공개하면 make.py 를 다시 돌림.
+- AdsenseValueTest 2건(되돌리면 둘 다 깨짐 확인) · Checkup16ServerTest 본문(출조 포인트 noindex · 광고 없음), 전체 853건 통과.
+- 할 것: 로컬 배포는 평소대로(MountainServlet 이 long-text.json 을 처음 읽고 기억 - 클래스도 함께 복사). 운영 배포는 웹-256 마지막 한 번에 함께. 배포 뒤 https://routefly.kr/routefly/sitemap.xml 에 /c/ · /tide/ 가 없고, /m/덕유산 에 📖 칸이 있는지 확인. 애드센스 다시 요청은 배포하고 구글이 다시 읽을 시간(몇 주)을 둔 뒤 홍TV님이 정함.

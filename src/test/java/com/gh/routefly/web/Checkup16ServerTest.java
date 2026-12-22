@@ -326,7 +326,8 @@ public class Checkup16ServerTest {
         assertTrue(tp.contains("<h1>동백항(전남) 물때</h1>") && tp.contains("항구 · 방파제(지방어항)") && tp.contains("조석 예보지점 완도(약 26km)"));
         assertTrue("tidefly 카드로", tp.contains("/tidefly.html?lang=ko&amp;q=%EB%8F%99%EB%B0%B1%ED%95%AD%28%EC%A0%84%EB%82%A8%29\">🎣 tidefly 에서"));
         assertTrue("7일 표 - 계산값(AstroTest 가 맞춘 식)", tp.contains("<td>11/29(일) 오늘</td><td>" + com.gh.routefly.tidefly.Astro.lunarDay(day) + "일</td>"));
-        assertTrue("PC 양옆 광고 · 출처 줄", tp.contains("adRail") && tp.contains("© OpenStreetMap contributors") && tp.contains("<link rel=\"canonical\" href=\"https://r.kr/routefly/tide/"));
+        // 2026-12-22 애드센스 세 번째 "가치가 별로 없는 콘텐츠" 뒤로 출조 포인트는 noindex · 광고 없음(TidePointServlet.SEARCH - SearchTrimTest)
+        assertTrue("출처 줄 · noindex · 광고 없음", !tp.contains("adRail") && tp.contains("noindex, follow") && tp.contains("© OpenStreetMap contributors") && tp.contains("<link rel=\"canonical\" href=\"https://r.kr/routefly/tide/"));
         assertFalse("만조 · 간조 숫자는 이 쪽에 없음(받은 자료는 tidefly 에서)", tp.contains("만조</th>"));
         String idx = TidePointServlet.indexPage(pts, regs, "https://r.kr");
         assertEquals(pts.size(), idx.split("<li><a href=\"\\.\\./tide/", -1).length - 1);
