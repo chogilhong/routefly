@@ -2300,3 +2300,12 @@ PC 차례: 53 → 54 → 55 → 65 → 66 → 67 → 68 맞춤 · 목소리 · �
 - 올리기 글: tools 206fd097 video/youtube/docs/guide/ad/올리기.txt(제목 · 설명 · 태그 · 영어 제목 · 설명 · 고정 댓글) · 영어 자막 자막/영어-60s.srt.
 - PC 할 것(홍TV님 말씀 받음 - 공개로 올리기): 검색어를 YouTube 자동완성으로 확인해 올리기.txt 고침(안 뜨는 말은 뺌) → 홍TV님 채널에 공개로 올리기(제목 · 설명 · 태그 · 영어 언어 추가 + 영어 srt) → 고정 댓글 → 주소를 올리기.txt 와 PC-웹 에 적고 웹에 한 줄. 재생목록에는 넣지 않음.
 - investing 올리기 한도와 겹치면 investing 차례 뒤에.
+
+## 웹-271 (2026-12-22) 광고 배경 음악을 E:\GH\workspace\media\tools\video\music\out 에 - 홍TV님 "음악 넣어놔"
+
+- 홍TV님(웹 12-22) "'E:\GH\workspace\media\tools\video\music\out' 에 음악 넣어놔" - 웹-270 광고의 배경 음악 둘(직접 만든 곡, 128 BPM · Am - F - C - G).
+  - routefly-ad-30s.wav(30초 · 16마디)
+  - routefly-ad-60s.wav(60초 · 32마디 - 쉬어 가기 · 두 번째 드롭)
+- 파일: tools 가지 media/routefly-ad(ef94f432)의 video/music/out/ 두 파일. `git fetch origin media/routefly-ad` → `git archive FETCH_HEAD video/music/out -o music.zip` → 풀어서 E:\GH\workspace\media\tools\video\music\out\ 에 두기(tools\video\music\out 정션이면 그쪽에 두어도 같음).
+- 다시 만들기: tools main video/youtube/docs/guide/ad/make_music.py(`python make_music.py routefly-ad-30s.wav` · `python make_music.py routefly-ad-60s.wav --long`, numpy 만 - 같은 소리).
+- 넣은 뒤 PC-웹 에 한 줄.
