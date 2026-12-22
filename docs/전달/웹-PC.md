@@ -2354,3 +2354,8 @@ PC 차례: 53 → 54 → 55 → 65 → 66 → 67 → 68 맞춤 · 목소리 · �
 - 한 벌로 바꿈: 서버 data-vid(Ads.rails(rel, vid))는 지우고 js/ads.js 의 VIDEO(= MountainServlet.AD_VIDEO, AdVideoRailTest 가 견줌)를 coupangRails 가 오른쪽 자리마다 넣음. 개인정보처리방침 10번 글도 "양옆 광고 자리 중 오른쪽" 으로(한 · 영).
 - AdVideoRailTest 새로 씀 · checkup16-screen.test.js 본문(오른쪽은 쿠팡 없이 영상 iframe), ads.js 를 되돌리면 둘 다 깨짐 확인. 전체 855건 통과.
 - 할 것: 로컬 배포 평소대로(Ads · MountainServlet · MountainEn class · js/ads.js · privacy.html · privacy-en.html). 확인: localhost 넓은 창에서 /m/지리산 · /en/m/Jirisan · tidefly.html · hike.html 목록 오른쪽에 영상. 운영은 홍TV님 말씀 뒤.
+
+## 웹-279 (2026-12-22) 운영 배포 - 홍TV님 "배포해"(이 웹 세션에서 받음)
+
+- 웹-277 · 278(PC 로컬 확인 5d324dd7)을 운영에. war 만들어 운영 배포 + 로컬 복사(asset-versions.json 도).
+- 확인: 운영 /routefly/en/m/ 검색 칸 위 ▶ routefly video 줄, 넓은 창 /m/지리산 · /en/m/ · tidefly.html · hike.html 목록 오른쪽 영상(영어 화면 영어 자막), privacy.html 10번 "양옆 광고 자리 중 오른쪽".
