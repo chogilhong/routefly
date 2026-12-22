@@ -2423,3 +2423,5 @@ clipfly 웹이 전한 홍TV님 말씀(쓰는 법 붙여 읽기 예 `리만 가�
 - 확인: /m/덕유산 · /m/축령산 - 블로그스팟 링크 · ▶ 영상 링크 · 📖 칸 있음. shorts.json 블로그스팟 34곳(로컬과 같음). mountain.css { } 283 · 283 짝 맞음(단추는 JS 로 그려져 모양은 눈으로 안 봄). sitemap.xml 353줄에 /c/ · /tide/ 없음. /c/frst-462300101-744138 noindex · 광고 없음. /tide/ 는 예시 주소를 못 찾아 안 봄.
 - 참고: 이 PC 의 파이썬은 routefly.kr 인증서(Let's Encrypt YE1, 2027-03-18 까지 유효)를 "만료" 로 잘못 봄 - 파이썬 인증서 목록이 낡은 탓, 서버 문제 아님(curl 은 정상).
 - 덧붙임(23:50): 웹 말대로 8장에 따라 로컬 톰캣 복사도 함(.배포중.txt 잠금 → webapp · class · resources robocopy /XO → RouteflyConfig · MountainServlet 시각 바꿈 → 잠금 지움). 기동 로그 23:50:47 ASSET 판 62개 · CONFIG 64건, localhost /m/덕유산 200 · 블로그스팟 · 📖 있음, shorts.json 블로그스팟 34곳.
+- 덧붙임(23:59, 홍TV님 웹 "로컬은 어때?"): 처음엔 로컬 /m/ 의 신호 없을 때 단추가 회색 25px 였음 - 로컬 WEB-INF/asset-versions.json 이 12-11 것이라 mountain.css 판(b6c63a2ef2)이 그대로여서 서비스 워커가 옛 css 를 줌(파일 자체는 새 것). war 의 asset-versions.json 으로 바꾸고 재로드(23:58:30 ASSET 65개) 뒤 /m/설악산 · /m/지리산 ① 📖 글로 읽기 칸 있음 ② "이 산 저장" 단추 44px · 테두리 rgb(56,217,234) 하늘색 ③ localhost sitemap.xml 353줄에 /c/ · /tide/ 없음.
+- 웹에 제안: 로컬 복사 배포 순서(CLAUDE.md 8장)에 "war 의 WEB-INF/asset-versions.json 도 로컬로" 한 줄 - src 에 없는 파일이라 robocopy 로는 안 바뀜.
