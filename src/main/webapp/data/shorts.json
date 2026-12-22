@@ -367,6 +367,7 @@
    {
     "id": "uOaY93h58DU",
     "long": {"id": "ZcLiHuxmuW4", "sec": 637},
+    "blog": "https://hong-tv.blogspot.com/2026/12/mountain-24-jogyesan.html",
     "title": "이 돌을 뽑으면 다리가 무너진다? 조계산 이야기",
     "sights": [
      "송광사",
@@ -385,6 +386,7 @@
    {
     "id": "7z0FJ8ViUj4",
     "long": {"id": "C900nrNzlIc", "sec": 565},
+    "blog": "https://hong-tv.blogspot.com/2026/12/mountain-19-gayasan.html",
     "title": "수천만 글자에 틀린 글자가 없다? 가야산 이야기",
     "sights": [
      "해인사",
@@ -403,6 +405,7 @@
    {
     "id": "cIrihN0ipak",
     "long": {"id": "yW233pFpo6s", "sec": 632},
+    "blog": "https://hong-tv.blogspot.com/2026/12/mountain-25-baegamsan.html",
     "title": "흰 양이 불경을 들으러 왔다? 백암산 이야기",
     "sights": [
      "백양사",
@@ -421,6 +424,7 @@
    {
     "id": "Q6jGk_qwRUQ",
     "long": {"id": "u8_2L_elvJo", "sec": 561},
+    "blog": "https://hong-tv.blogspot.com/2026/12/mountain-40-deoksungsan.html",
     "title": "지은 해가 적힌 가장 오래된 나무 건물? 덕숭산 이야기",
     "sights": [
      "수덕사 대웅전",
@@ -461,6 +465,7 @@
    {
     "id": "x2ssEkOJXIE",
     "long": {"id": "wJT17uCBo3k", "sec": 521},
+    "blog": "https://hong-tv.blogspot.com/2026/12/mountain-23-maisan.html",
     "title": "혼자 30년 동안 쌓은 돌탑? 마이산 이야기",
     "sights": [
      "탑사 돌탑",
@@ -479,6 +484,7 @@
    {
     "id": "xRDKMHTRlQc",
     "long": {"id": "vae178jXzbE", "sec": 480},
+    "blog": "https://hong-tv.blogspot.com/2026/12/mountain-18-chiaksan.html",
     "title": "꿩이 종을 울려 사람을 살렸다? 치악산 이야기",
     "sights": [
      "상원사",
@@ -497,6 +503,7 @@
    {
     "id": "0AmMq5qZbfM",
     "long": {"id": "75Zu6e23udc", "sec": 573},
+    "blog": "https://hong-tv.blogspot.com/2026/12/mountain-27-naeyeonsan.html",
     "title": "연못에 거울을 묻고 절을 세웠다? 내연산 이야기",
     "sights": [
      "열두 폭포",
@@ -570,7 +577,7 @@
      "산림청 100대 명산"
     ],
     "sec": 107.6,
-    "blog": "https://hongtv.tistory.com/2750"
+    "blog": "https://hong-tv.blogspot.com/2026/12/mountain-14-deogyusan.html"
    }
   ],
   "내장산": [
@@ -589,7 +596,7 @@
      "산림청 100대 명산"
     ],
     "sec": 106.5,
-    "blog": "https://hongtv.tistory.com/2751"
+    "blog": "https://hong-tv.blogspot.com/2026/12/mountain-15-naejangsan.html"
    }
   ],
   "무등산": [
@@ -670,7 +677,7 @@
      "산림청 100대 명산"
     ],
     "sec": 142.6,
-    "blog": "https://hongtv.tistory.com/2754"
+    "blog": "https://hong-tv.blogspot.com/2026/12/mountain-17-sobaeksan.html"
    }
   ],
   "월악산": [
@@ -689,13 +696,14 @@
      "산림청 100대 명산"
     ],
     "sec": 134.7,
-    "blog": "https://hongtv.tistory.com/2755"
+    "blog": "https://hong-tv.blogspot.com/2026/12/mountain-16-woraksan.html"
    }
   ],
   "변산": [
    {
     "id": "DV3NTznd8Zc",
     "long": {"id": "Shc04Y97hvs", "sec": 603},
+    "blog": "https://hong-tv.blogspot.com/2026/12/mountain-20-byeonsan.html",
     "title": "이태백이 놀던 강을 닮았다? 변산 이야기",
     "sights": [
      "직소폭포",
@@ -714,6 +722,7 @@
    {
     "id": "9lasPnRWgsc",
     "long": {"id": "ow2OcFSsaS8", "sec": 624},
+    "blog": "https://hong-tv.blogspot.com/2026/12/mountain-21-namsan.html",
     "title": "산 전체가 박물관? 경주 남산 이야기",
     "sights": [
      "칠불암",
@@ -732,6 +741,7 @@
    {
     "id": "4bcpL5BTOTE",
     "long": {"id": "aG5ijNDekKE", "sec": 709},
+    "blog": "https://hong-tv.blogspot.com/2026/12/mountain-22-seonunsan.html",
     "title": "꿈에 부처가 바위를 가르고 나왔다? 선운산 이야기",
     "sights": [
      "선운사",
@@ -762,7 +772,7 @@
      "산림청 100대 명산"
     ],
     "sec": 133.0,
-    "blog": "https://hongtv.tistory.com/2753"
+    "blog": "https://hong-tv.blogspot.com/2026/12/mountain-26-daedunsan.html"
    }
   ],
   "청량산": [
@@ -781,7 +791,7 @@
      "산림청 100대 명산"
     ],
     "sec": 104.9,
-    "blog": "https://hongtv.tistory.com/2757"
+    "blog": "https://hong-tv.blogspot.com/2026/12/mountain-34-cheongnyangsan.html"
    }
   ],
   "금정산": [
@@ -800,7 +810,7 @@
      "산림청 100대 명산"
     ],
     "sec": 130.0,
-    "blog": "https://hongtv.tistory.com/2758"
+    "blog": "https://hong-tv.blogspot.com/2026/12/mountain-28-geumjeongsan.html"
    }
   ],
   "관악산": [
@@ -841,7 +851,7 @@
      "산림청 100대 명산"
     ],
     "sec": 117.7,
-    "blog": "https://hongtv.tistory.com/2752"
+    "blog": "https://hong-tv.blogspot.com/2026/12/mountain-41-duryunsan.html"
    }
   ],
   "인왕산": [
@@ -923,13 +933,14 @@
      "산림청 100대 명산"
     ],
     "sec": 125.9,
-    "blog": "https://hongtv.tistory.com/2756"
+    "blog": "https://hong-tv.blogspot.com/2026/12/mountain-29-palgongsan.html"
    }
   ],
   "금오산": [
    {
     "id": "ZzjIcKhcqvI",
     "long": {"id": "azx0g1JLXlE", "sec": 625},
+    "blog": "https://hong-tv.blogspot.com/2026/12/mountain-33-geumosan.html",
     "title": "황금 까마귀가 날던 산? 금오산 이야기",
     "sights": [
      "명금폭포",
@@ -966,6 +977,7 @@
    {
     "id": "3GAepa_ufi4",
     "long": {"id": "Q0jhx4Ny_4Y", "sec": 687},
+    "blog": "https://hong-tv.blogspot.com/2026/12/mountain-35-moaksan.html",
     "title": "옛말 엄뫼, 어머니 산? 모악산 이야기",
     "sights": [
      "금산사 미륵전",
@@ -984,6 +996,7 @@
    {
     "id": "x65vBMSbN9E",
     "long": {"id": "HGN9J9QTfdg", "sec": 496},
+    "blog": "https://hong-tv.blogspot.com/2026/12/mountain-39-juheulsan.html",
     "title": "임금님이 머문 산? 주흘산 이야기",
     "sights": [
      "문경새재",
@@ -1040,6 +1053,7 @@
    {
     "id": "jd4uZR1Cwac",
     "long": {"id": "8Mv9xNVFsHk", "sec": 616},
+    "blog": "https://hong-tv.blogspot.com/2026/12/mountain-43-palyeongsan.html",
     "title": "세숫대야에 비친 여덟 봉우리? 팔영산 이야기",
     "sights": [
      "여덟 그림자",
@@ -1076,6 +1090,7 @@
    {
     "id": "NqoqIeogJx0",
     "long": {"id": "oqxsbYkbWAg", "sec": 485},
+    "blog": "https://hong-tv.blogspot.com/2026/12/mountain-45-hwangmaesan.html",
     "title": "철쭉 산에 젖소 목장이? 황매산 이야기",
     "sights": [
      "철쭉 평원",
@@ -1094,6 +1109,7 @@
    {
     "id": "ATcXIqj9YlY",
     "long": {"id": "lpxKcyJjuus", "sec": 369},
+    "blog": "https://hong-tv.blogspot.com/2026/12/mountain-46-sinbulsan.html",
     "title": "하늘 위 억새 바다? 신불산 이야기",
     "sights": [
      "간월재",
@@ -1111,6 +1127,7 @@
    {
     "id": "zWQcHAv__3M",
     "long": {"id": "mlN7nzXIZWU", "sec": 476},
+    "blog": "https://hong-tv.blogspot.com/2026/12/mountain-44-biseulsan.html",
     "title": "바위가 강처럼 흐르는 산? 비슬산 이야기",
     "sights": [
      "참꽃",
@@ -1147,6 +1164,7 @@
    {
     "id": "kI-dRt_Tvvs",
     "long": {"id": "LG1yzpMI-DQ", "sec": 618},
+    "blog": "https://hong-tv.blogspot.com/2026/12/mountain-32-mireuksan.html",
     "title": "미래의 부처가 머무는 산? 미륵산 이야기",
     "sights": [
      "한려수도",
@@ -1165,6 +1183,7 @@
    {
     "id": "MCcwMjXPvA8",
     "long": {"id": "HGkjVWiEnQE", "sec": 669},
+    "blog": "https://hong-tv.blogspot.com/2026/12/mountain-31-seonginbong.html",
     "title": "성인들이 노는 봉우리? 성인봉 이야기",
     "sights": [
      "원시림",
@@ -1183,6 +1202,7 @@
    {
     "id": "VxiOmFtWjFs",
     "long": {"id": "nwZinv-sRc0", "sec": 625},
+    "blog": "https://hong-tv.blogspot.com/2026/12/mountain-37-huiyangsan.html",
     "title": "울산바위에 필적할 바위산? 희양산 이야기",
     "sights": [
      "봉암사",
@@ -1202,6 +1222,7 @@
    {
     "id": "J039ZUMXNJo",
     "long": {"id": "m3nLlGRSUnU", "sec": 535},
+    "blog": "https://hong-tv.blogspot.com/2026/12/mountain-38-jeombongsan.html",
     "title": "정상은 못 가는 100대 명산? 점봉산 이야기",
     "sights": [
      "곰배령",
@@ -1221,6 +1242,7 @@
    {
     "id": "fu-CUYoWGww",
     "long": {"id": "tIubLFCYrb0", "sec": 378},
+    "blog": "https://hong-tv.blogspot.com/2026/12/mountain-30-gitdaebong.html",
     "title": "깃대처럼 솟은 섬 봉우리? 홍도 깃대봉 이야기",
     "sights": [
      "붉은 섬",
@@ -1239,6 +1261,7 @@
    {
     "id": "uEMhy95d3oo",
     "long": {"id": "G-FVh1KQvJo", "sec": 417},
+    "blog": "https://hong-tv.blogspot.com/2026/12/mountain-42-deokhangsan.html",
     "title": "신선이 돌아온 동굴? 덕항산 이야기",
     "sights": [
      "환선굴",
@@ -1257,6 +1280,7 @@
    {
     "id": "v7U3U_7FaNY",
     "long": {"id": "aRikhiEP9d8", "sec": 571},
+    "blog": "https://hong-tv.blogspot.com/2026/12/mountain-36-unmunsan.html",
     "title": "절 이름에서 온 산? 운문산 이야기",
     "sights": [
      "영남알프스",
@@ -1275,6 +1299,7 @@
    {
     "id": "dP7QqjOMeRg",
     "long": {"id": "-VzqZ_GX7iw", "sec": 369},
+    "blog": "https://hong-tv.blogspot.com/2026/12/mountain-47-chukryeongsan.html",
     "title": "이성계가 산신제를 지낸 산? 축령산 이야기",
     "sights": [
      "남이바위",

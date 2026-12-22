@@ -76,7 +76,9 @@ public class MountainLongVideoTest {
         assertTrue(jr, jr.contains("</a><p class=\"blog\"><a href=\"https://hongtv.tistory.com/2741\" target=\"_blank\" rel=\"noopener\">📝 글로 읽기 - 블로그</a></p><p class=\"src\">"));
         int n = 0;
         for (String m : videos.keySet()) if (MountainServlet.storyBlock(videos.getAsJsonArray(m)) != null && MountainServlet.storyBlock(videos.getAsJsonArray(m)).contains("class=\"blog\"")) n++;
-        assertEquals("블로그가 있는 22곳만(긴 영상 12편 글 - 월출산 2797 은 2026-12-16 · 속리산 2823 은 2026-12-18 + 2026-12-13 산 이야기 편 10편)", 22, n);
+        assertEquals("블로그가 있는 47곳만(1 ~ 13편 티스토리 - 무등산은 산 이야기 편 2749 + 14 ~ 47편 블로그스팟 34편(2026-12-22 PC 발행, 산 이야기 편 티스토리 9곳은 긴 영상 글로 바꿈) - 48 ~ 85편은 Blogger 한도로 다음에)", 47, n);
+        assertTrue(MountainServlet.storyBlock(videos.getAsJsonArray("덕유산")).contains("<p class=\"blog\"><a href=\"https://hong-tv.blogspot.com/2026/12/mountain-14-deogyusan.html\""));
+        assertTrue(MountainServlet.storyBlock(videos.getAsJsonArray("축령산")).contains("<p class=\"blog\"><a href=\"https://hong-tv.blogspot.com/2026/12/mountain-47-chukryeongsan.html\""));
         assertTrue(MountainServlet.storyBlock(videos.getAsJsonArray("속리산")).contains("<p class=\"blog\"><a href=\"https://hongtv.tistory.com/2823\""));
         // 2026-12-13 산 이야기 편 첫날(clipfly PC 세션 발행 - 전달 PC-62): 무등산 2749
         assertTrue(MountainServlet.storyBlock(videos.getAsJsonArray("무등산")).contains("<p class=\"blog\"><a href=\"https://hongtv.tistory.com/2749\""));
