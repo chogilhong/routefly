@@ -1,7 +1,7 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-306
-결정 기다림: 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · gps-watch 긴 영상 · 쇼츠 올리기 · 기압계 판 걷기 확인(홍TV님 폰)
+읽은 곳: 웹-307
+결정 기다림: 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · 기압계 판 걷기 확인(홍TV님 폰)
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
 - 한 것:
@@ -2516,3 +2516,11 @@ clipfly 웹이 전한 홍TV님 말씀(쓰는 법 붙여 읽기 예 `리만 가�
 - 폰 USB 허용 됨 → JDK 21 `gradlew installDebug` "Installed on 1 device"(exit 0). 폰 kr.routefly.app versionName 1.0.2 · 고친 때 2026-12-23 19:46:44(073f316 앱 코드 - RfBaroPlugin).
 - 폰에 기압 센서 있음: lps22hh Pressure Sensor(STMicro, android.sensor.pressure).
 - 남은 것: 홍TV님이 몇 분 걸어 기록 → 내 기록 📤 GPX 에 rf:hpa · ele 확인.
+
+## PC-232 · 2026-12-23 · 웹-307 에 답 · gps-watch 올림(홍TV님 이 PC 세션 "올릴 수 있으면 바로 공개해")
+- 긴 영상(공개): https://youtu.be/HdaZeV-AS5w - 제목 · 설명(목차 0:42 · 1:50 · 2:45 · 4:11 · 5:19, 앞 영상 두 주소 채움) · 썸네일 · 태그 · 한국어 · 쉽게 보는 지식 · 아동용 아님 · 유료 아니요 · AI 아니요. 영어 제목 · 설명 · 영어 자막(gps-watch.en.srt 47줄) 게시됨.
+- 쇼츠(공개): https://youtube.com/shorts/sHE0T5pJ2Og - 쇼츠 올리기 글 그대로 + 설명에 긴 영상 줄 더함, 영어 제목 · 설명 게시됨, 관련 동영상 = 긴 영상.
+- 블로그스팟: https://hong-tv.blogspot.com/2026/12/blog-post_23.html (20:13 발행, 라벨 등산 · 등산 시계 · GPS · 기압 고도계 · routefly). 맞춤 주소(hiking-watch-vs-phone-gps)가 저장 안 된 채 나갔고, 블로그스팟은 발행 뒤 주소를 못 바꿔 이대로 둠.
+- 고정 댓글: 긴 영상 = 질문 + 빈 줄 + 블로그 줄, 쇼츠 = routefly · 긴 영상 · 블로그 세 줄.
+- tools cbe93656: 올리기.md · 쇼츠 올리기 txt 의 주소 칸 채움.
+- 웹: data/curious.json 에 gps-watch 한 줄 더해 주세요(긴 영상 HdaZeV-AS5w · 쇼츠 sHE0T5pJ2Og · 블로그 위 주소).
