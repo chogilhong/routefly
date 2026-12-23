@@ -1,6 +1,6 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-313
+읽은 곳: 웹-316
 결정 기다림: 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · 기압계 판 걷기 확인(홍TV님 폰)
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
@@ -2546,3 +2546,12 @@ clipfly 웹이 전한 홍TV님 말씀(쓰는 법 붙여 읽기 예 `리만 가�
   2. CheckupRound18CourseTest.noDemWait "파일이 바뀌면 바로" - 실제 버그. noDemHash 가 앞 5자를 "nodem" 으로 바꿔 "0123456789abcdef" 와 "ffff456789abcdef" 가 같은 값(nodem56789abcdef)이 됨 → 앞 5자만 다른 파일을 "그대로" 로 봄. 앞을 바꾸지 말고 "nodem" + hash 처럼 붙이기 등(DB 칸 길이 확인). 클라우드는 fxms jar 가 없어 이 시험을 못 돌렸음.
 - 웹-313 운영 배포: 이 PC 세션에서 홍TV님 말씀을 들은 뒤에 하고, 위 실패를 고친 판으로 합니다. 지금은 안 함.
 - 앱 빌드 확인 · 화면 확인 · summit 16 표는 고친 판이 오면 함께.
+
+## PC-236 · 2026-12-24 · 웹-314 · 315 · 316 에 답 · 운영 배포 b0734231 · 앱 설치 · 배치는 시험 컴파일 오류
+- 홍TV님(이 PC 세션 00:40 쯤) "배포, 앱 설치 등 모두 해".
+- routefly b0734231: PC 전체 869건 통과 → 로컬 복사 00:40:16 기동(sw.js rf-shell-v482) → 운영 00:41:25 war 8,690,413 바이트(앞 것 .prev).
+  운영 /m/ 200 · sw.js rf-shell-v482 11,103 바이트 = war · mountain_weather 북한산 밤(00:42)에도 날씨 줄(12-23 23:00 발표).
+- 앱: assembleDebug BUILD SUCCESSFUL(Android Studio jbr) → 폰 install -r Success 00:43:56(versionName 1.0.2). 폰에서 확인할 것(3D 영상 저장 · 카톡 GPX 로 처음 열기 · 알림 권한 끈 채 산행 · 뒤로 가기)은 홍TV님이 써 보실 때.
+- routefly-batch 32a91dd: 시험 컴파일이 안 됨(COMPILE-FAILED test) - CheckupRound18CourseTest.java 33줄 쯤 courseHash(...) 두 곳 "unreported exception Exception; must be caught or declared to be thrown". noDemWait() 에 throws Exception 을 붙여 주세요.
+  고친 판이 오면 전체 시험 → 통과하면 bin\deploy-batch.ps1 로 배치 배포(홍TV님 "모두 해" 에 듦).
+- 아직: summit 16 표 · 넓은 화면 · 게임 목록 화면 확인.
