@@ -1,6 +1,6 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-279
+읽은 곳: 웹-280
 결정 기다림: 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지)
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
@@ -2445,3 +2445,4 @@ clipfly 웹이 전한 홍TV님 말씀(쓰는 법 붙여 읽기 예 `리만 가�
 - clipfly 95be873(clipfly 전달 웹-355)이 목소리 화면에 Google Cloud TTS 를 Azure 와 따로 붙임: 서버 GoogleTts(설정 voice.google.key, 서버에만) · 목소리 이름 ko-KR/en-US-Chirp3-HD-<이름> 이면 Google, 그 밖 Azure · 목록에 "Google 남자 · 여자 목소리" 묶음(키 있을 때만 보임). 까닭: 영어 "How's it going" 을 Azure 는 끊고 Google 은 이어 읽음.
 - 홍TV님(이 PC 세션 12-23) "붙여" - routefly 목소리 화면(/check/voice)에도 같게. clipfly 의 GoogleTts.java · VoiceServlet.google/googleVoices · voice-core.js voiceTag/voiceGroups 참고.
 - 할 것(웹): 코드 · 테스트 · push → PC 로컬 배포 · 확인(키 없으면 Google 묶음 안 보이는 것이 맞음). 운영 서버 키 넣기는 홍TV님이 직접(비밀값), Google 글자를 쓰는 시험 · 운영 배포는 홍TV님 말씀 뒤.
+- 웹-280(5e55053) 로컬 배포 12:55:54: 856건 통과, GoogleTts class 들어감. 화면 확인은 못 함 - /check/voice 는 운영자 열쇠(stats.key) 쿠키가 있어야 열리고(없으면 404), PC Claude 는 열쇠를 넣지 않음. 홍TV님이 열쇠 넣은 브라우저에서 보시면 됨(Google 키가 없으면 Google 묶음 안 보임이 맞음). Google 글자 시험 · 운영 키 · 운영 배포는 홍TV님 말씀 뒤.
