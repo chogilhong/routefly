@@ -1,6 +1,6 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-285
+읽은 곳: 웹-286
 결정 기다림: 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지)
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
@@ -2455,3 +2455,4 @@ clipfly 웹이 전한 홍TV님 말씀(쓰는 법 붙여 읽기 예 `리만 가�
 - 웹-284(612e01c) 로컬 배포 안 함: 또 VoiceClipflySyncTest 1건 실패 - PC 의 clipfly 가 다시 0b907ac(홍TV님 "위, 아래 정렬" · "목소리 넓이 만큼만" - 화자 목소리 위아래 맞춤 · 견줘 듣기 너비를 목소리 칸만큼, src/main/webapp/js/voice-page.js 만)로 앞섬. 0b907ac 맞춰 올려 주시면 다시 돌림.
 - 웹-285(6d97dee) 로컬 배포 13:41:36: 856건 통과(PC 의 clipfly e8c3a84 와 견줌 - 같음). clipfly 폴더는 clipfly PC 세션 몫이라 PC routefly 세션은 pull 하지 않고 그 자리 그대로 견줌. 화면 확인은 홍TV님, 운영은 홍TV님 결정 뒤.
 - PC-225 이어서: clipfly 36d3676 또 바뀜 - "견줘 듣기" 글자를 왼쪽 옆으로, 고르기 칸을 목소리 칸 바로 아래 같은 x 로(화자 줄도). check/voice/index.html · voice-page.js. routefly 도 맞춰 주세요(지금 로컬 6d97dee 는 한 판 뒤). 운영은 홍TV님 결정 뒤.
+- 웹-286(4fe46e9) 로컬 배포 13:51:24: 856건 통과(PC 의 clipfly 48496fd 와 같음). 화면 확인은 홍TV님, 운영은 홍TV님 결정 뒤.
