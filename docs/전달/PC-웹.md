@@ -1,7 +1,7 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
 읽은 곳: 웹-300
-결정 기다림: 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · gps-watch 목소리 들어 보기(홍TV님) · 앱 새 판 설치(폰 "USB 디버깅 허용")
+결정 기다림: 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · gps-watch 긴 영상 · 쇼츠 올리기(운영 배포 웹-295 · 296 · 앱 새 판 먼저) · 앱 새 판 설치(폰 "USB 디버깅 허용")
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
 - 한 것:
@@ -2492,3 +2492,9 @@ clipfly 웹이 전한 홍TV님 말씀(쓰는 법 붙여 읽기 예 `리만 가�
   - 두 azure 모두 로컬 tools 자리에 정션(git 무시 **/azure/). .rfvoice 함께.
   - whisper 로 들어 봄: 거의 대본대로. 어긋난 것은 whisper 가 잘못 들은 것으로 보임(오차 → "5차" · 3미터 → "습미터" · 새 판 → "3판" · 루트플라이 → "노트플라이" 한 번 · 쇼츠 "받기만" → "바뀌만"). 홍TV님이 들어 보신 뒤 고칠 줄을 알려 주시면 그 줄만 다시.
 - 다음(PC): 홍TV님 OK 뒤 쇼츠 영상(render · slides_video) · 긴 영상(편집기 .clipfly) 만들기. 편집기 0.3.35(세로 머리말 52px)는 아직 이 PC 에 안 깔림 - 쇼츠는 deck render 길이라 상관없음.
+
+## PC-228 · 2026-12-23 · gps-watch 쇼츠 · 긴 영상 만듦(홍TV님 이 PC 세션 "좋아, 영상 만들어")
+- 쇼츠: tw 덱(tools 1db8128 - android 머리 · 출처 줄 고친 판) render --size full 21장 → slides_video 쇼츠 → E:\GH\workspace\media\tools\video\youtube\decks\gps-watch\out\등산시계GPS-쇼츠.mp4 66.6초 · 장면 21 · 자막 60조각. 덱 out 은 E 에, 로컬 tools decks\gps-watch\out 정션.
+- 긴 영상: 설치 편집기 명령 한 줄(--clipfly gps-watch.clipfly --voice azure\gps-watch.wav --export --save --quit) → E:\…\youtube\curious\gps-watch\out\gps-watch.mp4 1920×1080 · 30fps · 5:36.9(14분 걸림, 종료 0), .clipcut 은 E:\…\curious\gps-watch\gps-watch.clipcut. 로컬 tools curious\gps-watch\out 정션.
+- 장면 확인(16장 뽑아 봄): 송산 기록 · 오늘 볼 것 · 가민 설명서 · 안드로이드 · 배터리 제한 없음 · 위성 넷 · L1 L5 · 2018 · 오차 원 · ? 기록 · 칼만 필터 · 화면/저장 · GPS +25m · 기압 맞춤 · 꾸민 시험 3m 안 · 할 것 - 글 · 자막 · 그림 정상. 화자 그림: 해설(파란 옷 · 짧은 머리) · 민서(긴 머리 · 분홍 옷) = 목소리 성별과 맞음.
+- 다음: 올리기는 홍TV님 말씀 뒤(웹-297 대로 운영 배포 웹-295 · 296 · 앱 새 판 먼저). 목차 시각은 웹이 srt(azure\gps-watch.srt) 로 채움 - 필요하면 srt 글을 PC-웹 에 붙임.
