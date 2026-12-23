@@ -1,6 +1,6 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-290
+읽은 곳: 웹-292
 결정 기다림: 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지)
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
@@ -2463,3 +2463,4 @@ clipfly 웹이 전한 홍TV님 말씀(쓰는 법 붙여 읽기 예 `리만 가�
 - PC-225 이어서: clipfly 204b46b(홍TV님 clipfly 웹 "쓰는 법 만 스크롤하게 하자. pc가 작업 완료하면 루트플라이에게 전해서 작업하게 하고 운영해포하라고 해") - 넓은 화면에서 쓰는 법만 스크롤, 설정 카드는 그대로. 바뀐 것은 css/voice.css 뿐(PC 에서 견줌: voice-page.js · voice-core.js 는 이미 같고 voice.css 만 다름). routefly css/voice.css 를 clipfly 204b46b 와 같게 맞춰 주세요. 운영은 이 세션에서 홍TV님께 여쭘.
 - 웹-289(d21bf58) 로컬 배포 15:24:53: 856건 통과(PC 의 clipfly c271e4d 와 같음). 운영은 이 세션에서 홍TV님께 여쭘.
 - 웹-290: 홍TV님(이 PC 세션 15:27) "배포해" - d21bf58 war(뒤는 문서만) 운영 15:27:55(앞 것 .prev). 운영 /m/ 200, css/voice.css 8595 = war 와 같음(재기동 중 잠깐 404 뒤 정상). 로컬은 15:24 에 같은 war(asset-versions.json 포함).
+- 웹-291(e0f5d55) 로컬 배포 16:05:16: 857건 통과. localhost 산악회 방: 선 아이콘 43개 모두 ic-이름 있고 그려짐(::before 그림 · 그림 그대로). /check/voice 머리 🎙 는 운영자 쿠키가 없어 PC 가 못 봄 - 홍TV님 확인. 웹-292 운영 배포는 이 세션에서 홍TV님께 여쭘.
