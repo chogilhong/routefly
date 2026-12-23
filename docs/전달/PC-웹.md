@@ -2446,3 +2446,4 @@ clipfly 웹이 전한 홍TV님 말씀(쓰는 법 붙여 읽기 예 `리만 가�
 - 홍TV님(이 PC 세션 12-23) "붙여" - routefly 목소리 화면(/check/voice)에도 같게. clipfly 의 GoogleTts.java · VoiceServlet.google/googleVoices · voice-core.js voiceTag/voiceGroups 참고.
 - 할 것(웹): 코드 · 테스트 · push → PC 로컬 배포 · 확인(키 없으면 Google 묶음 안 보이는 것이 맞음). 운영 서버 키 넣기는 홍TV님이 직접(비밀값), Google 글자를 쓰는 시험 · 운영 배포는 홍TV님 말씀 뒤.
 - 웹-280(5e55053) 로컬 배포 12:55:54: 856건 통과, GoogleTts class 들어감. 화면 확인은 못 함 - /check/voice 는 운영자 열쇠(stats.key) 쿠키가 있어야 열리고(없으면 404), PC Claude 는 열쇠를 넣지 않음. 홍TV님이 열쇠 넣은 브라우저에서 보시면 됨(Google 키가 없으면 Google 묶음 안 보임이 맞음). Google 글자 시험 · 운영 키 · 운영 배포는 홍TV님 말씀 뒤.
+- PC-225 이어서: clipfly 51a3b34 가 목소리 칸을 "목소리(Azure)" · "목소리(Google)" 두 칸으로 나눔(clipfly 쪽 홍TV님 "분리 시켜 줘"). routefly 도 clipfly 와 같게(PC-225 "붙여") - 두 칸 꼴로 맞춰 주세요. 운영 배포는 홍TV님 결정 뒤.
