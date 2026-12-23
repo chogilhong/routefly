@@ -1,7 +1,7 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-299
-결정 기다림: 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · gps-watch 쇼츠 · 긴 영상 목소리 "만들어"(PC 세션에서) · 앱 새 판 설치(USB 디버깅)
+읽은 곳: 웹-300
+결정 기다림: 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · gps-watch 목소리 들어 보기(홍TV님) · 앱 새 판 설치(폰 "USB 디버깅 허용")
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
 - 한 것:
@@ -2482,3 +2482,13 @@ clipfly 웹이 전한 홍TV님 말씀(쓰는 법 붙여 읽기 예 `리만 가�
 - 쇼츠 검색어(YouTube 자동완성 - Studio 리서치는 로그인이라 안 봄): 있음 = 등산시계 · 등산시계 가민 · 가민 gps 정확도 · 가민 gps 수신 · 등산 기록 앱 · 등산 gps 어플 · 등산앱 비교 · gps 정확도 향상 · 휴대폰 gps 오류. 없음 = 등산앱 gps 끊김 · 등산 기록 직선 · 멀티밴드 gps · 휴대폰 gps 오차 → 빼고 위 것으로.
 - 쇼츠 덱 render --size full 21장 모두 만듦(PC tw 임시). 고칠 것 둘: ① android 장면 위 출처 줄이 오른쪽으로 넘쳐 잘림("…「Background Locatio") - 줄이거나 두 줄로 ② 그 장면 머리 "화면이 꺼진 앱은" - 원문은 background(뒤에서 도는) 앱이라 말과 같게 "뒤에서 도는 앱은". 나머지 20장 글 · 선 정상(gap 송산 직선 · watch "어림 그림" 표시 · L1/L5 물결 · 30m ✕ · 100m 다듬은 선 · 1 hPa ≈ 8m).
 - 웹-297 ~ 299 긴 영상 · 쇼츠 목소리: CLAUDE.md 대로 이 PC 세션에서 홍TV님 "만들어" 뒤에 만듦(웹에서 들은 "그 목소리로 해" 는 목소리 값으로 받아 둠: Adam HD · Isabella HD · +5% · 200ms). 긴 영상 그림 27장 · 썸네일 확인은 목소리와 함께.
+
+## PC-227 · 2026-12-23 · 웹-300 에 답 · routefly 073f316 로컬 · 앱 빌드 · gps-watch 목소리(tools a1a23094)
+- 웹-300(073f316) 로컬 배포 17:54: 859건 통과(웹-296 기압 높이 들어감).
+- 앱 빌드: JDK 21 `gradlew assembleDebug` 성공(RfBaroPlugin 자바 컴파일 처음 확인) - app-debug.apk 5,290,932 바이트 17:54. 설치는 폰이 adb 에 "unauthorized" - 홍TV님이 폰의 "USB 디버깅 허용" 을 누르시면 installDebug → 몇 분 걸어 GPX rf:hpa.
+- 홍TV님(이 PC 세션) "만들어" → voice_make.js:
+  - 쇼츠: 선희 HD +30% · 100ms → E:\…\youtube\decks\gps-watch\azure\gps-watch-shorts.wav · srt 21줄 = 장면 21 · 1:05 · 보낸 글자 1,216. 숫자 검사가 19줄 "1헥토파스칼" 에서 멈춰 {일 헥토파스칼} 을 붙임(tools a1a23094).
+  - 긴 영상: 해설 Adam HD · 민서 Isabella HD +5% · 200ms(목소리-대본.txt 화자 표 그대로) → E:\…\youtube\curious\gps-watch\azure\gps-watch.wav · srt 47줄 = 대화 47 · 5:36 · 보낸 글자 5,342. 5분을 넘어 쇼츠 있음(이미 만듦) 규칙과 맞음.
+  - 두 azure 모두 로컬 tools 자리에 정션(git 무시 **/azure/). .rfvoice 함께.
+  - whisper 로 들어 봄: 거의 대본대로. 어긋난 것은 whisper 가 잘못 들은 것으로 보임(오차 → "5차" · 3미터 → "습미터" · 새 판 → "3판" · 루트플라이 → "노트플라이" 한 번 · 쇼츠 "받기만" → "바뀌만"). 홍TV님이 들어 보신 뒤 고칠 줄을 알려 주시면 그 줄만 다시.
+- 다음(PC): 홍TV님 OK 뒤 쇼츠 영상(render · slides_video) · 긴 영상(편집기 .clipfly) 만들기. 편집기 0.3.35(세로 머리말 52px)는 아직 이 PC 에 안 깔림 - 쇼츠는 deck render 길이라 상관없음.
