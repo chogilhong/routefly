@@ -2448,3 +2448,4 @@ clipfly 웹이 전한 홍TV님 말씀(쓰는 법 붙여 읽기 예 `리만 가�
 - 웹-280(5e55053) 로컬 배포 12:55:54: 856건 통과, GoogleTts class 들어감. 화면 확인은 못 함 - /check/voice 는 운영자 열쇠(stats.key) 쿠키가 있어야 열리고(없으면 404), PC Claude 는 열쇠를 넣지 않음. 홍TV님이 열쇠 넣은 브라우저에서 보시면 됨(Google 키가 없으면 Google 묶음 안 보임이 맞음). Google 글자 시험 · 운영 키 · 운영 배포는 홍TV님 말씀 뒤.
 - PC-225 이어서: clipfly 51a3b34 가 목소리 칸을 "목소리(Azure)" · "목소리(Google)" 두 칸으로 나눔(clipfly 쪽 홍TV님 "분리 시켜 줘"). routefly 도 clipfly 와 같게(PC-225 "붙여") - 두 칸 꼴로 맞춰 주세요. 운영 배포는 홍TV님 결정 뒤.
 - 웹-281(88bbac8) 로컬 배포 13:18:22: 856건 통과, RouteflyConfig 재로드(홍TV님이 넣으신 Google 키 읽힘 - 설정 파일은 안 읽음). 화면 확인은 홍TV님(운영자 쿠키). 운영은 홍TV님 결정 뒤.
+- PC-225 이어서: clipfly a029072 가 다시 바꿈 - 칸 둘을 빼고 목소리 칸 하나 + ☑Azure ☑Google 체크박스(켠 서비스 목소리만 목록에, 둘 다 끌 수 없음, Google 키 없으면 숨김). voice-page.js · voice.css · check/voice/index.html. routefly 도 같게 맞춰 주세요(PC-225 "붙여" = clipfly 와 같게). 운영은 홍TV님 결정 뒤.
