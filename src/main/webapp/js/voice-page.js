@@ -183,7 +183,7 @@
    */
   function castPaint() {
     var box = $('vcCast');
-    if (!box) { box = document.createElement('div'); box.id = 'vcCast'; box.className = 'vc-cast'; box.style.cssText = 'grid-column:1/-1;flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:12px 0 0'; var at = $('vcTry').closest('.vc-try'); at.parentNode.insertBefore(box, at.nextSibling); }   // 견줘 듣기 아래(2026-12-23 홍TV님 "견줘 듣기를 화자 목소리 위로 올려")
+    if (!box) { box = document.createElement('div'); box.id = 'vcCast'; box.className = 'vc-cast'; box.style.cssText = 'grid-column:1/-1;flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:12px 0 0;padding-top:12px;border-top:1px dashed var(--ln)'; var at = $('vcTry').closest('.vc-try'); at.parentNode.insertBefore(box, at.nextSibling); }   // 견줘 듣기 아래(2026-12-23 홍TV님 "견줘 듣기를 화자 목소리 위로 올려")
     var c = V.castOf($('vcText').value);
     if (!c.names.length) { box.hidden = true; box.innerHTML = ''; box.dataset.sig = ''; return; }
     var sig = JSON.stringify(c) + '|' + $('vcVoice').options.length;

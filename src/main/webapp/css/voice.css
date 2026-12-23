@@ -53,7 +53,7 @@ main.vc.help-on .vc-help{display:block}
 .vc-unit span{color:var(--dim)}
 .vc-unit select{flex:1;min-width:0}
 .vc .vc-fav{flex:none;width:44px;padding:6px 0;font-size:20px;line-height:1;color:var(--dim)}.vc .vc-fav.on{color:#ffd43b;border-color:#ffd43b}   /* 찜한 목소리 ★(2026-12-09 홍TV님) */
-.vc-try{display:flex;gap:8px;align-items:flex-end;margin-top:12px;padding-top:12px;border-top:1px dashed var(--ln);flex-wrap:wrap}
+.vc-try{display:flex;gap:8px;align-items:flex-end;margin-top:12px;flex-wrap:wrap}   /* 구분 줄은 견줘 듣기 아래 화자 목소리 위로(2026-12-23 홍TV님 "구분 줄은 견줘 듣기 아래로 내려") */
 .vc-try .vc-f{flex:1;min-width:200px}
 .vc textarea{min-height:240px;line-height:1.7;resize:vertical}
 .vc-ed{position:relative}

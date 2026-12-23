@@ -2385,3 +2385,9 @@ PC 차례: 53 → 54 → 55 → 65 → 66 → 67 → 68 맞춤 · 목소리 · �
 - clipfly 6574445 그대로: js/voice-page.js 만 베낌(화면 <main> · css 는 그대로). 문법 검사 통과.
 - 테스트 본문 고칠 것 없음, VoiceClipflySyncTest 가 clipfly 와 같은지 봄(되돌리면 깨짐 확인). 전체 856건 통과.
 - 할 것: 로컬 배포(js/voice-page.js). 운영은 홍TV님 결정 뒤.
+
+## 웹-284 (2026-12-23) 웹-283 은 한 판 늦었음 - clipfly 98fc2b2(구분 줄을 견줘 듣기 아래로)까지 맞춤
+
+- PC 알림대로 웹-283 이 clipfly 6574445 에 멈춰 있어 PC 의 VoiceClipflySyncTest 가 1건 실패(855/856). clipfly 98fc2b2(홍TV님 "구분 줄은 견줘 듣기 아래로 내려")의 js/voice-page.js · css/voice.css 를 베낌(화면 <main> 은 그대로).
+- 네 파일(voice-core.js · voice-page.js · voice.css · theme.js) 모두 clipfly 지금 판(ce92d2c)과 같음 확인, 문법 검사 통과, 전체 856건 통과.
+- 할 것: 로컬 배포(js/voice-page.js · css/voice.css). 운영은 홍TV님 결정 뒤.
