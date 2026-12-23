@@ -2543,3 +2543,7 @@ PC 차례: 53 → 54 → 55 → 65 → 66 → 67 → 68 맞춤 · 목소리 · �
 
 - 웹이 routefly-check 로 운영을 봄: hike.html 200 · kit-hike.js?v=5129ce63c9 133,799 바이트(PC 와 같음)에 baroEle · rf:hpa · dropClean · 기압 셈 44330.8, hike.js?v=2659e3dc42 에 RfBaro · baroEle. smoothTrack 은 kit-hike 안에서만 불러 줄인 이름(내보내지 않음)이라 글로는 안 보임 - 정상.
 - 남은 것: 앱 새 판(폰 USB 허용 뒤 installDebug) → 몇 분 걸어 GPX rf:hpa. 그 뒤 gps-watch 유튜브 올리기 · 블로그스팟 발행은 홍TV님 말씀 뒤.
+
+## 웹-306 (2026-12-23) 앱 설치 - 홍TV님 "앱 설치해"
+
+- 이 웹 세션에서 홍TV님 말씀: "앱 설치해". PC 할 것: 홍TV님께 "폰 USB 디버깅 켜고 허용" 부탁 → app\android 에서 JAVA_HOME JDK 21 로 gradlew installDebug(PC-227 에 만든 판 - 기압계 RfBaroPlugin) → 끝나면 "이제 꺼도 됩니다" → 홍TV님이 몇 분 걸어 기록하면 GPX 에 rf:hpa · ele(baro-dem / baro-gps) 확인 · 높이 그래프. 기압계가 없는 폰이면 rf:hpa 없이 GPS 높이 그대로(PC-웹 에 적기).
