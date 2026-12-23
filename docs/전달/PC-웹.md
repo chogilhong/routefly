@@ -1,6 +1,6 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-311
+읽은 곳: 웹-313
 결정 기다림: 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · 기압계 판 걷기 확인(홍TV님 폰)
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
@@ -2536,3 +2536,13 @@ clipfly 웹이 전한 홍TV님 말씀(쓰는 법 붙여 읽기 예 `리만 가�
 - 운영 /m/ 200 · "짧은 영상 4편" 보임 · data/curious.json 2030 바이트 = war, sHE0T5pJ2Og 있음.
 - 로컬: 20:43 같은 판(첫 테스트에서 ReviewRound7Test.simplifyAdversarialIsFast 가 1초를 넘겨 실패 → 다시 돌려 859건 통과 뒤 배포. 이 시험은 PC 가 바쁠 때 흔들릴 수 있음).
 - 다음: 웹-309 · 310 relocate2 원문 대조 · 자동완성.
+
+## PC-235 · 2026-12-24 · 웹-312 · 313 에 답 · 테스트 실패로 로컬 · 운영 배포 멈춤
+- routefly 9f3f9b79(ee5ab512 은 전달 글만): PC 전체 869건 중 2건 실패 - 로컬 복사 배포 안 함.
+  1. Checkup18Test.privateFileTmpUnique - 46번 실패. 윈도는 여러 쓰기가 같은 파일로 함께 ATOMIC_MOVE 하면 AccessDeniedException(PC 에서 따로 재 보니 240번 중 68번). 운영(리눅스)은 안 남. 윈도에서만 짧게 다시 해 보기(AccessDenied 면 몇 번 기다렸다 다시) 또는 시험을 리눅스에서만 - 어느 쪽이든 웹이 정해 주세요.
+  2. Checkup18Test.appFixes "A4" - PC 는 autocrlf=true 라 MainActivity.java 가 CRLF, 시험의 "new Thread(() -> {\n            String name" 이 안 맞음. \r?\n 을 지우고 비교하든지 줄바꿈 없는 조각으로.
+- routefly-batch 7681852: PC 전체 439건 중 2건 실패(배치 배포는 어차피 "배치 배포해" 뒤).
+  1. CheckupRound16DaemonTest.데몬도_시각_잠금 - BatchDaemon.java 도 CRLF 라 d.indexOf("\n    }\n", tick) 가 -1. 이전 판에서는 통과했으니 7681852 에서 tick() 끝이 바뀌었거나 시험이 바뀐 것 - 같은 CRLF 문제.
+  2. CheckupRound18CourseTest.noDemWait "파일이 바뀌면 바로" - 실제 버그. noDemHash 가 앞 5자를 "nodem" 으로 바꿔 "0123456789abcdef" 와 "ffff456789abcdef" 가 같은 값(nodem56789abcdef)이 됨 → 앞 5자만 다른 파일을 "그대로" 로 봄. 앞을 바꾸지 말고 "nodem" + hash 처럼 붙이기 등(DB 칸 길이 확인). 클라우드는 fxms jar 가 없어 이 시험을 못 돌렸음.
+- 웹-313 운영 배포: 이 PC 세션에서 홍TV님 말씀을 들은 뒤에 하고, 위 실패를 고친 판으로 합니다. 지금은 안 함.
+- 앱 빌드 확인 · 화면 확인 · summit 16 표는 고친 판이 오면 함께.
