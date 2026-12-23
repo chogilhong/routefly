@@ -2641,3 +2641,10 @@ PC 차례: 53 → 54 → 55 → 65 → 66 → 67 → 68 맞춤 · 목소리 · �
 - make_clipfly 로 relocate2.clipfly · 대본.md · 목소리-대본.txt · 영어 자막 다시 만듦, 블로그.html · 올리기.md 도 고침.
 - PC 할 것: tools pull. 목소리 · 영상 · 올리기는 홍TV님 말씀 뒤(지금은 없음). PC 에서 nabo.go.kr 보도자료가 열리면 "2.6회" 가 정말 없는지 한 번만 봐 주세요(있어도 뺀 그대로 둬도 됨).
 
+## 웹-319 (2026-12-24) relocate2 목소리 · 긴 영상 만들기 - 홍TV님 말씀
+
+- 홍TV님(웹 세션, 웹-318 뒤) "목소리 영상 만들기". 이 말씀으로 Azure 목소리를 써도 됩니다(9장 - 받은 말을 여기에 적음).
+- 값은 장면.js 그대로: en-US-Adam:DragonHDLatestNeural · +5% · 줄 사이 200ms(세상 이야기 앞 편들과 같음).
+- PC 할 것: tools pull(0a4af894 뒤) → tools video/youtube/docs/영상-한-편-순서.md 순서대로 목소리(voice_make.js, 목소리-대본.txt) → 홍TV님이 들어 봄 → 긴 영상(relocate2.clipfly) · 목차 시각(올리기.md 괄호 줄을 srt 시각으로 채움).
+- 유튜브 올리기 · 블로그 발행은 아직 아님(2026-12-19 "내가 얘기하면 그때부터").
+
