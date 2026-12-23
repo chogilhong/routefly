@@ -221,10 +221,13 @@
   function voiceName(x) { var b = voiceBase(x.name); return NAME_KO[b] || (b !== x.name ? String(x.local || x.name).replace(/\s*(Dragon\s*HD|MAI).*$/i, '') : x.local || x.name); }   // HD 는 이름 뒤 "Dragon HD …" · "MAI …" 를 떼고 뒤 표시 한 번만(PC-28 · PC-150)
   /** 이름 뒤 표시 - HD 는 " HD", MAI 목소리(ko-KR-Haena:MAI-Voice-2.1 · …-Flash, 2026-12-18 PC-150)는 판이 여럿이라 " MAI 2.1" · " MAI 2.1 Flash" 처럼 판까지. */
   function voiceTag(n) {
+    if (isGoogle(n)) return ' Google';   // Google Chirp 3 HD(2026-12-23 홍TV님 "애저와 구분해서 붙여") - 찜 묶음에서도 Azure 와 나뉘어 보이게
     var m = /:MAI-Voice-(.+)$/.exec(String(n));
     if (m) return ' MAI ' + m[1].replace(/-/g, ' ');
     return String(n).indexOf(':') > 0 ? ' HD' : '';
   }
+  /** Google 목소리 이름(…-Chirp3-HD-이름, 서버 VoiceServlet.google 의 표) - 모양만 봄. */
+  function isGoogle(n) { return /^[a-z]{2,3}-[A-Z]{2}-Chirp3-HD-[A-Za-z]+$/.test(String(n || '')); }
   function voiceLabel(x) {
     return (x.multi ? '🌐 ' : '') + voiceName(x) + voiceTag(x.name) + ' (' + String(x.name).split('-').slice(0, 2).join('-') + ')';
   }
@@ -235,7 +238,7 @@
    */
   /**
    * 순수 함수 - 목소리 고르기 칸의 묶음(2026-12-11 홍TV님 "목소리를 남자, 여자 로 분리해 줘" · "찜한 목소리도 남,여, 소팅 해줘. 그런데 소팅은 한글 - 영문- 중국 등 기타 로").
-   * [[묶음 이름, 목소리들, 앞에 붙일 글]] - 찜(남 · 여 · 그 밖, 있는 것만) 다음 남자 · 여자 · 그 밖(성별 모름 · 중성).
+   * [[묶음 이름, 목소리들, 앞에 붙일 글]] - 찜(남 · 여 · 그 밖, 있는 것만) 다음 남자 · 여자 · 그 밖(성별 모름 · 중성), 그 뒤 Google 남자 · 여자(2026-12-23 "애저와 구분해서").
    * 묶음 안은 보이는 이름(voiceName) 한글 가나다 → 영문 abc → 그 밖(중국어 등) 순.
    */
   function voiceGroups(voices, favs) {
@@ -247,7 +250,8 @@
       });
     }
     bySex(sp.fav, '★ ', function (k) { return '★ 찜한 ' + k + ' 목소리'; });
-    bySex(sp.rest, '', function (k) { return k + ' 목소리'; });
+    bySex(sp.rest.filter(function (x) { return !isGoogle(x.name); }), '', function (k) { return k + ' 목소리'; });
+    bySex(sp.rest.filter(function (x) { return isGoogle(x.name); }), '', function (k) { return 'Google ' + k + ' 목소리'; });   // Azure 묶음 뒤에 따로(2026-12-23)
     return out;
   }
   function voiceSort(list) {

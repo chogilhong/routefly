@@ -2359,3 +2359,11 @@ PC 차례: 53 → 54 → 55 → 65 → 66 → 67 → 68 맞춤 · 목소리 · �
 
 - 웹-277 · 278(PC 로컬 확인 5d324dd7)을 운영에. war 만들어 운영 배포 + 로컬 복사(asset-versions.json 도).
 - 확인: 운영 /routefly/en/m/ 검색 칸 위 ▶ routefly video 줄, 넓은 창 /m/지리산 · /en/m/ · tidefly.html · hike.html 목록 오른쪽 영상(영어 화면 영어 자막), privacy.html 10번 "양옆 광고 자리 중 오른쪽".
+
+## 웹-280 (2026-12-23) PC-225 받음 - 목소리 만들기에 Google 목소리(Chirp 3 HD)
+
+- clipfly 95be873 과 같게: 서버 GoogleTts(설정 voice.google.key, 서버에만) · VoiceServlet.google/googleVoices(표 30개 × ko-KR · en-US = 60) · 목록은 키가 있을 때만 Azure 뒤에 · 만들기는 이름이 …-Chirp3-HD-… 이면 Google, 그 밖 Azure(Azure 키 없어도 Google 은 됨).
+- js/voice-core.js 는 clipfly 지금 판 그대로 베낌(Google 묶음 · 이름 뒤 " Google" - VoiceClipflySyncTest). routefly 연결 voice-rf.js 의 "이번 작업" 어림은 Google 이면 글 글자 수.
+- 글자 셈: Google 은 보낸 글 글자 수(Azure 는 그대로 SSML 셈), 한 달 상한 voice.monthMax(300만 자)에 둘을 함께 셈 - clipfly 와 같은 방식.
+- config.properties.example 에 #voice.google.key= 줄. 새 테스트 VoiceGoogleTest 1건(되돌리면 깨짐 확인) · Checkup16Test 본문, 전체 856건 통과.
+- 할 것: 로컬 배포 평소대로(GoogleTts · VoiceServlet class · js/voice-core.js · js/voice-rf.js). 확인: localhost /check/voice 목록 - 로컬 설정에 Google 키가 없으면 Google 묶음이 안 보이는 것이 맞음, Azure 목소리 한 줄 만들기는 그대로. 운영 키 넣기는 홍TV님 직접, Google 글자 쓰는 시험 · 운영 배포는 홍TV님 말씀 뒤.

@@ -27,7 +27,7 @@ import com.google.gson.JsonParser;
  * <ul>
  *   <li>{@code GET /check/voice} - 화면(clipfly 와 같은 js/voice-core.js · voice-page.js, 서버 연결 js/voice-rf.js). 해설 한 줄 = 한 장면, 줄마다 만들어 이어 붙여 wav · srt 를 내려받음.</li>
  *   <li>{@code GET /check/voice?list=1} - 한국어(ko-KR) 목소리 목록(Azure voices/list, 하루 담아 둠).</li>
- *   <li>{@code POST /check/voice} {text, voice, rate} - 한 줄을 Azure 음성(신경망 TTS)으로 만들어 wav(24kHz 16bit 모노) 그대로.</li>
+ *   <li>{@code POST /check/voice} {text, voice, rate} - 한 줄을 Azure 음성(신경망 TTS)으로 만들어 wav(24kHz 16bit 모노) 그대로. 목소리 이름이 Google(…-Chirp3-HD-…)이면 Google Cloud TTS({@link GoogleTts}, 설정 voice.google.key - 있을 때만 목록에 보임, 2026-12-23 PC-225).</li>
  * </ul>
  * 키는 설정 voice.azure.key · voice.azure.region(서버에만, 브라우저로 나가지 않음). 2026-11-28 부터 S0 유료라 한 달 상한(voice.monthMax)을 서버가 지킴(점검 15차 A2 · 16차 A7).
  * 이번 달에 보낸 글자 수는 파일(stats.dir/voice-usage.txt "달 글자")에 남김 - 서버를 다시 켜도 이어 셈(2026-11-26 홍TV님 "50만자 중 기존 얼마를 사용했고").
@@ -92,7 +92,9 @@ public class VoiceServlet extends HttpServlet {
                 }
             }
             JsonObject out = new JsonObject();
-            out.add("voices", JsonParser.parseString(list));
+            JsonArray all = JsonParser.parseString(list).getAsJsonArray();
+            if (GoogleTts.ready()) all.addAll(googleVoices());   // Azure 다음 Google(2026-12-23 PC-225 - clipfly 와 같게) - 키가 없으면 보이지 않음
+            out.add("voices", all);
             out.addProperty("monthChars", used(0));
             out.addProperty("monthMax", monthMax());   // 화면의 "이번 달 ○만 자 중" 이 서버 상한과 같게
             json(resp, 200, out);
@@ -107,8 +109,6 @@ public class VoiceServlet extends HttpServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         if (!StatsServlet.seeOk(req, resp)) return;
         resp.setHeader("Cache-Control", "no-store");
-        String key = RouteflyConfig.get("voice.azure.key"), region = region();
-        if (blank(key) || region == null) { json(resp, 503, err("voice.azure.key · voice.azure.region 설정이 없습니다")); return; }
         JsonObject in;
         try {
             byte[] body = req.getInputStream().readNBytes(8192);
@@ -127,8 +127,15 @@ public class VoiceServlet extends HttpServlet {
         }
         String bad = check(text, voice, rate);
         if (bad != null) { json(resp, 400, err(bad)); return; }
-        String body = ssml(text.trim(), voice, rate);
-        int n = billed(body);   // Azure 가 세는 대로(점검 16차 H3 - 글 길이만 세어 SSML 태그 몫이 빠졌음)
+        boolean g = google(voice);   // Google 목소리(…-Chirp3-HD-…)는 Google, 그 밖은 Azure(2026-12-23 PC-225)
+        String key = RouteflyConfig.get("voice.azure.key"), region = region();
+        if (g ? !GoogleTts.ready() : blank(key) || region == null) {
+            json(resp, 503, err(g ? "voice.google.key 설정이 없습니다" : "voice.azure.key · voice.azure.region 설정이 없습니다"));
+            return;
+        }
+        String body = g ? null : ssml(text.trim(), voice, rate);
+        // Azure 가 세는 대로(점검 16차 H3 - 글 길이만 세어 SSML 태그 몫이 빠졌음), Google 은 보낸 글 글자 수 - 상한(voice.monthMax)은 둘을 함께 셈(clipfly 와 같게)
+        int n = g ? text.trim().codePointCount(0, text.trim().length()) : billed(body);
         // 보내기 전에 이번 달 몫을 잡아 둠(동시에 여러 줄을 보내도 상한을 못 넘게) - 못 만들면 돌려놓음
         if (!reserve(n, monthMax())) {
             json(resp, 429, err(usageSaved ? "이번 달 글자 상한(" + monthMax() + "자)에 이르렀습니다 - 설정 voice.monthMax"
@@ -139,6 +146,10 @@ public class VoiceServlet extends HttpServlet {
         boolean ok = false;
         byte[] wav = null;
         try {
+            if (g) {
+                wav = GoogleTts.speak(text.trim(), voice, rate);
+                ok = true;
+            } else {
             HttpResponse<byte[]> r = HTTP.send(HttpRequest.newBuilder(URI.create("https://" + region + ".tts.speech.microsoft.com/cognitiveservices/v1"))
                     .timeout(Duration.ofSeconds(30)).header("Ocp-Apim-Subscription-Key", key).header("Content-Type", "application/ssml+xml")
                     .header("X-Microsoft-OutputFormat", FORMAT).header("User-Agent", "routefly-voice")
@@ -150,6 +161,9 @@ public class VoiceServlet extends HttpServlet {
             }
             ok = true;
             wav = r.body();
+            }
+        } catch (GoogleTts.Fail e) {
+            json(resp, e.status == 429 ? 429 : 502, err(e.status == 429 ? "Google 이 너무 잦다고 막았습니다(잠시 뒤 다시)" : "목소리를 만들지 못했습니다(Google " + e.status + ")"));
         } catch (IOException | RuntimeException e) {
             json(resp, 502, err("목소리를 만들지 못했습니다"));
         } catch (InterruptedException e) {
@@ -220,7 +234,7 @@ public class VoiceServlet extends HttpServlet {
     static String check(String text, String voice, int rate) {
         if (text == null || text.isBlank()) return "글이 비었습니다";
         if (text.trim().length() > MAX_CHARS) return "한 줄은 " + MAX_CHARS + "자까지입니다";
-        if (voice == null || !VOICE.matcher(voice).matches()) return "목소리 이름이 틀렸습니다";
+        if (voice == null || !VOICE.matcher(voice).matches() && !google(voice)) return "목소리 이름이 틀렸습니다";
         if (rate < MIN_RATE || rate > MAX_RATE) return "빠르기는 " + MIN_RATE + " ~ " + MAX_RATE + "% 입니다";
         return null;
     }
@@ -234,6 +248,41 @@ public class VoiceServlet extends HttpServlet {
         String body = "<prosody rate=\"" + (rate >= 0 ? "+" : "") + rate + "%\">" + xml(text) + "</prosody>";
         if (!"ko-KR".equals(lang)) body = "<lang xml:lang=\"ko-KR\">" + body + "</lang>";
         return "<speak version=\"1.0\" xmlns=\"http://www.w3.org/2001/10/synthesis\" xml:lang=\"" + lang + "\"><voice name=\"" + voice + "\">" + body + "</voice></speak>";
+    }
+
+    /**
+     * Google Chirp 3 HD 목소리(2026-12-23 PC-225 홍TV님 "붙여" - clipfly VoiceServlet 과 같은 표: Google 문서 chirp3-hd 목소리 표 원문 30개 · 성별).
+     * 이름 꼴 &lt;locale&gt;-Chirp3-HD-&lt;이름&gt;, ko-KR · en-US. 영어 낱말 잇기가 Azure 보다 나음(clipfly 웹-355 - "How's it going").
+     */
+    static final String[] GOOGLE_F = { "Achernar", "Aoede", "Autonoe", "Callirrhoe", "Despina", "Erinome", "Gacrux", "Kore", "Laomedeia", "Leda", "Pulcherrima", "Sulafat", "Vindemiatrix", "Zephyr" };
+    static final String[] GOOGLE_M = { "Achird", "Algenib", "Algieba", "Alnilam", "Charon", "Enceladus", "Fenrir", "Iapetus", "Orus", "Puck", "Rasalgethi", "Sadachbia", "Sadaltager", "Schedar", "Umbriel", "Zubenelgenubi" };
+    static final String[] GOOGLE_LANGS = { "ko-KR", "en-US" };
+    private static final java.util.Set<String> GOOGLE_NAMES = new java.util.HashSet<>();
+    static {
+        for (String l : GOOGLE_LANGS) for (String[] g : new String[][] {GOOGLE_F, GOOGLE_M}) for (String n : g) GOOGLE_NAMES.add(l + "-Chirp3-HD-" + n);
+    }
+
+    /** 순수 함수 - Google 목소리 이름이면 true(표에 있는 이름만 - 보낼 JSON 에 그대로 들어가는 값). */
+    static boolean google(String voice) {
+        return voice != null && GOOGLE_NAMES.contains(voice);
+    }
+
+    /** 순수 함수 - 목록에 붙일 Google 목소리 [{name, local, gender, google: true}] - ko-KR 다음 en-US, 언어 안에서는 여자 · 남자 표 차례. */
+    static JsonArray googleVoices() {
+        JsonArray out = new JsonArray();
+        for (String l : GOOGLE_LANGS) {
+            for (String[] g : new String[][] {GOOGLE_F, GOOGLE_M}) {
+                for (String n : g) {
+                    JsonObject o = new JsonObject();
+                    o.addProperty("name", l + "-Chirp3-HD-" + n);
+                    o.addProperty("local", n);
+                    o.addProperty("gender", g == GOOGLE_F ? "Female" : "Male");
+                    o.addProperty("google", true);
+                    out.add(o);
+                }
+            }
+        }
+        return out;
     }
 
     static String xml(String s) {

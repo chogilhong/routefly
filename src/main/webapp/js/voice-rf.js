@@ -23,6 +23,7 @@
           return r.json().then(function (j) { return { ok: false, status: r.status, error: j.error }; }, function () { return { ok: false, status: r.status }; });
         });
     },
-    cost: function (text, voice, rate) { return window.VC.billedGuess(text, voice, rate); },
+    // Google 목소리(…-Chirp3-HD-…, 2026-12-23 PC-225)는 서버가 보낸 글 글자 수로 셈 - 그 밖(Azure)은 SSML 셈
+    cost: function (text, voice, rate) { return /-Chirp3-HD-/.test(String(voice || '')) ? Array.from(String(text || '').trim()).length : window.VC.billedGuess(text, voice, rate); },
   };
 })();
