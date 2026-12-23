@@ -225,7 +225,7 @@ if (require.main === module) {
         return new Promise(function (r) { setTimeout(r, wait); }).then(function () {
             calls++;
             var tryOnce = function (n) {
-                return fetch(BASE + u, { headers: { "Accept": "application/json", "User-Agent": "routefly-course-audit" } }).then(function (r) {
+                return fetch(BASE + u, { headers: { "Accept": "application/json", "User-Agent": "routefly-check course-audit" } }).then(function (r) {
                     if (r.status === 429 && n < 3) return new Promise(function (ok) { setTimeout(ok, 5000); }).then(function () { return tryOnce(n + 1); });
                     return r.json();
                 }).catch(function (e) { if (n < 3) return new Promise(function (ok) { setTimeout(ok, 3000); }).then(function () { return tryOnce(n + 1); }); throw e; });
