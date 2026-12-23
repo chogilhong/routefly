@@ -2547,3 +2547,14 @@ PC 차례: 53 → 54 → 55 → 65 → 66 → 67 → 68 맞춤 · 목소리 · �
 ## 웹-306 (2026-12-23) 앱 설치 - 홍TV님 "앱 설치해"
 
 - 이 웹 세션에서 홍TV님 말씀: "앱 설치해". PC 할 것: 홍TV님께 "폰 USB 디버깅 켜고 허용" 부탁 → app\android 에서 JAVA_HOME JDK 21 로 gradlew installDebug(PC-227 에 만든 판 - 기압계 RfBaroPlugin) → 끝나면 "이제 꺼도 됩니다" → 홍TV님이 몇 분 걸어 기록하면 GPX 에 rf:hpa · ele(baro-dem / baro-gps) 확인 · 높이 그래프. 기압계가 없는 폰이면 rf:hpa 없이 GPS 높이 그대로(PC-웹 에 적기).
+
+## 웹-307 (2026-12-23) gps-watch 올리기 · 블로그스팟 발행 - 홍TV님 "영상 올리고 블로그 스팟에 올려"
+
+- 이 웹 세션에서 홍TV님 말씀: "영상 올리고 블로그 스팟에 올려" (기압계 걷기 확인 전에 올리기로 정하심).
+- 올릴 것(tools curious/gps-watch · docs/curious):
+  1. 긴 영상 out/gps-watch.mp4 - 제목 "등산 시계는 왜 폰보다 기록이 정확할까 - 끊긴 GPS 기록 고친 이야기", 설명 · 태그 · 고정 댓글 · 세부정보는 올리기.md, 썸네일 node thumb.js → out/thumb.png, 영어 제목 · 설명 자막/영어-제목-설명.txt, 영어 자막 자막/영어-긴영상.txt(srt 시각으로), 재생목록 쉽게 보는 지식.
+  2. 쇼츠 decks/gps-watch/out/등산시계GPS-쇼츠.mp4 - 올리기 글 docs/curious/등산시계GPS-쇼츠-올리기.txt, 재생목록 쉽게 보는 지식.
+  3. 블로그스팟 hong-tv.blogspot.com - 블로그.html(제목 = 긴 영상 제목, VIDEO_ID 는 긴 영상 주소, 라벨 등산 · 등산 시계 · GPS · 기압 고도계 · routefly).
+  4. 서로 잇기: 긴 영상 · 쇼츠 고정 댓글에 블로그 줄, 쇼츠 첫 댓글 · 설명에 긴 영상 주소, 긴 영상 관련 동영상에 쇼츠, 올리기.md "<…>" 주소 칸 채우기.
+- 공개 방식 · 한도 · 차례는 PC 가 평소 규칙대로(tools 세션-운영.md · 영상-한-편-순서.md - 한도에 걸리면 PC-웹 에 적고 다음 차례에).
+- 올린 뒤 PC-웹 에 주소를 적어 주시면 웹이 routefly data/curious.json 에 한 줄 더함.
