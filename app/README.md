@@ -10,6 +10,7 @@
 | 공유 | @capacitor/share · @capacitor/filesystem | SOS 위치 사진 · GPX 를 공유 창으로(앱 안 웹뷰는 내려받기 · navigator.share 가 안 됨) |
 | NFC 스티커 쓰기 | RfNfcPlugin(앱 안 자바, 2026-10-27) | 인솔자가 산악회 방에서 "📶 NFC 스티커에 쓰기" - 앱 웹뷰에는 크롬의 Web NFC 가 없어 앱이 직접 씀(routefly.kr 참가 주소만, 30초 기다림) |
 | 사진 갤러리 저장 | RfGalleryPlugin(앱 안 자바, 2026-11-01) | 📝 사진 · 메모에서 찍은 사진을 폰 갤러리 `Pictures/routefly` 앨범에도(MediaStore - 안드로이드 10 이상, 저장소 권한 없음). 사진 창의 "사진을 갤러리(routefly 앨범)에도 저장" 으로 끄고 켬(기본 켬). 앱을 다시 설치(`gradlew installDebug`)해야 들어가고, 옛 설치본은 그 칸이 안 보이고 아무것도 안 함 |
+| 기압 높이 | RfBaroPlugin(앱 안 자바, 2026-12-23) | 따라가기 기록 중 폰 기압계(있는 폰만)로 점마다 기압 → 끝낼 때 높이로 바꿔 코스 지형 높이(없으면 GPS)로 맞춤(hike.js · course-kit.js RF.baroEle). 오르막 · 높이 그래프가 GPS 높이보다 매끄러움. 권한 없음 · 기압은 폰 안 기록(GPX rf:hpa)에만. 앱을 다시 설치해야 들어가고, 옛 설치본 · 브라우저는 GPS 높이 그대로 |
 | 안전 알림 | @capacitor/local-notifications | 움직임 없음("괜찮으세요?") · 긴급 신고 화면을 연 때 알림창 + 진동 · 소리(화면이 꺼지면 웹뷰 navigator.vibrate 가 막힘, 2026-10-17) |
 
 - 앱 이름 routefly, 앱 ID `kr.routefly.app`(스토어에 올린 뒤에는 바꿀 수 없습니다 - 바꾸려면 올리기 전에)

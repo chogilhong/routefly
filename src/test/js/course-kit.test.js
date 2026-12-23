@@ -2181,6 +2181,26 @@ eq("favJoinExtra 제목이 없으면 지금 이름의 길", [RF.favJoinExtra("#c
     var out = RF.fillTrackEle(fc, tr);
     eq("fillTrackEle 빈 높이만 코스로 · 먼 점 · 있는 높이는 그대로", [Math.abs(out[0][3] - 200) <= 2, out[1][3], out[2][3], tr[0][3], out[0][2]], [true, 250, null, null, 1000]);
     eq("fillTrackEle 코스 없으면 그대로", RF.fillTrackEle(null, tr)[0][3], null);
+    // 기압 높이(2026-12-23 홍TV님 "기압계도 진행해"): 코스 100 → 300m 오르막, 날씨로 기압이 30분에 2 hPa 떨어짐(기압 높이만 보면 약 17m 더 높게) - 지형 높이로 맞추면 3m 안
+    (function () {
+        var hp = function (h) { return 1013.25 * Math.pow(1 - h / 44330.8, 1 / 0.190263); };
+        var t0 = 1797737112010, B = [], G = [];
+        for (var k = 0; k <= 30; k++) {
+            var lat = 35 + 0.01 * k / 30, h = 100 + 200 * k / 30, drift = -2 * k / 30;   // 1분마다 · 30분
+            B.push([lat, 127, t0 + k * 60000, Math.round(h + 25 + (k % 2 ? 9 : -9)), 10, Math.round((hp(h) + drift) * 100) / 100]);
+            G.push([lat, 127, t0 + k * 60000, Math.round(h + 25 + (k % 2 ? 9 : -9)), 10]);
+        }
+        var r = RF.baroEle(fc, B), worst = 0;
+        r.track.forEach(function (p, k) { worst = Math.max(worst, Math.abs(p[3] - (100 + 200 * k / 30))); });
+        eq("기압 높이 - 코스 지형으로 맞춰 날씨 흐름 · GPS +25m 를 지움(3m 안)", [r.src, worst <= 3], ["dem", true]);
+        eq("기압 높이 - 기압 없는 기록은 그대로", RF.baroEle(fc, G).src + "/" + (RF.baroEle(fc, G).track === G), "null/true");
+        var far = B.map(function (p) { var q = p.slice(); q[1] = 127.05; return q; }), rg = RF.baroEle(fc, far), m = rg.track.map(function (p, k) { return p[3] - (100 + 200 * k / 30); });
+        eq("기압 높이 - 코스에서 멀면 GPS 높이 가운데값으로(오르내림은 기압 모양)", [rg.src, Math.max.apply(null, m) - Math.min.apply(null, m) <= 22, Math.abs(m[15] - 25) <= 12], ["gps", true, true]);
+        eq("기압 높이 - 넣은 기록은 그대로", B[0][3] === Math.round(100 + 25 - 9), true);
+        var gx = RF.gpxRecord(RF.recordGpx({ name: "기압", kind: "hike", start: t0, end: t0 + 1, ele: "baro-dem", track: r.track.slice(0, 3) }));
+        eq("기압 높이 - GPX 에 rf:hpa · ele 남김", [gx.rec.track[0][5], gx.rec.track[0][4], gx.rec.ele], [B[0][5], 10, "baro-dem"]);
+        eq("기압 높이 - 오차만 있는 점은 길이 그대로", RF.gpxRecord(RF.recordGpx({ name: "x", kind: "hike", start: t0, end: t0 + 1, track: G.slice(0, 3) })).rec.track[0].length, 5);
+    })();
 })();
 // 코스로 올리기 전 앞 · 뒤 자르기(2026-10-31 홍TV님 - 관리자만). 점 사이 약 111m, 좌표는 테스트 데이터
 (function () {

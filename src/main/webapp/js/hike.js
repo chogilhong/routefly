@@ -195,6 +195,15 @@
     var LN = plugin("LocalNotifications");
     // 찍은 사진을 폰 갤러리 Pictures/routefly 에도(앱 RfGalleryPlugin - 2026-11-01 홍TV님). 옛 설치본 · 브라우저는 null 이라 아무것도 안 함
     var GALLERY = plugin("RfGallery"), GALLERY_KEY = "rf-gallery";
+    // 폰 기압계(2026-12-23 홍TV님 "기압계도 진행해" - 앱 RfBaroPlugin): 기록 점마다 기압(hPa)을 남기고, 끝낼 때 RF.baroEle 가 높이로 바꿔 코스 지형 높이(없으면 GPS)로 맞춤.
+    // 기압계가 없는 폰 · 옛 앱 · 브라우저는 그대로(GPS 높이). 기압은 폰 안 기록에만(서버로 안 감)
+    var BARO = plugin("RfBaro");
+    function baroStart() { hike.hpa = null; if (BARO && !hike.sim) Promise.resolve(BARO.start()).catch(function () { /* 옛 앱 - 기압 없이 */ }); }
+    function baroStop() { hike.hpa = null; if (BARO) Promise.resolve(BARO.stop()).catch(function () { /* 이미 멈춤 */ }); }
+    function baroRead() {
+        if (!BARO || hike.sim) return;
+        Promise.resolve(BARO.read()).then(function (r) { hike.hpa = r && r.hPa > 300 && r.hPa < 1100 ? +r.hPa : null; }).catch(function () { hike.hpa = null; });
+    }
     // 🏠 안부 알림을 누르면 안부 화면으로(앱은 늘 따라가기로 열림 - 2026-10-17)
     if (LN && LN.addListener) Promise.resolve(LN.addListener("localNotificationActionPerformed", function (ev) {
         if (ev && ev.notification && ev.notification.extra && ev.notification.extra.page === "anbu" && !hike.running) location.href = "anbu.html";
@@ -1483,7 +1492,9 @@
         var r = RF.trackTake(hike.track[hike.track.length - 1] || null, [lat, lon, t], acc == null ? null : acc, K() === RF.KINDS.bike, hike.start);
         if (!r.take) { if (!hike.sim && r.why && r.why !== "jump" && hike.drop) hike.drop[r.why] = (hike.drop[r.why] || 0) + 1; return; }   // near 는 제자리 - 셈만
         hike.walked += r.walk;
-        hike.track.push([Math.round(lat * 1e6) / 1e6, Math.round(lon * 1e6) / 1e6, Math.round(t), alt == null ? null : Math.round(alt), acc == null ? null : Math.round(acc)]);
+        var pt = [Math.round(lat * 1e6) / 1e6, Math.round(lon * 1e6) / 1e6, Math.round(t), alt == null ? null : Math.round(alt), acc == null ? null : Math.round(acc)];
+        if (!hike.sim && hike.hpa != null) pt.push(Math.round(hike.hpa * 100) / 100);   // p[5] 기압 hPa(앱 기압계, 2026-12-23)
+        hike.track.push(pt);
         // 2026-10-09 점검: 점마다 기록 전체를 다시 쓰면 긴 산행에서 점점 무거워집니다(점 n 개면 n² 글자) -
         // 10점 또는 30초마다, 그리고 화면이 가려질 때(flushTrack) 씁니다. 잃어도 마지막 30초 남짓입니다.
         if (hike.track.length % 10 === 0 || t - (hike.trackSavedT || 0) > 30000) flushTrack();
@@ -1895,12 +1906,14 @@
         var ef = effort();
         rec.kcal = ef.kcal;
         rec.steps = ef.steps;
-        rec.up = Math.max(ef.up, RF.trackClimb(hike.track));   // 코스 밖(새 길 · 들머리 가는 길)도 GPS 높이로(2026-10-17 송산 0m)
+        var be = RF.baroEle(c, hike.track);   // 기압이 있으면 높이를 기압으로(코스 지형 높이 · GPS 로 맞춤, 2026-12-23)
+        if (be.src) rec.ele = "baro-" + be.src;
+        rec.up = Math.max(ef.up, RF.trackClimb(be.track));   // 코스 밖(새 길 · 들머리 가는 길)도 GPS(기압) 높이로(2026-10-17 송산 0m)
         // 어디서 기록했나(2026-11-23 PC: 지리산 기록이 앱 · 크롬 중 어느 쪽인지 GPX 로 못 가려 끊김 원인을 못 봄) - app 앱 · web 브라우저, 배터리 절약 모드
         rec.via = NATIVE ? "app" : "web";
         rec.saver = !!batterySave;
         if (!sim && hike.drop && hike.drop.fix) rec.drop = RF.dropClean(hike.drop);
-        rec.track = RF.fillTrackEle(c, hike.track);   // GPX 보내기에 높이 - GPS 높이가 없는 점은 코스 지형 높이로(2026-10-31 홍TV님 gpx.studio 높이 0)
+        rec.track = RF.fillTrackEle(c, be.track);   // GPX 보내기에 높이 - GPS 높이가 없는 점은 코스 지형 높이로(2026-10-31 홍TV님 gpx.studio 높이 0)
         var tip = document.querySelector("#doneSheet .tip");   // 시험 걷기는 "기록은 이 핸드폰에 남습니다" 안내를 숨김(2026-10-28 PC)
         if (tip) tip.hidden = !!sim;
         $("doneTitle").textContent = sim ? T("🧪 시험 걷기 끝 - 기록은 남기지 않습니다", "🧪 Test walk done - not saved") : T(K().act + " 기록", K().act + " record");
@@ -2911,7 +2924,8 @@
     function bgWatchStart() {
         // 2026-10-11 점검: 시작 → 끝 → 다시 시작이 첫 addWatcher 답보다 빠르면 첫 감시가 남아 위치가 두 번씩 · 알림이 안 사라졌음 - 이번 시작 번호로만
         var bgGen = hike.bgGen = (hike.bgGen || 0) + 1;
-        bgStopAll();   // 전에 남은 감시(화면을 벗어났다 온 산행) - 알림이 둘 남지 않게
+        bgStopAll();
+        baroStart();   // 전에 남은 감시(화면을 벗어났다 온 산행) - 알림이 둘 남지 않게
         // 2026-10-17 PC: Capacitor.Plugins 로 받은 BG 의 addWatcher(콜백 방식)는 Promise 가 아니라 감시 번호를 바로 돌려줌 -
         // .then 에서 TypeError 로 bgWatch 가 저장되지 않아 끝내도 "산행 중" 알림 · 감시가 남았음. 둘 다 받게 Promise.resolve 로 감쌈
         Promise.resolve(BG.addWatcher({ backgroundTitle: T("routefly - " + K().act + " 중", "routefly - " + K().act.toLowerCase() + " in progress"),
@@ -3155,6 +3169,7 @@
         if (hike.bgWatch != null && BG) Promise.resolve(BG.removeWatcher({ id: hike.bgWatch })).catch(function () { /* 이미 멈춤 */ });
         hike.bgWatch = null;
         bgStopAll();   // 화면을 벗어났다 온 산행의 옛 감시 · 알림도
+        baroStop();
         hike.watch = null;
         clearInterval(hike.timer);
         clearInterval(hike.simTimer);
@@ -3413,7 +3428,7 @@
         if (!c || !hike.running) return;
         var co = pos.coords, t = pos.timestamp || now();
         var acc = co.accuracy;
-        if (!hike.sim) { hike.drop = hike.drop || {}; hike.drop.fix = (hike.drop.fix || 0) + 1; }   // 받은 위치 수(2026-12-23 송산 - GPX 로 끊긴 까닭을 가름)
+        if (!hike.sim) { hike.drop = hike.drop || {}; hike.drop.fix = (hike.drop.fix || 0) + 1; baroRead(); }   // 기압 - 다음 점에 씀(한 번 늦음)   // 받은 위치 수(2026-12-23 송산 - GPX 로 끊긴 까닭을 가름)
         if (!hike.sim && $("gpsLost").className === "perm") gpsBanner("");   // 위치 권한 띠 - 위치가 오면 치움
         if (!hike.sim && (acc == null || acc <= 100)) hike.gpsT = Date.now();   // GPS 끊김 알림 - 쓸 만한 위치(오차 100m 안)가 온 시각(아래에서 건너뛰는 같은 자리 위치도)
         if (DEBUG && (!hike.dbgT || Date.now() - hike.dbgT > 60000)) {

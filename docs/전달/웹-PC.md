@@ -2469,3 +2469,13 @@ PC 차례: 53 → 54 → 55 → 65 → 66 → 67 → 68 맞춤 · 목소리 · �
 - 대본 tools video/youtube/docs/curious/등산시계GPS-쇼츠.md(21장면 · 근거 표), 올리기 글 같은 폴더 등산시계GPS-쇼츠-올리기.txt, 덱 video/youtube/decks/gps-watch/deck.js(full 틀 - 첫 장면은 송산 실제 GPX, 시계 선은 "어림 그림" 표시).
 - PC 할 것: ① 근거 표 ⚠ 줄 원문 확인(안드로이드 문서 · 가민 설명서 · 가민 블로그 · EUSPA) - 다르면 그 줄을 고치거나 빼고 PC-웹 에 ② 검색어 후보를 YouTube 자동완성 · Studio 리서치로 확인 ③ render.js --size full 로 그림 확인. 목소리(Azure 글자) · 올리기 · 공개는 홍TV님 말씀 뒤(쇼츠 값은 선희 HD +30% · 100ms 기본 - 다른 값을 말씀하시면 그것).
 - 블로그는 이번에 안 씀 - 어디(티스토리 · 블로그스팟 · 네이버)에 올릴지 홍TV님께 여쭘.
+
+## 웹-296 (2026-12-23) 폰 기압계로 기록 높이 - 홍TV님 "기압계도 진행해" (앱 다시 설치 필요)
+
+- 앱: 새 RfBaroPlugin(app/android/.../RfBaroPlugin.java - 기압 센서 TYPE_PRESSURE, 1초 · 늦어도 5초 몰아서, start → {has} · read → {has, hPa(30초 안 값만), age} · stop, 권한 없음) · MainActivity 에 registerPlugin. app/README.md 표에 한 줄.
+- 화면: hike.js 가 기록 시작(bgWatchStart)에 켜고 stopHike 에 끔, 위치가 올 때마다 read → 다음 기록 점에 p[5] 기압. 끝낼 때 RF.baroEle(course-kit.js)가 기압 → 높이(표준 대기) → 코스 30m 안 점의 지형 높이와 견준 차이를 앞뒤 10분 가운데값으로 맞춤(날씨 흐름 · GPS +25m 를 지움), 코스 가까운 점이 3개 안 되면 GPS 높이로 맞춤. rec.ele = "baro-dem" / "baro-gps", 오르막(trackClimb)도 기압 높이로. GPX 에 rf:hpa · rf:record ele, GPX 열기도 읽음.
+- 브라우저 · 옛 앱 · 기압계 없는 폰은 그대로(GPS 높이). 기압은 폰 안 기록에만(서버로 안 감).
+- 테스트: BaroAltitudeTest 1건 · course-kit.test.js 987(기압 6줄 - 30분에 2 hPa 흐름 · GPS +25m 를 코스 지형으로 3m 안), 전체 859건 통과. hike.js · course-kit.js 되돌리면 깨짐 확인.
+- PC 할 것: ① 로컬 배포 ② 앱 빌드 · 설치(app/README.md - npx cap sync android → gradlew installDebug, JDK 21) - 홍TV님께 "USB 디버깅 켜고 허용" 부탁, 끝나면 "이제 꺼도 됩니다" ③ 확인: 시험 걷기 대신 실제 몇 분 걸어 내 기록 📤 GPX 에 rf:hpa 가 들어가는지 · 높이 그래프. 클라우드에서는 자바를 빌드하지 못해 컴파일은 PC 빌드로 처음 확인됨 - 오류면 PC-웹 에.
+- 운영 배포는 홍TV님 말씀 뒤(화면 쪽은 운영 배포가 있어야 앱에서 씀).
+- 영상(웹-295) 블로그: 홍TV님 "블로그스팟" - 블로그.html 은 다음 전달에서.

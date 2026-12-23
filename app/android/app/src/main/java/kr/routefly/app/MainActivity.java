@@ -28,6 +28,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(RfNfcPlugin.class);     // NFC 스티커에 참가 링크 쓰기(앱 웹뷰에는 Web NFC 가 없음, 2026-10-27)
         registerPlugin(RfGalleryPlugin.class); // 찍은 사진을 갤러리 Pictures/routefly 에도(안드로이드 10+, 2026-11-01)
         registerPlugin(RfGpxPlugin.class);     // 카톡 · 파일 앱에서 연 · 공유한 GPX 를 따라가기로(2026-11-22)
+        registerPlugin(RfBaroPlugin.class);    // 폰 기압계 - 기록 높이를 기압으로(2026-12-23, 기압계 없는 폰은 GPS 높이 그대로)
         super.onCreate(savedInstanceState);
         // 핸드폰 글자 크기 설정(삼성 기본이 큼)이 웹 화면 글자만 1.6배쯤 키워 그래프 이름 · 버튼이 서로 겹쳤습니다.
         // 따라가기 화면은 밖에서 보려고 이미 큰 글자로 만들었으므로 앱 안에서는 설계한 크기(100%) 그대로 씁니다.

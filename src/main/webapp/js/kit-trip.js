@@ -953,7 +953,8 @@
         var iso = function (t) { return new Date(t).toISOString(); };
         var tr = (rec.track || []).map(function (p) {
             return '<trkpt lat="' + p[0] + '" lon="' + p[1] + '">' + (p[3] != null ? "<ele>" + p[3] + "</ele>" : "") + (typeof p[2] === "number" ? "<time>" + iso(p[2]) + "</time>" : "")
-                + (isFinite(p[4]) && p[4] !== null ? "<extensions><rf:acc>" + Math.round(p[4]) + "</rf:acc></extensions>" : "") + "</trkpt>";   // GPS 오차 m(2026-12-23 - 끊긴 까닭을 GPX 로)
+                + (p[4] != null && isFinite(p[4]) || p[5] != null && isFinite(p[5]) ? "<extensions>" + (p[4] != null && isFinite(p[4]) ? "<rf:acc>" + Math.round(p[4]) + "</rf:acc>" : "")
+                    + (p[5] != null && isFinite(p[5]) ? "<rf:hpa>" + Math.round(p[5] * 100) / 100 + "</rf:hpa>" : "") + "</extensions>" : "") + "</trkpt>";   // GPS 오차 m · 기압 hPa(2026-12-23 - 끊긴 까닭 · 높이를 GPX 로)
         }).join("\n");
         var wpts = (rec.notes || []).filter(function (n) { return n && isFinite(n.lat) && isFinite(n.lon); }).map(function (n) {
             var b64 = n.photo && photos && photos[n.photo], nm = n.text ? n.text.replace(/\s+/g, " ").slice(0, 30) : "사진";
@@ -963,7 +964,7 @@
         }).join("\n");
         var sum = { kind: rec.kind || "hike", start: rec.start, end: rec.end, up: rec.up != null ? rec.up : null, kcal: rec.kcal != null ? rec.kcal : null, steps: rec.steps != null ? rec.steps : null, courseId: rec.courseId || null,
             via: rec.via === "app" || rec.via === "web" ? rec.via : null, saver: typeof rec.saver === "boolean" ? rec.saver : null,   // via · saver - 어디서 기록했나(2026-11-23)
-            drop: dropClean(rec.drop) };   // 받은 위치 수 · 버린 수(2026-12-23 - 폰이 위치를 안 줬는지, 우리가 버렸는지)
+            drop: dropClean(rec.drop), ele: /^baro-(dem|gps)$/.test(rec.ele || "") ? rec.ele : null };   // ele - 높이를 기압으로 맞췄나(2026-12-23)   // 받은 위치 수 · 버린 수(2026-12-23 - 폰이 위치를 안 줬는지, 우리가 버렸는지)
         return '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="routefly" xmlns="http://www.topografix.com/GPX/1/1" xmlns:rf="' + RF_GPX_NS + '">\n'
             + "<metadata><name>" + esc(rec.name || "") + "</name>" + (rec.start ? "<time>" + iso(rec.start) + "</time>" : "")
             + "<extensions><rf:record>" + esc(JSON.stringify(sum)) + "</rf:record></extensions></metadata>\n"
@@ -988,8 +989,10 @@
         while ((m = re.exec(text))) {
             var lat = attr(m[1], "lat"), lon = attr(m[1], "lon"), body = m[2] || "", tm = tag(body, "time"), el = tag(body, "ele"), t = tm ? Date.parse(tm) : NaN;
             if (!isFinite(lat) || !isFinite(lon) || (!isFinite(t) && !any)) continue;
-            var ac = tag(body, "rf:acc");
-            track.push(ac != null && isFinite(+ac) ? [lat, lon, isFinite(t) ? t : null, el != null && isFinite(+el) ? +el : null, +ac] : [lat, lon, isFinite(t) ? t : null, el != null && isFinite(+el) ? +el : null]);
+            var ac = tag(body, "rf:acc"), hp = tag(body, "rf:hpa"), pt = [lat, lon, isFinite(t) ? t : null, el != null && isFinite(+el) ? +el : null];
+            if (ac != null && isFinite(+ac) || hp != null && isFinite(+hp)) pt.push(ac != null && isFinite(+ac) ? +ac : null);
+            if (hp != null && isFinite(+hp)) pt.push(+hp);
+            track.push(pt);
         }
         if (track.length < 2) return null;
         var timed = track.filter(function (p) { return p[2] != null; });
@@ -1020,7 +1023,7 @@
         return { rec: { name: name, kind: kind, start: isFinite(sum.start) && sum.start !== null ? +sum.start : t0, end: isFinite(sum.end) && sum.end !== null ? +sum.end : t1,
                         up: isFinite(sum.up) && sum.up !== null ? +sum.up : null, kcal: isFinite(sum.kcal) && sum.kcal !== null ? +sum.kcal : null, steps: isFinite(sum.steps) && sum.steps !== null ? +sum.steps : null,
                         courseId: typeof sum.courseId === "string" ? sum.courseId : null, via: sum.via === "app" || sum.via === "web" ? sum.via : null,
-                        saver: typeof sum.saver === "boolean" ? sum.saver : null, drop: dropClean(sum.drop), track: track, notes: notes }, photos: photos };
+                        saver: typeof sum.saver === "boolean" ? sum.saver : null, drop: dropClean(sum.drop), ele: /^baro-(dem|gps)$/.test(sum.ele || "") ? sum.ele : null, track: track, notes: notes }, photos: photos };
     }
 
     var SPEED_HALF_MS = 60000;
