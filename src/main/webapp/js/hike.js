@@ -1419,7 +1419,7 @@
     function save() {
         if (hike.sim) return;
         hike.savedAt = Date.now();
-        try { localStorage.setItem(saveKey(), JSON.stringify({ start: hike.start, d: hike.d, walked: hike.walked, d0: hike.d0, dMax: hike.dMax,
+        try { localStorage.setItem(saveKey(), JSON.stringify({ start: hike.start, d: hike.d, walked: hike.walked, d0: hike.d0, dMax: hike.dMax, drop: hike.drop || null,
                                                         base: hike.base, rev: !!c.rev, segT0: hike.segT0, said: ruleSaid, t: Date.now() }));
               localStorage.setItem(ACTIVE_KEY, c.id); } catch (e) { /* 저장 못 해도 산행은 계속 */ }
     }
@@ -1476,12 +1476,12 @@
         try { return JSON.parse(localStorage.getItem(saveKey() + "-track") || "[]"); } catch (e) { return []; }
     }
 
-    /** 걸은 자리 하나 - 넣을지는 RF.trackTake(첫 점 오차 30m 안 · 8m 넘게 움직였거나 1분 · 뛴 위치는 1분 기다림, 2026-11-11 송산 덕기봉). acc 도 함께 저장(다음에 원인을 바로 보게). */
+    /** 걸은 자리 하나 - 넣을지는 RF.trackTake(첫 점 오차 30m 안 · 그 뒤 100m 까지(2026-12-23 송산) · 8m 넘게 움직였거나 1분 · 뛴 위치는 1분 기다림, 2026-11-11 송산 덕기봉). acc 도 함께 저장(다음에 원인을 바로 보게). */
     function addTrack(lat, lon, t, alt, acc) {
         // GPS 튐(한 번에 300m 넘게)은 거리에 넣지 않습니다. 단 걸어서 갈 만한 빠르기면 넣음 - 2026-10-23 지리산: 크롬은 화면이 꺼지면
         // 위치가 끊겨 점 사이가 수 km 벌어졌고, 그것을 모두 빼 12km 산행이 2.02km 로 나왔음(튄 위치는 onFix 에서 먼저 버림)
         var r = RF.trackTake(hike.track[hike.track.length - 1] || null, [lat, lon, t], acc == null ? null : acc, K() === RF.KINDS.bike, hike.start);
-        if (!r.take) return;
+        if (!r.take) { if (!hike.sim && r.why && r.why !== "jump" && hike.drop) hike.drop[r.why] = (hike.drop[r.why] || 0) + 1; return; }   // near 는 제자리 - 셈만
         hike.walked += r.walk;
         hike.track.push([Math.round(lat * 1e6) / 1e6, Math.round(lon * 1e6) / 1e6, Math.round(t), alt == null ? null : Math.round(alt), acc == null ? null : Math.round(acc)]);
         // 2026-10-09 점검: 점마다 기록 전체를 다시 쓰면 긴 산행에서 점점 무거워집니다(점 n 개면 n² 글자) -
@@ -1899,6 +1899,7 @@
         // 어디서 기록했나(2026-11-23 PC: 지리산 기록이 앱 · 크롬 중 어느 쪽인지 GPX 로 못 가려 끊김 원인을 못 봄) - app 앱 · web 브라우저, 배터리 절약 모드
         rec.via = NATIVE ? "app" : "web";
         rec.saver = !!batterySave;
+        if (!sim && hike.drop && hike.drop.fix) rec.drop = RF.dropClean(hike.drop);
         rec.track = RF.fillTrackEle(c, hike.track);   // GPX 보내기에 높이 - GPS 높이가 없는 점은 코스 지형 높이로(2026-10-31 홍TV님 gpx.studio 높이 0)
         var tip = document.querySelector("#doneSheet .tip");   // 시험 걷기는 "기록은 이 핸드폰에 남습니다" 안내를 숨김(2026-10-28 PC)
         if (tip) tip.hidden = !!sim;
@@ -2981,6 +2982,7 @@
         hike.track = saved ? loadTrack() : [];
         hike.notes = saved ? loadNotes() : [];
         hike.walked = saved && saved.walked ? saved.walked : 0;
+        hike.drop = saved && saved.drop && typeof saved.drop === "object" ? saved.drop : {};   // 받은 · 버린 위치 수(이어 하는 산행은 그대로)
         hike.alerted = {};
         ruleSaid = saved && saved.said ? saved.said : {};   // 입산 통제 · 하산 시각 알림 - 이어 하는 산행은 알린 것 그대로
         hike.sunWarned = false;
@@ -3411,6 +3413,7 @@
         if (!c || !hike.running) return;
         var co = pos.coords, t = pos.timestamp || now();
         var acc = co.accuracy;
+        if (!hike.sim) { hike.drop = hike.drop || {}; hike.drop.fix = (hike.drop.fix || 0) + 1; }   // 받은 위치 수(2026-12-23 송산 - GPX 로 끊긴 까닭을 가름)
         if (!hike.sim && $("gpsLost").className === "perm") gpsBanner("");   // 위치 권한 띠 - 위치가 오면 치움
         if (!hike.sim && (acc == null || acc <= 100)) hike.gpsT = Date.now();   // GPS 끊김 알림 - 쓸 만한 위치(오차 100m 안)가 온 시각(아래에서 건너뛰는 같은 자리 위치도)
         if (DEBUG && (!hike.dbgT || Date.now() - hike.dbgT > 60000)) {
@@ -3422,13 +3425,13 @@
         if (!hike.sim && hike.fix && t - hike.fix.t < 10000 && RF.distM(hike.fix.lat, hike.fix.lon, co.latitude, co.longitude) < (batterySave ? 10 : 3)) return;   // 배터리 절약은 10m
         if (!hike.sim) {
             gpsAcc(acc);
-            if (acc != null && acc > 100) return;   // 너무 부정확한 위치는 쓰지 않습니다(실내 · 계곡 첫 신호)
+            if (acc != null && acc > 100) { hike.drop.poor = (hike.drop.poor || 0) + 1; return; }   // 너무 부정확한 위치는 쓰지 않습니다(실내 · 계곡 첫 신호)
             // 2026-10-23 홍TV님 천왕봉 아래: 위치 하나가 멀리 튀어 "코스에서 벗어났습니다" → 곧바로 "돌아왔습니다", 속도 132.7km/h.
             // 걷거나 자전거로 갈 수 없는 빠르기로 뛴 위치는 버립니다. 3번 잇따르거나 20초 넘게 버렸으면(차를 탔음 등) 그대로 받습니다.
             var pf = hike.fix, lim = K() === RF.KINDS.bike ? 25 : 10;   // m/s(걷기 36km/h · 자전거 90km/h)
             if (pf && t > pf.t) {
                 var jump = RF.distM(pf.lat, pf.lon, co.latitude, co.longitude);
-                if (jump > 30 + (acc || 0) && jump / ((t - pf.t) / 1000) > lim && (hike.jumps || 0) < 3 && t - pf.t < 20000) { hike.jumps = (hike.jumps || 0) + 1; return; }
+                if (jump > 30 + (acc || 0) && jump / ((t - pf.t) / 1000) > lim && (hike.jumps || 0) < 3 && t - pf.t < 20000) { hike.jumps = (hike.jumps || 0) + 1; hike.drop.jump = (hike.drop.jump || 0) + 1; return; }
             }
             hike.jumps = 0;
         }

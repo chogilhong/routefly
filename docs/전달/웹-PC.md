@@ -2441,3 +2441,12 @@ PC 차례: 53 → 54 → 55 → 65 → 66 → 67 → 68 맞춤 · 목소리 · �
 
 - 웹-291(e0f5d55, 목소리 만들기 머리 🎙 아이콘 - css/nav.css 선 아이콘 규칙은 ic-<이름> 있을 때만)을 운영에. 로컬 배포 · 확인(857건)이 끝났으면 war → 운영 배포 + 로컬 asset-versions.json.
 - 확인: 운영 /m/ 200 · nav.css 가 war 와 같은지 · 기동 로그. 결과는 PC-웹 에.
+
+## 웹-293 (2026-12-23) 따라가기 걸은 길 기록 - 홍TV님 송산 덕기봉 "GPX 가 이래?" · "둘 다 고쳐줘"
+
+- 12-20 송산 GPX(src/test/resources/track/songsan-20261220.gpx): 점 11개, 12:27:34 뒤 5분 동안 점 없음 → 직선 두 개. 걸은 길(RF.trackTake)은 오차 30m(1분 뒤 50m) 넘는 위치를 말없이 버렸고, 화면 · GPS 끊김 알림은 100m 기준이라 알림도 없었음(가장 그럴듯한 까닭 - 이 GPX 에는 오차가 없어 확정은 못 함).
+- 고침 1: 첫 점 뒤는 오차 100m 까지(따라가기 화면과 같음). 오차가 30m 넘으면 1분 안에는 오차보다 많이 움직였을 때만(제자리 흔들림). 오차 30m 넘는 점이 100m 넘게 나갔다 돌아온 왕복 튐은 cleanTrack 이 뺌(걸을 만한 빠르기여도). 첫 점은 그대로 30m(1분 뒤 50m).
+- 고침 2: GPX 내보내기에 점마다 <extensions><rf:acc>m</rf:acc></extensions>, rf:record 에 drop {fix 받은 위치 · poor 오차 100m 넘음 · jump 튐 · acc · near 기록에 안 넣음}. GPX 열기도 읽음. 이어 하는 산행도 셈을 이어 감.
+- 테스트: TrackAccuracyTest 1건 · course-kit.test.js(975), 전체 858건 통과. hike.js · course-kit.js 를 되돌리면 깨짐 확인. kit-hike · kit-trip 은 split.js 로 다시 만듦.
+- 할 것: 로컬 배포. 확인: 따라가기 시험 걷기가 그대로 되는지 · 내 기록 📤 GPX 에 rf:acc · drop 이 들어가는지. 운영은 홍TV님 말씀 뒤. 다음 산행 GPX 를 받으면 drop 으로 "폰이 안 줌 / 우리가 버림" 을 가름.
+- 올라온 코스 GPX 를 무엇으로 만들었는지는 알 수 없음: 올릴 때 서버가 creator 를 "routefly upload" 로 다시 써 원래 앱 · 시계 이름이 남지 않음(CourseUploadServlet).

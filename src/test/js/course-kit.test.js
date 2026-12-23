@@ -242,8 +242,23 @@ eq("문장대", RF.poiIcon("문장대"), "🗻");
         eq("기록 - 첫 점은 오차 30m 안만", [RF.trackTake(null, A, 31, false).take, RF.trackTake(null, A, 30, false).take, RF.trackTake(null, A, null, false).take].join(), "false,true,true");
         eq("기록 - 첫 점: 켠 지 1분이 지나면 50m 까지(숲 · 골짜기)", [RF.trackTake(null, A, 45, false, T0 - 30000).take, RF.trackTake(null, A, 45, false, T0 - 60000).take, RF.trackTake(null, A, 51, false, T0 - 60000).take].join(), "false,true,false");
         var B = [37.481353, 126.556287, T0 + 13000];   // 11m · 13초
-        eq("기록 - 30m 넘으면 버림", RF.trackTake(A, B, 40, false).take, false);
-        eq("기록 - 1분 넘게 못 찍었으면 50m 까지", [RF.trackTake(A, [B[0], B[1], T0 + 61000], 50, false).take, RF.trackTake(A, [B[0], B[1], T0 + 61000], 51, false).take].join(), "true,false");
+        // 2026-12-23 홍TV님 송산(songsan-20261220.gpx - 5분 동안 점 없음): 첫 점 뒤는 오차 100m 까지, 오차가 30m 넘으면 오차보다 움직였을 때만
+        var B40 = [37.481653, 126.556343, T0 + 30000];   // 43m · 30초
+        eq("기록 - 첫 점 뒤 오차 40m 도 넣음(움직임이 오차보다 큼)", RF.trackTake(A, B40, 40, false).take, true);
+        eq("기록 - 오차 40m 에 11m 움직임은 제자리 흔들림", [RF.trackTake(A, B, 40, false).take, RF.trackTake(A, B, 40, false).why].join(), "false,near");
+        eq("기록 - 오차 100m 까지 · 넘으면 버림", [RF.trackTake(A, [B[0], B[1], T0 + 61000], 100, false).take, RF.trackTake(A, [B[0], B[1], T0 + 61000], 101, false).why].join(), "true,acc");
+        eq("기록 - 튄 위치 까닭", RF.trackTake(A, [37.49, 126.556343, T0 + 13000], 10, false).why, "jump");
+        var C0 = [37.4813, 126.5563, T0, null, 10], C1 = [37.4826, 126.5563, T0 + 40000, null, 60], C2 = [37.4814, 126.5564, T0 + 80000, null, 10];   // 오차 60m 점이 145m 나갔다 돌아옴(걸을 만한 빠르기)
+        eq("기록 정리 - 오차 큰 점의 왕복 튐은 뺌", RF.cleanTrack([C0, C1, C2], false).length, 2);
+        eq("기록 정리 - 오차 좋은 점의 왕복은 그대로", RF.cleanTrack([C0, [C1[0], C1[1], C1[2], null, 10], C2], false).length, 3);
+        var sg = RF.gpxRecord(require("fs").readFileSync(require("path").join(__dirname, "../resources/track/songsan-20261220.gpx"), "utf8"));
+        eq("송산 12-20 - 점 11개 · 12:27:34 뒤 5분 빈 칸", sg.rec.track.length + "/" + Math.round((sg.rec.track[10][2] - sg.rec.track[9][2]) / 1000) + "s", "11/315s");
+        var sr = { name: "송산", kind: "hike", start: T0, end: T0 + 90000, via: "app", saver: false, drop: { fix: 120, poor: 3, jump: 1, acc: 40, near: 9, x: "y" },
+                   track: [[37.4813, 126.5563, T0, 36, 8], [37.4826, 126.5563, T0 + 40000, 40, 62.4]] };
+        var sx = RF.recordGpx(sr), sb = RF.gpxRecord(sx);
+        eq("GPX - 점마다 오차(rf:acc)", (sx.match(/<rf:acc>/g) || []).length + "/" + sb.rec.track[1][4], "2/62");
+        eq("GPX - 받은 · 버린 위치 수(숫자만)", JSON.stringify(sb.rec.drop), '{"fix":120,"poor":3,"jump":1,"acc":40,"near":9}');
+        eq("GPX - 셈이 없으면 null", RF.gpxRecord(RF.recordGpx({ name: "x", kind: "hike", start: T0, end: T0 + 1, track: sr.track })).rec.drop, null);
         eq("기록 - 걸은 점은 넣고 거리에", RF.trackTake(A, B, 10, false).walk > 10, true);
         var rec = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "../resources/track/songsan-20261111.json"), "utf8")).records[0], tr = rec.track;
         eq("송산 - 59초에 426m 뛴 점(23번째)", Math.round(RF.distM(tr[22][0], tr[22][1], tr[23][0], tr[23][1])) + "m/" + Math.round((tr[23][2] - tr[22][2]) / 1000) + "s", "426m/59s");

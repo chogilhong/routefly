@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="routefly" xmlns="http://www.topografix.com/GPX/1/1" xmlns:rf="https://routefly.kr/gpx/1">
+<metadata><name>송산 · 남서쪽 들머리 → 덕기봉</name><time>2026-12-20T03:25:12.010Z</time><extensions><rf:record>{&quot;kind&quot;:&quot;hike&quot;,&quot;start&quot;:1797737112010,&quot;end&quot;:1797737582921,&quot;up&quot;:86,&quot;kcal&quot;:30,&quot;steps&quot;:1051,&quot;courseId&quot;:&quot;frst-281100601-3106bb&quot;,&quot;via&quot;:&quot;app&quot;,&quot;saver&quot;:false}</rf:record></extensions></metadata>
+<trk><name>송산 · 남서쪽 들머리 → 덕기봉</name><type>hike</type><trkseg>
+<trkpt lat="37.48313" lon="126.557251"><ele>36</ele><time>2026-12-20T03:25:17.234Z</time></trkpt>
+<trkpt lat="37.48313" lon="126.557154"><ele>38</ele><time>2026-12-20T03:25:36.982Z</time></trkpt>
+<trkpt lat="37.483098" lon="126.557049"><ele>40</ele><time>2026-12-20T03:25:44.481Z</time></trkpt>
+<trkpt lat="37.483008" lon="126.556991"><ele>42</ele><time>2026-12-20T03:25:51.906Z</time></trkpt>
+<trkpt lat="37.482919" lon="126.55697"><ele>44</ele><time>2026-12-20T03:25:58.659Z</time></trkpt>
+<trkpt lat="37.48283" lon="126.556924"><ele>47</ele><time>2026-12-20T03:26:06.141Z</time></trkpt>
+<trkpt lat="37.482846" lon="126.556816"><ele>48</ele><time>2026-12-20T03:26:13.486Z</time></trkpt>
+<trkpt lat="37.482889" lon="126.55671"><ele>49</ele><time>2026-12-20T03:26:19.346Z</time></trkpt>
+<trkpt lat="37.482895" lon="126.556606"><ele>51</ele><time>2026-12-20T03:26:27.207Z</time></trkpt>
+<trkpt lat="37.483136" lon="126.558871"><ele>59</ele><time>2026-12-20T03:27:34.669Z</time></trkpt>
+<trkpt lat="37.481274" lon="126.555186"><ele>122</ele><time>2026-12-20T03:32:49.231Z</time></trkpt>
+</trkseg></trk>
+</gpx>
