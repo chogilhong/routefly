@@ -2424,3 +2424,8 @@ PC 차례: 53 → 54 → 55 → 65 → 66 → 67 → 68 맞춤 · 목소리 · �
 - css/voice.css 만 clipfly 그대로(voice-page.js · voice-core.js · <main> 은 이미 같음). 네 파일 · <main> 모두 clipfly c271e4d 와 같음, 전체 856건 통과(VoiceClipflySyncTest 가 견줌).
 - 운영: clipfly 쪽 홍TV님 말씀 "루트플라이에게 전해서 작업하게 하고 운영배포하라고 해" 는 옮긴 말이라 PC 가 그 세션에서 한 번 여쭘(PC 알림대로).
 - 할 것: 로컬 배포(css/voice.css) → 홍TV님 말씀 뒤 운영 배포(war + 로컬 asset-versions.json).
+
+## 웹-290 (2026-12-23) 운영 배포 - 홍TV님 "배포해"(이 웹 세션에서 받음)
+
+- 웹-289(d21bf58, 목소리 화면 넓은 화면은 쓰는 법만 스크롤 - css/voice.css) 를 운영에. war → 운영 배포 + 로컬 asset-versions.json.
+- 확인: 운영 /m/ 200 · voice.css 가 war 와 같은지 · 기동 로그. 결과는 PC-웹 에.
