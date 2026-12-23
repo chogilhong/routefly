@@ -444,7 +444,7 @@
   }
 
   var api = { failText: failText, lines: lines, castOf: castOf, castLine: castLine, voiced: voiced, spoken: spoken, shown: shown, clock: clock, cacheKey: cacheKey, parseWav: parseWav, joinWav: joinWav, srtTime: srtTime, srt: srt, enSrt: enSrt,
-    sinoNum: sinoNum, autoNum: autoNum, digitLines: digitLines, lineAt: lineAt, lineStart: lineStart, voiceLabel: voiceLabel, parseDict: parseDict, setDict: setDict, fromFile: fromFile, projKeys: projKeys, projFile: projFile, readProj: readProj, usageLine: usageLine, b64: b64, unb64: unb64,
+    sinoNum: sinoNum, autoNum: autoNum, digitLines: digitLines, lineAt: lineAt, lineStart: lineStart, voiceLabel: voiceLabel, isGoogle: isGoogle, parseDict: parseDict, setDict: setDict, fromFile: fromFile, projKeys: projKeys, projFile: projFile, readProj: readProj, usageLine: usageLine, b64: b64, unb64: unb64,
     lineNumbers: lineNumbers, isNewText: isNewText, handoff: handoff, space: space, playSig: playSig, resumeFrom: resumeFrom, usageText: usageText, billedGuess: billedGuess, favSplit: favSplit, favToggle: favToggle, voiceGroups: voiceGroups };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.VC = api;

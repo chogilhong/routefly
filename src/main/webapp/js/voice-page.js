@@ -8,7 +8,7 @@
   'use strict';
   var V = window.VC;
   var lines = V.lines, lineNumbers = V.lineNumbers, spoken = V.spoken, shown = V.shown, playSig = V.playSig, clock = V.clock, cacheKey = V.cacheKey, parseWav = V.parseWav,
-    joinWav = V.joinWav, srt = V.srt, enSrt = V.enSrt, lineAt = V.lineAt, lineStart = V.lineStart, voiceLabel = V.voiceLabel, voiceGroups = V.voiceGroups, favToggle = V.favToggle, resumeFrom = V.resumeFrom, usageText = V.usageText,
+    joinWav = V.joinWav, srt = V.srt, enSrt = V.enSrt, lineAt = V.lineAt, lineStart = V.lineStart, voiceLabel = V.voiceLabel, isGoogle = V.isGoogle, voiceGroups = V.voiceGroups, favToggle = V.favToggle, resumeFrom = V.resumeFrom, usageText = V.usageText,
     fromFile = V.fromFile, projKeys = V.projKeys, projFile = V.projFile;
   var API = '../../api/', LIMIT = 0, loadVoices = function () {};
 
@@ -62,7 +62,19 @@
   var SP = V.space(window.VoiceApi ? location.search : '');   // 설치 프로그램은 아이디마다 저장소를 따로(웹은 예전 그대로)
   function save(k, v) { try { localStorage.setItem('clipfly-voice-' + SP.ns + k, v); } catch (e) { /* 저장 못 해도 됨 */ } }
   function load(k) { try { return localStorage.getItem('clipfly-voice-' + SP.ns + k); } catch (e) { return null; } }
-  function opts() { return { voice: $('vcVoice').value || load('vcVoice') || '',   // 목소리 목록을 아직 못 받았으면(로그인 전) 연 파일 · 지난번 목소리 - 소리 열쇠가 맞아야 💾 · 저절로 남기기에 소리가 들어감(2026-12-02 PC)
+  /**
+   * 지금 쓰는 목소리 - 칸이 둘(2026-12-23 홍TV님 "목소리(Azure), 목소리(Google) 로 분리 시켜 줘" → "칸 두 개"): 고른 쪽 하나만 값이 있음.
+   * setVoice 는 이름을 보고 그 칸에 넣고 다른 칸은 비움(목록에 없으면 그대로 둠 - 로그인 전).
+   */
+  function curVoice() { var g = $('vcVoiceG'); return (g && g.value) || $('vcVoice').value; }
+  function hasOpt(sel, v) { return !!sel && [].some.call(sel.options, function (op) { return op.value === v; }); }
+  function setVoice(v) {
+    var a = $('vcVoice'), g = $('vcVoiceG');
+    if (!v || !hasOpt(isGoogle(v) ? g : a, v)) return false;
+    if (isGoogle(v)) { g.value = v; if (hasOpt(a, '')) a.value = ''; } else { a.value = v; if (g) g.value = ''; }
+    return true;
+  }
+  function opts() { return { voice: curVoice() || load('vcVoice') || '',   // 목소리 목록을 아직 못 받았으면(로그인 전) 연 파일 · 지난번 목소리 - 소리 열쇠가 맞아야 💾 · 저절로 남기기에 소리가 들어감(2026-12-02 PC)
  rate: Math.max(-50, Math.min(50, parseInt($('vcRate').value, 10) || 0)), gap: Math.max(0, Math.min(2000, parseInt($('vcGap').value, 10) || 0)) }; }
   function info(msg) {
     // monthChars - 화면을 열 때 서버가 준 이번 달 글자(서버가 파일에 남김), sent - 이 창에서 보낸 것(이번 작업 포함)
@@ -186,14 +198,14 @@
     if (!box) { box = document.createElement('div'); box.id = 'vcCast'; box.className = 'vc-cast'; box.style.cssText = 'grid-column:1/-1;flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:6px 0'; var at = $('vcVoice').closest('.vc-f'); at.parentNode.insertBefore(box, at.nextSibling); }
     var c = V.castOf($('vcText').value);
     if (!c.names.length) { box.hidden = true; box.innerHTML = ''; box.dataset.sig = ''; return; }
-    var sig = JSON.stringify(c) + '|' + $('vcVoice').options.length;
+    var sig = JSON.stringify(c) + '|' + $('vcVoice').options.length + '|' + ($('vcVoiceG') ? $('vcVoiceG').options.length : 0);
     box.hidden = false; if (box.dataset.sig === sig) return; box.dataset.sig = sig; box.innerHTML = '';
     var hd = document.createElement('b'); hd.textContent = '화자 목소리'; box.appendChild(hd);
     c.names.forEach(function (name) {
       var row = document.createElement('label'), sel = document.createElement('select'), rate = document.createElement('input'), sx = document.createElement('select'), v = c.cast[name];
       row.style.cssText = 'display:flex;gap:6px;align-items:center;white-space:nowrap'; row.appendChild(document.createTextNode(name));
       sel.appendChild(new Option('작업 목소리 그대로', ''));
-      [].forEach.call($('vcVoice').querySelectorAll('option'), function (op) { if (op.value) sel.appendChild(new Option(op.textContent, op.value)); });
+      ['vcVoice', 'vcVoiceG'].forEach(function (id) { if ($(id)) [].forEach.call($(id).querySelectorAll('option'), function (op) { if (op.value) sel.appendChild(new Option(op.textContent, op.value)); }); });   // Azure · Google 두 칸 모두
       if (v.voice && ![].some.call(sel.options, function (op) { return op.value === v.voice; })) sel.appendChild(new Option(v.voice, v.voice));   // 목록에 없는 이름(로그인 전)도 그대로
       sel.value = v.voice; rate.type = 'number'; rate.min = -50; rate.max = 50; rate.step = 5; rate.placeholder = '빠르기'; rate.title = '빠르기 %(비우면 작업 빠르기)'; rate.style.width = '70px'; rate.value = v.rate == null ? '' : v.rate;
       var put = function () {   // 글의 "@이름:" 줄을 고쳐 씀
@@ -407,7 +419,7 @@
     $('vcRate').value = p.rate; save('vcRate', String(p.rate));
     $('vcGap').value = p.gap; save('vcGap', String(p.gap));
     save('vcVoice', p.voice);   // 목록이 아직이면 받은 뒤 이 목소리로
-    if ([].some.call($('vcVoice').options, function (op) { return op.value === p.voice; })) $('vcVoice').value = p.voice;
+    setVoice(p.voice);
     if (p.try) { save('vcTry', p.try); if ([].some.call($('vcTry').options, function (op) { return op.value === p.try; })) $('vcTry').value = p.try; }   // 견줘 듣기 목소리도 파일에(2026-11-30)
     var n = 0;
     Object.keys(p.snd || {}).forEach(function (k) { var w = p.snd[k]; if (w && w.pcm) { cache[k] = { wav: w }; n++; } });
@@ -518,7 +530,10 @@
     window.addEventListener('resize', function () { gutter(); });
     if (window.ResizeObserver) new ResizeObserver(function () { gutter(); }).observe($('vcText'));   // 칸 크기를 끌어 바꿀 때
     gutter(true);
-    $('vcVoice').addEventListener('change', function () { save('vcVoice', $('vcVoice').value); setDirty(true); favPaint(); render(); });
+    ['vcVoice', 'vcVoiceG'].forEach(function (id) {   // 한 칸에서 고르면 다른 칸은 비움(2026-12-23 "칸 두 개")
+      if (!$(id)) return;
+      $(id).addEventListener('change', function () { if ($(id).value) setVoice($(id).value); save('vcVoice', curVoice()); setDirty(true); favPaint(); render(); });
+    });
     $('vcTry').addEventListener('change', function () { save('vcTry', $('vcTry').value); favPaint(); render(); });
     // ☆ 찜하기(2026-12-09 홍TV님 "목소리를 찜할 수 있도록") - 찜한 목소리는 두 목록 맨 위 "★ 찜한 목소리" 묶음, 이 브라우저에 남음
     function favFlip(id) {
@@ -526,17 +541,19 @@
       if (!v) return;
       var f = favToggle(favs(), v), on = f.indexOf(v) >= 0;
       save('vcFavs', JSON.stringify(f));
-      fillVoices($('vcVoice').value, $('vcTry').value);
+      fillVoices(curVoice(), $('vcTry').value);
       info(on ? '찜했습니다 - 목록 맨 위 "★ 찜한 목소리" 에 있습니다' : '찜을 뺐습니다');
     }
     $('vcFav').onclick = function () { favFlip('vcVoice'); };
+    if ($('vcFavG')) $('vcFavG').onclick = function () { favFlip('vcVoiceG'); };
     $('vcTryFav').onclick = function () { favFlip('vcTry'); };
     // 들어 보고 마음에 들면 바꿈 - 원래 목소리로 만든 소리는 이 창에 남아 다시 돌아가도 새로 안 만듦
     $('vcUse').onclick = function () {
       var v = $('vcTry').value;
-      if (!v || v === $('vcVoice').value) return;
-      $('vcTry').value = $('vcVoice').value;
-      $('vcVoice').value = v;
+      var was = curVoice();
+      if (!v || v === was) return;
+      $('vcTry').value = was;
+      setVoice(v);
       save('vcVoice', v); save('vcTry', $('vcTry').value);
       render();
       info('목소리를 바꿨습니다 - ▶ 바뀐 줄만 만들기를 누르세요(원래 목소리는 견줘 듣기 칸으로)');
@@ -590,7 +607,8 @@
     function favs() { try { var f = JSON.parse(load('vcFavs') || '[]'); return Array.isArray(f) ? f : []; } catch (e) { return []; } }
     function favPaint() {
       var f = favs();
-      [['vcVoice', 'vcFav'], ['vcTry', 'vcTryFav']].forEach(function (p) {
+      [['vcVoice', 'vcFav'], ['vcVoiceG', 'vcFavG'], ['vcTry', 'vcTryFav']].forEach(function (p) {
+        if (!$(p[0])) return;
         var on = !!$(p[0]).value && f.indexOf($(p[0]).value) >= 0, b = $(p[1]);
         b.textContent = on ? '★' : '☆'; b.classList.toggle('on', on); b.title = on ? '찜 빼기' : '이 목소리 찜하기 - 찜한 목소리는 목록 맨 위(★ 찜한 목소리)';
       });
@@ -598,23 +616,28 @@
     /** 두 목록을 "★ 찜한 목소리" · "모든 목소리" 묶음으로 다시 채우고, 고른 값(want · tw)을 되살림 */
     function fillVoices(want, tw) {
       if (!voiceList) return;
-      var parts = voiceGroups(voiceList, favs()), sel = $('vcVoice'), tsel = $('vcTry');
-      [sel, tsel].forEach(function (s) {
+      var sel = $('vcVoice'), gsel = $('vcVoiceG'), tsel = $('vcTry'), gl = voiceList.filter(function (x) { return isGoogle(x.name); });
+      if (gsel) gsel.closest('.vc-f').hidden = !gl.length;   // 서버에 Google 키가 없으면 Google 칸을 숨김
+      [[sel, voiceList.filter(function (x) { return !gsel || !isGoogle(x.name); })], [gsel, gl], [tsel, voiceList]].forEach(function (pair) {   // Azure 칸 · Google 칸 · 견줘 듣기(둘 다)
+        var s = pair[0];
+        if (!s) return;
         s.innerHTML = '';
         if (s === tsel) s.appendChild(new Option('고르기', ''));
-        parts.forEach(function (g) {
+        else if (gl.length && gsel) s.appendChild(new Option('— 고르지 않음 —', ''));   // 두 칸 중 고른 쪽 하나만 값
+        voiceGroups(pair[1], favs()).forEach(function (g) {
           var box = document.createElement('optgroup');
           box.label = g[0]; s.appendChild(box);
           g[1].forEach(function (x) { var o = new Option(g[2] + voiceLabel(x), x.name); o.title = x.name; box.appendChild(o); });   // 마우스를 올리면 긴 Azure 이름(2026-12-11)
         });
       });
-      if (want && [].some.call(sel.options, function (op) { return op.value === want; })) sel.value = want;
+      if (!setVoice(want) && gsel && gl.length) { gsel.value = ''; if (!sel.value && sel.options.length > 1) sel.selectedIndex = 1; }   // 지난 목소리가 없으면 Azure 첫 목소리(예전처럼)
       if (tw && [].some.call(tsel.options, function (op) { return op.value === tw; })) tsel.value = tw;
       favPaint();
     }
     loadVoices = function () { (window.VoiceApi ? window.VoiceApi.voices() : fetch(API + 'voices', { headers: { Authorization: 'Bearer ' + token() } }).then(function (r) { if (r.status === 401) { needLogin('로그인해 주세요'); return null; } return r.json(); })).then(function (j) {
       if (!j) return;
       var sel = $('vcVoice'), tsel = $('vcTry');
+      if ($('vcVoiceG')) $('vcVoiceG').innerHTML = '';
       sel.innerHTML = '';
       tsel.innerHTML = '';
       tsel.appendChild(new Option('고르기', ''));

@@ -25,7 +25,7 @@ public class VoiceFavDictTest {
         assertTrue("읽는 말에 사전", core.contains("var s = dictOn(String(x)).replace("));
         String js = new String(Files.readAllBytes(Paths.get("src/main/webapp/js/voice-page.js")), StandardCharsets.UTF_8);
         assertTrue("사전 칸을 남기고 읽음", js.contains("['vcName', 'vcRate', 'vcGap', 'vcText', 'vcEn', 'vcDict'].forEach") && js.contains("V.setDict(V.parseDict($('vcDict').value));"));
-        assertTrue("목록은 묶음으로", js.contains("var parts = voiceGroups(voiceList, favs())") && js.contains("box.label = g[0]"));
+        assertTrue("목록은 묶음으로", js.contains("voiceGroups(pair[1], favs()).forEach(") && js.contains("box.label = g[0]"));
         assertTrue("찜 단추", js.contains("$('vcFav').onclick = function () { favFlip('vcVoice'); };"));
     }
 }

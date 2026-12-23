@@ -56,7 +56,11 @@ public class VoiceGoogleTest {
                 && read("src/main/resources/config.properties.example").contains("#voice.google.key="));
         // 화면: clipfly 와 같은 voice-core.js 가 Google 묶음 · 이름 뒤 " Google"(셈은 clipfly voice-core.test.js), 어림은 글 글자 수
         String core = read("src/main/webapp/js/voice-core.js");
-        assertTrue(core.contains("if (isGoogle(n)) return ' Google';") && core.contains("return 'Google ' + k + ' 목소리';"));
+        assertTrue(core.contains("function isGoogle("));
+        // 목소리 칸 둘 - 목소리(Azure) · 목소리(Google)(clipfly 51a3b34 홍TV님 "분리 시켜 줘", Google 칸은 키가 있을 때만 - voice-page.js)
+        String pg = VoiceServlet.page();
+        assertTrue(pg.contains(">목소리(Azure)<span class=\"vc-unit\"><select id=\"vcVoice\">") && pg.contains("<label class=\"vc-f wide\" hidden>목소리(Google)<span class=\"vc-unit\"><select id=\"vcVoiceG\">"));
+        assertTrue(read("src/main/webapp/js/voice-page.js").contains("vcVoiceG"));
         assertTrue(read("src/main/webapp/js/voice-rf.js").contains("cost: function (text, voice, rate) { return /-Chirp3-HD-/.test(String(voice || '')) ? Array.from(String(text || '').trim()).length : window.VC.billedGuess(text, voice, rate); },"));
     }
 }

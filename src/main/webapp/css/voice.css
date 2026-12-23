@@ -43,6 +43,7 @@ main.vc.help-on .vc-help{display:block}
 .vc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 14px}
 .vc-f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--dim)}
 .vc-f.wide{grid-column:span 2}
+.vc-f[hidden]{display:none}   /* 목소리(Google) 칸 - 서버에 Google 키가 없으면 숨김(2026-12-23) */
 .vc input,.vc select,.vc textarea{font:inherit;font-size:14px;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:9px;padding:8px 10px;box-sizing:border-box;width:100%}
 .vc input:focus,.vc select:focus,.vc textarea:focus{outline:2px solid var(--sky);outline-offset:-1px}
 .vc-unit{display:flex;align-items:center;gap:6px}

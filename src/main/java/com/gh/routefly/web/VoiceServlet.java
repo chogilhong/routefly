@@ -396,7 +396,8 @@ public class VoiceServlet extends HttpServlet {
 
   <div class="vc-card"><h2>설정</h2><div class="vc-grid">
     <label class="vc-f">이름(파일 이름)<input id="vcName" placeholder="나노슈트"></label>
-    <label class="vc-f wide">목소리<span class="vc-unit"><select id="vcVoice"><option value="">불러오는 중…</option></select><button type="button" id="vcFav" class="vc-fav" title="이 목소리 찜하기 - 찜한 목소리는 목록 맨 위(★ 찜한 목소리)">☆</button></span></label>
+    <label class="vc-f wide">목소리(Azure)<span class="vc-unit"><select id="vcVoice"><option value="">불러오는 중…</option></select><button type="button" id="vcFav" class="vc-fav" title="이 목소리 찜하기 - 찜한 목소리는 목록 맨 위(★ 찜한 목소리)">☆</button></span></label>
+    <label class="vc-f wide" hidden>목소리(Google)<span class="vc-unit"><select id="vcVoiceG"><option value="">— 고르지 않음 —</option></select><button type="button" id="vcFavG" class="vc-fav" title="이 목소리 찜하기 - 찜한 목소리는 목록 맨 위(★ 찜한 목소리)">☆</button></span></label>
     <label class="vc-f">빠르기<span class="vc-unit"><input id="vcRate" type="number" min="-50" max="50" step="5" value="0"><span>%</span></span></label>
     <label class="vc-f">줄 사이<span class="vc-unit"><input id="vcGap" type="number" min="0" max="2000" step="50" value="300"><span>ms</span></span></label></div>
     <div class="vc-try"><label class="vc-f">견줘 듣기(줄마다 🎧)<span class="vc-unit"><select id="vcTry"><option value="">고르기</option></select><button type="button" id="vcTryFav" class="vc-fav" title="견줄 목소리 찜하기 - 찜한 목소리는 목록 맨 위">☆</button></span></label>

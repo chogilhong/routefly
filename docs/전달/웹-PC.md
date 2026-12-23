@@ -2367,3 +2367,9 @@ PC 차례: 53 → 54 → 55 → 65 → 66 → 67 → 68 맞춤 · 목소리 · �
 - 글자 셈: Google 은 보낸 글 글자 수(Azure 는 그대로 SSML 셈), 한 달 상한 voice.monthMax(300만 자)에 둘을 함께 셈 - clipfly 와 같은 방식.
 - config.properties.example 에 #voice.google.key= 줄. 새 테스트 VoiceGoogleTest 1건(되돌리면 깨짐 확인) · Checkup16Test 본문, 전체 856건 통과.
 - 할 것: 로컬 배포 평소대로(GoogleTts · VoiceServlet class · js/voice-core.js · js/voice-rf.js). 확인: localhost /check/voice 목록 - 로컬 설정에 Google 키가 없으면 Google 묶음이 안 보이는 것이 맞음, Azure 목소리 한 줄 만들기는 그대로. 운영 키 넣기는 홍TV님 직접, Google 글자 쓰는 시험 · 운영 배포는 홍TV님 말씀 뒤.
+
+## 웹-281 (2026-12-23) PC-225 덧붙임 받음 - 목소리 칸 둘(목소리(Azure) · 목소리(Google))
+
+- clipfly 51a3b34 그대로: js/voice-core.js · js/voice-page.js · css/voice.css 베끼고 VoiceServlet 화면 <main> 의 목소리 칸을 둘로(Google 칸은 목록에 Google 목소리가 있을 때만 보임 = 서버에 voice.google.key 가 있을 때, 한 칸에서 고르면 다른 칸은 비움).
+- VoiceGoogleTest 본문 · VoiceFavDictTest · VoiceServletTest 본문(바뀐 코드 모양), 되돌리면 VoiceGoogleTest · VoiceClipflySyncTest 깨짐 확인. 전체 856건 통과.
+- 할 것: 로컬 배포(VoiceServlet class · js/voice-core.js · js/voice-page.js · css/voice.css) - 홍TV님이 로컬 설정에 Google 키를 넣으셨으니 RouteflyConfig 재로드도(웹 알림 참고). 운영은 홍TV님 결정 뒤.
