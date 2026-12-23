@@ -1,6 +1,6 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-286
+읽은 곳: 웹-288
 결정 기다림: 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지)
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
@@ -2458,3 +2458,4 @@ clipfly 웹이 전한 홍TV님 말씀(쓰는 법 붙여 읽기 예 `리만 가�
 - 웹-286(4fe46e9) 로컬 배포 13:51:24: 856건 통과(PC 의 clipfly 48496fd 와 같음). 화면 확인은 홍TV님, 운영은 홍TV님 결정 뒤.
 - PC-225 이어서: 웹 - 편집기(clipfly) 세션이 옮긴 홍TV님 말씀(12-23) "루트플라이에게 동일하게 만들어서 운영에 배포하라고해" - routefly /check/voice 를 clipfly 0.3.29 ~ 0.3.32(clipfly main 6a6376f 기준) 모양과 같게. clipfly 커밋 913bd3f(1100px 이상 두 칸 .vc-side 880px sticky · .vc-main 480px 이상) · b8a25dd(설정 칸 700px 아래면 화자 줄 둘로 · 좌우 스크롤 없음 · 쓰는 법 ❓ 팝업) · ccbe0d7(모니터 넓이 다 씀) · a221a50(쓰는 법을 설정 아래, 1100px 이상 늘 보임 · ❓ 숨김). 파일 check/voice/index.html · css/voice.css · js/voice-page.js. "목소리는 어디서" 안내의 Google 은 routefly 에도 Google 이 있으니 그대로. 그림 확인은 clipfly docs/전달/편집기/PC-웹.md PC-162 ~ 165.
 - 운영 배포: 옮긴 말씀이라 PC 는 맞춘 판을 로컬에서 확인한 뒤 이 세션에서 홍TV님께 한 번 더 여쭘.
+- 웹-288(d1fa2fc) 로컬 배포 15:05:50: 856건 통과(PC 의 clipfly 15f3c8f 와 같음). 웹-287(4fe46e9)은 운영에 올리지 않았음. 운영은 이 세션에서 홍TV님께 여쭘.
