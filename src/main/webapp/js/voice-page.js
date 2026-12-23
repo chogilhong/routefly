@@ -188,8 +188,11 @@
   function fitWidths() {
     var f = $('vcVoice').closest('.vc-f'), w = f.getBoundingClientRect().width, sw = $('vcVoice').getBoundingClientRect().width, t = $('vcTry').closest('.vc-f');
     if (!w) return;
-    t.style.flex = 'none'; t.style.width = Math.round(w) + 'px';
-    if ($('vcCast')) $('vcCast').style.setProperty('--vw', Math.round(sw) + 'px');
+    // 견줘 듣기 글자는 옆(이름 칸 자리)에, 고르기 칸은 목소리 칸과 세로로 맞춤(2026-12-23 홍TV님 "견줘 듣기(줄마다 🎧) 옆으로 옮겨. 목소리와 세로로 정렬하고") - 좁은 화면(목소리가 맨 왼쪽)은 위아래 그대로
+    var dx = Math.round(f.getBoundingClientRect().left - t.getBoundingClientRect().left), side = dx > 60, tl = t.querySelector('.vc-tl'), u = t.querySelector('.vc-unit');
+    t.style.flex = 'none'; t.style.flexDirection = side ? 'row' : ''; t.style.alignItems = side ? 'center' : ''; t.style.gap = side ? '0' : '';
+    tl.style.width = side ? dx + 'px' : ''; tl.style.flex = 'none'; u.style.width = Math.round(w) + 'px';
+    if ($('vcCast')) { $('vcCast').style.setProperty('--vw', Math.round(sw) + 'px'); $('vcCast').style.setProperty('--nw', (side ? dx - 8 : 110) + 'px'); }   // 화자 줄 목소리 칸도 목소리 칸과 세로로
   }
   window.addEventListener('resize', function () { fitWidths(); });
   function castPaint() {
@@ -201,7 +204,7 @@
     var sig = JSON.stringify(c) + '|' + $('vcTry').options.length;
     box.hidden = false; if (box.dataset.sig === sig) return; box.dataset.sig = sig; box.innerHTML = '';
     // 제목은 따로 한 줄, 화자는 줄마다 같은 칸 너비로 위아래 맞춤(2026-12-23 홍TV님 "뜻은 뭐야? … 위, 아래 정렬 좀 하자" - 제목 옆 첫 화자 이름이 제목처럼 읽혔음)
-    var hd = document.createElement('div'), COLS = 'display:grid;grid-template-columns:110px var(--vw,260px) 80px 14px 120px;justify-content:start;gap:8px;align-items:center';
+    var hd = document.createElement('div'), COLS = 'display:grid;grid-template-columns:var(--nw,110px) var(--vw,260px) 80px 14px 120px;justify-content:start;gap:8px;align-items:center';
     hd.innerHTML = '<b>화자 목소리</b> <span class="dim" style="font-size:12.5px">- 대본의 "@이름:" 줄마다 · 목소리 · 빠르기 · 성별</span>'; box.appendChild(hd);
     c.names.forEach(function (name) {
       var row = document.createElement('label'), sel = document.createElement('select'), rate = document.createElement('input'), sx = document.createElement('select'), v = c.cast[name];

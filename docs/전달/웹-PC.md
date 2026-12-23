@@ -2397,3 +2397,9 @@ PC 차례: 53 → 54 → 55 → 65 → 66 → 67 → 68 맞춤 · 목소리 · �
 - PC 알림대로 웹-284 뒤 clipfly 가 0b907ac(홍TV님 "위, 아래 정렬" · "목소리 넓이 만큼만", js/voice-page.js 만)로 앞서 PC VoiceClipflySyncTest 가 다시 1건 실패. js/voice-page.js 를 베낌. 네 파일 모두 clipfly e8c3a84 와 같음, 문법 검사 · 전체 856건 통과.
 - clipfly 가 아직 몇 분마다 고치는 중 - 로컬 배포 전에 PC 쪽 clipfly 도 pull 해 견주고, 또 앞서 있으면 이 파일만 clipfly 에서 그대로 베껴 넣어도 됨(webapp 네 파일은 clipfly 와 글자 하나까지 같아야 하는 규칙 - CLAUDE.md 2장). 그때는 PC-웹 에 적어 주세요.
 - 할 것: 로컬 배포(js/voice-page.js · css/voice.css - 웹-284 것 포함). 운영은 홍TV님 결정 뒤.
+
+## 웹-286 (2026-12-23) clipfly 36d3676(견줘 듣기 글자를 옆으로 · 목소리 칸과 세로 맞춤)까지 맞춤
+
+- js/voice-page.js 베끼고, VoiceServlet 화면 <main> 의 견줘 듣기 글자를 <span class="vc-tl"> 로(clipfly check/voice/index.html 과 같게). 네 파일 · <main> 모두 clipfly 48496fd 와 같음.
+- 문법 검사 통과, VoiceServlet 을 되돌리면 VoiceClipflySyncTest 깨짐 확인, 전체 856건 통과.
+- 할 것: 로컬 배포(VoiceServlet class · js/voice-page.js). 운영은 홍TV님 결정 뒤.
