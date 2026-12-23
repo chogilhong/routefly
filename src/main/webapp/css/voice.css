@@ -21,14 +21,27 @@ main.vc.help-on .vc-help{display:block}
 .vc-help code{background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:0 5px;color:var(--tx);white-space:nowrap}
 .vc button.vc-helpbtn{font-size:13px;padding:6px 10px}
 .vc-helpbtn[aria-expanded="true"]{border-color:var(--sky)!important;color:var(--sky)!important}
-@media(min-width:1180px){
-  main.vc.help-on{max-width:1260px}
-  main.vc.help-on .vc-body{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}
-  .vc-help{position:sticky;top:86px;max-height:calc(100vh - 290px);overflow:auto}   /* 고정 머리 줄 아래 - 맨 아래까지 내려도 머리 줄에 안 가리게(아래 막대 · 바닥 몫, 2026-12-08 PC) */
-  #vcHelpX{display:none}
+/* 설정은 왼쪽 · 해설 + 줄은 오른쪽(2026-12-23 홍TV님 "설정, 해설+줄 부분을 양 옆으로" · "그렇게 해") - 넓은 화면만, 좁으면(프로그램 칸 · 폰) 예전처럼 위아래. 설정은 내려도 따라옴 */
+@media(min-width:1100px){
+  main.vc{max-width:none}   /* 모니터 넓이에 맞춤(2026-12-23 홍TV님 "모니터 폭이 넓은데 왜 이렇게 해? 설정 넓이를 전처럼하고 모니터에 마춰") */
+  .vc-two{display:grid;grid-template-columns:minmax(0,880px) minmax(480px,1fr);gap:14px;align-items:start}   /* 설정은 예전 한 칸 넓이(880)까지, 나머지는 해설 + 줄 */
+  .vc-side{position:sticky;top:86px;max-height:calc(100vh - 200px);overflow-y:auto;overflow-x:hidden}
 }
-@media(max-width:1179px){
-  main.vc.help-on .vc-help{position:fixed;top:0;right:0;bottom:0;width:min(360px,92vw);z-index:40;overflow:auto;border-radius:14px 0 0 14px;box-shadow:-8px 0 24px rgba(0,0,0,.35)}
+/* 설정 칸이 좁을 때만(모니터가 덜 넓을 때) 화자 줄을 이름 한 줄 + 아래 목소리 · 빠르기 · 성별로 - 좌우 스크롤 없이(2026-12-23 홍TV님 "설정을 좌우 스크롤 없이 해줘") */
+.vc-side{container-type:inline-size}
+@container (max-width:700px){
+  .vc-cast>label{grid-template-columns:minmax(0,1fr) 56px 14px 92px!important}
+  .vc-cast>label>span:first-child{grid-column:1/-1}
+  .vc-cast select{min-width:0;width:100%}
+  .vc-try .vc-f,.vc-try .vc-unit{min-width:0;max-width:100%}
+}
+/* 쓰는 법(2026-12-23 홍TV님 "쓰는 법은 클릭하면 팝업으로 보이게") - ❓ 를 눌러야만 화면 가운데 팝업, 뒤는 어둡게. ✕ · Esc · 바깥 누르기로 닫음 */
+main.vc.help-on .vc-help{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(560px,92vw);max-height:min(80vh,720px);overflow:auto;z-index:41;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+main.vc.help-on::before{content:'';position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40}
+/* 넓은 화면은 쓰는 법을 설정 아래 빈 곳에 늘 보임(2026-12-23 홍TV님 "왼쪽 아래가 비었는데 쓰는 법을 여기 보이면 되겠는데") - ❓ 단추 · 팝업은 좁은 화면만 */
+@media(min-width:1100px){
+  main.vc .vc-side .vc-help{display:block;position:static;transform:none;width:auto;max-height:none;overflow:visible;box-shadow:none;margin-bottom:14px}
+  main.vc.help-on::before,#vcHelpX,.vc button.vc-helpbtn#vcHelpBtn{display:none}
 }
 /* 머리 줄 고정(2026-12-08 홍TV님 "화면 상단을 다른 화면처럼 고정") - site.css .hd 와 같은 흐린 바탕 */
 .vc-hd{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:30;margin:-18px -16px 14px;padding:12px 16px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln)}

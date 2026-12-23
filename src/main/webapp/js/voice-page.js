@@ -458,20 +458,17 @@
   }
   function fileName() { return ($('vcName').value.trim() || 'voice').replace(/[\\/:*?"<>|]/g, ''); }
 
-  /** ❓ 쓰는 법(2026-12-02 홍TV님 "설명서 같은 글은 별도 오른쪽에") - 넓으면 처음부터 오른쪽 칸, 좁으면 눌러서 열기. 보이기 · 숨기기를 기억. */
+  /** ❓ 쓰는 법 - 누르면 팝업(2026-12-23 홍TV님 "쓰는 법은 클릭하면 팝업으로 보이게 하고" - 전에는 넓으면 처음부터 오른쪽 칸). 처음엔 닫힘, ✕ · Esc · 바깥 누르기로 닫음. */
   function helpSetup() {
-    var main = document.querySelector('main.vc'), btn = $('vcHelpBtn');
-    if (!main || !btn) return;
-    var show = function (on) { main.classList.toggle('help-on', on); btn.setAttribute('aria-expanded', on ? 'true' : 'false'); };
-    var was = load('help'), auto = was == null;   // auto - 아직 고른 적 없음: 화면 넓이를 따라감
-    var fit = function () { if (auto && window.innerWidth > 0) show(window.innerWidth >= 1180); };   // 프로그램은 목소리 칸이 숨은 채 켜져 처음 넓이가 작게 읽힘(2026-12-02 PC) - 보이면서 넓이가 바뀔 때 다시
-    if (auto) fit(); else show(was === '1');
-    window.addEventListener('resize', fit);
-    if (window.ResizeObserver) new ResizeObserver(fit).observe(document.documentElement);   // 숨은 칸이 보일 때 resize 가 안 오는 때도(2026-12-02 PC)
-    var pick = function (on) { auto = false; show(on); save('help', on ? '1' : '0'); };
-    btn.onclick = function () { pick(!main.classList.contains('help-on')); };
-    $('vcHelpX').onclick = function () { pick(false); };
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && main.classList.contains('help-on') && window.innerWidth < 1180) pick(false); });
+    var main = document.querySelector('main.vc'), btn = $('vcHelpBtn'), box = $('vcHelp');
+    if (!main || !btn || !box) return;
+    var isOn = function () { return main.classList.contains('help-on'); };
+    var show = function (on) { main.classList.toggle('help-on', on); btn.setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) $('vcHelpX').focus(); };
+    show(false);
+    btn.onclick = function (e) { e.stopPropagation(); show(!isOn()); };
+    $('vcHelpX').onclick = function () { show(false); btn.focus(); };
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && isOn()) { show(false); btn.focus(); } });
+    document.addEventListener('click', function (e) { if (isOn() && !box.contains(e.target)) show(false); });   // 어두운 바깥을 누르면 닫힘
   }
   /** 🎬 내 영상(2026-12-08 홍TV님 "만든 영상을 빼고 '내 영상' 으로 뉴 탭에 열리도록") - 웹 player/ 를 새 탭으로. 프로그램은 왼쪽 🎬 칸이 따로라 숨김. */
   function mineSetup() { var a = $('vcMine'); if (a && !window.VoiceApi) a.hidden = false; }

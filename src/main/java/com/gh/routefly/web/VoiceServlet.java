@@ -394,6 +394,7 @@ public class VoiceServlet extends HttpServlet {
     <p class="vc-tip" id="vcLMsg">아이디가 없으면 clipfly 프로그램에서 회원가입하세요.</p>
   </div>
 
+  <div class="vc-two"><div class="vc-side">
   <div class="vc-card"><h2>설정</h2><div class="vc-grid">
     <label class="vc-f">이름(파일 이름)<input id="vcName" placeholder="나노슈트"></label>
     <div class="vc-f wide"><span class="vc-fh"><label for="vcVoice">목소리</label><span class="vc-src" id="vcSrc" hidden><label><input type="checkbox" id="vcSrcA" checked><i class="az"></i>Azure</label><label><input type="checkbox" id="vcSrcG" checked><i class="gg"></i>Google</label></span></span><span class="vc-unit"><select id="vcVoice"><option value="">불러오는 중…</option></select><button type="button" id="vcFav" class="vc-fav" title="이 목소리 찜하기 - 찜한 목소리는 목록 맨 위(★ 찜한 목소리)">☆</button></span></div>
@@ -401,6 +402,20 @@ public class VoiceServlet extends HttpServlet {
     <label class="vc-f">줄 사이<span class="vc-unit"><input id="vcGap" type="number" min="0" max="2000" step="50" value="300"><span>ms</span></span></label></div>
     <div class="vc-try"><label class="vc-f"><span class="vc-tl">견줘 듣기(줄마다 🎧)</span><span class="vc-unit"><select id="vcTry"><option value="">고르기</option></select><button type="button" id="vcTryFav" class="vc-fav" title="견줄 목소리 찜하기 - 찜한 목소리는 목록 맨 위">☆</button></span></label>
       <button id="vcUse" title="견줄 목소리를 쓰는 목소리로">⇄ 이 목소리로 바꾸기</button></div></div>
+  <aside class="vc-help" id="vcHelp" role="dialog" aria-modal="true" aria-label="쓰는 법"><div class="vc-help-hd"><h2>쓰는 법</h2><button type="button" id="vcHelpX" class="link" aria-label="쓰는 법 닫기">✕</button></div>
+    <section><h3>✍ 해설</h3><p>한 줄 = 한 장면. 줄마다 목소리를 만들어 이어 붙여 &lt;이름&gt;.wav · &lt;이름&gt;.srt 로.</p></section>
+    <section><h3>🗣 읽는 말 { }</h3><ul>
+      <li>발음이 어색한 낱말 바로 뒤에 - <code>대가야{대 가야}</code> → 소리는 { } 안 말, 자막 · srt 는 대가야 그대로</li>
+      <li>띄어 쓴 낱말을 붙여 읽기 - <code>[리만 가설]{리만가설}</code></li>
+      <li>여러 낱말을 다르게 읽기는 [ ] 로 묶기 - <code>[켜 두어야]{켜 두워야}</code></li>
+      <li>쉬어 읽기는 쉼표만 - <code>하산까지{,}</code> · <code>하산까지 {,}</code>(<code>하산까지{하산까지,}</code> 도 같음) → 소리만 쉬고 자막은 그대로</li></ul></section>
+    <section><h3>💾 저장</h3><p>작업은 💾 저장 파일(.rfvoice)로 보관 - 글 · 목소리 · 빠르기 · 만든 소리 · 영어 글까지. 📂 열기로 그대로 돌아옵니다.</p>
+      <p>이 창은 지금 작업 하나만 저절로 남깁니다(새로고침해도 그대로). 💾 하지 않은 채 다른 파일을 열면 물어봅니다.</p></section>
+    <section><h3>🎧 견줘 듣기</h3><p>고른 목소리로 줄마다 🎧 를 눌러 한두 줄만 들어 봅니다. 마음에 들면 ⇄ 이 목소리로 바꾸기 - 먼저 만든 소리는 남아 되돌아가도 다시 만들지 않습니다.</p></section>
+    <section><h3>🌐 영어 자막</h3><p>해설과 같은 줄 수로 - 해설 1번 줄의 영어가 1번 줄. 소리는 만들지 않고, ⬇ 영어 srt 가 만든 소리의 줄 시각 그대로 씁니다.</p></section>
+    <section><h3>🔒 목소리는 어디서</h3><p>글은 routefly 서버를 거쳐 고른 목소리의 서비스(Microsoft Azure 음성 · Google Cloud Text-to-Speech)로 목소리를 만듭니다(운영자만 · 한 달 상한 안에서 - 열쇠는 서버에만). 같은 줄 · 같은 목소리 · 같은 빠르기는 다시 보내지 않습니다.</p></section>
+  </aside>
+  </div><div class="vc-main">
 
   <div class="vc-card"><h2>해설</h2>
     <div class="vc-open"><button id="vcOpen" title="💾 저장한 목소리 작업(.rfvoice - 소리까지) · 대본 md(해설 블록) · srt · txt">📂 열기</button>
@@ -413,20 +428,9 @@ public class VoiceServlet extends HttpServlet {
       <textarea id="vcDict" placeholder="한 줄에 하나: 낱말=읽는 말&#10;GitHub=깃허브&#10;AI=에이아이&#10;(대본에 { } 로 따로 적은 곳이 먼저)"></textarea></details></div>
 
   <div class="vc-card"><h2>줄</h2><div class="vc-sum" id="vcSum"></div><ol id="vcLines"></ol></div>
+  </div></div>
   </div>
-  <aside class="vc-help" id="vcHelp" aria-label="쓰는 법"><div class="vc-help-hd"><h2>쓰는 법</h2><button type="button" id="vcHelpX" class="link" aria-label="쓰는 법 닫기">✕</button></div>
-    <section><h3>✍ 해설</h3><p>한 줄 = 한 장면. 줄마다 목소리를 만들어 이어 붙여 &lt;이름&gt;.wav · &lt;이름&gt;.srt 로.</p></section>
-    <section><h3>🗣 읽는 말 { }</h3><ul>
-      <li>발음이 어색한 낱말 바로 뒤에 - <code>대가야{대 가야}</code> → 소리는 { } 안 말, 자막 · srt 는 대가야 그대로</li>
-      <li>띄어 쓴 낱말을 붙여 읽기 - <code>[리만 가설]{리만가설}</code></li>
-      <li>여러 낱말을 다르게 읽기는 [ ] 로 묶기 - <code>[켜 두어야]{켜 두워야}</code></li>
-      <li>쉬어 읽기는 쉼표만 - <code>하산까지{,}</code> · <code>하산까지 {,}</code>(<code>하산까지{하산까지,}</code> 도 같음) → 소리만 쉬고 자막은 그대로</li></ul></section>
-    <section><h3>💾 저장</h3><p>작업은 💾 저장 파일(.rfvoice)로 보관 - 글 · 목소리 · 빠르기 · 만든 소리 · 영어 글까지. 📂 열기로 그대로 돌아옵니다.</p>
-      <p>이 창은 지금 작업 하나만 저절로 남깁니다(새로고침해도 그대로). 💾 하지 않은 채 다른 파일을 열면 물어봅니다.</p></section>
-    <section><h3>🎧 견줘 듣기</h3><p>고른 목소리로 줄마다 🎧 를 눌러 한두 줄만 들어 봅니다. 마음에 들면 ⇄ 이 목소리로 바꾸기 - 먼저 만든 소리는 남아 되돌아가도 다시 만들지 않습니다.</p></section>
-    <section><h3>🌐 영어 자막</h3><p>해설과 같은 줄 수로 - 해설 1번 줄의 영어가 1번 줄. 소리는 만들지 않고, ⬇ 영어 srt 가 만든 소리의 줄 시각 그대로 씁니다.</p></section>
-    <section><h3>🔒 목소리는 어디서</h3><p>글은 routefly 서버를 거쳐 Microsoft Azure 음성 서비스로 목소리를 만듭니다(운영자만 · 한 달 상한 안에서). 같은 줄 · 같은 목소리 · 같은 빠르기는 다시 보내지 않습니다.</p></section>
-  </aside></div>
+</div>
 
   <div class="vc-bar"><div class="vc-btns"><button id="vcMake" class="pri">▶ 바뀐 줄만 만들기</button><button id="vcPlay">🔊 전체 듣기</button>
     <button id="vcRestart" hidden title="처음부터 듣기">⏮ 처음부터</button>

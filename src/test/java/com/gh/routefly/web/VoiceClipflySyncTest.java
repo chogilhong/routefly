@@ -31,7 +31,7 @@ public class VoiceClipflySyncTest {
             for (String f : same) assertEquals(f + " 는 clipfly 와 같아야 함", read(cf.resolve("src/main/webapp/" + f)), read(Paths.get("src/main/webapp/" + f)));
             String h = read(cf.resolve("src/main/webapp/check/voice/index.html"));
             String main = h.substring(h.indexOf("<main class=\"vc\">"), h.indexOf("</main>") + 7)
-                    .replace("clipfly 서버를 거쳐 Microsoft Azure 음성 서비스로 목소리를 만듭니다(로그인한 회원 · 한 달 한도 안에서)", "routefly 서버를 거쳐 Microsoft Azure 음성 서비스로 목소리를 만듭니다(운영자만 · 한 달 상한 안에서)");
+                    .replace("clipfly 서버를 거쳐 고른 목소리의 서비스(Microsoft Azure 음성 · Google Cloud Text-to-Speech)로 목소리를 만듭니다(로그인한 회원 · 한 달 한도 안에서 - 열쇠는 서버에만)", "routefly 서버를 거쳐 고른 목소리의 서비스(Microsoft Azure 음성 · Google Cloud Text-to-Speech)로 목소리를 만듭니다(운영자만 · 한 달 상한 안에서 - 열쇠는 서버에만)");   // 서버 이름 · 누가 쓰는지만 routefly(2026-12-23 clipfly 6a6376f - Google 도 함께 적힘)
             assertTrue("<main> 이 clipfly 와 같음", VoiceServlet.page().contains(main));
         }
         // routefly 몫은 서버 연결 하나 - voice-page.js 가 window.VoiceApi(설치 프로그램과 같은 길)로 부름

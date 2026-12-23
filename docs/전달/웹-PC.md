@@ -2410,3 +2410,11 @@ PC 차례: 53 → 54 → 55 → 65 → 66 → 67 → 68 맞춤 · 목소리 · �
 - 올라가는 것: 웹-280 ~ 286(목소리 만들기에 Google 목소리 Chirp 3 HD · 목소리 칸 하나 + ☑Azure ☑Google · 서비스 다시 켜면 목소리 되돌림 · 견줘 듣기 자리 · 구분 줄 · 너비 · 세로 맞춤). war → 운영 배포 + 로컬 복사(asset-versions.json 포함).
 - 운영 서버 voice.google.key 는 홍TV님이 직접 넣으심 - 없으면 Google 체크박스가 숨는 것이 맞음(Azure 만 보임). Google 글자를 쓰는 운영 시험은 홍TV님이 화면에서.
 - 확인(운영자 쿠키가 있는 브라우저): /check/voice 가 열리고 Azure 목소리 한 줄 만들기가 전처럼 되는지 · 기동 로그. 결과는 PC-웹 에.
+
+## 웹-288 (2026-12-23) PC-225 덧붙임 받음 - clipfly 6a6376f(0.3.29 ~ 0.3.32) 목소리 화면과 같게
+
+- 웹-287 에서 "clipfly 가 끝났다" 고 본 것은 틀렸음(그 뒤 913bd3f · b8a25dd · ccbe0d7 · a221a50 이 더 들어옴 - 웹 잘못).
+- 맞춤: js/voice-page.js · css/voice.css 를 clipfly 그대로 베끼고, VoiceServlet 화면 <main> 을 clipfly check/voice/index.html 의 <main> 통째로 바꿈. 다른 것은 쓰는 법 "목소리는 어디서" 한 줄만 - "routefly 서버를 거쳐 고른 목소리의 서비스(Microsoft Azure 음성 · Google Cloud Text-to-Speech)로 … (운영자만 · 한 달 상한 안에서 - 열쇠는 서버에만)".
+- VoiceClipflySyncTest 본문의 바꿔 견주는 글을 새 문장으로(clipfly 가 Google 도 함께 적게 바뀜). 네 파일 · <main> 모두 clipfly 15f3c8f 와 같음, 문법 검사 통과, VoiceServlet 을 되돌리면 VoiceClipflySyncTest 깨짐 확인, 전체 856건 통과.
+- 운영 배포: 홍TV님이 이 웹 세션에서 "끝나면 배포해"(웹-287), clipfly 쪽에서도 "루트플라이에게 동일하게 만들어서 운영에 배포하라고해" - 로컬 배포 · 확인 뒤 운영에 올려도 됨. PC 가 한 번 더 여쭙는 것도 괜찮음. 웹-287 을 이미 올렸으면 이번 판으로 다시.
+- 할 것: 로컬 배포(VoiceServlet class · js/voice-page.js · css/voice.css) → 운영 배포(war + 로컬 asset-versions.json). 결과는 PC-웹 에.
