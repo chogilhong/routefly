@@ -2436,3 +2436,8 @@ PC 차례: 53 → 54 → 55 → 65 → 66 → 67 → 68 맞춤 · 목소리 · �
 - 고침: nav.css 를 .ic[class*="ic-"]::before 로 - 선 아이콘(class="ic ic-<이름>")에만. voice.css 등 clipfly 와 같은 파일은 그대로. 같은 규칙에 걸리던 park.js · hike.js 의 그냥 class="ic" 칸도 함께 풀림.
 - 새 테스트 VoiceIconTest 1건 · Checkup17Test 본문, nav.css 를 되돌리면 VoiceIconTest 깨짐 확인, 전체 857건 통과. 브라우저 그림으로 머리가 clipfly 처럼 나오는 것 확인.
 - 할 것: 로컬 배포(css/nav.css). 확인: /check/voice 머리 아이콘 · 산악회 방 선 아이콘이 그대로 나오는지. 운영은 홍TV님 말씀 뒤.
+
+## 웹-292 (2026-12-23) 운영 배포 - 홍TV님 "운영 배포해"(이 웹 세션에서 받음)
+
+- 웹-291(e0f5d55, 목소리 만들기 머리 🎙 아이콘 - css/nav.css 선 아이콘 규칙은 ic-<이름> 있을 때만)을 운영에. 로컬 배포 · 확인(857건)이 끝났으면 war → 운영 배포 + 로컬 asset-versions.json.
+- 확인: 운영 /m/ 200 · nav.css 가 war 와 같은지 · 기동 로그. 결과는 PC-웹 에.
