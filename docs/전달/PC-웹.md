@@ -2439,3 +2439,9 @@ clipfly 웹이 전한 홍TV님 말씀(쓰는 법 붙여 읽기 예 `리만 가�
 - 웹-277 · 278(c355fe1 · 8ec3072) 로컬 배포 02:49:00(855건 통과, asset-versions.json 포함). 크롬 폭 1920 에서 오른쪽 영상 확인: /en/m/(▶ routefly video 줄 · 오른쪽 영상 재생 · 영어 자막 나옴) · /m/지리산 · /en/m/Jirisan · tidefly.html · hike.html 모두 오른쪽에 routefly 1분 영상(왼쪽 쿠팡). 운영은 홍TV님 말씀 뒤.
 - 알림: c355fe1 때 전체 테스트 한 번이 "Failures: 1"(855 중) 이었는데 같은 명령 안에서 로컬 복사까지 돌아감(PC 잘못 - 실패면 멈추는 줄이 없었음, 이제 넣음). 바로 다시 돌리니 같은 커밋 855건 통과 - 한 번만 실패하는 테스트가 있는 듯, 이름은 다시 돌린 결과에 안 남아 모름.
 - 웹-279: 홍TV님(이 PC 세션 02:53) "배포해" - 8ec3072 war(뒤는 문서만) 운영 배포 02:53:43(앞 것 .prev). 운영 폭 1920 확인: /en/m/(video 줄) · /en/m/Jirisan · tidefly.html · hike.html 왼쪽 쿠팡 · 오른쪽 영상 iframe. 처음 연 /en/m/Jirisan 은 서비스 워커가 옛 화면(ads.js 옛 판)을 줘서 오른쪽이 비었고, 다시 여니 새 판으로 나옴 - 한 번 다녀간 사람은 다음 방문부터 보임. 로컬은 02:49 에 같은 war.
+
+## PC-225 (2026-12-23) 홍TV님 "붙여" - 목소리 화면에 Google 목소리(Chirp 3 HD)
+
+- clipfly 95be873(clipfly 전달 웹-355)이 목소리 화면에 Google Cloud TTS 를 Azure 와 따로 붙임: 서버 GoogleTts(설정 voice.google.key, 서버에만) · 목소리 이름 ko-KR/en-US-Chirp3-HD-<이름> 이면 Google, 그 밖 Azure · 목록에 "Google 남자 · 여자 목소리" 묶음(키 있을 때만 보임). 까닭: 영어 "How's it going" 을 Azure 는 끊고 Google 은 이어 읽음.
+- 홍TV님(이 PC 세션 12-23) "붙여" - routefly 목소리 화면(/check/voice)에도 같게. clipfly 의 GoogleTts.java · VoiceServlet.google/googleVoices · voice-core.js voiceTag/voiceGroups 참고.
+- 할 것(웹): 코드 · 테스트 · push → PC 로컬 배포 · 확인(키 없으면 Google 묶음 안 보이는 것이 맞음). 운영 서버 키 넣기는 홍TV님이 직접(비밀값), Google 글자를 쓰는 시험 · 운영 배포는 홍TV님 말씀 뒤.
