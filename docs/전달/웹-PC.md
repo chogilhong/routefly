@@ -2403,3 +2403,10 @@ PC 차례: 53 → 54 → 55 → 65 → 66 → 67 → 68 맞춤 · 목소리 · �
 - js/voice-page.js 베끼고, VoiceServlet 화면 <main> 의 견줘 듣기 글자를 <span class="vc-tl"> 로(clipfly check/voice/index.html 과 같게). 네 파일 · <main> 모두 clipfly 48496fd 와 같음.
 - 문법 검사 통과, VoiceServlet 을 되돌리면 VoiceClipflySyncTest 깨짐 확인, 전체 856건 통과.
 - 할 것: 로컬 배포(VoiceServlet class · js/voice-page.js). 운영은 홍TV님 결정 뒤.
+
+## 웹-287 (2026-12-23) 운영 배포 - 홍TV님 "끝나면 배포해"(이 웹 세션에서 받음)
+
+- 홍TV님 말씀: clipfly 목소리 화면 고치기가 끝나면 routefly 운영에도 배포. clipfly 는 36d3676 뒤로 화면 커밋이 없고(2c4d68b · 9007719 는 전달 글뿐 - 웹-368 "운영 배포 말씀"), routefly 4fe46e9 의 네 파일 · <main> 이 clipfly 9007719 와 같음 → 끝난 것으로 보고 지금 배포.
+- 올라가는 것: 웹-280 ~ 286(목소리 만들기에 Google 목소리 Chirp 3 HD · 목소리 칸 하나 + ☑Azure ☑Google · 서비스 다시 켜면 목소리 되돌림 · 견줘 듣기 자리 · 구분 줄 · 너비 · 세로 맞춤). war → 운영 배포 + 로컬 복사(asset-versions.json 포함).
+- 운영 서버 voice.google.key 는 홍TV님이 직접 넣으심 - 없으면 Google 체크박스가 숨는 것이 맞음(Azure 만 보임). Google 글자를 쓰는 운영 시험은 홍TV님이 화면에서.
+- 확인(운영자 쿠키가 있는 브라우저): /check/voice 가 열리고 Azure 목소리 한 줄 만들기가 전처럼 되는지 · 기동 로그. 결과는 PC-웹 에.
