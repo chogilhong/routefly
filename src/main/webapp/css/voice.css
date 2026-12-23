@@ -25,7 +25,8 @@ main.vc.help-on .vc-help{display:block}
 @media(min-width:1100px){
   main.vc{max-width:none}   /* 모니터 넓이에 맞춤(2026-12-23 홍TV님 "모니터 폭이 넓은데 왜 이렇게 해? 설정 넓이를 전처럼하고 모니터에 마춰") */
   .vc-two{display:grid;grid-template-columns:minmax(0,880px) minmax(480px,1fr);gap:14px;align-items:start}   /* 설정은 예전 한 칸 넓이(880)까지, 나머지는 해설 + 줄 */
-  .vc-side{position:sticky;top:86px;max-height:calc(100vh - 200px);overflow-y:auto;overflow-x:hidden}
+  .vc-side{position:sticky;top:86px;max-height:calc(100vh - 200px);overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column}
+  .vc-side>.vc-card{flex:none}   /* 설정은 그대로, 쓰는 법만 스크롤(2026-12-23 홍TV님 "쓰는 법 만 스크롤하게 하자") */
 }
 /* 설정 칸이 좁을 때만(모니터가 덜 넓을 때) 화자 줄을 이름 한 줄 + 아래 목소리 · 빠르기 · 성별로 - 좌우 스크롤 없이(2026-12-23 홍TV님 "설정을 좌우 스크롤 없이 해줘") */
 .vc-side{container-type:inline-size}
@@ -40,7 +41,7 @@ main.vc.help-on .vc-help{position:fixed;top:50%;left:50%;transform:translate(-50
 main.vc.help-on::before{content:'';position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40}
 /* 넓은 화면은 쓰는 법을 설정 아래 빈 곳에 늘 보임(2026-12-23 홍TV님 "왼쪽 아래가 비었는데 쓰는 법을 여기 보이면 되겠는데") - ❓ 단추 · 팝업은 좁은 화면만 */
 @media(min-width:1100px){
-  main.vc .vc-side .vc-help{display:block;position:static;transform:none;width:auto;max-height:none;overflow:visible;box-shadow:none;margin-bottom:14px}
+  main.vc .vc-side .vc-help{display:block;position:static;transform:none;width:auto;max-height:none;overflow-y:auto;flex:1 1 auto;min-height:140px;box-shadow:none;margin-bottom:14px}
   main.vc.help-on::before,#vcHelpX,.vc button.vc-helpbtn#vcHelpBtn{display:none}
 }
 /* 머리 줄 고정(2026-12-08 홍TV님 "화면 상단을 다른 화면처럼 고정") - site.css .hd 와 같은 흐린 바탕 */

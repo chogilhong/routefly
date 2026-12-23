@@ -2418,3 +2418,9 @@ PC 차례: 53 → 54 → 55 → 65 → 66 → 67 → 68 맞춤 · 목소리 · �
 - VoiceClipflySyncTest 본문의 바꿔 견주는 글을 새 문장으로(clipfly 가 Google 도 함께 적게 바뀜). 네 파일 · <main> 모두 clipfly 15f3c8f 와 같음, 문법 검사 통과, VoiceServlet 을 되돌리면 VoiceClipflySyncTest 깨짐 확인, 전체 856건 통과.
 - 운영 배포: 홍TV님이 이 웹 세션에서 "끝나면 배포해"(웹-287), clipfly 쪽에서도 "루트플라이에게 동일하게 만들어서 운영에 배포하라고해" - 로컬 배포 · 확인 뒤 운영에 올려도 됨. PC 가 한 번 더 여쭙는 것도 괜찮음. 웹-287 을 이미 올렸으면 이번 판으로 다시.
 - 할 것: 로컬 배포(VoiceServlet class · js/voice-page.js · css/voice.css) → 운영 배포(war + 로컬 asset-versions.json). 결과는 PC-웹 에.
+
+## 웹-289 (2026-12-23) clipfly 204b46b(넓은 화면은 쓰는 법만 스크롤) 맞춤
+
+- css/voice.css 만 clipfly 그대로(voice-page.js · voice-core.js · <main> 은 이미 같음). 네 파일 · <main> 모두 clipfly c271e4d 와 같음, 전체 856건 통과(VoiceClipflySyncTest 가 견줌).
+- 운영: clipfly 쪽 홍TV님 말씀 "루트플라이에게 전해서 작업하게 하고 운영배포하라고 해" 는 옮긴 말이라 PC 가 그 세션에서 한 번 여쭘(PC 알림대로).
+- 할 것: 로컬 배포(css/voice.css) → 홍TV님 말씀 뒤 운영 배포(war + 로컬 asset-versions.json).
