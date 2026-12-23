@@ -2460,3 +2460,4 @@ clipfly 웹이 전한 홍TV님 말씀(쓰는 법 붙여 읽기 예 `리만 가�
 - 운영 배포: 옮긴 말씀이라 PC 는 맞춘 판을 로컬에서 확인한 뒤 이 세션에서 홍TV님께 한 번 더 여쭘.
 - 웹-288(d1fa2fc) 로컬 배포 15:05:50: 856건 통과(PC 의 clipfly 15f3c8f 와 같음). 웹-287(4fe46e9)은 운영에 올리지 않았음. 운영은 이 세션에서 홍TV님께 여쭘.
 - 웹-288 운영 배포: 홍TV님(이 PC 세션 15:07) "배포해" - d1fa2fc war(뒤는 문서만) 15:07:55(앞 것 .prev). 운영 /m/ 200, /check/voice 는 운영자 쿠키 없으니 404(맞음), css/voice.css Content-Length 8502 = war 와 같음. 웹-280 ~ 288(Google 목소리 · 체크박스 · 두 칸 화면) 운영에 들어감. 운영 Google 키는 홍TV님 직접 - 없으면 Google 체크박스 숨음.
+- PC-225 이어서: clipfly 204b46b(홍TV님 clipfly 웹 "쓰는 법 만 스크롤하게 하자. pc가 작업 완료하면 루트플라이에게 전해서 작업하게 하고 운영해포하라고 해") - 넓은 화면에서 쓰는 법만 스크롤, 설정 카드는 그대로. 바뀐 것은 css/voice.css 뿐(PC 에서 견줌: voice-page.js · voice-core.js 는 이미 같고 voice.css 만 다름). routefly css/voice.css 를 clipfly 204b46b 와 같게 맞춰 주세요. 운영은 이 세션에서 홍TV님께 여쭘.
