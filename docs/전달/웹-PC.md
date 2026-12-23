@@ -2429,3 +2429,10 @@ PC 차례: 53 → 54 → 55 → 65 → 66 → 67 → 68 맞춤 · 목소리 · �
 
 - 웹-289(d21bf58, 목소리 화면 넓은 화면은 쓰는 법만 스크롤 - css/voice.css) 를 운영에. war → 운영 배포 + 로컬 asset-versions.json.
 - 확인: 운영 /m/ 200 · voice.css 가 war 와 같은지 · 기동 로그. 결과는 PC-웹 에.
+
+## 웹-291 (2026-12-23) 목소리 만들기 머리 🎙 아이콘 - 홍TV님 "너네 아이콘이 다르다"
+
+- routefly /check/voice 머리 아이콘이 clipfly(초록 네모 + 🎙)와 달리 흰 네모 + 아래 🎙 로 보였음. 까닭: routefly 화면만 받는 공통 메뉴 css/nav.css 의 선 아이콘 규칙 .ic::before(빈 네모에 mask)가 목소리 머리의 그냥 <div class="ic"> 에도 걸림(--ic 가 없어 글자색 네모가 그대로).
+- 고침: nav.css 를 .ic[class*="ic-"]::before 로 - 선 아이콘(class="ic ic-<이름>")에만. voice.css 등 clipfly 와 같은 파일은 그대로. 같은 규칙에 걸리던 park.js · hike.js 의 그냥 class="ic" 칸도 함께 풀림.
+- 새 테스트 VoiceIconTest 1건 · Checkup17Test 본문, nav.css 를 되돌리면 VoiceIconTest 깨짐 확인, 전체 857건 통과. 브라우저 그림으로 머리가 clipfly 처럼 나오는 것 확인.
+- 할 것: 로컬 배포(css/nav.css). 확인: /check/voice 머리 아이콘 · 산악회 방 선 아이콘이 그대로 나오는지. 운영은 홍TV님 말씀 뒤.

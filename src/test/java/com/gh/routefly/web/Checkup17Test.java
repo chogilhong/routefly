@@ -141,7 +141,7 @@ public class Checkup17Test {
     @Test
     public void 선_아이콘_주요_단추() throws Exception {
         String nav = read("src/main/webapp/css/nav.css");
-        assertTrue(nav.contains(".ic::before { content:\"\"; display:inline-block;") && nav.contains("mask:var(--ic) center / contain no-repeat;"));
+        assertTrue(nav.contains(".ic[class*=\"ic-\"]::before { content:\"\"; display:inline-block;") && nav.contains("mask:var(--ic) center / contain no-repeat;"));
         for (String f : new String[] {"party.html", "party-office.html"}) {
             String h = read("src/main/webapp/" + f);
             java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\bic ic-([a-z]+)").matcher(h);
