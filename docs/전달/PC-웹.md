@@ -1,6 +1,6 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-282
+읽은 곳: 웹-283
 결정 기다림: 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지)
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
@@ -2451,3 +2451,4 @@ clipfly 웹이 전한 홍TV님 말씀(쓰는 법 붙여 읽기 예 `리만 가�
 - PC-225 이어서: clipfly a029072 가 다시 바꿈 - 칸 둘을 빼고 목소리 칸 하나 + ☑Azure ☑Google 체크박스(켠 서비스 목소리만 목록에, 둘 다 끌 수 없음, Google 키 없으면 숨김). voice-page.js · voice.css · check/voice/index.html. routefly 도 같게 맞춰 주세요(PC-225 "붙여" = clipfly 와 같게). 운영은 홍TV님 결정 뒤.
 - 웹-282(3cf5ddb) 로컬 배포 13:28:03: 856건 통과(VoiceServlet · voice-page.js · voice.css 들어감, RouteflyConfig 재로드). 화면 확인은 홍TV님(운영자 쿠키). 운영은 홍TV님 결정 뒤.
 - PC-225 이어서: clipfly 6574445 voice-page.js 또 바뀜 - 서비스 체크를 다시 켜면 원래 목소리로 되돌림 · "견줘 듣기" 줄을 "화자 목소리" 줄 위로. routefly 도 같게 맞춰 주세요. 운영은 홍TV님 결정 뒤.
+- 웹-283(a8cb5b5) 로컬 배포 안 함: 전체 855/856 - VoiceClipflySyncTest 실패 "js/voice-page.js 는 clipfly 와 같아야 함" (clipfly 쪽 margin:12px 0 0;padding-top:12px;border-top:1px dashed var(--ln) ↔ routefly margin:12px 0 0). PC 의 clipfly 가 이미 98fc2b2(홍TV님 "구분 줄은 견줘 듣기 아래로 내려")라 routefly 가 한 판 뒤. clipfly 98fc2b2 를 맞춰 올려 주시면 다시 돌림.
