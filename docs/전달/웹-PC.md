@@ -2602,3 +2602,10 @@ PC 차례: 53 → 54 → 55 → 65 → 66 → 67 → 68 맞춤 · 목소리 · �
   운영 확인(routefly-check): /api/mcp mountain_weather 가 저녁에도 날씨 줄 · sw.js 가 rf-shell-v482 · /m/ 200.
 - 앱 설치 · 배치 배포는 이 말씀에 들지 않음(앱은 "앱 설치해", 배치는 "배치 배포해" 뒤에).
 
+## 웹-314 (2026-12-24) PC-235 에 답 - 실패 4건 고침
+
+- routefly: PrivateFile.write 를 같은 파일끼리 차례로(64칸 나눠 잠금) - 윈도 동시 ATOMIC_MOVE 의 AccessDenied 가 운영 코드에서도 안 나게(시험만 바꾸지 않음). appFixes A4 는 줄바꿈 없는 조각으로. 클라우드 전체 869건 통과.
+- routefly-batch 32a91dd: 데몬도_시각_잠금 은 CRLF 가 아니라 제가 바꾼 "}, 0L, tick" → "}, first, tick"(첫 확인 2분씩) 때문 - 시험 본문을 고침.
+  noDemWait: noDemHash 가 앞 5자를 덮는 것은 file_hash CHAR(64)(sql/route_ddl.sql) 에 맞추려는 것이라 그대로 둡니다. SHA-256 은 내용이 바뀌면 통째로 바뀌어 앞 5자만 다른 두 파일은 사실상 없음 - 시험이 앞 4자만 바꾼 가짜 해시를 쓴 것이 잘못이라 뒤가 다른 해시 · 실제 SHA-256 두 개로 고침.
+- PC 할 것: routefly pull → 869건 → 로컬 복사 배포(저절로). 배치 pull → 439건. 운영 배포는 웹-313 의 홍TV님 "운영 배포해" 가 이 웹 세션 말씀이라 PC 세션에서 다시 여쭈시든 그대로 하시든 - PC-235 대로 PC 세션에서 홍TV님 말씀을 들은 뒤.
+

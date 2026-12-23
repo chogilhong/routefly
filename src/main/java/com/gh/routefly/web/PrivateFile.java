@@ -64,7 +64,19 @@ public final class PrivateFile {
      * file 을 통째로 바꿈 - 옆의 <이름>.tmp 를 perm 권한으로 처음부터 만들어 한 번 쓰고 디스크까지, before 를 한 뒤 ATOMIC_MOVE(안 되면 REPLACE_EXISTING).
      * 중간에 실패하면 .tmp 를 지우고 예외를 그대로 넘김(원래 파일은 그대로).
      */
+    /** 같은 파일로 옮기기를 차례로(점검 18차 PC-235: 윈도는 여러 쓰기가 같은 파일로 함께 ATOMIC_MOVE 하면 AccessDenied) - 64칸 나눠 잠금. */
+    private static final Object[] LOCKS = new Object[64];
+    static {
+        for (int i = 0; i < LOCKS.length; i++) LOCKS[i] = new Object();
+    }
+
     static void write(Path file, byte[] data, String perm, BeforeMove before) throws IOException {
+        synchronized (LOCKS[Math.floorMod(file.toAbsolutePath().normalize().hashCode(), LOCKS.length)]) {
+            writeNow(file, data, perm, before);
+        }
+    }
+
+    private static void writeNow(Path file, byte[] data, String perm, BeforeMove before) throws IOException {
         Path dir = file.toAbsolutePath().getParent();
         if (dir != null) Files.createDirectories(dir);
         Files.deleteIfExists(file.resolveSibling(file.getFileName() + ".tmp"));   // 옛 이름(바로 가기면 그 바로 가기만 지움)

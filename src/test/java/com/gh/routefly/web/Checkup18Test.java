@@ -115,7 +115,7 @@ public class Checkup18Test {
     public void appFixes() throws Exception {
         String main = read(APP + "MainActivity.java"), gpx = read(APP + "RfGpxPlugin.java"), baro = read(APP + "RfBaroPlugin.java"), gal = read(APP + "RfGalleryPlugin.java");
         assertTrue("A1", main.contains("moveTaskToBack(true);") && !main.contains("getOnBackPressedDispatcher().onBackPressed();"));
-        assertTrue("A4", main.indexOf("RfGpxPlugin.receiving();") > 0 && main.indexOf("RfGpxPlugin.receiving();") < main.indexOf("new Thread(() -> {\n            String name = displayName(src)"));
+        assertTrue("A4", main.indexOf("RfGpxPlugin.receiving();") > 0 && main.indexOf("RfGpxPlugin.receiving();") < main.indexOf("String name = displayName(src)"));
         assertTrue("A4 기다림", gpx.contains("while (receiving && pendingText == null && pendingError == null)") && gpx.contains("RfGpxPlugin.class.notifyAll();"));
         int f = main.indexOf("if (fail != null) {");
         assertTrue("A6", f > 0 && main.indexOf("return;", f) < main.indexOf("w.loadUrl(HIKE_URL)", f));
