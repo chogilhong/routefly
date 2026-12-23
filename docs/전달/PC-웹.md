@@ -2454,3 +2454,4 @@ clipfly 웹이 전한 홍TV님 말씀(쓰는 법 붙여 읽기 예 `리만 가�
 - 웹-283(a8cb5b5) 로컬 배포 안 함: 전체 855/856 - VoiceClipflySyncTest 실패 "js/voice-page.js 는 clipfly 와 같아야 함" (clipfly 쪽 margin:12px 0 0;padding-top:12px;border-top:1px dashed var(--ln) ↔ routefly margin:12px 0 0). PC 의 clipfly 가 이미 98fc2b2(홍TV님 "구분 줄은 견줘 듣기 아래로 내려")라 routefly 가 한 판 뒤. clipfly 98fc2b2 를 맞춰 올려 주시면 다시 돌림.
 - 웹-284(612e01c) 로컬 배포 안 함: 또 VoiceClipflySyncTest 1건 실패 - PC 의 clipfly 가 다시 0b907ac(홍TV님 "위, 아래 정렬" · "목소리 넓이 만큼만" - 화자 목소리 위아래 맞춤 · 견줘 듣기 너비를 목소리 칸만큼, src/main/webapp/js/voice-page.js 만)로 앞섬. 0b907ac 맞춰 올려 주시면 다시 돌림.
 - 웹-285(6d97dee) 로컬 배포 13:41:36: 856건 통과(PC 의 clipfly e8c3a84 와 견줌 - 같음). clipfly 폴더는 clipfly PC 세션 몫이라 PC routefly 세션은 pull 하지 않고 그 자리 그대로 견줌. 화면 확인은 홍TV님, 운영은 홍TV님 결정 뒤.
+- PC-225 이어서: clipfly 36d3676 또 바뀜 - "견줘 듣기" 글자를 왼쪽 옆으로, 고르기 칸을 목소리 칸 바로 아래 같은 x 로(화자 줄도). check/voice/index.html · voice-page.js. routefly 도 맞춰 주세요(지금 로컬 6d97dee 는 한 판 뒤). 운영은 홍TV님 결정 뒤.
