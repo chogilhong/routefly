@@ -666,6 +666,42 @@
             out.push(tr[i]);
             i++;
         }
+        return smoothTrack(out, bike);
+    }
+
+    /**
+     * 순수 함수 - 기록 점 다듬기(2026-12-23 홍TV님 "우리가 미리 할 수 있는 것을 업그레이드 하자" - 등산 시계처럼 점을 버리지 않고 흔들림만 매끄럽게).
+     * 점마다 GPS 오차(p[4], m)를 믿음의 크기로 쓰는 칼만 다듬기(앞으로 한 번 · 뒤로 한 번): 오차가 작은 점은 거의 그대로, 큰 점은 앞뒤 점 쪽으로 당김.
+     * 걸음 빠르기만큼(걷기 2 · 자전거 8 m/s) 움직일 수 있다고 봄. 1분 넘게 빈 곳(끊긴 구간)은 따로 다듬음.
+     * 오차가 하나도 없는 기록(옛 기록 · 받은 GPX)은 그대로. 저장된 기록 · GPX 내보내기는 그대로이고 화면 · 거리 셈(cleanTrack)만 다듬은 점을 씀.
+     */
+    function smoothTrack(tr, bike) {
+        if (!tr || tr.length < 3 || !tr.some(function (p) { return p[4] != null && isFinite(p[4]); })) return tr;
+        var q = bike ? 8 : 2, lat0 = tr[0][0] * Math.PI / 180, mLat = 111320, mLon = 111320 * Math.cos(lat0);
+        var out = tr.map(function (p) { return p.slice(); }), s = 0;
+        function run(a, b) {   // tr[a..b] 한 덩이
+            if (b - a < 2) return;
+            var n = b - a + 1, xf = [], yf = [], pf = [], pp = [], i;
+            for (i = 0; i < n; i++) {
+                var p = tr[a + i], r = Math.max(5, p[4] != null && isFinite(p[4]) ? +p[4] : 10), R = r * r;
+                var zx = (p[1] - tr[a][1]) * mLon, zy = (p[0] - tr[a][0]) * mLat;
+                if (!i) { xf[0] = zx; yf[0] = zy; pf[0] = R; pp[0] = R; continue; }
+                var dt = Math.max(1, (p[2] - tr[a + i - 1][2]) / 1000), Q = q * dt * q * dt;
+                pp[i] = pf[i - 1] + Q;
+                var k = pp[i] / (pp[i] + R);
+                xf[i] = xf[i - 1] + k * (zx - xf[i - 1]); yf[i] = yf[i - 1] + k * (zy - yf[i - 1]); pf[i] = (1 - k) * pp[i];
+            }
+            var xs = xf.slice(), ys = yf.slice();
+            for (i = n - 2; i >= 0; i--) {
+                var g = pf[i] / pp[i + 1];
+                xs[i] = xf[i] + g * (xs[i + 1] - xf[i]); ys[i] = yf[i] + g * (ys[i + 1] - yf[i]);
+            }
+            for (i = 0; i < n; i++) {
+                out[a + i][0] = Math.round((tr[a][0] + ys[i] / mLat) * 1e6) / 1e6;
+                out[a + i][1] = Math.round((tr[a][1] + xs[i] / mLon) * 1e6) / 1e6;
+            }
+        }
+        for (var i = 1; i <= tr.length; i++) if (i === tr.length || !(typeof tr[i][2] === "number" && typeof tr[i - 1][2] === "number") || tr[i][2] - tr[i - 1][2] > 60000) { run(s, i - 1); s = i; }
         return out;
     }
 

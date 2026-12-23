@@ -2604,6 +2604,42 @@
             out.push(tr[i]);
             i++;
         }
+        return smoothTrack(out, bike);
+    }
+
+    /**
+     * 순수 함수 - 기록 점 다듬기(2026-12-23 홍TV님 "우리가 미리 할 수 있는 것을 업그레이드 하자" - 등산 시계처럼 점을 버리지 않고 흔들림만 매끄럽게).
+     * 점마다 GPS 오차(p[4], m)를 믿음의 크기로 쓰는 칼만 다듬기(앞으로 한 번 · 뒤로 한 번): 오차가 작은 점은 거의 그대로, 큰 점은 앞뒤 점 쪽으로 당김.
+     * 걸음 빠르기만큼(걷기 2 · 자전거 8 m/s) 움직일 수 있다고 봄. 1분 넘게 빈 곳(끊긴 구간)은 따로 다듬음.
+     * 오차가 하나도 없는 기록(옛 기록 · 받은 GPX)은 그대로. 저장된 기록 · GPX 내보내기는 그대로이고 화면 · 거리 셈(cleanTrack)만 다듬은 점을 씀.
+     */
+    function smoothTrack(tr, bike) {
+        if (!tr || tr.length < 3 || !tr.some(function (p) { return p[4] != null && isFinite(p[4]); })) return tr;
+        var q = bike ? 8 : 2, lat0 = tr[0][0] * Math.PI / 180, mLat = 111320, mLon = 111320 * Math.cos(lat0);
+        var out = tr.map(function (p) { return p.slice(); }), s = 0;
+        function run(a, b) {   // tr[a..b] 한 덩이
+            if (b - a < 2) return;
+            var n = b - a + 1, xf = [], yf = [], pf = [], pp = [], i;
+            for (i = 0; i < n; i++) {
+                var p = tr[a + i], r = Math.max(5, p[4] != null && isFinite(p[4]) ? +p[4] : 10), R = r * r;
+                var zx = (p[1] - tr[a][1]) * mLon, zy = (p[0] - tr[a][0]) * mLat;
+                if (!i) { xf[0] = zx; yf[0] = zy; pf[0] = R; pp[0] = R; continue; }
+                var dt = Math.max(1, (p[2] - tr[a + i - 1][2]) / 1000), Q = q * dt * q * dt;
+                pp[i] = pf[i - 1] + Q;
+                var k = pp[i] / (pp[i] + R);
+                xf[i] = xf[i - 1] + k * (zx - xf[i - 1]); yf[i] = yf[i - 1] + k * (zy - yf[i - 1]); pf[i] = (1 - k) * pp[i];
+            }
+            var xs = xf.slice(), ys = yf.slice();
+            for (i = n - 2; i >= 0; i--) {
+                var g = pf[i] / pp[i + 1];
+                xs[i] = xf[i] + g * (xs[i + 1] - xf[i]); ys[i] = yf[i] + g * (ys[i + 1] - yf[i]);
+            }
+            for (i = 0; i < n; i++) {
+                out[a + i][0] = Math.round((tr[a][0] + ys[i] / mLat) * 1e6) / 1e6;
+                out[a + i][1] = Math.round((tr[a][1] + xs[i] / mLon) * 1e6) / 1e6;
+            }
+        }
+        for (var i = 1; i <= tr.length; i++) if (i === tr.length || !(typeof tr[i][2] === "number" && typeof tr[i - 1][2] === "number") || tr[i][2] - tr[i - 1][2] > 60000) { run(s, i - 1); s = i; }
         return out;
     }
 
@@ -7821,7 +7857,7 @@
         nameIn: function (s) { return LANG === "en" && s != null ? enName(s) : s; },
         cellCenter: cellCenter, warnName: warnName, safetyRows: safetyRows, safetyAlert: safetyAlert, safetyRender: safetyRender, rainNews: rainNews,
         setLang: setLang, isEn: isEn, tr: tr, pageLang: pageLang, applyEn: applyEn,
-        favList: favList, isFav: isFav, favToggle: favToggle, favButton: favButton, recordStats: recordStats, BACKUP_KEYS: BACKUP_KEYS, backupCheck: backupCheck, mergeRecords: mergeRecords, mergeStore: mergeStore, photoIds: photoIds, cleanTrack: cleanTrack, trackTake: trackTake, dropClean: dropClean, recDist: recDist, recordSummary: recordSummary, dropLog: dropLog, recordLines: recordLines, trackGapMin: trackGapMin, recordHighest: recordHighest, partyAlerts: partyAlerts, afterHikeLinks: afterHikeLinks, areaWide: areaWide, tripCityId: tripCityId, TRIP_CITIES: TRIP_CITIES, rosterRead: rosterRead, leadSteps: leadSteps, boardingCard: boardingCard, npStampKey: npStampKey, npStampsOn: npStampsOn, npStampsDue: npStampsDue, tripLink: tripLink, airText: airText, gearList: gearList, COUPANG_NOTE: COUPANG_NOTE, airForecastText: airForecastText, dayLabel: dayLabel, midLines: midLines, tempRange: tempRange, planText: planText, centerPoints: centerPoints, fireNote: fireNote, parkClose: parkClose, closeName: closeName, msToTop: msToTop, sunriseStart: sunriseStart, logEntry: logEntry, mergeLog: mergeLog, periodStats: periodStats, EASY: EASY, easyOk: easyOk, dotMap: dotMap,  foldOne: foldOne, foldMemory: foldMemory, wfEn: wfEn, regionEn: regionEn, weekendWordEn: weekendWordEn, peakMilestones: peakMilestones, saveOffline: saveOffline, savedPages: savedPages, offlineBox: offlineBox, LEVELS: LEVELS, difficulty: difficulty, boardSegments: boardSegments, boardProfile: boardProfile, nameEnds: nameEnds, boardButtons: boardButtons, levelChip: levelChip, officialLevel: officialLevel, erKindEn: erKindEn, mapLocale: mapLocale, roman: roman, enName: enName, weekendText: weekendText, boardHere: boardHere, slopeBetween: slopeBetween, recentAdd: recentAdd, recentPages: recentPages, recentFold: recentFold, compareRows: compareRows, compareButtons: compareButtons, steepest: steepest, officialEleAt: officialEleAt, stampRadius: stampRadius, stillCheck: stillCheck, windChill: windChill, windNote: windNote, paceProfile: paceProfile, paceAt: paceAt, paceDistAt: paceDistAt, paceText: paceText, fortune: fortune, fortuneDay: fortuneDay, supportLine: supportLine, featuredCard: featuredCard, featuredPick: featuredPick, socarLine: socarLine, esimLine: esimLine, stayLinks: stayLinks, stayMapLink: stayMapLink, stayKindEn: stayKindEn, summitFirst: summitFirst, listBest: listBest, courseGaps: courseGaps, gapLines: gapLines, shownGaps: shownGaps, infoPartial: infoPartial, joinedCourse: joinedCourse, toApi: toApi, partBases: partBases, courseTrack: courseTrack, fixPart: fixPart, applyHead: applyHead, joinHashExtra: joinHashExtra, favJoinExtra: favJoinExtra, partAnswers: partAnswers, stayTiles: stayTiles, staySearch: staySearch, stayWord: stayWord, nearCity: nearCity, dayKey: dayKey, anbuPlan: anbuPlan, anbuText: anbuText, anbuSms: anbuSms, telClean: telClean, telFormat: telFormat, UNITS: UNITS, unitConv: unitConv, unitFmt: unitFmt, dayNo: dayNo, dayYmd: dayYmd, ageInfo: ageInfo, dDay: dDay, dateAdd: dateAdd, dateDiff: dateDiff, pctCalc: pctCalc, dutchPay: dutchPay, textCount: textCount, smsKind: smsKind, compassHeading: compassHeading, SOS_PATTERN: SOS_PATTERN, fxConv: fxConv, toLunar: toLunar, fromLunar: fromLunar, nextLunarBirthday: nextLunarBirthday, leapMonth: leapMonth, moonPhase: moonPhase, MOON_NAMES: MOON_NAMES, interestCalc: interestCalc, vatCalc: vatCalc, bmiInfo: bmiInfo, discomfort: discomfort, nameRoman: nameRoman, tzOffsetMin: tzOffsetMin, ladderMake: ladderMake, ladderTrace: ladderTrace, holidayRuns: holidayRuns, calcEval: calcEval, mobileOnlyUrl: mobileOnlyUrl, summitCard: summitCard, trackClimb: trackClimb,
+        favList: favList, isFav: isFav, favToggle: favToggle, favButton: favButton, recordStats: recordStats, BACKUP_KEYS: BACKUP_KEYS, backupCheck: backupCheck, mergeRecords: mergeRecords, mergeStore: mergeStore, photoIds: photoIds, cleanTrack: cleanTrack, trackTake: trackTake, dropClean: dropClean, smoothTrack: smoothTrack, recDist: recDist, recordSummary: recordSummary, dropLog: dropLog, recordLines: recordLines, trackGapMin: trackGapMin, recordHighest: recordHighest, partyAlerts: partyAlerts, afterHikeLinks: afterHikeLinks, areaWide: areaWide, tripCityId: tripCityId, TRIP_CITIES: TRIP_CITIES, rosterRead: rosterRead, leadSteps: leadSteps, boardingCard: boardingCard, npStampKey: npStampKey, npStampsOn: npStampsOn, npStampsDue: npStampsDue, tripLink: tripLink, airText: airText, gearList: gearList, COUPANG_NOTE: COUPANG_NOTE, airForecastText: airForecastText, dayLabel: dayLabel, midLines: midLines, tempRange: tempRange, planText: planText, centerPoints: centerPoints, fireNote: fireNote, parkClose: parkClose, closeName: closeName, msToTop: msToTop, sunriseStart: sunriseStart, logEntry: logEntry, mergeLog: mergeLog, periodStats: periodStats, EASY: EASY, easyOk: easyOk, dotMap: dotMap,  foldOne: foldOne, foldMemory: foldMemory, wfEn: wfEn, regionEn: regionEn, weekendWordEn: weekendWordEn, peakMilestones: peakMilestones, saveOffline: saveOffline, savedPages: savedPages, offlineBox: offlineBox, LEVELS: LEVELS, difficulty: difficulty, boardSegments: boardSegments, boardProfile: boardProfile, nameEnds: nameEnds, boardButtons: boardButtons, levelChip: levelChip, officialLevel: officialLevel, erKindEn: erKindEn, mapLocale: mapLocale, roman: roman, enName: enName, weekendText: weekendText, boardHere: boardHere, slopeBetween: slopeBetween, recentAdd: recentAdd, recentPages: recentPages, recentFold: recentFold, compareRows: compareRows, compareButtons: compareButtons, steepest: steepest, officialEleAt: officialEleAt, stampRadius: stampRadius, stillCheck: stillCheck, windChill: windChill, windNote: windNote, paceProfile: paceProfile, paceAt: paceAt, paceDistAt: paceDistAt, paceText: paceText, fortune: fortune, fortuneDay: fortuneDay, supportLine: supportLine, featuredCard: featuredCard, featuredPick: featuredPick, socarLine: socarLine, esimLine: esimLine, stayLinks: stayLinks, stayMapLink: stayMapLink, stayKindEn: stayKindEn, summitFirst: summitFirst, listBest: listBest, courseGaps: courseGaps, gapLines: gapLines, shownGaps: shownGaps, infoPartial: infoPartial, joinedCourse: joinedCourse, toApi: toApi, partBases: partBases, courseTrack: courseTrack, fixPart: fixPart, applyHead: applyHead, joinHashExtra: joinHashExtra, favJoinExtra: favJoinExtra, partAnswers: partAnswers, stayTiles: stayTiles, staySearch: staySearch, stayWord: stayWord, nearCity: nearCity, dayKey: dayKey, anbuPlan: anbuPlan, anbuText: anbuText, anbuSms: anbuSms, telClean: telClean, telFormat: telFormat, UNITS: UNITS, unitConv: unitConv, unitFmt: unitFmt, dayNo: dayNo, dayYmd: dayYmd, ageInfo: ageInfo, dDay: dDay, dateAdd: dateAdd, dateDiff: dateDiff, pctCalc: pctCalc, dutchPay: dutchPay, textCount: textCount, smsKind: smsKind, compassHeading: compassHeading, SOS_PATTERN: SOS_PATTERN, fxConv: fxConv, toLunar: toLunar, fromLunar: fromLunar, nextLunarBirthday: nextLunarBirthday, leapMonth: leapMonth, moonPhase: moonPhase, MOON_NAMES: MOON_NAMES, interestCalc: interestCalc, vatCalc: vatCalc, bmiInfo: bmiInfo, discomfort: discomfort, nameRoman: nameRoman, tzOffsetMin: tzOffsetMin, ladderMake: ladderMake, ladderTrace: ladderTrace, holidayRuns: holidayRuns, calcEval: calcEval, mobileOnlyUrl: mobileOnlyUrl, summitCard: summitCard, trackClimb: trackClimb,
         startChecks: startChecks, backupNag: backupNag, bragShare: bragShare
     };
 })(window);

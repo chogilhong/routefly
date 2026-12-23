@@ -2456,3 +2456,16 @@ PC 차례: 53 → 54 → 55 → 65 → 66 → 67 → 68 맞춤 · 목소리 · �
 - 웹-293(c640c1a, 걸은 길 GPS 오차 100m 까지 · GPX rf:acc · drop)을 운영에. 로컬 배포 · 확인(858건)이 끝났으면 war → 운영 배포 + 로컬 asset-versions.json.
 - 확인: 운영 /m/ 200 · hike.html 의 kit-hike.js 가 war 와 같은지 · 기동 로그. 결과는 PC-웹 에.
 - 홍TV님께 드린 말: 운영에 올린 뒤 숲 있는 곳을 한 번 걸어 GPX 를 보내 주시면 drop 으로 확인하고 사용자 안내를 정함.
+
+## 웹-295 (2026-12-23) 기록 점 다듬기 · 「산에서 궁금한 것」 6편 쇼츠(등산 시계 GPS) - 홍TV님 "이 걸로 영상 하나 만들자. 그리고 우리가 미리 할 수 있는 것을 업그레이드 하자."
+
+1. routefly 업그레이드
+- RF.smoothTrack(course-kit.js, cleanTrack 끝): 점마다 GPS 오차(p[4])를 믿음 크기로 쓰는 칼만 앞뒤 다듬기(걷기 2 · 자전거 8 m/s, 1분 넘게 빈 곳은 따로). 오차가 큰 점은 앞뒤 쪽으로 당기고, 작은 점은 거의 그대로. 내 기록 지도 · 그래프 · 거리 · 이동 시간 · 3D 영상이 다듬은 선을 씀. 저장된 기록과 📤 GPX 는 그대로(진단용 rf:acc · drop 유지). 오차가 없는 옛 기록 · 받은 GPX 는 그대로.
+- 앱 위치 설정 확인: @capacitor-community/background-geolocation 1.2.26 안드로이드는 이미 PRIORITY_HIGH_ACCURACY · 1초 간격 · distanceFilter 0(우리가 넘김) - 바꿀 것 없음.
+- 기압계 높이는 앱(네이티브) 코드 · 앱 다시 깔기가 필요해 이번에 안 함 - 홍TV님께 여쭘.
+- 테스트: course-kit.test.js 981(다듬기 6줄), 전체 858건 통과. course-kit.js 를 되돌리면 node 테스트 깨짐 확인. kit-hike · kit-trip 다시 만듦.
+- 할 것: 로컬 배포 → 내 기록에서 지난 기록 지도 선이 덜 흔들리는지(오차가 남은 기록만) · 시험 걷기. 운영은 홍TV님 말씀 뒤.
+2. 영상(tools abf8798) - 「산에서 궁금한 것」 6편 쇼츠 "등산 시계는 왜 폰보다 기록이 정확할까"
+- 대본 tools video/youtube/docs/curious/등산시계GPS-쇼츠.md(21장면 · 근거 표), 올리기 글 같은 폴더 등산시계GPS-쇼츠-올리기.txt, 덱 video/youtube/decks/gps-watch/deck.js(full 틀 - 첫 장면은 송산 실제 GPX, 시계 선은 "어림 그림" 표시).
+- PC 할 것: ① 근거 표 ⚠ 줄 원문 확인(안드로이드 문서 · 가민 설명서 · 가민 블로그 · EUSPA) - 다르면 그 줄을 고치거나 빼고 PC-웹 에 ② 검색어 후보를 YouTube 자동완성 · Studio 리서치로 확인 ③ render.js --size full 로 그림 확인. 목소리(Azure 글자) · 올리기 · 공개는 홍TV님 말씀 뒤(쇼츠 값은 선희 HD +30% · 100ms 기본 - 다른 값을 말씀하시면 그것).
+- 블로그는 이번에 안 씀 - 어디(티스토리 · 블로그스팟 · 네이버)에 올릴지 홍TV님께 여쭘.

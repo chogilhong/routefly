@@ -258,6 +258,24 @@ eq("문장대", RF.poiIcon("문장대"), "🗻");
         var sx = RF.recordGpx(sr), sb = RF.gpxRecord(sx);
         eq("GPX - 점마다 오차(rf:acc)", (sx.match(/<rf:acc>/g) || []).length + "/" + sb.rec.track[1][4], "2/62");
         eq("GPX - 받은 · 버린 위치 수(숫자만)", JSON.stringify(sb.rec.drop), '{"fix":120,"poor":3,"jump":1,"acc":40,"near":9}');
+        // 다듬기(2026-12-23 "등산 시계처럼") - 곧게 걷는 길에 오차 40m 흔들림: 다듬은 선이 실제 길에 더 가깝고 걸은 거리도 덜 부풂
+        (function () {
+            var tru = [], noisy = [], plain = [];
+            for (var k = 0; k < 60; k++) {
+                var la = 37.48 + k * 0.00006, lo = 126.55, sx = (k % 2 ? 1 : -1) * 0.00025;   // 약 6.7m 씩 북쪽 · 옆으로 ±22m 지그재그
+                tru.push([la, lo]); noisy.push([la, lo + sx, T0 + k * 5000, null, 40]); plain.push([la, lo + sx, T0 + k * 5000, null]);
+            }
+            var sm = RF.smoothTrack(noisy, false), errOf = function (t) { var e = 0; t.forEach(function (p, j) { e += RF.distM(p[0], p[1], tru[j][0], tru[j][1]); }); return e / t.length; };
+            var len = function (t) { var d = 0; for (var j = 1; j < t.length; j++) d += RF.distM(t[j - 1][0], t[j - 1][1], t[j][0], t[j][1]); return d; };
+            eq("다듬기 - 길에서 벗어난 평균이 절반 아래로", errOf(sm) < errOf(noisy) / 2, true);
+            eq("다듬기 - 걸은 거리 부풂이 줄어듦(실제 약 394m · 흔들린 채 2,633m → 다듬어 ±15% 안)", len(sm) > 394 * 0.85 && len(sm) < 394 * 1.15, true);
+            eq("다듬기 - 오차 없는 옛 기록 · 받은 GPX 는 그대로", RF.smoothTrack(plain, false), plain);
+            var good = noisy.map(function (p) { return [p[0], p[1], p[2], null, 5]; }), gs = RF.smoothTrack(good, false);
+            eq("다듬기 - 오차 5m 점은 덜 당김(오차 40m 보다)", errOf(gs) > errOf(sm), true);
+            var split = noisy.slice(0, 10).concat(noisy.slice(10).map(function (p) { return [p[0] + 0.01, p[1], p[2] + 120000, null, 40]; })), ss = RF.smoothTrack(split, false);
+            eq("다듬기 - 1분 넘게 빈 곳 너머로는 끌지 않음", RF.distM(ss[9][0], ss[9][1], noisy[9][0], noisy[9][1]) < 40, true);
+            eq("다듬기 - 넣은 점은 그대로 두고 새 배열", noisy[0][1] === 126.55 - 0.00025 && sm !== noisy, true);
+        })();
         eq("GPX - 셈이 없으면 null", RF.gpxRecord(RF.recordGpx({ name: "x", kind: "hike", start: T0, end: T0 + 1, track: sr.track })).rec.drop, null);
         eq("기록 - 걸은 점은 넣고 거리에", RF.trackTake(A, B, 10, false).walk > 10, true);
         var rec = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "../resources/track/songsan-20261111.json"), "utf8")).records[0], tr = rec.track;
