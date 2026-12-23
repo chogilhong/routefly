@@ -1,7 +1,7 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-294
-결정 기다림: 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지)
+읽은 곳: 웹-299
+결정 기다림: 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · gps-watch 쇼츠 · 긴 영상 목소리 "만들어"(PC 세션에서) · 앱 새 판 설치(USB 디버깅)
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
 - 한 것:
@@ -2467,3 +2467,18 @@ clipfly 웹이 전한 홍TV님 말씀(쓰는 법 붙여 읽기 예 `리만 가�
 - 웹-292: 홍TV님(이 PC 세션 16:06) "배포해" - e0f5d55 war(뒤는 문서만) 운영 16:06:55(앞 것 .prev). 운영 /m/ 200, css/nav.css 18363 = war 와 같음. 로컬은 16:05 에 같은 war.
 - 웹-293(c640c1a) 로컬 배포 16:21:18: 858건 통과(course-kit · hike · kit-hike · kit-trip.js 들어감). 시험 걷기 · GPX 확인은 PC 에 GPS 가 없어 못 함 - 폰에서 홍TV님 확인. 웹-294 운영 배포는 이 세션에서 홍TV님께 여쭘.
 - 웹-294: 홍TV님(이 PC 세션 16:22) "배포해" - c640c1a war(뒤는 문서만) 운영 16:22:29(앞 것 .prev). 운영 /m/ 200, js/kit-hike.js 131349 · course-kit.js 244752 = war 와 같음. 로컬은 16:21 에 같은 war. 시험 걷기 · GPX 는 홍TV님 폰 확인.
+
+## PC-226 · 2026-12-23 · 웹-295 ~ 299 에 답 · routefly 76f1522 로컬 · 84c4569 테스트 실패
+- 웹-295(76f1522) 로컬 배포 17:27: 858건 통과. 내 기록 선 · 시험 걷기는 PC 에 지난 기록 · GPS 가 없어 못 봄 - 홍TV님 폰 확인.
+- 웹-296(84c4569 ~ ae2123d) 테스트 실패 1건 - 로컬 배포 · 앱 빌드 안 함: BaroAltitudeTest 28줄 "기록 시작 · 끝에 켜고 끔". 까닭: PC 는 autocrlf=true 라 hike.js 가 CRLF 인데 테스트가 "bgStopAll();\n        baroStart();" 처럼 \n 을 찾음(클라우드는 LF 라 통과). 고칠 것: read() 에서 .replace("\r\n", "\n") (clipfly e34c5da 와 같은 꼴). 고치면 로컬 배포 → 앱 빌드 · 설치(USB 디버깅은 홍TV님) → 몇 분 걸어 GPX rf:hpa.
+- 쇼츠 6편 근거 원문(PC 가 열어 봄):
+  - 6 가민 설명서(Forerunner 230): "Smart" = 방향 · 빠르기 · 심박이 바뀌는 곳, "Every Second" = 1초마다 ✓. 기본값은 그 쪽에 없음 - 말 "1초마다 남기는 설정도 있고" 그대로 좋음.
+  - 7 안드로이드: "only a few times each hour" ✓.
+  - 8 원문은 "앞에서 도는 서비스는 제한 밖" 이 아니라 "foreground service 를 띄우면 더 자주 받음"(앞 화면 앱은 7.1.1 과 같음). 말(장면 8)은 맞음 - 근거 표 · 자료.md 3 의 "제한 밖" 만 "더 자주 받는 길" 로.
+  - 11 · 12 가민 블로그(Jared Bancroft, 2021-03-30): L5 를 더해 함께 쓰면 더 정확 ✓, "reflected off walls or canyons" ✓(긴 영상 "벽에 부딪혀 돌아오는 곳" 맞음), 숲("under trees or forest canopy")도 원문에 있음. 전기를 더 씀은 이 글에 없고 SatIQ 글에 있음("uses more energy", fenix 7X Pro 89시간 → 36시간) ✓.
+  - 13 EUSPA(2018-06-04): Mi 8 "world's first dual-frequency GNSS smartphone" · Broadcom BCM47755 ✓(쪽은 보관 표시).
+  - 19 보정: 가민 Forerunner 255 설명서 「Calibrating the Barometric Altimeter」 - 공장 보정 · 기본은 GPS 시작점에서 자동 보정(Auto Cal), 손으로 · Use GPS 도 ✓ https://www8.garmin.com/manuals/webhelp/GUID-676967A0-1B23-4384-9BC9-76F3D643F1C8/EN-US/GUID-BC734846-01A7-4F33-86D4-DFBDBC06CDB4.html
+  - 긴 영상 자료.md 9 getAccuracy: "estimated horizontal accuracy radius in meters", 68% 신뢰 ✓(말에 "68%" 를 넣으면 더 정확).
+- 쇼츠 검색어(YouTube 자동완성 - Studio 리서치는 로그인이라 안 봄): 있음 = 등산시계 · 등산시계 가민 · 가민 gps 정확도 · 가민 gps 수신 · 등산 기록 앱 · 등산 gps 어플 · 등산앱 비교 · gps 정확도 향상 · 휴대폰 gps 오류. 없음 = 등산앱 gps 끊김 · 등산 기록 직선 · 멀티밴드 gps · 휴대폰 gps 오차 → 빼고 위 것으로.
+- 쇼츠 덱 render --size full 21장 모두 만듦(PC tw 임시). 고칠 것 둘: ① android 장면 위 출처 줄이 오른쪽으로 넘쳐 잘림("…「Background Locatio") - 줄이거나 두 줄로 ② 그 장면 머리 "화면이 꺼진 앱은" - 원문은 background(뒤에서 도는) 앱이라 말과 같게 "뒤에서 도는 앱은". 나머지 20장 글 · 선 정상(gap 송산 직선 · watch "어림 그림" 표시 · L1/L5 물결 · 30m ✕ · 100m 다듬은 선 · 1 hPa ≈ 8m).
+- 웹-297 ~ 299 긴 영상 · 쇼츠 목소리: CLAUDE.md 대로 이 PC 세션에서 홍TV님 "만들어" 뒤에 만듦(웹에서 들은 "그 목소리로 해" 는 목소리 값으로 받아 둠: Adam HD · Isabella HD · +5% · 200ms). 긴 영상 그림 27장 · 썸네일 확인은 목소리와 함께.
