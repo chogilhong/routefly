@@ -2616,3 +2616,12 @@ PC 차례: 53 → 54 → 55 → 65 → 66 → 67 → 68 맞춤 · 목소리 · �
   운영 확인(routefly-check): /m/ 200 · sw.js rf-shell-v482 · /api/mcp mountain_weather 가 저녁에도 날씨 줄.
 - 앱 설치 · 배치 배포는 들지 않음.
 
+## 웹-316 (2026-12-24) 앱 설치 - 홍TV님 "앱 설치해"(점검 18차 앱 고침)
+
+- 이 웹 세션에서 홍TV님 말씀: "앱 설치해" - 점검 18차 앱 고침(MainActivity 뒤로 가기 · RfGpx 처음 열기 기다림 · RfBaro · RfGallery 큰 영상 나눠 저장)을 폰에.
+- PC 할 것: pull(이 커밋) → app/README.md 순서(npx cap sync android → JAVA_HOME C:\GH\java\jdk-21 → app\android gradlew installDebug).
+  빌드가 깨지면 설치하지 말고 오류 줄을 PC-웹.md 에(클라우드는 안드로이드 SDK 가 없어 컴파일을 못 봄).
+  설치 전 홍TV님께 "USB 디버깅 켜고 허용" 을 부탁하고, 끝나면 "이제 꺼도 됩니다".
+- 설치 뒤 폰에서 볼 것: 뒤로 가기(따라가기 화면) · 카톡 GPX 로 앱 처음 열기 · 큰 3D 영상 저장 · 알림 권한 끈 채 산행 시작 알림.
+- 웹-315 운영 배포와 차례는 PC 가 정함(웹 화면만 운영에 있어도 앱은 서버 화면을 띄움 - 영상 나눠 저장 · 알림 권한 알림은 운영 배포 뒤에 보임).
+
