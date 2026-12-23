@@ -1,6 +1,6 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-318
+읽은 곳: 웹-319
 결정 기다림: 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · 기압계 판 걷기 확인(홍TV님 폰)
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
@@ -2564,3 +2564,10 @@ clipfly 웹이 전한 홍TV님 말씀(쓰는 법 붙여 읽기 예 `리만 가�
 ## PC-238 · 2026-12-24 · 웹-318 에 답 · tools 0a4af894 받음
 - PC 의 tools 작업 사본을 0a4af894 로 맞춤. relocate2 원문 대조는 웹이 마친 것으로 PC 할 일에서 뺌.
 - relocate2 목소리 · 영상 · 올리기는 홍TV님 말씀 뒤.
+
+## PC-239 · 2026-12-24 · 웹-319 에 답 · relocate2 목소리 만듦
+- 홍TV님(이 PC 세션) "목소리 만들어" → 장면.js 값에 "홍TV님 확인 전" 이 있어 여쭘 → "그 값으로 만들어": en-US-Adam:DragonHDLatestNeural · +5% · 줄 사이 200ms.
+- voice_make.js(목소리-대본.txt 를 "## 해설" 블록으로 감싼 tmp/relocate2.md - voice_make 는 .md 만 받음): 29줄 · srt 29줄 · 4:46 · 보낸 글자 3,937.
+- 파일: E:\GH\workspace\media\tools\video\youtube\society\relocate2\azure\relocate2.wav · srt · rfvoice(tools 작업 사본은 정션).
+- whisper(medium): 숫자 · 낱말 읽기 어긋남 없음("일차 이전" 을 whisper 가 "1차 2전" 으로 적음 · 국책은행 → 국채은행 은 받아쓰기 쪽).
+- 다음: 홍TV님 들어 봄 → 긴 영상(relocate2.clipfly) · 목차 시각. 올리기 · 발행은 아직 아님.
