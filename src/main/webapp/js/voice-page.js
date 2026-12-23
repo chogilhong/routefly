@@ -183,7 +183,7 @@
    */
   function castPaint() {
     var box = $('vcCast');
-    if (!box) { box = document.createElement('div'); box.id = 'vcCast'; box.className = 'vc-cast'; box.style.cssText = 'grid-column:1/-1;flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:6px 0'; var at = $('vcVoice').closest('.vc-f'); at.parentNode.insertBefore(box, at.nextSibling); }
+    if (!box) { box = document.createElement('div'); box.id = 'vcCast'; box.className = 'vc-cast'; box.style.cssText = 'grid-column:1/-1;flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:12px 0 0'; var at = $('vcTry').closest('.vc-try'); at.parentNode.insertBefore(box, at.nextSibling); }   // 견줘 듣기 아래(2026-12-23 홍TV님 "견줘 듣기를 화자 목소리 위로 올려")
     var c = V.castOf($('vcText').value);
     if (!c.names.length) { box.hidden = true; box.innerHTML = ''; box.dataset.sig = ''; return; }
     var sig = JSON.stringify(c) + '|' + $('vcVoice').options.length;
@@ -518,15 +518,18 @@
     window.addEventListener('resize', function () { gutter(); });
     if (window.ResizeObserver) new ResizeObserver(function () { gutter(); }).observe($('vcText'));   // 칸 크기를 끌어 바꿀 때
     gutter(true);
-    $('vcVoice').addEventListener('change', function () { save('vcVoice', $('vcVoice').value); setDirty(true); favPaint(); render(); });
+    $('vcVoice').addEventListener('change', function () { save('vcVoice', $('vcVoice').value); save('vcVoiceKeep', ''); setDirty(true); favPaint(); render(); });   // 손으로 고르면 되돌릴 목소리는 잊음
     // 목소리 서비스 고르기(2026-12-23 홍TV님 "목소리 (Azure, Google) 체크박스로 선택하게 하고 선택하면 목소리에 그 것만 보여줘") - 하나는 늘 켜 둠, 이 브라우저에 남음
     ['vcSrcA', 'vcSrcG'].forEach(function (id) {
       $(id).addEventListener('change', function () {
         if (!$('vcSrcA').checked && !$('vcSrcG').checked) $(id === 'vcSrcA' ? 'vcSrcG' : 'vcSrcA').checked = true;   // 둘 다 끄면 다른 쪽을 켬
         save('vcSrc', ($('vcSrcA').checked ? 'a' : '') + ($('vcSrcG').checked ? 'g' : ''));
-        var was = $('vcVoice').value;
-        fillVoices(was, $('vcTry').value);
-        if ($('vcVoice').value !== was) { save('vcVoice', $('vcVoice').value); setDirty(true); render(); info('목소리를 ' + voiceLabel(voiceList.filter(function (x) { return x.name === $('vcVoice').value; })[0] || { name: $('vcVoice').value }) + ' 로 바꿨습니다(고른 서비스에 없던 목소리)'); }
+        // 숨겨져 바뀐 목소리는 기억했다가 그 서비스를 다시 켜면 되돌림(2026-12-23 PC-251 "다시 켜도 첫 목소리로 남음")
+        var was = $('vcVoice').value, keep = load('vcVoiceKeep') || '', back = !!keep && (isGoogle(keep) ? $('vcSrcG').checked : $('vcSrcA').checked);
+        fillVoices(back ? keep : was, $('vcTry').value);
+        var now = $('vcVoice').value, name = function (v) { return voiceLabel(voiceList.filter(function (x) { return x.name === v; })[0] || { name: v }); };
+        if (back && now === keep) save('vcVoiceKeep', ''); else if (now !== was && !keep) save('vcVoiceKeep', was);
+        if (now !== was) { save('vcVoice', now); setDirty(true); render(); info(back && now === keep ? '목소리를 ' + name(now) + ' 로 되돌렸습니다' : '목소리를 ' + name(now) + ' 로 바꿨습니다(고른 서비스에 없던 목소리 - 그 서비스를 다시 켜면 되돌림)'); }
       });
     });
     $('vcTry').addEventListener('change', function () { save('vcTry', $('vcTry').value); favPaint(); render(); });
