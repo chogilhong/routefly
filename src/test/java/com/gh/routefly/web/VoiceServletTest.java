@@ -57,7 +57,7 @@ public class VoiceServletTest {
         String jsTry = js;
         assertTrue("🎧 은 견줄 목소리로 그 줄만, 쓰는 목소리 · 만든 소리는 그대로", jsTry.contains("tr.onclick = function () { tryLine(say, L.rate); };")
                 && jsTry.contains("var c = cache[cacheKey(v, o.rate, say)];") && jsTry.contains("fetchLine(say, v, o.rate)")
-                && jsTry.contains("$('vcTry').value = was;") && jsTry.contains("setVoice(v);"));
+                && jsTry.contains("$('vcTry').value = $('vcVoice').value;") && jsTry.contains("$('vcVoice').value = v;"));
         // 소리는 읽는 말로 만들고 캐시 열쇠도 읽는 말(자막만 고쳐도 다시 안 만듦), srt 는 자막 말 - 화자 줄은 그 화자 목소리 · 이름 뺀 대사(2026-12-13 clipfly 와 맞춤)
         assertTrue(js.contains("var L = V.voiced(x, cast, o.voice, o.rate), say = spoken(L.text), c = cache[cacheKey(L.voice, L.rate, say)];")
                 && js.contains("j.texts = xs.map(function (x) { return shown(V.voiced(x, cast, o.voice, o.rate).text); });")

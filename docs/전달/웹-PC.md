@@ -2373,3 +2373,9 @@ PC 차례: 53 → 54 → 55 → 65 → 66 → 67 → 68 맞춤 · 목소리 · �
 - clipfly 51a3b34 그대로: js/voice-core.js · js/voice-page.js · css/voice.css 베끼고 VoiceServlet 화면 <main> 의 목소리 칸을 둘로(Google 칸은 목록에 Google 목소리가 있을 때만 보임 = 서버에 voice.google.key 가 있을 때, 한 칸에서 고르면 다른 칸은 비움).
 - VoiceGoogleTest 본문 · VoiceFavDictTest · VoiceServletTest 본문(바뀐 코드 모양), 되돌리면 VoiceGoogleTest · VoiceClipflySyncTest 깨짐 확인. 전체 856건 통과.
 - 할 것: 로컬 배포(VoiceServlet class · js/voice-core.js · js/voice-page.js · css/voice.css) - 홍TV님이 로컬 설정에 Google 키를 넣으셨으니 RouteflyConfig 재로드도(웹 알림 참고). 운영은 홍TV님 결정 뒤.
+
+## 웹-282 (2026-12-23) PC-225 덧붙임 2 받음 - 목소리 칸 하나 + ☑Azure ☑Google
+
+- clipfly a029072 그대로: js/voice-page.js · css/voice.css 베끼고 VoiceServlet 화면 <main> 의 목소리 칸 둘(웹-281)을 칸 하나 + 체크박스 Azure · Google 로(켠 서비스 목소리만 목록, 둘 다 끌 수 없음, Google 키가 없으면 체크박스 숨김).
+- VoiceGoogleTest · VoiceServletTest 본문(웹-281 전 모양으로 돌아간 vcUse 줄), 되돌리면 VoiceGoogleTest · VoiceClipflySyncTest 깨짐 확인. 전체 856건 통과.
+- 할 것: 로컬 배포(VoiceServlet class · js/voice-page.js · css/voice.css). 운영은 홍TV님 결정 뒤.
