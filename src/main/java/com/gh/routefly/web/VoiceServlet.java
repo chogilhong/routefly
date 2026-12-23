@@ -72,9 +72,10 @@ public class VoiceServlet extends HttpServlet {
         resp.setHeader("X-Robots-Tag", "noindex");
         if (req.getParameter("list") != null) {
             String key = RouteflyConfig.get("voice.azure.key"), region = region();
-            if (blank(key) || region == null) { json(resp, 503, err("voice.azure.key · voice.azure.region 설정이 없습니다")); return; }
-            String list = voicesJson;
-            if (list == null || System.currentTimeMillis() - voicesAt > 24 * 3600_000L) {
+            boolean azure = !blank(key) && region != null;
+            if (!azure && !GoogleTts.ready()) { json(resp, 503, err("voice.azure.key · voice.azure.region 설정이 없습니다")); return; }
+            String list = azure ? voicesJson : "[]";   // Google 키만 있어도 Google 목소리는 고르게(점검 18차 S6 - 만들기 doPost 와 같게)
+            if (azure && (list == null || System.currentTimeMillis() - voicesAt > 24 * 3600_000L)) {
                 try {
                     HttpResponse<String> r = HTTP.send(HttpRequest.newBuilder(URI.create("https://" + region + ".tts.speech.microsoft.com/cognitiveservices/voices/list"))
                             .timeout(Duration.ofSeconds(20)).header("Ocp-Apim-Subscription-Key", key).GET().build(), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));

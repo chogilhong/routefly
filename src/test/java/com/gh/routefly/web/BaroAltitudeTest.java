@@ -26,7 +26,7 @@ public class BaroAltitudeTest {
         assertTrue("앱에 등록", read("app/android/app/src/main/java/kr/routefly/app/MainActivity.java").contains("registerPlugin(RfBaroPlugin.class);"));
         String hike = read("src/main/webapp/js/hike.js");
         assertTrue("기록 시작 · 끝에 켜고 끔", hike.contains("var BARO = plugin(\"RfBaro\");") && hike.contains("bgStopAll();\n        baroStart();") && hike.contains("bgStopAll();   // 화면을 벗어났다 온 산행의 옛 감시 · 알림도\n        baroStop();"));
-        assertTrue("점마다 기압", hike.contains("if (!hike.sim && hike.hpa != null) pt.push(Math.round(hike.hpa * 100) / 100);"));
+        assertTrue("점마다 기압", hike.contains("if (!hike.sim && hike.hpa != null && Math.abs(Date.now() - (hike.hpaT || 0)) < 30000) pt.push(Math.round(hike.hpa * 100) / 100);"));
         assertTrue("끝낼 때 높이로", hike.contains("var be = RF.baroEle(c, hike.track);") && hike.contains("rec.track = RF.fillTrackEle(c, be.track);") && hike.contains("RF.trackClimb(be.track)"));
         assertTrue("따라가기 kit 에 baroEle", read("src/main/webapp/js/kit-hike.js").contains("function baroEle("));
     }

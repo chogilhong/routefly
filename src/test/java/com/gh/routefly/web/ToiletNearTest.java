@@ -80,7 +80,7 @@ public class ToiletNearTest {
         assertTrue("처음 쓸 때 한 번 받음", js.contains("jsonOnce(\"data/toilets.json\")"));
         assertTrue("지도에 띄울 때 OSM 출처", js.contains("© OpenStreetMap contributors, 현장과 다를 수 있습니다."));
         assertTrue("카카오맵 링크", js.contains("RF.stayMapLink(x.t.n || \"화장실\", x.t.a, x.t.o)"));
-        assertTrue("산속에서도 - 서비스워커가 담음 · 캐시 이름 올림", sw.contains("\"data/peak-elev.json\", \"data/toilets.json\"]") && sw.contains("var SHELL = \"rf-shell-v481\""));
+        assertTrue("산속에서도 - 서비스워커가 담음 · 캐시 이름 올림", sw.contains("\"data/peak-elev.json\", \"data/toilets.json\",") && sw.contains("var SHELL = \"rf-shell-v482\""));
         assertTrue("따라가기 작은 파일에 셈", read("src/main/webapp/js/kit-hike.js").contains("nearToilets: nearToilets"));
     }
 }

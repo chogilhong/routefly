@@ -31,6 +31,12 @@ public class RfBaroPlugin extends Plugin implements SensorEventListener {
     @PluginMethod
     public void start(PluginCall call) {
         synchronized (this) {
+            if (sm != null && sensor != null) {   // 이미 도는 중(이어 걷기 · 두 번 부름) - 받아 둔 평균을 버리지 않음(점검 18차 A7)
+                JSObject r = new JSObject();
+                r.put("has", true);
+                call.resolve(r);
+                return;
+            }
             stopNow();
             sm = (SensorManager) getContext().getSystemService(Context.SENSOR_SERVICE);
             sensor = sm == null ? null : sm.getDefaultSensor(Sensor.TYPE_PRESSURE);

@@ -221,7 +221,7 @@ public class CourseSubmitServlet extends HttpServlet {
     static int sweep(File dir, long now) {
         File[] fs = dir.listFiles();
         int n = 0;
-        if (fs != null) for (File f : fs) if (f.isFile() && now - f.lastModified() > KEEP_MS && f.getName().matches("\\.?s-[0-9a-f-]+\\.(gpx|json)(\\.tmp)?") && f.delete()) n++;
+        if (fs != null) for (File f : fs) if (f.isFile() && now - f.lastModified() > KEEP_MS && f.getName().matches("\\.?s-[0-9a-f-]+\\.(gpx|json)((\\.[0-9]+-[0-9a-f]+)?\\.tmp)?") && f.delete()) n++;
         return n;
     }
 

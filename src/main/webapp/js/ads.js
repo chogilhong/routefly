@@ -108,12 +108,20 @@
             f.style.cssText = "display:block;width:160px;height:284px;border:0;border-radius:10px;background:#000";
             box.appendChild(note); box.appendChild(f);
             spot.appendChild(box);
+            // 자리가 숨으면(창을 좁힘 · 따라가기에서 코스를 엶) 영상을 멈춤 - 안 보이는 데서 계속 받고 돌았음(점검 18차 W5), 다시 보이면 이어 틂
+            var src = f.src;
+            if (window.IntersectionObserver) new IntersectionObserver(function (es) {
+                var on = es.some(function (e) { return e.isIntersecting; }) && spot.offsetWidth > 0;
+                if (!on && f.getAttribute("src")) f.removeAttribute("src");
+                else if (on && !f.getAttribute("src")) f.src = src;
+            }).observe(spot);
         });
     }
     function coupangRails(spots) {
         // 오른쪽 자리는 쿠팡을 넣지 않고 빈 채로 둠(2026-12-02 홍TV님 "왼쪽은 놔 두고 오른쪽만" 쿠팡 사진을 뺌) - 자리는 지우지 않아 애드센스 설정이 생기면 fill 이 채움
         function right(s) { return s.classList.contains("adRail") && s.classList.contains("right"); }
-        spots.filter(right).forEach(videoRail);   // 그 빈 오른쪽 자리에 우리 소개 영상(쿠팡이 왼쪽에 나오는 모든 화면)
+        // 그 빈 오른쪽 자리에 우리 소개 영상 - 왼쪽에 쿠팡 카드가 실제로 나올 때만(점검 18차 W3, 홍TV님 "왼쪽에 쿠팡 광고 잇는 곳에는 오른쪽에는 모두 넣어")
+        var rights = spots.filter(right);
         spots = spots.filter(function (s) { return !right(s); });
         if (!spots.length) return;
         // 산 · 코스 페이지가 이미 받은 것이 있으면 그것(window.rfPartnersP - 같은 화면에서 두 번 나가던 것, 점검 15차 D8)
@@ -122,6 +130,7 @@
                 return f && f.name && /^https:\/\/(link\.coupang\.com|coupa\.ng)\//.test(f.href || "") && /^https:\/\//.test(f.img || "");
             });
             if (!list.length) { drop(spots); return; }
+            rights.forEach(videoRail);
             var start = Math.floor(Math.random() * list.length);
             spots.forEach(function (spot, i) {
                 var f = list[(start + i) % list.length];
@@ -149,7 +158,7 @@
                     spot.appendChild(box);
                 });
             });
-        }).catch(function () { drop(spots); });
+        }).catch(function () { window.rfPartnersP = null; drop(spots); });   // 실패한 약속을 남기지 않음 - 다음 화면 조각이 다시 받게(점검 18차 W4)
     }
     function whenShown(el, f) {
         if (el.offsetWidth > 0) { f(); return; }

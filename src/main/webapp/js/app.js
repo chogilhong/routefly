@@ -1481,7 +1481,7 @@
             for (var i = 0; i < c.lat.length; i++) { var x = RF.distM(n.lat, n.lon, c.lat[i], c.lon[i]); if (x < bd) { bd = x; bi = i; } }
             return { d: c.dist[bi], id: n.photo, img: null, shownAt: 0 };
         });
-        photos.forEach(function (ph) { flyPhoto(ph.id).then(function (b) { if (!b) return; var im = new Image(); im.onload = function () { ph.img = im; }; im.src = URL.createObjectURL(b); }); });
+        photos.forEach(function (ph) { flyPhoto(ph.id).then(function (b) { if (!b) return; var im = new Image(), u = URL.createObjectURL(b); im.onload = function () { ph.img = im; URL.revokeObjectURL(u); }; im.onerror = function () { URL.revokeObjectURL(u); }; im.src = u; }); });   // 다 읽은 그림은 주소를 놓음(점검 18차 W11)
         var lines = wrapText(g, credit, W - 40, Math.max(16, Math.round(W / 70)));
         // 높이는 기록 보기와 같이 지형 자료 높이(RF.terrainEles - 폰 GPS 높이는 약 25m 높음, 2026-11-25 홍TV님 "둘 다 해"). 받는 동안(6초까지)은 해발 · 그래프를 숨김,
         // 못 받으면 기록 높이 그대로. 비행(카메라)은 그대로 c 를 씀 - 높이 글 · 그래프만 ec

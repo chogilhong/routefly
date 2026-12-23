@@ -2582,3 +2582,16 @@ PC 차례: 53 → 54 → 55 → 65 → 66 → 67 → 68 맞춤 · 목소리 · �
 - 이 웹 세션에서 홍TV님 말씀: "운영 배포해" - main 끝(44481249 curious.json 4편 sHE0T5pJ2Og 포함)을 운영으로.
 - PC 할 것: pull → 전체 테스트(859건) → war → 배포 열쇠로 운영 배포 + 로컬 복사(asset-versions.json 도) → 기동 로그 · 운영 /m/ 에 "짧은 영상 4편" · 등산 시계 줄 확인(routefly-check).
 - 그 뒤 웹-309 · 310(relocate2 원문 대조) 이어서.
+
+## 웹-312 (2026-12-23) 점검 18차 - 홍TV님 "전체적으로 점검 해보자 … 코스점검까지" → "전부 고쳐"
+
+- 고친 것 모두: docs/review-18-2026-12-23.md(서버 S1 ~ S7 · 따라가기 기록 H1 ~ H7 · 앱 A1 ~ A7 · 화면 W1 ~ W11 · 배치 B1 ~ B4 · L6 · L14 · 코스 점검 결과).
+- 클라우드 전체 869건 통과(859 + Checkup18Test 10건), node course-kit 991/991 · checkup16-screen 62. split.js 다시 만듦. 서비스워커 rf-shell-v482.
+- PC 할 것(로컬은 저절로):
+  1. routefly pull → 전체 테스트 869건 → 로컬 복사 배포 · 기동 로그. 화면 확인: 더보기 창 링크 → 뒤로 가기에 창이 닫혀 있음 · 게임 목록에서 CPU 가 안 돎 · 넓은 화면 오른쪽 영상(왼쪽 쿠팡이 있을 때) · 창을 좁히면 영상 멈춤.
+  2. /api/mcp 저녁(17시 뒤) mountain_weather 가 500 이 아니라 날씨 줄(routefly-check).
+  3. 앱(app/) - MainActivity · RfGpx · RfBaro · RfGallery 가 바뀌어 다시 빌드 · 설치가 필요(Android Studio 빌드가 되는지부터. 클라우드는 안드로이드 SDK 가 없어 컴파일 못 봄). 폰에서: 3D 영상 저장(큰 것) · 카톡에서 GPX 로 앱 처음 열기 · 알림 권한 끈 채 산행 시작 · 뒤로 가기. 설치는 홍TV님 "앱 설치해" 뒤에.
+  4. routefly-batch: 웹 커밋(routefly-batch 7681852)을 pull → `.claude\run-tests.ps1` 전체(새 CheckupRound18Test 3 · CheckupRound18CourseTest 3 · CheckupRound18DemTest 1 - 클라우드는 fxms jar 가 없어 Dem 테스트만 돌림). 배치 배포는 홍TV님 "배치 배포해" 뒤에만. 주의: courseImport 는 폴더(walk/ · bike/ · hike/) 안 GPX 를 다음 회차에 한 번씩 다시 넣음(L14 해시에 폴더 종류).
+  5. 코스 점검 summit 16 표(review-18 맨 아래)는 운영 지도로 보고 정상 자리 원문 확인이 필요한 산만 알려 주세요(바꾸지는 않음).
+- 운영 배포는 홍TV님 "배포해" 뒤에.
+

@@ -207,9 +207,9 @@ pending.push(Promise.all([swInstall(["https://x/routefly/anbu.html"]), swInstall
     var has = function (x, f) { return x.files.indexOf(f) >= 0; };
     eq("안부 화면이 깔면 공통만 - 따라가기 · 3D 파일 안 받음(15차 D5)", [has(r[0], "js/hike.js"), has(r[0], "js/kit-app.js"), has(r[0], "js/rf-theme.js"), r[0].files.length], [false, false, true, 17]);   // + 공통 메뉴 js/nav.js · css/nav.css(2026-12-06)
     eq("3D 화면이 깔면 3D 묶음 · 따라가기 · 산악회는 안 받음", [has(r[1], "js/kit-app.js"), has(r[1], "./"), has(r[1], "js/hike.js"), has(r[1], "js/party.js")], [true, true, false, false]);
-    eq("따라가기가 깔면 예전처럼 모두(산속에서 여는 화면)", [r[2].files.length, has(r[2], "js/party.js"), has(r[2], "park.html"), has(r[2], "js/map-early.js")], [61, true, true, true]);   // + js/nav.js · css/nav.css(2026-12-06) · data/toilets.json(2026-12-14 가까운 화장실)
+    eq("따라가기가 깔면 예전처럼 모두(산속에서 여는 화면)", [r[2].files.length, has(r[2], "js/party.js"), has(r[2], "park.html"), has(r[2], "js/map-early.js")], [63, true, true, true]);   // + js/nav.js · css/nav.css(2026-12-06) · data/toilets.json(2026-12-14 가까운 화장실) · knps-shelters · mountains-more(18차 W7)
     eq("새 판으로 바뀔 때 예전 rf-shell 에 따라가기가 있었으면 그 묶음도 다시", [has(r[3], "js/hike.js"), has(r[3], "js/kit-hike.js")], [true, true]);
-    eq("아는 화면이 없으면 모두(예전 57개 + 머리 스크립트 map-early.js)", r[4].files.length, 61);   // + js/nav.js · css/nav.css(2026-12-06) · data/toilets.json(2026-12-14)
+    eq("아는 화면이 없으면 모두(예전 57개 + 머리 스크립트 map-early.js)", r[4].files.length, 63);   // + js/nav.js · css/nav.css(2026-12-06) · data/toilets.json(2026-12-14) · 18차 W7 둘
     eq("미리 받기도 브라우저 캐시를 거치지 않음(15차 C10)", r[2].cache.every(function (c) { return c === "no-cache"; }), true);
 }));
 
@@ -508,6 +508,16 @@ function mapEarly(attrs, hash) {
     d.s("방포항", {});
     eq("🔗 은 폰 공유 창으로 그 포인트 주소", [shared[0].url, shared[0].title], ["https://x/tidefly.html?p=%EB%B0%A9%ED%8F%AC%ED%95%AD&lang=ko", "타이드플라이 - 방포항"]);
     assert(TF.indexOf("var urlQ = /[?&]p=([^&#]*)/.exec(location.search) || /[?&]q=([^&#]*)/.exec(location.search);") > 0, "?p= 로 열면 그 카드"); n++;
+})();
+
+// ---- 18차 W6: 화면 담는 열쇠 - 정적 화면은 ?뒤를 뺌, 산 페이지는 ?open= 만 남김
+(function () {
+    var ctx = { self: { addEventListener: function () { }, location: "https://x/routefly/sw.js" }, URL: URL, Promise: Promise, caches: {}, fetch: function () { } };
+    vm.runInNewContext(read("sw.js"), ctx);
+    var b = "https://x/routefly/";
+    eq("shellKey", [ctx.shellKey(b + "park.html?name=a#x"), ctx.shellKey(b + "m/%EC%A7%80?open=steep&from=mcp"), ctx.shellKey(b + "m/%EC%A7%80?from=mcp"), ctx.shellKey(b + "en/m/Jirisan?open=peaks"),
+        ctx.shellKey(b + "m/?q=a"), ctx.shellKey(b + "c/abc?from=x")],
+        [b + "park.html", b + "m/%EC%A7%80?open=steep", b + "m/%EC%A7%80", b + "en/m/Jirisan?open=peaks", b + "m/", b + "c/abc"]);
 })();
 
 Promise.all(pending).then(function () { console.log("OK " + n); }, function (e) { console.error(e); process.exit(1); });

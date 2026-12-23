@@ -119,7 +119,7 @@ public class PartyServlet extends HttpServlet {
             Json.fail(resp, 410, e.getMessage());
         } catch (IllegalArgumentException | IllegalStateException e) {
             if (lookup && e.getMessage() != null && e.getMessage().contains("찾지 못했습니다")) missed = true;   // 없는 코드 - 하나씩 쳐 보기 막기
-            Json.fail(resp, 400, e.getMessage());
+            Json.fail(resp, 400, userMsg(e));
         } catch (SecurityException e) {
             if (lookup && path.startsWith("/office/")) missed = true;   // 틀린 사무실 링크 - 하나씩 쳐 보기 막기
             Json.fail(resp, 403, e.getMessage());
@@ -232,6 +232,16 @@ public class PartyServlet extends HttpServlet {
             if (sb.length() > max) throw new IOException("too large");
         }
         return JsonParser.parseString(sb.toString()).getAsJsonObject();
+    }
+
+    /**
+     * 순수 함수 - 400 답에 보낼 글: 우리가 던진 한국어 글만 그대로, Gson · 숫자 읽기 같은 안쪽 글("Not a JSON Object" · "For input string")은
+     * "요청을 읽지 못했습니다."(점검 18차 S5 - CLAUDE.md "오류 응답에 내부 사정을 넣지 않음").
+     */
+    static String userMsg(RuntimeException e) {
+        String m = e == null ? null : e.getMessage();
+        return m != null && !(e instanceof NumberFormatException) && !(e instanceof com.google.gson.JsonParseException) && m.codePoints().anyMatch(c -> c >= 0xAC00 && c <= 0xD7A3)
+                ? m : "요청을 읽지 못했습니다.";
     }
 
     /** 처리(시험이 store · 시각을 넣음). 잘못된 값 → IllegalArgumentException, 권한 없음 → SecurityException, 끝난 방 → Party.Ended. */

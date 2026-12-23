@@ -7,7 +7,7 @@
  *   - MapLibre(vendor): 바뀌지 않으므로 받아 둔 것 먼저
  *   - 판 붙은 js · css(js/x.js?v=내용 해시 - war 만들 때 tools/minify/version.js 가 붙임, 2026-11-01): 내용이 바뀌면 주소가 바뀌므로 받아 둔 것 먼저
  */
-var SHELL = "rf-shell-v481", API = "rf-api-v1", TILES = "rf-tiles-rt-v1", OFFLINE = "rf-offline-v1";
+var SHELL = "rf-shell-v482", API = "rf-api-v1", TILES = "rf-tiles-rt-v1", OFFLINE = "rf-offline-v1";
 var TILE_KEEP = 1500;   // 지나가며 본 타일은 이만큼만 남깁니다(저장 공간)
 // 2026-10-09 점검: API 캐시도 한도 - 지도를 움직일 때마다 목록 주소(bbox)가 하나씩 늘어 끝없이 커졌습니다.
 // 오프라인 저장한 코스는 OFFLINE 캐시에 따로 있어 지워지지 않습니다.
@@ -22,7 +22,8 @@ var SHELL_SETS = {
     map: ["js/map-early.js", "vendor/maplibre-gl-5.24.0/maplibre-gl.js", "vendor/maplibre-gl-5.24.0/maplibre-gl.css", "vendor/rfmap-1.1.8/rfmap.js"],
     app: ["./", "index.html", "js/root-go.js", "js/kit-app.js", "js/app.js", "vendor/pmtiles-4.5.0/pmtiles.js", "data/mountains100.json", "data/park-notes.json"],
     hike: ["hike.html", "js/early.js", "js/kit-hike.js", "js/hike.js", "js/party-kit.js", "js/party-bar.js", "vendor/maplibre-contour-0.1.1/maplibre-contour.min.js", "img/kakaomap.png",
-        "data/series.json", "data/mountains100.json", "data/park-notes.json", "data/knps-close.json", "data/np-stamps.json", "data/peak-elev.json", "data/toilets.json"],   // 🚻 가까운 화장실(2026-12-14) - 산속에서도
+        "data/series.json", "data/mountains100.json", "data/park-notes.json", "data/knps-close.json", "data/np-stamps.json", "data/peak-elev.json", "data/toilets.json",   // 🚻 가까운 화장실(2026-12-14) - 산속에서도
+        "data/knps-shelters.json", "data/mountains-more.json"],   // 대피소 예약 카드 · 이름난 산 찾기도 산속에서(점검 18차 W7 - 따라가기 목록이 부르는데 빠졌었음)
     party: ["party.html", "js/kit-party.js", "js/party-kit.js", "js/party.js", "vendor/qrcode-generator-1.4.4/qrcode.js"],
     trip: ["trip.html", "js/kit-trip.js", "js/trip.js", "vendor/pmtiles-4.5.0/pmtiles.js", "vendor/maplibre-contour-0.1.1/maplibre-contour.min.js"],   // 🗺 기록 보기(🛩 3D · 💾 저장이 여기로 옮김) · 따라가기가 부르는 ads.js 도 산속에서(점검 14차 D1)
     park: ["park.html", "js/kit-park.js", "js/park.js", "data/park-notes.json", "data/knps-close.json"],
@@ -157,11 +158,21 @@ function tellUpdated() {
     }
     return send().then(function () { return new Promise(function (r) { setTimeout(r, 3000); }); }).then(send);
 }
+/**
+ * 화면 파일을 담는 열쇠: 정적 화면은 ?뒤를 뺀 주소 하나로. 서버가 그리는 산 페이지(/m/ · /en/m/)는 ?open= 이 화면을 바꾸므로(펼칠 칸 · 순위) 그것만 남김 -
+ * 전에는 ?open=steep 으로 연 화면이 그 산의 신호 없을 때 화면이 되었음(점검 18차 W6). 나머지 ?뒤(?from= · ?c= 등)는 그대로 뺌.
+ */
+function shellKey(url) {
+    var u = url.split("#")[0], q = u.indexOf("?"), path = q < 0 ? u : u.slice(0, q);
+    if (q < 0 || !/\/m\/[^/]+$/.test(path)) return path;
+    var m = /[?&]open=([^&]*)/.exec(u.slice(q));
+    return m ? path + "?open=" + m[1] : path;
+}
 function networkFirst(e, cacheName) {
     var req = e.request;
     // 화면 파일은 ?뒤를 뺀 주소 하나로 - park.html?name=… · ?debug 마다 한 벌씩 쌓여 끝없이 커졌음(2026-10-11 오픈 전 점검).
     // 화면은 주소의 ?뒤를 스스로 읽으므로 받아 둔 것 하나로 됩니다
-    var key = cacheName === SHELL ? req.url.split("#")[0].split("?")[0] : req;
+    var key = cacheName === SHELL ? shellKey(req.url) : req;
     var fresh = req.mode === "navigate" ? fetch(req, { cache: "no-cache" }).catch(function () { return fetch(req); })
         // API 는 서버가 정한 5분(max-age=300) 동안 브라우저가 받아 둔 것을 씀 - 예전엔 늘 no-cache 로 물어 코스를 누를 때마다
         // 톰캣 · DB 까지 갔음(2026-10-11 오픈 전 점검). 자료는 배치가 돌 때만 바뀝니다. 화면 파일은 배포가 바로 보이게 그대로 no-cache

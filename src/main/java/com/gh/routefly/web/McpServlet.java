@@ -65,7 +65,14 @@ public class McpServlet extends HttpServlet {
         String base = ShareServlet.baseUrl(RouteflyConfig.get("site.baseUrl"), req.getScheme(), req.getServerName(), req.getServerPort(),
                 req.getContextPath(), req.getHeader("X-Forwarded-Proto"));
         McpMore.load(getServletContext());   // 대피소 · 산불예방 통제 · 출조 포인트(2026-12-15)
-        JsonObject out = handle(body, peaks(), Toilets.load(getServletContext()), base, Radar::at, McpApi.of(getServletContext(), req, resp));
+        JsonObject out;
+        try {
+            out = handle(body, peaks(), Toilets.load(getServletContext()), base, Radar::at, McpApi.of(getServletContext(), req, resp));
+        } catch (RuntimeException e) {   // 어느 도구든 예상 못 한 값은 500 대신 JSON-RPC 오류로(점검 18차 S2 - 내부 글은 안 보냄)
+            getServletContext().log("mcp: " + e);
+            write(resp, error(null, -32603, "요청을 처리하지 못했습니다."));
+            return;
+        }
         String[] c = counted(body, out);   // AI 질문 수 - /stats(2026-12-14 홍TV님 "진행해"), PC 확인용(routefly-check)은 뺌
         if (c != null && !StatsFilter.selfCheck(req.getHeader("User-Agent"))) Stats.mcp(c[0], c[1], c[2] != null);
         if (out == null) {   // 알림(id 없음) - 답 없이 202
@@ -73,6 +80,12 @@ public class McpServlet extends HttpServlet {
             return;
         }
         write(resp, out);
+    }
+
+    /** 순수 함수 - 글 값만(객체 · 배열 · 없음은 null) - 모양이 틀린 요청이 500 이 되지 않게(점검 18차 S2). */
+    static String str(JsonObject o, String k) {
+        JsonElement e = o == null ? null : o.get(k);
+        return e != null && e.isJsonPrimitive() ? e.getAsString() : null;
     }
 
     private static void write(HttpServletResponse resp, JsonObject o) throws IOException {
@@ -143,13 +156,13 @@ public class McpServlet extends HttpServlet {
         if (body == null || !body.isJsonObject()) return error(null, -32600, "요청 하나(JSON 객체)만 받습니다.");
         JsonObject m = body.getAsJsonObject();
         JsonElement id = m.get("id");
-        String method = MountainServlet.str(m, "method");
-        if (!"2.0".equals(MountainServlet.str(m, "jsonrpc")) || method == null) return error(id, -32600, "jsonrpc 2.0 요청이 아닙니다.");
+        String method = str(m, "method");
+        if (!"2.0".equals(str(m, "jsonrpc")) || method == null) return error(id, -32600, "jsonrpc 2.0 요청이 아닙니다.");
         if (id == null || id.isJsonNull()) return null;   // 알림(notifications/initialized 등)
         JsonObject params = m.has("params") && m.get("params").isJsonObject() ? m.getAsJsonObject("params") : new JsonObject();
         switch (method) {
             case "initialize":
-                return result(id, initialize(MountainServlet.str(params, "protocolVersion")));
+                return result(id, initialize(str(params, "protocolVersion")));
             case "ping":
                 return result(id, new JsonObject());
             case "tools/list": {
@@ -158,7 +171,7 @@ public class McpServlet extends HttpServlet {
                 return result(id, r);
             }
             case "tools/call":
-                return call(id, MountainServlet.str(params, "name"),
+                return call(id, str(params, "name"),
                         params.has("arguments") && params.get("arguments").isJsonObject() ? params.getAsJsonObject("arguments") : new JsonObject(), peaks, toilets, base, rain, api);
             default:
                 return error(id, -32601, "없는 방법입니다: " + method);
@@ -236,7 +249,7 @@ public class McpServlet extends HttpServlet {
         if (McpMore.freeTool(name)) return McpMore.callFree(id, name, args, peaks, base, api);
         switch (name) {
             case "find_mountain": {
-                String q = clean(MountainServlet.str(args, "query"));
+                String q = clean(str(args, "query"));
                 if (q == null) return toolText(id, "산 이름(query)을 적어 주세요.", null, true);
                 List<JsonObject> found = search(peaks, q);
                 JsonObject s = new JsonObject();
@@ -245,10 +258,10 @@ public class McpServlet extends HttpServlet {
                 for (JsonObject p : found) {
                     JsonObject o = brief(p, base);
                     arr.add(o);
-                    t.append("- ").append(MountainServlet.str(o, "name"))
-                            .append(o.has("region") ? " (" + MountainServlet.str(o, "region") + ")" : "")
+                    t.append("- ").append(str(o, "name"))
+                            .append(o.has("region") ? " (" + str(o, "region") + ")" : "")
                             .append(o.has("height_m") ? " " + o.get("height_m").getAsInt() + "m" : "")
-                            .append(" · ").append(MountainServlet.str(o, "url")).append('\n');
+                            .append(" · ").append(str(o, "url")).append('\n');
                 }
                 s.add("mountains", arr);
                 return toolText(id, found.isEmpty() ? "'" + q + "' 에 맞는 산을 찾지 못했습니다(routefly 는 100대 명산과 이름난 산을 다룹니다)." : t.toString().trim(), s, false);
@@ -258,14 +271,14 @@ public class McpServlet extends HttpServlet {
             case "toilet_near_mountain":
             default: {
                 if (!McpMore.mountainTool(name) && !List.of("mountain_info", "rain_near_summit", "toilet_near_mountain").contains(name)) return error(id, -32602, "없는 도구입니다: " + name);
-                String q = clean(MountainServlet.str(args, "mountain"));
+                String q = clean(str(args, "mountain"));
                 if (q == null) return toolText(id, "산 이름(mountain)을 적어 주세요.", null, true);
                 JsonObject p = one(peaks, q);
                 if (p == null) {
                     List<JsonObject> many = search(peaks, q);
                     if (many.isEmpty()) return toolText(id, "'" + q + "' 산을 찾지 못했습니다. find_mountain 으로 먼저 찾아 보세요.", null, true);
                     StringBuilder t = new StringBuilder("'" + q + "' 에 맞는 산이 여럿입니다. id 로 다시 물어 주세요:");
-                    for (JsonObject o : many) t.append(' ').append(MountainServlet.str(o, "id")).append(';');
+                    for (JsonObject o : many) t.append(' ').append(str(o, "id")).append(';');
                     return toolText(id, t.substring(0, t.length() - 1), null, true);
                 }
                 if (McpMore.mountainTool(name)) return McpMore.call(id, name, p, peaks, base, api);
@@ -282,12 +295,12 @@ public class McpServlet extends HttpServlet {
     static String[] counted(JsonElement body, JsonObject out) {
         if (body == null || !body.isJsonObject() || out == null || !out.has("result") || !out.get("result").isJsonObject()) return null;
         JsonObject b = body.getAsJsonObject();
-        if (!"tools/call".equals(MountainServlet.str(b, "method")) || !b.has("params") || !b.get("params").isJsonObject()) return null;
-        String tool = MountainServlet.str(b.getAsJsonObject("params"), "name");
+        if (!"tools/call".equals(str(b, "method")) || !b.has("params") || !b.get("params").isJsonObject()) return null;
+        String tool = str(b.getAsJsonObject("params"), "name");
         JsonObject r = out.getAsJsonObject("result");
         boolean miss = r.has("isError") && r.get("isError").getAsBoolean();
         String id = null;
-        if (!miss && r.has("structuredContent") && r.get("structuredContent").isJsonObject()) id = MountainServlet.str(r.getAsJsonObject("structuredContent"), "id");
+        if (!miss && r.has("structuredContent") && r.get("structuredContent").isJsonObject()) id = str(r.getAsJsonObject("structuredContent"), "id");
         return new String[] {tool, id, miss ? "miss" : null};
     }
 
@@ -317,7 +330,7 @@ public class McpServlet extends HttpServlet {
         for (JsonElement e : peaks) {
             if (!e.isJsonObject()) continue;
             JsonObject o = e.getAsJsonObject();
-            String id = MountainServlet.str(o, "id"), nm = MountainServlet.str(o, "name");
+            String id = str(o, "id"), nm = str(o, "name");
             if (id != null && id.contains(k) || nm != null && nm.contains(k)) out.add(o);
             if (out.size() >= MAX_FOUND) break;
         }
@@ -332,14 +345,14 @@ public class McpServlet extends HttpServlet {
     /** 순수 함수 - 찾기 결과 한 줄 {id, name, region, height_m, height_src, hundred, url}. 높이는 공식 값(elev)만. */
     static JsonObject brief(JsonObject p, String base) {
         JsonObject o = new JsonObject();
-        String id = MountainServlet.str(p, "id") != null ? MountainServlet.str(p, "id") : MountainServlet.str(p, "name");
+        String id = str(p, "id") != null ? str(p, "id") : str(p, "name");
         o.addProperty("id", id);
-        o.addProperty("name", MountainServlet.str(p, "name") != null ? MountainServlet.str(p, "name") : id);
-        if (MountainServlet.str(p, "region") != null) o.addProperty("region", MountainServlet.str(p, "region"));
+        o.addProperty("name", str(p, "name") != null ? str(p, "name") : id);
+        if (str(p, "region") != null) o.addProperty("region", str(p, "region"));
         Integer h = MountainServlet.elev(p);
         if (h != null) {
             o.addProperty("height_m", h);
-            o.addProperty("height_src", srcName(MountainServlet.str(p, "elev_src")));
+            o.addProperty("height_src", srcName(str(p, "elev_src")));
         }
         o.addProperty("hundred", !MountainServlet.isMore(p));
         o.addProperty("url", pageUrl(base, id));
@@ -355,34 +368,34 @@ public class McpServlet extends HttpServlet {
 
     private static JsonObject info(JsonElement id, JsonObject p, String base) {
         JsonObject s = brief(p, base);
-        StringBuilder t = new StringBuilder(MountainServlet.str(s, "name"));
-        if (s.has("region")) t.append(" (").append(MountainServlet.str(s, "region")).append(')');
+        StringBuilder t = new StringBuilder(str(s, "name"));
+        if (s.has("region")) t.append(" (").append(str(s, "region")).append(')');
         t.append(s.get("hundred").getAsBoolean() ? " - 산림청 100대 명산" : " - 이름난 산(100대 명산 밖)").append('\n');
         String top = MountainServlet.topName(p), climb = MountainServlet.climbName(p);
         if (top != null) s.addProperty("summit", top);
         if (climb != null) s.addProperty("climb_summit", climb);
         if (s.has("height_m"))
-            t.append("높이: ").append(top != null ? top + " " : "").append(s.get("height_m").getAsInt()).append("m(").append(MountainServlet.str(s, "height_src")).append(")\n");
+            t.append("높이: ").append(top != null ? top + " " : "").append(s.get("height_m").getAsInt()).append("m(").append(str(s, "height_src")).append(")\n");
         if (climb != null) t.append("오를 수 있는 정상: ").append(climb).append('\n');
         String closed = MountainServlet.closed(p);
         if (closed != null) {
             s.addProperty("closed", closed);
             t.append("⛔ 통제: ").append(closed).append('\n');
         }
-        t.append("routefly 산 페이지(등산 코스 · 3D 비행 · 폰 따라가기): ").append(MountainServlet.str(s, "url")).append('\n');
+        t.append("routefly 산 페이지(등산 코스 · 3D 비행 · 폰 따라가기): ").append(str(s, "url")).append('\n');
         JsonArray shorts = p.has("shorts") && p.get("shorts").isJsonArray() ? p.getAsJsonArray("shorts") : new JsonArray();
         JsonArray vids = new JsonArray();
         for (int i = 0; i < shorts.size(); i++) {
             if (!shorts.get(i).isJsonObject()) continue;
             JsonObject v = shorts.get(i).getAsJsonObject();
-            String vid = MountainServlet.str(v, "id");
+            String vid = str(v, "id");
             if (vid == null || !vid.matches("[A-Za-z0-9_-]{6,20}")) continue;
-            vids.add(video("shorts", MountainServlet.str(v, "title"), "https://www.youtube.com/shorts/" + vid));
+            vids.add(video("shorts", str(v, "title"), "https://www.youtube.com/shorts/" + vid));
             if (i == 0 && v.has("long") && v.get("long").isJsonObject()) {
-                String lid = MountainServlet.str(v.getAsJsonObject("long"), "id");
+                String lid = str(v.getAsJsonObject("long"), "id");
                 if (lid != null && lid.matches("[A-Za-z0-9_-]{6,20}")) vids.add(video("long", "「우리나라 산」 긴 영상", "https://www.youtube.com/watch?v=" + lid));
             }
-            String blog = i == 0 ? MountainServlet.str(v, "blog") : null;
+            String blog = i == 0 ? str(v, "blog") : null;
             if (MountainServlet.blogOk(blog)) vids.add(video("blog", "산 이야기 블로그 글", blog));
         }
         if (vids.size() > 0) {
@@ -390,7 +403,7 @@ public class McpServlet extends HttpServlet {
             t.append("산 이야기:");
             for (JsonElement e : vids) {
                 JsonObject v = e.getAsJsonObject();
-                t.append("\n- ").append(MountainServlet.str(v, "title") != null ? MountainServlet.str(v, "title") : MountainServlet.str(v, "kind")).append(" · ").append(MountainServlet.str(v, "url"));
+                t.append("\n- ").append(str(v, "title") != null ? str(v, "title") : str(v, "kind")).append(" · ").append(str(v, "url"));
             }
         }
         return toolText(id, t.toString().trim(), s, false);
@@ -411,7 +424,7 @@ public class McpServlet extends HttpServlet {
      */
     static JsonObject toilet(JsonElement id, JsonObject p, String base, JsonArray toilets) {
         JsonObject s = brief(p, base);
-        String name = MountainServlet.str(s, "name");
+        String name = str(s, "name");
         Double lat = num(p, "lat"), lon = num(p, "lon");
         if (toilets == null || toilets.isEmpty() || lat == null || lon == null)
             return toolText(id, name + " - 화장실 자료를 아직 준비하지 못했습니다.", s, true);
@@ -424,7 +437,7 @@ public class McpServlet extends HttpServlet {
             JsonObject r = toilets.get((int) n[1]).getAsJsonObject();
             double la = r.get("a").getAsDouble(), lo = r.get("o").getAsDouble();
             double km = Math.round(n[0] * 10) / 10.0;
-            String dir = Radar.dir(lat, lon, la, lo), nm = MountainServlet.str(r, "n"), src = Toilets.source(r), map = Toilets.mapLink(nm, la, lo);
+            String dir = Radar.dir(lat, lon, la, lo), nm = str(r, "n"), src = Toilets.source(r), map = Toilets.mapLink(nm, la, lo);
             JsonObject o = new JsonObject();
             o.addProperty("name", nm);
             o.addProperty("lat", la);
@@ -444,13 +457,13 @@ public class McpServlet extends HttpServlet {
         }
         s.addProperty("toilet_count", near.size());
         s.add("toilets", arr);
-        t.append("\n").append(Toilets.SRC).append("\n산 페이지: ").append(MountainServlet.str(s, "url"));
+        t.append("\n").append(Toilets.SRC).append("\n산 페이지: ").append(str(s, "url"));
         return toolText(id, t.toString(), s, false);
     }
 
     private static JsonObject rain(JsonElement id, JsonObject p, String base, BiFunction<Double, Double, JsonObject> rain) {
         JsonObject s = brief(p, base);
-        String name = MountainServlet.str(s, "name");
+        String name = str(s, "name");
         Double lat = num(p, "lat"), lon = num(p, "lon");
         JsonObject r = lat == null || lon == null ? null : rain.apply(lat, lon);
         if (r == null) {
@@ -460,17 +473,17 @@ public class McpServlet extends HttpServlet {
         s.addProperty("known", true);
         s.add("radar", r);
         int count = r.has("count") ? r.get("count").getAsInt() : 0;
-        StringBuilder t = new StringBuilder(name).append(" 정상 둘레 15km - 기상청 레이더 ").append(MountainServlet.str(r, "tm")).append(" 관측(예보 아님): ");
+        StringBuilder t = new StringBuilder(name).append(" 정상 둘레 15km - 기상청 레이더 ").append(str(r, "tm")).append(" 관측(예보 아님): ");
         if (count == 0) t.append("비 오는 지점 없음(본 지점 ").append(r.get("seen").getAsInt()).append("곳).");
         else {
             t.append("비 오는 지점 ").append(count).append("곳, 가장 센 곳 시간당 ").append(r.get("max").getAsDouble()).append("mm.");
             for (JsonElement e : r.getAsJsonArray("rain")) {
                 JsonObject w = e.getAsJsonObject();
-                String dir = MountainServlet.str(w, "dir");
+                String dir = str(w, "dir");
                 t.append("\n- ").append(dir == null || dir.isEmpty() ? "바로 둘레" : dir + "쪽 " + w.get("km").getAsDouble() + "km").append(" 시간당 ").append(w.get("mmh").getAsDouble()).append("mm");
             }
         }
-        t.append("\n산 페이지: ").append(MountainServlet.str(s, "url"));
+        t.append("\n산 페이지: ").append(str(s, "url"));
         return toolText(id, t.toString(), s, false);
     }
 

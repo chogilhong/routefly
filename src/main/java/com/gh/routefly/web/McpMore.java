@@ -449,7 +449,8 @@ final class McpMore {
     }
 
     private static Double dbl(JsonObject o, String k) {
-        return o.has(k) && o.get(k).isJsonPrimitive() ? o.get(k).getAsDouble() : null;
+        if (o == null || !o.has(k) || !o.get(k).isJsonPrimitive()) return null;   // 저녁 발표는 오늘 최저 · 최고가 없어 날 칸이 null(점검 18차 S1 - 17 ~ 23시 500)
+        try { return o.get(k).getAsDouble(); } catch (NumberFormatException e) { return null; }
     }
 
     /** 순수 함수 - 등산 코스 답(COURSE_MAX 줄까지): 이름 · 거리 · 오르막 · 최고 높이 · 코스 페이지. */

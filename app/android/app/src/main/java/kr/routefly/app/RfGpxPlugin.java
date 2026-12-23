@@ -21,16 +21,45 @@ public class RfGpxPlugin extends Plugin {
         pendingName = name;
         pendingText = text;
         pendingError = error;
+        receiving = false;
+        RfGpxPlugin.class.notifyAll();
     }
 
-    @PluginMethod
-    public void take(PluginCall call) {
+    /** 읽는 중 - 이 사이 take() 는 다 읽을 때까지(RECEIVE_WAIT_MS) 기다림. */
+    private static boolean receiving;
+    static final long RECEIVE_WAIT_MS = 8000;
+
+    /**
+     * MainActivity 가 파일을 읽기 시작할 때 부름(점검 18차 A4 - 앱이 GPX 로 처음 열릴 때 early.js 의 take() 가 읽기보다 먼저 와 빈 답을 받고 코스 모음으로 넘어갔음).
+     */
+    static synchronized void receiving() {
+        receiving = true;
+    }
+
+    /** 순수 셈(기다림 포함) - 맡긴 것을 꺼내고 비움. */
+    static JSObject takeNow(long waitMs) {
         JSObject r = new JSObject();
         synchronized (RfGpxPlugin.class) {
+            long end = System.currentTimeMillis() + waitMs;
+            while (receiving && pendingText == null && pendingError == null) {
+                long w = end - System.currentTimeMillis();
+                if (w <= 0) break;
+                try {
+                    RfGpxPlugin.class.wait(w);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    break;
+                }
+            }
             if (pendingText != null) { r.put("name", pendingName); r.put("text", pendingText); }
             else if (pendingError != null) r.put("error", pendingError);
             pendingName = pendingText = pendingError = null;
         }
-        call.resolve(r);
+        return r;
+    }
+
+    @PluginMethod
+    public void take(PluginCall call) {
+        new Thread(() -> call.resolve(takeNow(RECEIVE_WAIT_MS))).start();   // 기다리는 동안 다른 플러그인 부름을 막지 않게 따로
     }
 }

@@ -57,7 +57,7 @@ public class NavMenuTest {
                 && css.contains("html.rfNavTide .alarm { bottom:calc(76px + env(safe-area-inset-bottom)); }"));
         assertTrue("화면이 뒤에 말을 바꾸면 메뉴도 그 말로(드론 한/EN)", read("js/nav.js").contains("}).observe(html, { attributes: true, attributeFilter: [\"lang\"] });"));
         assertTrue("뜬 창이 있으면 탭을 숨김 - 내 기록 창 닫기 · 손전등 SOS 가 탭 밑에 깔렸음(2026-12-06 PC)",
-                css.contains("html:has(.sheet:not(#recSheet)[style*=\"display: flex\"], .sheet:not(#recSheet)[style*=\"display: block\"], #safety[style*=\"display: flex\"], #light[style*=\"display: flex\"]) .rfNav,\nhtml.rfNavCovered .rfNav { display:none !important; }")
+                css.contains("html:has(.sheet:not(#recSheet)[style*=\"display: flex\"], .sheet:not(#recSheet)[style*=\"display: block\"], #safety[style*=\"display: flex\"], #light[style*=\"display: flex\"]) .rfNav,\nhtml.rfNavCovered .rfNav,\nhtml.rfNavMap:has(.rfdlg-back) .rfNav { display:none !important; }")
                 && read("js/nav.js").contains("var COVER = \".sheet:not(#recSheet), #safety, #light\";"));
         // 2026-12-06 홍TV님 "내 기록을 클릭했더니 따라가기 화면 위에 팝업으로 뜨네. 독립적인 화면으로" - 뒤가 비치지 않는 전체 화면 · 탭은 그대로 · 주소 #rec · 뒤로 가기로 목록
         String hike = read("hike.html"), hj = read("js/hike.js");

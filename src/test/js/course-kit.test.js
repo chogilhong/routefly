@@ -2199,8 +2199,18 @@ eq("favJoinExtra 제목이 없으면 지금 이름의 길", [RF.favJoinExtra("#c
         eq("기압 높이 - 넣은 기록은 그대로", B[0][3] === Math.round(100 + 25 - 9), true);
         var gx = RF.gpxRecord(RF.recordGpx({ name: "기압", kind: "hike", start: t0, end: t0 + 1, ele: "baro-dem", track: r.track.slice(0, 3) }));
         eq("기압 높이 - GPX 에 rf:hpa · ele 남김", [gx.rec.track[0][5], gx.rec.track[0][4], gx.rec.ele], [B[0][5], 10, "baro-dem"]);
-        eq("기압 높이 - 오차만 있는 점은 길이 그대로", RF.gpxRecord(RF.recordGpx({ name: "x", kind: "hike", start: t0, end: t0 + 1, track: G.slice(0, 3) })).rec.track[0].length, 5);
+        eq("기압 높이 - 오차만 있는 점은 길이 그대로", RF.gpxRecord(RF.recordGpx({ name: "x", kind: "hike", start: t0, end: t0 + 1, track: G.slice(0, 3) })).rec.track[0].length, 5);        // 점검 18차 H3: 기압이 빠진 점(기압계가 늦음)은 앞뒤 기압 점 사이를 이어 줌 - GPS +25m 가 섞이지 않게(2분 안만)
+        var mix = B.map(function (p, k) { return k % 3 === 1 ? p.slice(0, 5) : p; }), rm = RF.baroEle(fc, mix), wm = 0;
+        rm.track.forEach(function (p, k) { wm = Math.max(wm, Math.abs(p[3] - (100 + 200 * k / 30))); });
+        eq("기압 높이 - 기압 없는 점도 앞뒤로 이어 3m 안", wm <= 3, true);
     })();
+    // 점검 18차 H1: 높이를 채워도 오차 · 기압 칸은 남음
+    var f5 = RF.fillTrackEle(fc, [[35.005, 127, 1000, null, 12, 990.5]]);
+    eq("fillTrackEle 오차 · 기압 칸 그대로", [f5[0].length, f5[0][4], f5[0][5]], [6, 12, 990.5]);
+    // 점검 18차 H2: 걸은 거리가 GPX 로 가고 오고, 요약이 없으면 점 사이로 셈
+    var wk = RF.gpxRecord(RF.recordGpx({ name: "w", kind: "hike", start: 1000, end: 3000, walked: 1234.4, done: 1100, track: tr.map(function (p) { return [p[0], p[1], p[2], 10]; }) })).rec;
+    eq("GPX 걸은 거리 · 끝낸 거리", [wk.walked, wk.done], [1234, 1100]);
+    eq("요약 없는 GPX 는 점 사이 거리", RF.gpxRecord('<gpx><trk><trkseg><trkpt lat="37" lon="127"><time>2026-12-20T00:00:00Z</time></trkpt><trkpt lat="37.01" lon="127"><time>2026-12-20T00:10:00Z</time></trkpt></trkseg></trk></gpx>').rec.walked, 1112);
 })();
 // 코스로 올리기 전 앞 · 뒤 자르기(2026-10-31 홍TV님 - 관리자만). 점 사이 약 111m, 좌표는 테스트 데이터
 (function () {

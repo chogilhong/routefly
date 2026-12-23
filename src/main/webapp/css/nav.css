@@ -46,7 +46,8 @@ html.rfNavHike:not(.picking) .rfNav, html.rfNavHike.partyOn .rfNav { display:non
 /* 화면 위에 뜬 창이 있으면 탭을 숨김(2026-12-06 PC 확인: 내 기록 창 "닫기" · 별거별거 손전등 SOS · 끄기 단추가 탭 밑에 깔렸음) -
    따라가기의 아래 창(.sheet 15개 · 안전 안내 #safety) · 손전등(#light). 내 기록(#recSheet)은 따로 된 화면이라 탭을 그대로 둠(2026-12-06 홍TV님). :has 가 없는 브라우저는 js/nav.js 가 html.rfNavCovered 로 */
 html:has(.sheet:not(#recSheet)[style*="display: flex"], .sheet:not(#recSheet)[style*="display: block"], #safety[style*="display: flex"], #light[style*="display: flex"]) .rfNav,
-html.rfNavCovered .rfNav { display:none !important; }
+html.rfNavCovered .rfNav,
+html.rfNavMap:has(.rfdlg-back) .rfNav { display:none !important; }   /* 지도 화면은 body 가 transform 칸이라 그 안의 묻는 창(rf-dialog)이 메뉴 밑에 깔렸음 - 창이 떠 있는 동안 메뉴를 숨김(점검 18차 W8) */
 /* 출조 · 드론(tidefly.css 색 이름) - 같은 모양에 그 화면 색을 이어 줌(밝은 · 어두운 화면 모두) */
 html.rfNavTide .rfNav, html.rfNavTide .rfNavMore { --panel:var(--card); --tx:var(--ink); --ln:var(--line); --sky:var(--link); }
 @media (max-width:767px) { html.rfNavTide .alarm { bottom:calc(76px + env(safe-area-inset-bottom)); } }   /* 출조 아래 알림 줄은 탭 위로 */   /* 지도 · 산행 중 · 산악회 방 줄 - 탭 없음(안전) */

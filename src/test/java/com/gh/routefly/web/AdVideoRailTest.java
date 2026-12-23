@@ -34,7 +34,10 @@ public class AdVideoRailTest {
         // 쿠팡을 넣는 곳(애드센스 설정이 없을 때 side 자리 모두)에서 오른쪽만 영상 - 왼쪽은 쿠팡 그대로
         int cr = js.indexOf("function coupangRails(spots) {"), end = js.indexOf("fetch(root + \"api/partners\")", cr);
         String head = js.substring(cr, end);
-        assertTrue(head.contains("spots.filter(right).forEach(videoRail);") && head.contains("spots = spots.filter(function (s) { return !right(s); });"));
+        assertTrue(head.contains("var rights = spots.filter(right);") && head.contains("spots = spots.filter(function (s) { return !right(s); });"));
+        // 왼쪽 쿠팡 카드가 나올 때만 오른쪽 영상(점검 18차 W3) - 상품이 없으면 영상도 없음
+        int empty = js.indexOf("if (!list.length) { drop(spots); return; }", cr), vid = js.indexOf("rights.forEach(videoRail);", cr);
+        assertTrue("상품을 본 뒤에 영상", empty > 0 && vid > empty);
         assertTrue("애드센스 설정이 없을 때만 coupangRails", js.contains("if (where === \"side\") { coupangRails(byWhere[where]); return; }"));
         assertFalse("화면마다 따로 표시하지 않음(한 벌)", js.contains("data-vid"));
 

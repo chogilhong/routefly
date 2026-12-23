@@ -172,13 +172,19 @@
     // ------------------------------------------------------------------ 돌리기
     var game = null, gameId = null, running = false, paused = false, last = 0, raf = 0;
     function loop(t) {
-        raf = requestAnimationFrame(loop);
         var dt = Math.min(0.05, (t - (last || t)) / 1000);
         last = t;
-        if (!running || paused) { presses.length = 0; return; }
+        // 멈췄거나 끝났으면 다음 그림을 청하지 않음 - 전에는 목록 · 끝 화면에서도 1초에 60번 돌아 노트북 배터리를 썼음(점검 18차 W10). 시작 · 이어 하기에서 kick
+        if (!running || paused) { presses.length = 0; raf = 0; return; }
+        raf = requestAnimationFrame(loop);
         var ps = presses.splice(0);
         game.update(dt, ps);
         game.draw();
+    }
+    function kick() {
+        if (raf) return;
+        last = 0;
+        raf = requestAnimationFrame(loop);
     }
     function over(text, btn) {
         $("overText").innerHTML = text;
@@ -192,7 +198,7 @@
         setScore(0);
         game.reset();
         running = true;
-        last = 0;
+        kick();
     }
     function end(msg) {
         running = false;
@@ -204,7 +210,7 @@
         if (!running) return;
         paused = !paused;
         $("pause").textContent = paused ? "▶" : "⏸";
-        if (paused) over(T("잠깐 멈춤", "Paused"), T("이어 하기", "Resume")); else $("over").hidden = true;
+        if (paused) over(T("잠깐 멈춤", "Paused"), T("이어 하기", "Resume")); else { $("over").hidden = true; kick(); }
     }
     $("pause").addEventListener("click", togglePause);
     $("startBtn").addEventListener("click", function () {

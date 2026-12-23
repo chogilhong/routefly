@@ -72,7 +72,7 @@ public class RfGalleryPlugin extends Plugin {
         final byte[] bytes;
         try {
             bytes = Base64.decode(data, Base64.DEFAULT);
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | OutOfMemoryError e) {   // 메모리가 모자라면 앱을 끄지 않고 실패로(웹이 공유 창으로) - 점검 18차 A2
             call.reject("bad data", "fail");
             return;
         }
@@ -81,10 +81,105 @@ public class RfGalleryPlugin extends Plugin {
             try {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) insertMedia(cr, bytes, name, mime, video);
                 call.resolve();
-            } catch (IOException | RuntimeException e) {
+            } catch (IOException | RuntimeException | OutOfMemoryError e) {
                 call.reject("save failed", "fail");
             }
         }).start();
+    }
+
+    /** 나눠 보내는 영상 한 조각 글 상한(4MB 남짓 원본) - 웹은 3MB 씩 보냄. */
+    static final int PART_B64 = 6_000_000;
+    /** 나눠 보내는 영상 전체 상한 - 1GB. */
+    static final long PART_MAX_BYTES = 1L << 30;
+    private Uri partUri;
+    private OutputStream partOut;
+    private long partBytes;
+
+    /**
+     * 큰 영상은 나눠서(점검 18차 A2 2026-12-23 - 8Mbps 3D 영상 1분이 60MB, base64 한 덩이로 받으면 글 160MB + 바이트로 메모리가 넘쳐 앱이 꺼졌음):
+     * mediaBegin({name}) → mediaPart({data}) 여러 번 → mediaEnd({ok}). 다 쓸 때까지 IS_PENDING, ok 가 아니거나 실패하면 지움. 한 번에 하나.
+     */
+    @PluginMethod
+    public void mediaBegin(PluginCall call) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) { call.reject("android 10+ only", "old"); return; }
+        String n = call.getString("name");
+        if (n == null || !n.matches("[A-Za-z0-9_.-]{1,100}\\.(webm|mp4)")) { call.reject("bad name", "fail"); return; }
+        synchronized (this) {
+            partAbort();
+            try {
+                ContentResolver cr = getContext().getContentResolver();
+                ContentValues v = new ContentValues();
+                v.put(MediaStore.MediaColumns.DISPLAY_NAME, n);
+                v.put(MediaStore.MediaColumns.MIME_TYPE, "video/" + n.substring(n.lastIndexOf('.') + 1));
+                v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/routefly");
+                v.put(MediaStore.MediaColumns.IS_PENDING, 1);
+                partUri = cr.insert(MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), v);
+                if (partUri == null) throw new IOException("insert failed");
+                partOut = cr.openOutputStream(partUri);
+                if (partOut == null) throw new IOException("open failed");
+                partBytes = 0;
+            } catch (IOException | RuntimeException e) {
+                partAbort();
+                call.reject("save failed", "fail");
+                return;
+            }
+        }
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void mediaPart(PluginCall call) {
+        String data = call.getString("data");
+        synchronized (this) {
+            if (partOut == null || data == null || data.isEmpty() || data.length() > PART_B64) { partAbort(); call.reject("bad data", "fail"); return; }
+            try {
+                byte[] b = Base64.decode(data, Base64.DEFAULT);
+                partBytes += b.length;
+                if (partBytes > PART_MAX_BYTES) throw new IOException("too big");
+                partOut.write(b);
+            } catch (IOException | RuntimeException | OutOfMemoryError e) {
+                partAbort();
+                call.reject("save failed", "fail");
+                return;
+            }
+        }
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void mediaEnd(PluginCall call) {
+        boolean ok = Boolean.TRUE.equals(call.getBoolean("ok", false));
+        synchronized (this) {
+            if (partOut == null) { call.reject("no part", "fail"); return; }
+            if (!ok) { partAbort(); call.resolve(); return; }
+            try {
+                partOut.close();
+                partOut = null;
+                ContentValues v = new ContentValues();
+                v.put(MediaStore.MediaColumns.IS_PENDING, 0);
+                getContext().getContentResolver().update(partUri, v, null, null);
+                partUri = null;
+            } catch (IOException | RuntimeException e) {
+                partAbort();
+                call.reject("save failed", "fail");
+                return;
+            }
+        }
+        call.resolve();
+    }
+
+    /** 쓰던 영상을 닫고 지움. */
+    private void partAbort() {
+        if (partOut != null) try { partOut.close(); } catch (IOException e) { /* 지움 */ }
+        partOut = null;
+        if (partUri != null) try { getContext().getContentResolver().delete(partUri, null, null); } catch (RuntimeException e) { /* 그대로 */ }
+        partUri = null;
+        partBytes = 0;
+    }
+
+    @Override
+    protected void handleOnDestroy() {
+        synchronized (this) { partAbort(); }
     }
 
     @RequiresApi(api = Build.VERSION_CODES.Q)

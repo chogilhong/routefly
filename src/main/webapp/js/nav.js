@@ -144,7 +144,7 @@
         else { document.body.insertBefore(nav, document.body.firstChild); document.body.appendChild(sheet); }
         html.classList.add("rfNavOn");
         if (onMap) {   // 메뉴 높이(폰 아래 탭 · 넓은 화면 위쪽 줄 - 글자 크기 · 아래 안전 여백에 따라 다름)를 --rfNavH 로 - 지도 칸이 꼭 그만큼만 줄게
-            var fit = function () { if (nav.offsetHeight) html.style.setProperty("--rfNavH", nav.offsetHeight + "px"); window.dispatchEvent(new Event("rfnavfit")); };
+            var fit = function () { if (nav.offsetHeight) html.style.setProperty("--rfNavH", nav.offsetHeight + "px"); };
             if (window.ResizeObserver) new ResizeObserver(fit).observe(nav); else window.addEventListener("resize", fit);
             css.addEventListener("load", fit);
             fit();
@@ -152,8 +152,9 @@
         if (onHike) html.classList.add("rfNavHike");
         if (/\/(tidefly|dronefly)\.html$/.test(location.pathname)) html.classList.add("rfNavTide");   // 출조 · 드론은 색 이름이 달라(--card · --ink · --line · --link) nav.css 가 이어 줌
 
-        var moreBtn = nav.querySelector('[data-k="more"]'), last = null;
+        var moreBtn = nav.querySelector('[data-k="more"]'), last = null, hideTimer = 0;
         function open() {
+            clearTimeout(hideTimer);   // 닫는 중(180ms)에 다시 열면 그 숨김이 열린 창을 가렸음(점검 18차 W2)
             last = document.activeElement;
             sheet.hidden = false;
             moreBtn.setAttribute("aria-expanded", "true");
@@ -164,9 +165,20 @@
             sheet.classList.remove("show");
             moreBtn.setAttribute("aria-expanded", "false");
             html.classList.remove("rfNavMoreOpen");
-            setTimeout(function () { sheet.hidden = true; }, 180);
+            clearTimeout(hideTimer);
+            hideTimer = setTimeout(function () { sheet.hidden = true; }, 180);
             if (last && last.focus) last.focus();
         }
+        function shut() {   // 곧바로 닫음(애니메이션 없이) - 다른 화면으로 가거나 뒤로 가기로 돌아왔을 때
+            clearTimeout(hideTimer);
+            sheet.classList.remove("show");
+            sheet.hidden = true;
+            moreBtn.setAttribute("aria-expanded", "false");
+            html.classList.remove("rfNavMoreOpen");
+        }
+        // 더보기 창의 링크를 누르고 뒤로 가기로 돌아오면(bfcache) 창이 열린 채였음 - 링크를 누를 때 · 되살아날 때 닫음(점검 18차 W1)
+        sheet.addEventListener("click", function (e) { var a = e.target && e.target.closest ? e.target.closest("a[href]") : null; if (a) shut(); });
+        window.addEventListener("pageshow", function (e) { if (e.persisted) shut(); });
         moreBtn.addEventListener("click", function () { if (sheet.hidden) open(); else close(); });
         sheet.querySelector(".rfNavBack").addEventListener("click", close);
         sheet.querySelector(".rfNavClose").addEventListener("click", close);

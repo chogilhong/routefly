@@ -44,6 +44,12 @@ final class OutQuota {
      * 전에는 IPv4 에 하루 몫이 없어 주소 50개면 한 시간에, 3개면 17시간에 날씨 하루 3000번을 다 썼음. 통신사 NAT 로 여럿이 한 주소여도 한 시간 몫은 늘 남음.
      */
     static final int IP4_DAY_SHARE = 50;
+    /**
+     * 🤖 AI 창구(/api/mcp)가 서버 안에서 부른 바깥 자료의 주소 이름(McpApi 가 붙임, 점검 18차 S4 2026-12-23 홍TV님 "전부 고쳐").
+     * PlayMCP 같은 플랫폼은 서버 한 대로 모든 사용자의 질문을 보내, 한 IPv4 몫(하루 1/50)을 모두가 나눠 써 산 15곳쯤이면 그날 "받지 못했습니다" 였음 -
+     * AI 창구 전체를 IPv6 한 /48 과 같은 하루 몫(1/2)으로 보고, 한 시간 상한은 두지 않음(하루 몫 안에서만).
+     */
+    static final String MCP = "mcp";
     private long day = Long.MIN_VALUE;
     private int dayCount;
     private boolean dayWarned;
@@ -91,12 +97,13 @@ final class OutQuota {
             dayWarned = true;
             return false;
         }
+        boolean mcp = MCP.equals(ip);
         String g = RateLimiter.group(ip);
         // 점검 15차 B3(2026-11-29): 집 하나가 받는 /56 · /48 안에서 /64 를 바꿔 가며 부르면 /64 마다 따로 세어, 한 시간 안에 서버 전체 하루 상한을 다 쓰고
         // 자정까지 모든 사용자의 장소 · 맛집 · 날씨가 "지금 못 받음" 이었음. IPv6 는 /48(PartyServlet.missKey) 마다, IPv4 는 주소마다(16차 H1) 하루 몫도 셈.
         boolean v6 = g.endsWith(":/64");
         String nk = v6 ? PartyServlet.missKey(g) : g;
-        int share = v6 ? netDay() : ip4Day();
+        int share = v6 || mcp ? netDay() : ip4Day(), hourCap = mcp ? share : perIpHour;
         // 하루 몫부터 봄(16차 H1): 막힌 /48 이 /64 를 바꿔 가며 주소 칸을 새로 만들면 다른 주소의 시간 몫 칸이 밀려났음
         long[] n = nets.get(nk);
         if (n != null && n[0] == d && n[1] >= share) return false;
@@ -105,7 +112,7 @@ final class OutQuota {
             c[0] = h;
             c[1] = 0;
         }
-        if (c[1] >= perIpHour) return false;
+        if (c[1] >= hourCap) return false;
         n = nets.computeIfAbsent(nk, k -> new long[] {d, 0});
         if (n[0] != d) {
             n[0] = d;

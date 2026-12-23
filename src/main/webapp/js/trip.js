@@ -196,6 +196,7 @@
                 card.appendChild(ph);
                 photoUrl(it.n.photo).then(function (u) {
                     if (!u) return;
+                    if (cards.indexOf(card) < 0) { URL.revokeObjectURL(u); return; }   // 받는 사이 다른 기록을 엶 - 옛 카드의 주소는 바로 놓음(점검 18차 W11)
                     it.url = u; urls.push(u);
                     var im = new Image(), z = document.createElement("button");
                     im.src = u; im.alt = it.n.text || T("사진", "Photo"); im.loading = "lazy";

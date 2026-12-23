@@ -67,8 +67,9 @@ public final class PrivateFile {
     static void write(Path file, byte[] data, String perm, BeforeMove before) throws IOException {
         Path dir = file.toAbsolutePath().getParent();
         if (dir != null) Files.createDirectories(dir);
-        Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
-        Files.deleteIfExists(tmp);   // 바로 가기면 그 바로 가기만 지움
+        Files.deleteIfExists(file.resolveSibling(file.getFileName() + ".tmp"));   // 옛 이름(바로 가기면 그 바로 가기만 지움)
+        // 쓰는 쪽마다 다른 임시 이름(점검 18차 S7 - 같은 파일을 두 요청이 함께 쓰면 서로의 .tmp 를 지워 한 번이 빠졌음)
+        Path tmp = file.resolveSibling(file.getFileName() + "." + Thread.currentThread().getId() + "-" + Long.toHexString(System.nanoTime()) + ".tmp");
         boolean moved = false;
         try {
             create(tmp, data, perm);

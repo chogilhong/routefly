@@ -48,9 +48,8 @@ public class MainActivity extends BridgeActivity {
                     w.goBack();
                     return;
                 }
-                setEnabled(false);
-                getOnBackPressedDispatcher().onBackPressed();
-                setEnabled(true);
+                // 앱을 뒤로 보냄(점검 18차 A1 - 안드로이드 11 이하는 기본 동작이 화면을 닫아(finish) 기록 · 위치 보내기가 끊길 수 있었음, 12 이상과 같게)
+                moveTaskToBack(true);
             }
         });
         // 첫 링크(getIntent)는 BridgeActivity.load() 가 onNewIntent 로 넘겨 openLink 가 받음(여기서 또 부르면 두 번 열림)
@@ -105,6 +104,7 @@ public class MainActivity extends BridgeActivity {
     private boolean openGpx(Intent intent) {
         Uri src = gpxUri(intent);
         if (src == null) return false;
+        RfGpxPlugin.receiving();   // 다 읽을 때까지 take() 가 기다림(점검 18차 A4)
         new Thread(() -> {
             String name = displayName(src), text = null, err = null;
             try (java.io.InputStream in = getContentResolver().openInputStream(src)) {
@@ -118,10 +118,16 @@ public class MainActivity extends BridgeActivity {
                 err = "GPX 를 읽지 못했습니다.";
             }
             RfGpxPlugin.put(name, text, err);
+            final String fail = text == null ? (err != null ? err : "GPX 를 읽지 못했습니다.") : null;
             bridge.getWebView().post(() -> {
                 android.webkit.WebView w = bridge.getWebView();
                 String now = w.getUrl(), path = now == null ? null : Uri.parse(now).getPath();
                 if (path != null && path.endsWith("/hike.html")) { w.evaluateJavascript("window.rfGpxInbox && window.rfGpxInbox()", null); return; }
+                if (fail != null) {   // 못 연 파일 때문에 보던 화면을 떠나지 않음 - 알림만(점검 18차 A6)
+                    RfGpxPlugin.put(null, null, null);
+                    android.widget.Toast.makeText(this, fail, android.widget.Toast.LENGTH_LONG).show();
+                    return;
+                }
                 w.evaluateJavascript("(window.rfBusy && window.rfBusy()) ? 1 : 0", v -> {
                     if ("1".equals(v)) android.widget.Toast.makeText(this, "기록 중이라 화면을 바꾸지 않았습니다. 따라가기 화면을 열면 GPX 가 열립니다.", android.widget.Toast.LENGTH_LONG).show();
                     else w.loadUrl(HIKE_URL);

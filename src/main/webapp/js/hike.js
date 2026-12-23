@@ -202,8 +202,9 @@
     function baroStop() { hike.hpa = null; if (BARO) Promise.resolve(BARO.stop()).catch(function () { /* 이미 멈춤 */ }); }
     function baroRead() {
         if (!BARO || hike.sim) return;
-        Promise.resolve(BARO.read()).then(function (r) { hike.hpa = r && r.hPa > 300 && r.hPa < 1100 ? +r.hPa : null; }).catch(function () { hike.hpa = null; });
+        Promise.resolve(BARO.read()).then(function (r) { hike.hpa = r && r.hPa > 300 && r.hPa < 1100 ? +r.hPa : null; hike.hpaT = Date.now(); }).catch(function () { hike.hpa = null; });
     }
+    baroStop();   // 화면이 막 열림 - 전 화면(산악회 방 · 새로고침)이 켜 둔 기압계를 끔(점검 18차 A3 - bgStopAll 과 같게, 이어 걷기면 시작할 때 다시 켬)
     // 🏠 안부 알림을 누르면 안부 화면으로(앱은 늘 따라가기로 열림 - 2026-10-17)
     if (LN && LN.addListener) Promise.resolve(LN.addListener("localNotificationActionPerformed", function (ev) {
         if (ev && ev.notification && ev.notification.extra && ev.notification.extra.page === "anbu" && !hike.running) location.href = "anbu.html";
@@ -1490,10 +1491,10 @@
         // GPS 튐(한 번에 300m 넘게)은 거리에 넣지 않습니다. 단 걸어서 갈 만한 빠르기면 넣음 - 2026-10-23 지리산: 크롬은 화면이 꺼지면
         // 위치가 끊겨 점 사이가 수 km 벌어졌고, 그것을 모두 빼 12km 산행이 2.02km 로 나왔음(튄 위치는 onFix 에서 먼저 버림)
         var r = RF.trackTake(hike.track[hike.track.length - 1] || null, [lat, lon, t], acc == null ? null : acc, K() === RF.KINDS.bike, hike.start);
-        if (!r.take) { if (!hike.sim && r.why && r.why !== "jump" && hike.drop) hike.drop[r.why] = (hike.drop[r.why] || 0) + 1; return; }   // near 는 제자리 - 셈만
+        if (!r.take) { if (!hike.sim && r.why && hike.drop) hike.drop[r.why] = (hike.drop[r.why] || 0) + 1; return; }   // near 는 제자리 - 셈만
         hike.walked += r.walk;
         var pt = [Math.round(lat * 1e6) / 1e6, Math.round(lon * 1e6) / 1e6, Math.round(t), alt == null ? null : Math.round(alt), acc == null ? null : Math.round(acc)];
-        if (!hike.sim && hike.hpa != null) pt.push(Math.round(hike.hpa * 100) / 100);   // p[5] 기압 hPa(앱 기압계, 2026-12-23)
+        if (!hike.sim && hike.hpa != null && Math.abs(Date.now() - (hike.hpaT || 0)) < 30000) pt.push(Math.round(hike.hpa * 100) / 100);   // 30초 넘은 기압은 안 씀(점검 18차 H4 - 기압계가 멈춘 뒤 옛 값이 이어 붙었음)   // p[5] 기압 hPa(앱 기압계, 2026-12-23)
         hike.track.push(pt);
         // 2026-10-09 점검: 점마다 기록 전체를 다시 쓰면 긴 산행에서 점점 무거워집니다(점 n 개면 n² 글자) -
         // 10점 또는 30초마다, 그리고 화면이 가려질 때(flushTrack) 씁니다. 잃어도 마지막 30초 남짓입니다.
@@ -2949,6 +2950,26 @@
 
     /** checked - 출발 전 점검을 마침(preCheck 의 "출발"). */
     var appAsked = false;   // 안드로이드 브라우저 - 앱 설치를 이 화면에서 이미 물었음
+    /**
+     * 앱 - 알림 권한이 꺼져 있으면 산행 시작 때 한 번 알림(점검 18차 A5 2026-12-23): 처음 깔 때 "허용 안 함" 을 누르면 움직임 없음 · SOS · 귀가 알림이
+     * 소리 없이 빠지고, 안드로이드 13+ 는 "따라가는 중" 알림이 없어 화면을 끄면 위치가 멈출 수 있었음. 브라우저 · 옛 앱은 그대로.
+     */
+    var notifyAsked = false;
+    function notifyPermCheck() {
+        if (notifyAsked || !LN || !LN.checkPermissions) return;
+        Promise.resolve(LN.checkPermissions()).then(function (p) {
+            if (!p || !p.display || p.display === "granted") return;
+            notifyAsked = true;
+            hAsk(T("🔔 알림이 꺼져 있습니다\n\n움직임 없음 · SOS · 귀가 알림이 울리지 않고, 화면을 끄면 위치 기록이 멈출 수 있습니다.\n\n"
+                + "허용 창이 안 뜨면 폰 설정 → 애플리케이션 → routefly → 알림에서 켜 주세요.",
+                "🔔 Notifications are off\n\nNo-movement, SOS and home-safe alerts won't sound, and recording may stop when the screen is off.\n\n"
+                + "If no prompt appears, turn them on in Settings → Apps → routefly → Notifications."),
+                { ok: T("알림 허용", "Allow"), cancel: T("나중에", "Later") }).then(function (ok) {
+                if (ok && LN.requestPermissions) Promise.resolve(LN.requestPermissions()).catch(function () { /* 설정에서 */ });
+            });
+        }).catch(function () { /* 옛 앱 */ });
+    }
+
     function start(sim, checked) {
         // 점검 15차 C2(2026-11-29): 위치 확인 중 "시험 걷기" 를 누르면 산행 중에 start 가 한 번 더 돌아 앞 타이머(hike.timer · simTimer)가 지워지지 않고 남았음
         if (!c || hike.running) return;
@@ -2978,6 +2999,7 @@
         if (!land()) setCompact(false);   // 시작할 때는 기록 칸을 펼쳐서(아래로 밀면 접힘) - 낮은 가로 화면은 접은 그대로(단추가 가려짐)
         if (!sim) hike.fix = null;   // 앞 시험 걷기 위치(앞당긴 시계)가 실제 산행에 남지 않게(2026-11-02 홍TV님 점검)
         hikeFlag(!sim);
+        if (!sim) notifyPermCheck();
         hike.sim = sim;
         hike.running = true;
         hike.arrived = false;
@@ -2997,6 +3019,7 @@
         hike.notes = saved ? loadNotes() : [];
         hike.walked = saved && saved.walked ? saved.walked : 0;
         hike.drop = saved && saved.drop && typeof saved.drop === "object" ? saved.drop : {};   // 받은 · 버린 위치 수(이어 하는 산행은 그대로)
+        hike.jumps = 0;   // 연달아 뛴 위치 수 - 전 산행 것이 남으면 첫 뜀을 그대로 넣었음(점검 18차 H7)
         hike.alerted = {};
         ruleSaid = saved && saved.said ? saved.said : {};   // 입산 통제 · 하산 시각 알림 - 이어 하는 산행은 알린 것 그대로
         hike.sunWarned = false;

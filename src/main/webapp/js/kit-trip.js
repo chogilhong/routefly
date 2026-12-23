@@ -907,8 +907,29 @@
         if (!nat) { down(); return; }
         var gal = plug("RfGallery");
         if (!gal) { share(); return; }
-        b64().then(function (d) { return gal.saveMedia({ data: d, name: name }); })
-            .then(function () { note(L("💾 갤러리 routefly 앨범에 저장했습니다.", "💾 Saved to the gallery (routefly album).")); }, share);
+        var saved = function () { note(L("💾 갤러리 routefly 앨범에 저장했습니다.", "💾 Saved to the gallery (routefly album).")); };
+        // 큰 영상은 나눠 보냄(점검 18차 A2 - 한 덩이 base64 는 앱 메모리가 넘쳐 꺼졌음). 옛 앱(mediaBegin 없음)은 VIDEO_ONE_MAX 까지만 한 덩이, 넘으면 공유 창
+        if (gal.mediaBegin && /\.(webm|mp4)$/.test(name)) { videoParts(gal, blob, name).then(saved, share); return; }
+        if (blob.size > VIDEO_ONE_MAX) { share(); return; }
+        b64().then(function (d) { return gal.saveMedia({ data: d, name: name }); }).then(saved, share);
+    }
+    var VIDEO_ONE_MAX = 40 * 1024 * 1024, VIDEO_PART = 3 * 1024 * 1024;
+    /** 영상 blob 을 VIDEO_PART 씩 base64 로 앱에 보냄(RfGallery mediaBegin · mediaPart · mediaEnd). 실패하면 쓰던 것을 지우고 reject. */
+    function videoParts(gal, blob, name) {
+        var part = function (from) {
+            return new Promise(function (ok, no) {
+                var fr = new FileReader();
+                fr.onload = function () { ok(String(fr.result).replace(/^data:[^,]*,/, "")); };
+                fr.onerror = no;
+                fr.readAsDataURL(blob.slice(from, Math.min(blob.size, from + VIDEO_PART)));
+            });
+        };
+        var next = function (from) {
+            if (from >= blob.size) return gal.mediaEnd({ ok: true });
+            return part(from).then(function (d) { return gal.mediaPart({ data: d }); }).then(function () { return next(from + VIDEO_PART); });
+        };
+        return Promise.resolve(gal.mediaBegin({ name: name })).then(function () { return next(0); })
+            .catch(function (e) { try { gal.mediaEnd({ ok: false }); } catch (x) { /* 이미 지움 */ } throw e; });
     }
     /**
      * 순수 함수 - 3D 영상에 쓸 선: 걸은 기록은 처음 · 끝 FLY_TRIM_M 을 자름(집 · 주차한 곳). keepEnds 이거나 시각이 하나도 없는 GPX(코스 파일 - GPX 편집으로
@@ -964,7 +985,8 @@
         }).join("\n");
         var sum = { kind: rec.kind || "hike", start: rec.start, end: rec.end, up: rec.up != null ? rec.up : null, kcal: rec.kcal != null ? rec.kcal : null, steps: rec.steps != null ? rec.steps : null, courseId: rec.courseId || null,
             via: rec.via === "app" || rec.via === "web" ? rec.via : null, saver: typeof rec.saver === "boolean" ? rec.saver : null,   // via · saver - 어디서 기록했나(2026-11-23)
-            drop: dropClean(rec.drop), ele: /^baro-(dem|gps)$/.test(rec.ele || "") ? rec.ele : null };   // ele - 높이를 기압으로 맞췄나(2026-12-23)   // 받은 위치 수 · 버린 수(2026-12-23 - 폰이 위치를 안 줬는지, 우리가 버렸는지)
+            drop: dropClean(rec.drop), ele: /^baro-(dem|gps)$/.test(rec.ele || "") ? rec.ele : null,
+            walked: isFinite(rec.walked) && rec.walked !== null ? Math.round(+rec.walked) : null, done: isFinite(rec.done) && rec.done !== null ? Math.round(+rec.done) : null };   // 걸은 거리 m(점검 18차 H2 - 다시 열면 0km 였음)   // ele - 높이를 기압으로 맞췄나(2026-12-23)   // 받은 위치 수 · 버린 수(2026-12-23 - 폰이 위치를 안 줬는지, 우리가 버렸는지)
         return '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="routefly" xmlns="http://www.topografix.com/GPX/1/1" xmlns:rf="' + RF_GPX_NS + '">\n'
             + "<metadata><name>" + esc(rec.name || "") + "</name>" + (rec.start ? "<time>" + iso(rec.start) + "</time>" : "")
             + "<extensions><rf:record>" + esc(JSON.stringify(sum)) + "</rf:record></extensions></metadata>\n"
@@ -1023,7 +1045,16 @@
         return { rec: { name: name, kind: kind, start: isFinite(sum.start) && sum.start !== null ? +sum.start : t0, end: isFinite(sum.end) && sum.end !== null ? +sum.end : t1,
                         up: isFinite(sum.up) && sum.up !== null ? +sum.up : null, kcal: isFinite(sum.kcal) && sum.kcal !== null ? +sum.kcal : null, steps: isFinite(sum.steps) && sum.steps !== null ? +sum.steps : null,
                         courseId: typeof sum.courseId === "string" ? sum.courseId : null, via: sum.via === "app" || sum.via === "web" ? sum.via : null,
-                        saver: typeof sum.saver === "boolean" ? sum.saver : null, drop: dropClean(sum.drop), ele: /^baro-(dem|gps)$/.test(sum.ele || "") ? sum.ele : null, track: track, notes: notes }, photos: photos };
+                        saver: typeof sum.saver === "boolean" ? sum.saver : null, drop: dropClean(sum.drop), ele: /^baro-(dem|gps)$/.test(sum.ele || "") ? sum.ele : null,
+                        walked: isFinite(sum.walked) && sum.walked !== null && +sum.walked > 0 ? Math.round(+sum.walked) : trackWalk(track), done: isFinite(sum.done) && sum.done !== null ? Math.round(+sum.done) : null,
+                        track: track, notes: notes }, photos: photos };
+    }
+
+    /** 순수 함수 - 점 사이 거리 합(m, 반올림) - 요약에 걸은 거리가 없는 GPX(다른 앱 · 옛 판)용(점검 18차 H2). */
+    function trackWalk(track) {
+        var m = 0;
+        for (var i = 1; i < (track || []).length; i++) m += distM(track[i - 1][0], track[i - 1][1], track[i][0], track[i][1]);
+        return Math.round(m);
     }
 
     var SPEED_HALF_MS = 60000;
