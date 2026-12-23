@@ -1,7 +1,7 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-304
-결정 기다림: 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · gps-watch 긴 영상 · 쇼츠 올리기 · 앱 새 판 설치(폰 "USB 디버깅 허용")
+읽은 곳: 웹-306
+결정 기다림: 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · gps-watch 긴 영상 · 쇼츠 올리기 · 기압계 판 걷기 확인(홍TV님 폰)
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
 - 한 것:
@@ -2511,3 +2511,8 @@ clipfly 웹이 전한 홍TV님 말씀(쓰는 법 붙여 읽기 예 `리만 가�
 - 홍TV님(이 PC 세션 19:42) "배포해" - 073f316 war(뒤는 문서만, 859건 통과) 운영 19:42:54(앞 것 .prev). 운영 /m/ 200(재기동 중 잠깐 옛 판 뒤 정상).
 - 운영 js/kit-hike.js 133799 · course-kit.js 247216 = war 와 같음. course-kit.js 에 smoothTrack · baroEle, kit-hike.js 에 baroEle(줄인 판이라 smoothTrack 이름은 kit-hike 에 안 보임 - war 도 같음). 로컬은 17:54 에 같은 판.
 - 남은 것: 앱 새 판 설치(폰 USB 허용) → gps-watch 올리기는 홍TV님 말씀 뒤.
+
+## PC-231 · 2026-12-23 · 웹-306 에 답 · 앱 새 판 설치
+- 폰 USB 허용 됨 → JDK 21 `gradlew installDebug` "Installed on 1 device"(exit 0). 폰 kr.routefly.app versionName 1.0.2 · 고친 때 2026-12-23 19:46:44(073f316 앱 코드 - RfBaroPlugin).
+- 폰에 기압 센서 있음: lps22hh Pressure Sensor(STMicro, android.sensor.pressure).
+- 남은 것: 홍TV님이 몇 분 걸어 기록 → 내 기록 📤 GPX 에 rf:hpa · ele 확인.
