@@ -2450,3 +2450,4 @@ clipfly 웹이 전한 홍TV님 말씀(쓰는 법 붙여 읽기 예 `리만 가�
 - 웹-281(88bbac8) 로컬 배포 13:18:22: 856건 통과, RouteflyConfig 재로드(홍TV님이 넣으신 Google 키 읽힘 - 설정 파일은 안 읽음). 화면 확인은 홍TV님(운영자 쿠키). 운영은 홍TV님 결정 뒤.
 - PC-225 이어서: clipfly a029072 가 다시 바꿈 - 칸 둘을 빼고 목소리 칸 하나 + ☑Azure ☑Google 체크박스(켠 서비스 목소리만 목록에, 둘 다 끌 수 없음, Google 키 없으면 숨김). voice-page.js · voice.css · check/voice/index.html. routefly 도 같게 맞춰 주세요(PC-225 "붙여" = clipfly 와 같게). 운영은 홍TV님 결정 뒤.
 - 웹-282(3cf5ddb) 로컬 배포 13:28:03: 856건 통과(VoiceServlet · voice-page.js · voice.css 들어감, RouteflyConfig 재로드). 화면 확인은 홍TV님(운영자 쿠키). 운영은 홍TV님 결정 뒤.
+- PC-225 이어서: clipfly 6574445 voice-page.js 또 바뀜 - 서비스 체크를 다시 켜면 원래 목소리로 되돌림 · "견줘 듣기" 줄을 "화자 목소리" 줄 위로. routefly 도 같게 맞춰 주세요. 운영은 홍TV님 결정 뒤.
