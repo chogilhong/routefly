@@ -15,7 +15,7 @@ import org.junit.Test;
  */
 public class BaroAltitudeTest {
 
-    private static String read(String p) throws Exception { return new String(Files.readAllBytes(Paths.get(p)), StandardCharsets.UTF_8); }
+    private static String read(String p) throws Exception { return new String(Files.readAllBytes(Paths.get(p)), StandardCharsets.UTF_8).replace("\r\n", "\n"); }   // PC 는 autocrlf 라 CRLF(PC-226)
 
     @Test
     public void 앱_기압계에서_기록_높이까지() throws Exception {
