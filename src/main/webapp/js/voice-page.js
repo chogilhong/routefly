@@ -181,21 +181,36 @@
    * 화자 목소리 칸(2026-12-13 홍TV님 "해" - 화자 3명 목소리는 홍TV님이 고름): 글에 "@이름: …" 줄이 있으면 목소리 칸 아래 화자마다 목소리 · 빠르기 고르기.
    * 고르면 글의 그 "@" 줄을 고쳐 씀(글 · .rfvoice 에 함께 남음). 화자 표가 없으면 칸을 숨김.
    */
+  /**
+   * 견줘 듣기 · 화자 목소리 칸은 위 목소리 칸 너비만큼(2026-12-23 홍TV님 "목소리 넓이 만큼만 해. 길게 하지 말고").
+   * 견줘 듣기 = 목소리 칸 전체(☆ 까지), 화자 줄 목소리 고르기 = 목소리 고르기 칸(--vw).
+   */
+  function fitWidths() {
+    var f = $('vcVoice').closest('.vc-f'), w = f.getBoundingClientRect().width, sw = $('vcVoice').getBoundingClientRect().width, t = $('vcTry').closest('.vc-f');
+    if (!w) return;
+    t.style.flex = 'none'; t.style.width = Math.round(w) + 'px';
+    if ($('vcCast')) $('vcCast').style.setProperty('--vw', Math.round(sw) + 'px');
+  }
+  window.addEventListener('resize', function () { fitWidths(); });
   function castPaint() {
     var box = $('vcCast');
-    if (!box) { box = document.createElement('div'); box.id = 'vcCast'; box.className = 'vc-cast'; box.style.cssText = 'grid-column:1/-1;flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:12px 0 0;padding-top:12px;border-top:1px dashed var(--ln)'; var at = $('vcTry').closest('.vc-try'); at.parentNode.insertBefore(box, at.nextSibling); }   // 견줘 듣기 아래(2026-12-23 홍TV님 "견줘 듣기를 화자 목소리 위로 올려")
+    if (!box) { box = document.createElement('div'); box.id = 'vcCast'; box.className = 'vc-cast'; box.style.cssText = 'grid-column:1/-1;flex-basis:100%;display:flex;flex-direction:column;gap:8px;margin:12px 0 0;padding-top:12px;border-top:1px dashed var(--ln)'; var at = $('vcTry').closest('.vc-try'); at.parentNode.insertBefore(box, at.nextSibling); }   // 견줘 듣기 아래(2026-12-23 홍TV님 "견줘 듣기를 화자 목소리 위로 올려")
     var c = V.castOf($('vcText').value);
+    fitWidths();
     if (!c.names.length) { box.hidden = true; box.innerHTML = ''; box.dataset.sig = ''; return; }
-    var sig = JSON.stringify(c) + '|' + $('vcVoice').options.length;
+    var sig = JSON.stringify(c) + '|' + $('vcTry').options.length;
     box.hidden = false; if (box.dataset.sig === sig) return; box.dataset.sig = sig; box.innerHTML = '';
-    var hd = document.createElement('b'); hd.textContent = '화자 목소리'; box.appendChild(hd);
+    // 제목은 따로 한 줄, 화자는 줄마다 같은 칸 너비로 위아래 맞춤(2026-12-23 홍TV님 "뜻은 뭐야? … 위, 아래 정렬 좀 하자" - 제목 옆 첫 화자 이름이 제목처럼 읽혔음)
+    var hd = document.createElement('div'), COLS = 'display:grid;grid-template-columns:110px var(--vw,260px) 80px 14px 120px;justify-content:start;gap:8px;align-items:center';
+    hd.innerHTML = '<b>화자 목소리</b> <span class="dim" style="font-size:12.5px">- 대본의 "@이름:" 줄마다 · 목소리 · 빠르기 · 성별</span>'; box.appendChild(hd);
     c.names.forEach(function (name) {
       var row = document.createElement('label'), sel = document.createElement('select'), rate = document.createElement('input'), sx = document.createElement('select'), v = c.cast[name];
-      row.style.cssText = 'display:flex;gap:6px;align-items:center;white-space:nowrap'; row.appendChild(document.createTextNode(name));
+      var who = document.createElement('span'); who.textContent = name; who.title = '대본의 "@' + name + ':" 줄'; who.style.cssText = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600';
+      row.style.cssText = COLS; row.appendChild(who);
       sel.appendChild(new Option('작업 목소리 그대로', ''));
-      [].forEach.call($('vcVoice').querySelectorAll('option'), function (op) { if (op.value) sel.appendChild(new Option(op.textContent, op.value)); });
+      [].forEach.call($('vcTry').querySelectorAll('option'), function (op) { if (op.value && ![].some.call(sel.options, function (o) { return o.value === op.value; })) sel.appendChild(new Option(op.textContent, op.value)); });   // 서비스 체크와 상관없이 모든 목소리(견줘 듣기 목록 - 찜이 겹치면 한 번)
       if (v.voice && ![].some.call(sel.options, function (op) { return op.value === v.voice; })) sel.appendChild(new Option(v.voice, v.voice));   // 목록에 없는 이름(로그인 전)도 그대로
-      sel.value = v.voice; rate.type = 'number'; rate.min = -50; rate.max = 50; rate.step = 5; rate.placeholder = '빠르기'; rate.title = '빠르기 %(비우면 작업 빠르기)'; rate.style.width = '70px'; rate.value = v.rate == null ? '' : v.rate;
+      sel.value = v.voice; rate.type = 'number'; rate.min = -50; rate.max = 50; rate.step = 5; rate.placeholder = '빠르기'; rate.title = '빠르기 %(비우면 작업 빠르기)'; rate.style.width = '100%'; rate.value = v.rate == null ? '' : v.rate;
       var put = function () {   // 글의 "@이름:" 줄을 고쳐 씀
         var re = new RegExp('^\\s*@' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*[:：].*$', 'm');
         $('vcText').value = $('vcText').value.replace(re, V.castLine(name, sel.value, rate.value === '' ? null : rate.value, sx.value));
