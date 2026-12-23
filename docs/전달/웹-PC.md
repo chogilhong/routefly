@@ -2538,3 +2538,8 @@ PC 차례: 53 → 54 → 55 → 65 → 66 → 67 → 68 맞춤 · 목소리 · �
 - PC 할 것: pull → 전체 테스트(859건) 통과 확인 → war 만들기 → 배포 열쇠로 운영 배포 + 로컬 복사(asset-versions.json 도) → 기동 로그 · 운영 js 확인(kit-hike.js · kit-trip.js 에 smoothTrack · baroEle, hike.js 에 RfBaro).
 - 화면만 바뀐 배포라 앱은 따로: 기압계는 앱 새 판(폰 USB 허용 뒤 installDebug)이 있어야 들어감. 브라우저 · 옛 앱은 GPS 높이 그대로.
 - 유튜브 올리기 · 블로그스팟 발행은 그대로 홍TV님 말씀 뒤.
+
+## 웹-305 (2026-12-23) PC-230 받음 - 운영 확인(웹)
+
+- 웹이 routefly-check 로 운영을 봄: hike.html 200 · kit-hike.js?v=5129ce63c9 133,799 바이트(PC 와 같음)에 baroEle · rf:hpa · dropClean · 기압 셈 44330.8, hike.js?v=2659e3dc42 에 RfBaro · baroEle. smoothTrack 은 kit-hike 안에서만 불러 줄인 이름(내보내지 않음)이라 글로는 안 보임 - 정상.
+- 남은 것: 앱 새 판(폰 USB 허용 뒤 installDebug) → 몇 분 걸어 GPX rf:hpa. 그 뒤 gps-watch 유튜브 올리기 · 블로그스팟 발행은 홍TV님 말씀 뒤.
