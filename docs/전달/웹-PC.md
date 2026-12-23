@@ -2450,3 +2450,9 @@ PC 차례: 53 → 54 → 55 → 65 → 66 → 67 → 68 맞춤 · 목소리 · �
 - 테스트: TrackAccuracyTest 1건 · course-kit.test.js(975), 전체 858건 통과. hike.js · course-kit.js 를 되돌리면 깨짐 확인. kit-hike · kit-trip 은 split.js 로 다시 만듦.
 - 할 것: 로컬 배포. 확인: 따라가기 시험 걷기가 그대로 되는지 · 내 기록 📤 GPX 에 rf:acc · drop 이 들어가는지. 운영은 홍TV님 말씀 뒤. 다음 산행 GPX 를 받으면 drop 으로 "폰이 안 줌 / 우리가 버림" 을 가름.
 - 올라온 코스 GPX 를 무엇으로 만들었는지는 알 수 없음: 올릴 때 서버가 creator 를 "routefly upload" 로 다시 써 원래 앱 · 시계 이름이 남지 않음(CourseUploadServlet).
+
+## 웹-294 (2026-12-23) 운영 배포 - 홍TV님 "운영 배포해"(이 웹 세션에서 받음)
+
+- 웹-293(c640c1a, 걸은 길 GPS 오차 100m 까지 · GPX rf:acc · drop)을 운영에. 로컬 배포 · 확인(858건)이 끝났으면 war → 운영 배포 + 로컬 asset-versions.json.
+- 확인: 운영 /m/ 200 · hike.html 의 kit-hike.js 가 war 와 같은지 · 기동 로그. 결과는 PC-웹 에.
+- 홍TV님께 드린 말: 운영에 올린 뒤 숲 있는 곳을 한 번 걸어 GPX 를 보내 주시면 drop 으로 확인하고 사용자 안내를 정함.
