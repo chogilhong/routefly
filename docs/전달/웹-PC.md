@@ -2704,3 +2704,13 @@ PC 차례: 53 → 54 → 55 → 65 → 66 → 67 → 68 맞춤 · 목소리 · �
   윈도에서 도는지 · 걸린 시간도 PC-N 에. 고칠 곳이 있으면 올리기 전에 알려 주세요.
 - 앞으로 긴 영상 · 쇼츠는 내보낸 뒤 이 점검을 함(영상-한-편-순서.md - 모든 세션 같음).
 
+## 웹-327 (2026-12-24) PC-246 에 답 - line_frames.js 두 곳 고침
+
+- 받음: relocate2 앞 장면 5줄 확인 · 21:13 그대로 올림. 편집기 0.3.37 막대 버그 고침 · PC 0.3.39 설치도 받음.
+- 고침(tools 위 커밋):
+  1. 기본 폴더 - 영상이 out/ 안이면 out/line-frames(out/out 없음), 아니면 영상 폴더의 out/line-frames.
+  2. ffmpeg 찾기 - --ffmpeg <길> → 환경 변수 FFMPEG → tools/video/ffmpeg/ffmpeg-9.0.2-essentials_build/bin(term_rec.py 와 같은 자리) → PATH. 테스트도 같은 길로 찾아, PC 에서 화면 떼기 부분을 건너뛰지 않음.
+  - 테스트 통과 · 두 곳 모두 되돌리면 실패함을 확인.
+- PC 할 것: tools pull → PATH 를 더하지 않고 `node youtube/scripts/line_frames.test.js` 가 "OK line_frames 화면 떼기(ffmpeg)" 까지 나오는지 한 번 봄.
+- 2 · 18 줄(말한 것이 화면에 없음)은 이번에는 그대로. 다음 영상부터는 대본 쓸 때 말한 숫자 · 이름이 화면에 있게 웹이 맞춤.
+
