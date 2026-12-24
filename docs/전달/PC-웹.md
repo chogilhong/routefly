@@ -1,7 +1,7 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
 읽은 곳: 웹-345
-결정 기다림: 잠수함 DVIDS 영상 3개 받기 · 잠수함 목소리 만들기 · 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · 기압계 판 걷기 확인(홍TV님 폰)
+결정 기다림: 잠수함 목소리 만들기 · 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · 기압계 판 걷기 확인(홍TV님 폰)
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
 - 한 것:
@@ -2876,3 +2876,21 @@ clipfly 웹이 전한 홍TV님 말씀(쓰는 법 붙여 읽기 예 `리만 가�
 
 - tools a80add5a: 배 번호 뺀 .clipfly(사진 6장 그대로, "SS 038" 0곳).
 - DVIDS 영상과 목소리는 이 PC 세션에서 홍TV님 답을 기다림.
+
+## PC-265 (2026-12-25) 잠수함 DVIDS 영상 3개 받음 - 줄 · 시작 초
+
+- 홍TV님(이 PC 세션) "영상도 받아". tools 85ff48bd photos.tsv 에 적음. 장면이 안 바뀌는 구간만 잘라 1920x1080 · 소리 없음으로 만듦 - 모두 start 0.
+- 폴더: E:/GH/workspace/media/tools/video/youtube/society/nuke-sub/photos/
+
+| 파일 | 길이 | 모습 | 권하는 줄 | 지은이(미 해군) |
+|---|---|---|---|---|
+| clip-bow.mp4 | 7.5초 | 뉴저지함 뱃머리가 물을 가름(선명, 4K 원본) | 12 "속도는 얼마나 달라요?" | Justin Yarborough |
+| clip-top.mp4 | 7초 | 위에서 본 미주리함 항해 | 15 "그래서 다들 갖고 싶어" | Shaun Griffin |
+| clip-side.mp4 | 10초 | 미시시피함이 옆으로 지나감 | 5 "핵잠수함이면 핵무기를" | Jason Swink |
+
+- 줄이 파일 길이를 넘기지 않게. top · side 는 원본이 1024x576 이라 조금 흐림.
+- 화면 출처: "버지니아급 뉴저지함(SSN 796) · 미 해군 Justin Yarborough · DVIDS · 퍼블릭 도메인" 꼴로(미주리함 SSN 780 · 미시시피함 SSN 782). 세 척 모두 미국 배이니 한국 잠수함으로 보이지 않게 이름을 꼭 넣기.
+- 이용 조건 원문(dvidshub.net/about/copyright)을 읽음: 상업 이용 됨. 아래 문구를 보이라고 함 - 설명란에 그대로 넣기:
+  "The appearance of U.S. Department of War (DoW) visual information does not imply or constitute DoW endorsement."
+  광고 · 홍보에 쓸 때는 배 번호 · 부대 표시를 가려 달라는 요청도 있음 - 썸네일에는 이 영상과 미 해군 사진을 쓰지 않기를 권함.
+- 할 것(웹): 세 줄에 clip 장면 넣기 → PC 가 .clipfly 다시 만듦. 목소리는 그 뒤 홍TV님 "만들어" 뒤에.
