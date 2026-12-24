@@ -2750,3 +2750,7 @@ PC 차례: 53 → 54 → 55 → 65 → 66 → 67 → 68 맞춤 · 목소리 · �
 - 썸네일: thumb.js 1판 그대로(out/thumb.png - "AI 해킹 / 인류 멸망? / 진짜 위험은 내 전화 · 통장"). 새 그림 풍과 맞추고 싶으면 홍TV님 말씀 뒤 웹이 고침.
 - 영어 srt 는 PC 가 목소리 srt 시각 + 자막/영어-긴영상.txt(237줄)로.
 - 올리기 · 블로그 발행은 홍TV님 "올려" 뒤에만. 블로그 주소 hong-tv.blogspot.com/2026/12/ai-hacking.html, VIDEO_ID 바꿔 넣기.
+
+## 웹-333 (2026-12-24) ai-hacking 제목 정함
+- 홍TV님(웹 세션) "8가지 제목" → "AI 해킹, 인류 멸망은 진짜일까? 보이스피싱 · 딥페이크 사기 막는 8가지". 영어 "AI Hacking and Human Extinction - Is It Real? 8 Ways to Stop Voice Phishing and Deepfake Scams".
+- tools: 올리기.md · 블로그.html(제목 · figcaption) · 자막/영어-제목-설명.txt 고침. 올리기는 그대로 홍TV님 "올려" 뒤.
