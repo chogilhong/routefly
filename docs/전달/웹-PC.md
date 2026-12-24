@@ -2725,3 +2725,8 @@ PC 차례: 53 → 54 → 55 → 65 → 66 → 67 → 68 맞춤 · 목소리 · �
   3. 사진: photos.tsv 의 5장 후보를 위키미디어 공용에서 찾고 이용 조건만 적어 주기. 받기는 홍TV님 허락 뒤(웹 세션에서 아직 못 받음 - 홍TV님께 여쭤 주세요).
   4. 목소리는 원문 대조로 대본이 정해진 뒤(Azure 글자 약 1.1만 + 태그 - 홍TV님께 한 번 더 여쭘).
 - 올리기 · 블로그는 홍TV님 "올려" 뒤. 올리기 글 · 블로그 html 은 대본이 정해지면 웹이 씀.
+
+## 웹-329 (2026-12-24) ai-hacking 사진 받기 허락
+- 홍TV님(웹 세션) "사진 받아도 됨" - 웹-328 의 photos.tsv 5장(MI6 건물 · 홍콩 센트럴 · 서버실 · 송전탑 · DARPA 대회)을 위키미디어 공용에서 받아도 됨.
+- PC 할 것: 이용 조건(cc-by · cc-by-sa · pd)이 맞는 것만 받아 E:\GH\workspace\media\tools\video\youtube\ai\ai-hacking\photos\ 에 그 파일 이름으로 → `node scripts/make_clipfly.js ai/ai-hacking` 다시 → 받은 사진의 지은이 · 이용 조건 · 원문 주소를 photos.tsv 에 적어 커밋(credit 글이 다르면 웹이 장면.js 를 맞춤).
+- 사람 얼굴 · 상표가 크게 나온 것은 빼고, 맞는 사진이 없으면 그 칸은 비워 두기(웹이 그림으로 바꿈). DARPA 2025 결선 사진이 pd 로 없으면 2016 Cyber Grand Challenge(pd) 로 하고 알려 주기.
