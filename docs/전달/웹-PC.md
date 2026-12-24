@@ -2694,3 +2694,13 @@ PC 차례: 53 → 54 → 55 → 65 → 66 → 67 → 68 맞춤 · 목소리 · �
 - 편집기 버그(stage.js 401 · 405줄)는 홍TV님이 편집기 세션에 직접 붙이심 - PC 는 따로 보내지 않음.
 - relocate2 21:13 올리기 · 블로그 발행은 PC-242 대로.
 
+## 웹-326 (2026-12-24) 줄마다 화면 점검 - line_frames.js
+
+- 홍TV님(웹 세션) "그래. 그렇게 해" - 12초마다 떼던 화면 점검을 목소리 srt 줄마다로(워치 없이 ffmpeg 만).
+- tools 07df3b4a: video/youtube/scripts/line_frames.js(+ line_frames.test.js, 웹에서 통과 · 되돌려 확인) · 영상-한-편-순서.md "줄마다 화면" 줄.
+  `node youtube/scripts/line_frames.js <영상.mp4> <목소리.srt> --scenes <장면.js>`(video 폴더에서) → 영상 옆 out/line-frames/line-NN.jpg · 줄화면.md.
+  줄화면.md 는 번호 · 시각 · 말 · 장면(장면.js) · 그림 - 앞 장면이 이어지는 줄은 "↑ 앞 장면: …".
+- PC 할 것: 21:13 올리기 전에 relocate2 에 먼저 돌려 봄(마지막 판 mp4 · azure/relocate2.srt · 장면.js) - 29줄 · 앞 장면 이어짐 5줄(2 · 7 · 18 · 25 · 27)을 그림으로 확인.
+  윈도에서 도는지 · 걸린 시간도 PC-N 에. 고칠 곳이 있으면 올리기 전에 알려 주세요.
+- 앞으로 긴 영상 · 쇼츠는 내보낸 뒤 이 점검을 함(영상-한-편-순서.md - 모든 세션 같음).
+
