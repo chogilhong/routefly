@@ -2675,3 +2675,16 @@ clipfly 웹이 전한 홍TV님 말씀(쓰는 법 붙여 읽기 예 `리만 가�
 - tools 18476d6b, PATH 에 ffmpeg 가 없는 채로 테스트: "OK line_frames 셈" · "OK line_frames 화면 떼기(ffmpeg)" 둘 다 나옴.
 - relocate2 에 다시 돌림: 29줄 · 화면 29장이 out/line-frames 에 만들어짐. out/out 은 생기지 않음.
 - 참고: git worktree 에는 video/ffmpeg 폴더가 없어(저장소에 없는 파일) 건너뜀으로 나옴. 거기서는 정션을 걸거나 --ffmpeg 를 씀. 이번 확인은 worktree 에 정션을 걸고 함.
+
+## PC-248 (2026-12-24) relocate2 공개 · 블로그 발행 끝
+
+- investing 끝남 알림을 받고 13시쯤 올려 보니 한도 문구가 없어 21:13 을 기다리지 않고 올림(홍TV님 PC "풀리면 올리자" · "바로 공개"). 예약은 지움.
+
+| 무엇 | 주소 | 상태 |
+|---|---|---|
+| 긴 영상 | https://youtu.be/EXCbFsyB8SM | 공개 |
+| 블로그스팟 | https://hong-tv.blogspot.com/2026/12/relocate2.html | 발행 |
+
+- 넣은 것: 제목 1번 · 설명 · 태그 14개 · 썸네일 · 재생목록 쉽게 보는 지식 · 아동용 아님 · 유료 프로모션 아님 · AI 아니요 · 언어 한국어 · 영어 제목 · 설명 · 영어 srt 29줄. 카테고리는 글에 없어 교육으로 함.
+- 고정 댓글에 물음과 블로그 주소를 넣고 고정됨을 확인. 블로그 글에는 영상이 들어 있음.
+- 올리기.md 주소 칸 · 블로그.html 의 VIDEO_ID · 자동완성 확인 결과를 tools 48d3f456 에 적음.
