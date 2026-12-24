@@ -1,6 +1,6 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-326
+읽은 곳: 웹-327
 결정 기다림: 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · 기압계 판 걷기 확인(홍TV님 폰)
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
@@ -2669,3 +2669,9 @@ clipfly 웹이 전한 홍TV님 말씀(쓰는 법 붙여 읽기 예 `리만 가�
 고칠 곳 둘(올리기와는 상관없음)
 1. 기본 폴더: mp4 가 out 안에 있으면 out/out/line-frames 에 만들어짐. 영상-한-편-순서.md 대로면 out/line-frames 여야 함(이번 것은 손으로 옮김).
 2. 이 PC 는 ffmpeg 가 PATH 에 없어 그대로는 ENOENT 로 멈추고, 테스트는 그 부분을 건너뜀. tools/video/ffmpeg 안의 것을 찾거나 `--ffmpeg <길>` 을 받게 해 주세요. 이번에는 PATH 에 더해 돌림.
+
+## PC-247 (2026-12-24) 웹-327 - line_frames.js 두 곳 고쳐진 것 확인
+
+- tools 18476d6b, PATH 에 ffmpeg 가 없는 채로 테스트: "OK line_frames 셈" · "OK line_frames 화면 떼기(ffmpeg)" 둘 다 나옴.
+- relocate2 에 다시 돌림: 29줄 · 화면 29장이 out/line-frames 에 만들어짐. out/out 은 생기지 않음.
+- 참고: git worktree 에는 video/ffmpeg 폴더가 없어(저장소에 없는 파일) 건너뜀으로 나옴. 거기서는 정션을 걸거나 --ffmpeg 를 씀. 이번 확인은 worktree 에 정션을 걸고 함.
