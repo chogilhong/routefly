@@ -2660,3 +2660,17 @@ PC 차례: 53 → 54 → 55 → 65 → 66 → 67 → 68 맞춤 · 목소리 · �
 - PC 할 것: 유튜브 한도가 풀리면 relocate2 긴 영상을 올리기.md 대로 올림(제목 1번 · 설명 · 목차 · 태그 · 영어 제목 · 설명 · 영어 srt · 썸네일, 재생목록은 그동안 세상 이야기 편과 같게) → 블로그.html 발행 → 서로 잇기.
 - 차례: 9장대로 investing 이 올리기를 다 끝냈다고 알린 뒤에, 「우리나라 산」 편과 한도 안에서 차례대로. 공개 시각이 따로 정해지지 않았으면 올린 뒤 홍TV님께 여쭘.
 
+## 웹-322 (2026-12-24) 워치 · 이어샷 시험 - 홍TV님 "PC 에서 시험"
+
+- 홍TV님(웹 세션)이 붙인 소개 글(클로드에게 눈 · 귀 스킬 5가지)을 웹이 확인 → 우리 영상 점검에 쓸 만한 둘만 시험하기로 함.
+  - 워치: github bradautomates/claude-video(MIT) - yt-dlp · ffmpeg 로 화면 + 자막/Whisper 대사를 초 단위로 맞춰 줌. 설치 /plugin marketplace add bradautomates/claude-video → /plugin install watch@claude-video.
+  - 이어샷: github Leonxlnx/earshot(MIT, 작은 프로젝트) - 소리 크기 · 효과음 판단, CPU. npx skills add https://github.com/Leonxlnx/earshot --skill earshot.
+- 지킬 것:
+  - 설치 전 저장소 코드를 읽고, 스킬이 부르는 바깥 곳 · 키를 먼저 적음.
+  - 받아쓰기는 로컬 whisper(PC 에 있음)만 - OpenAI · Gemini 키나 유료 API 는 쓰지 않음(쓰려면 홍TV님께 여쭘).
+  - 넣는 곳은 tools 세션이 아닌 routefly 세션 폴더(.claude) - 다른 세션 설정을 바꾸지 않음.
+- 시험 대상: 로컬 파일 relocate2.mp4(media\tools\video\youtube\society\relocate2\out) - 유튜브에서 받지 않음.
+  워치로 장면 · 대사 맞춤을 보고, 대본(대본.md)과 다른 곳이 있는지 본다. 이어샷으로 목소리 크기(라우드니스)를 봄.
+- 결과: 무엇이 됐고 무엇이 안 됐는지, 우리 영상 순서(영상-한-편-순서.md)에 넣을 만한지 PC-웹 에 적음. 쓰기로 하면 홍TV님께 여쭘.
+- ③ 에이전트 리치(X · 인스타 로그인 쿠키) · ⑤ 오픈 몽타주(AGPL)는 시험하지 않음.
+
