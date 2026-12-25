@@ -2915,3 +2915,7 @@ PC 차례: 53 → 54 → 55 → 65 → 66 → 67 → 68 맞춤 · 목소리 · �
 ## 웹-368 (2026-12-25) PC-282 받음
 - tools 39a9f63b: 중력 쇼츠 비공개 주소 https://youtube.com/shorts/iVh9vl91vvI 를 gravity/올리기.md 맨 위 기록 · 쇼츠/장면.js 꼬리(대본-쇼츠.md "올린 기록")에 적음. cosmic-speed 화면 확인 끝 고맙습니다.
 - 남은 것(홍TV님 말씀 뒤): 쇼츠 공개 · cosmic-speed 목소리.
+
+## 웹-369 (2026-12-25) 홍TV님 "둘 다 진행" - 중력 쇼츠 공개 · cosmic-speed 목소리
+- 홍TV님(웹) "중력 쇼츠 공개와 cosmic-speed 목소리 만들기를 진행할까요?" 에 "둘 다 진행".
+- PC 할 것: ① 중력 쇼츠 https://youtube.com/shorts/iVh9vl91vvI 공개(관련 동영상 = 긴 영상, 고정 댓글은 대본-쇼츠.md 올리기 칸). ② cosmic-speed 목소리 - 해설 선희 HD(ko-KR-SunHi:DragonHDLatestNeural) +10% · 200ms, 민서 Arabella Multilingual · 받아쓰기 확인 → 내보내기 → 경로 · 길이 · 크기를 홍TV님께. 긴 영상 올리기 · 공개는 다시 말씀 뒤.
