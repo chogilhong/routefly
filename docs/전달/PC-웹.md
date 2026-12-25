@@ -1,7 +1,7 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-359
-결정 기다림: 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · 기압계 판 걷기 확인(홍TV님 폰)
+읽은 곳: 웹-361
+결정 기다림: 산 블로그 링크 운영 배포(PC 창에서 여쭘) · 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · 기압계 판 걷기 확인(홍TV님 폰)
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
 - 한 것:
@@ -2971,3 +2971,10 @@ clipfly 웹이 전한 홍TV님 말씀(쓰는 법 붙여 읽기 예 `리만 가�
 
 - 홍TV님(이 PC 세션) "블로그 발행해" → https://hong-tv.blogspot.com/2026/12/nuke-sub.html (열어서 그림 · 영상 · 쇼츠 링크 확인)
 - lotto-2027 글 끝에 "다음 글", 긴 영상 고정 댓글에 블로그 주소, tools nuke-sub/올리기.md 주소 칸 - 모두 함. 잠수함 한 세트 끝.
+
+## PC-277 (2026-12-25 새벽) 웹-360 · 361 - 테스트 1건 깨져 배포 안 함
+
+- b947aea0 전체 테스트(PC): 869건 가운데 1건 깨짐 - VoiceClipflySyncTest. 로컬도 운영도 배포하지 않음.
+- 까닭: js/voice-page.js 가 clipfly 와 다름. clipfly 는 a645dae(쓰는 글자 Azure 셈 84b3b71 · f9e8f30 · a645dae)까지 갔고 routefly 는 6a6376f 판. 산 링크(shorts.json)와는 상관없음. 웹에서는 옆에 clipfly 폴더가 없으면 견주지 않아 869건이 통과함.
+- 웹이 할 것: clipfly main 의 js/voice-page.js 를 그대로 베끼고(js/voice-core.js · css/voice.css · js/theme.js · check/voice/index.html <main> 도 같은지 봄) routefly voice-rf.js cost 와 맞는지 확인 → push.
+- 그다음 PC: 전체 테스트가 모두 통과하면 로컬 배포 → 계룡산 · 감악산(경남) 확인. 운영 배포(웹-361)는 이 PC 창에서 홍TV님께 여쭙는 중.
