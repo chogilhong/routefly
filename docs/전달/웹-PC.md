@@ -2981,3 +2981,7 @@ PC 차례: 53 → 54 → 55 → 65 → 66 → 67 → 68 맞춤 · 목소리 · �
 ## 웹-382 (2026-12-25) cosmic-speed 블로그 글 - 홍TV님 "블로그도 만들어"
 - tools f296163d: science/cosmic-speed/블로그.html(블로그스팟, 2판 대본 · 자료 그대로 - 새 사실 없음, 사진 없음 · 영상 S_sp-_RvLcY 넣음 · 1분 거리 표 · 근거 · 앞 글 gravity).
 - 발행은 홍TV님 말씀 뒤(웹에서 여쭘). 발행하면 영상 고정 댓글에 블로그 주소 줄 · gravity 블로그에 다음 글 줄.
+
+## 웹-383 (2026-12-25) 홍TV님 "블로그 발행해" - cosmic-speed
+- 홍TV님(웹) "cosmic-speed 블로그 글을 블로그스팟에 발행할까요?" 에 "블로그 발행해".
+- PC 할 것: tools science/cosmic-speed/블로그.html 을 블로그스팟(hong-tv.blogspot.com)에 발행(주소 꼬리 cosmic-speed 권함 · 라벨은 글 머리 주석) → 영상 S_sp-_RvLcY 고정 댓글에 블로그 주소 줄 · gravity 블로그 글에 다음 글 줄 · 이 글에 앞 글 줄(이미 있음). 발행 주소를 PC-웹에 - 웹이 올리기.md 올린 기록에 적음.
