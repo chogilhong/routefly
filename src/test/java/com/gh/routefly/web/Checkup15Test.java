@@ -62,7 +62,12 @@ public class Checkup15Test {
     public void A2_목소리_한_달_상한() throws Exception {
         Path f = Files.createTempDirectory("voice15").resolve("voice-usage.txt");
         VoiceServlet.resetUsage(f);
-        assertEquals("설정이 없으면 300만 자(2026-12-15 홍TV님)", 3_000_000L, VoiceServlet.monthMax());
+        assertEquals("설정이 없을 때 쓰는 값 300만 자(2026-12-15 홍TV님)", 3_000_000L, VoiceServlet.MONTH_MAX);
+        // 이 PC 설정에 voice.monthMax 가 있으면 그 값(2026-12-25 PC-288 - PC 설정 500만을 읽어 깨졌음), 없으면 300만
+        String cfg = RouteflyConfig.get("voice.monthMax");
+        long want = VoiceServlet.MONTH_MAX;
+        try { if (cfg != null && Long.parseLong(cfg.trim()) > 0) want = Long.parseLong(cfg.trim()); } catch (NumberFormatException e) { /* 틀린 값은 300만 */ }
+        assertEquals("설정 voice.monthMax 또는 300만", want, VoiceServlet.monthMax());
         assertTrue(VoiceServlet.reserve(300, 1000));
         assertTrue(VoiceServlet.reserve(700, 1000));
         assertFalse("상한을 넘는 줄은 막음", VoiceServlet.reserve(1, 1000));
