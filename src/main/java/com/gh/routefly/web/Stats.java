@@ -60,6 +60,56 @@ final class Stats {
     private static final Set<String> jsPageSeen = new HashSet<>();   // 사람 확인 순위 - "사람|화면" 하루 한 번(2026-11-26)
     private static byte[] salt = new byte[16];
     private static boolean loaded = false, dirty = false;
+    /**
+     * 그 날 본 사람 집합들(이름 → 집합) - 서버를 다시 켜도 같은 사람을 다시 첫 방문으로 세지 않게 그 날 것만 seen-today.json 에 두고 날이 바뀌면 지움
+     * (2026-12-25 홍TV님 "겹쳐 세기 고쳐" - 그 날 네 번 다시 켜 사람 확인이 78 로 겹쳐 셈, PC-287). 해시는 그 날 소금과 함께라 다음 날에는 쓸 수 없음.
+     */
+    private static final Map<String, Set<String>> SETS = seenSets();
+
+    private static Map<String, Set<String>> seenSets() {
+        Map<String, Set<String>> m = new java.util.LinkedHashMap<>();
+        m.put("seen", seen);
+        m.put("js", jsSeen);
+        m.put("sus", susSeen);
+        m.put("app", appSeen);
+        m.put("appSig", appSigSeen);
+        m.put("ad", adSeen);
+        m.put("jsPage", jsPageSeen);
+        return java.util.Collections.unmodifiableMap(m);
+    }
+
+    /** 순수 함수 - 그 날 본 사람 집합 · 소금을 파일에 둘 꼴로. */
+    static JsonObject seenSnapshot(String date, byte[] salt, Map<String, Set<String>> sets) {
+        JsonObject o = new JsonObject();
+        o.addProperty("date", date);
+        o.addProperty("salt", java.util.HexFormat.of().formatHex(salt));
+        sets.forEach((k, v) -> {
+            com.google.gson.JsonArray a = new com.google.gson.JsonArray();
+            v.forEach(a::add);
+            o.add(k, a);
+        });
+        return o;
+    }
+
+    /** 순수 함수 - 파일의 날이 date 와 같으면 소금 · 집합을 되살리고 true, 다른 날 · 잘못된 꼴이면 아무것도 바꾸지 않고 false. */
+    static boolean seenRestore(JsonObject o, String date, byte[] salt, Map<String, Set<String>> sets) {
+        try {
+            if (o == null || !o.has("date") || !date.equals(o.get("date").getAsString())) return false;
+            byte[] s = java.util.HexFormat.of().parseHex(o.get("salt").getAsString());
+            if (s.length != salt.length) return false;
+            Map<String, java.util.List<String>> got = new java.util.HashMap<>();
+            for (String k : sets.keySet()) {
+                java.util.List<String> l = new java.util.ArrayList<>();
+                if (o.has(k)) for (com.google.gson.JsonElement e : o.getAsJsonArray(k)) if (l.size() < SEEN_MAX) l.add(e.getAsString());
+                got.put(k, l);
+            }
+            System.arraycopy(s, 0, salt, 0, salt.length);
+            sets.forEach((k, v) -> { v.clear(); v.addAll(got.get(k)); });
+            return true;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
 
     private Stats() {
     }
@@ -361,16 +411,10 @@ final class Stats {
     private static JsonObject dayNow() {
         String d = LocalDate.now(WeatherServlet.KST).toString();
         if (!d.equals(today)) {   // 날이 바뀜 - 어제 방문자 집합 · 소금은 버림
-            // 서버를 다시 켠 날(15차 A6): 파일에서 읽은 오늘 숫자는 남았는데 오늘 본 사람 집합은 비어 같은 사람을 다시 첫 방문으로 셈 - 막을 수 없어 /stats 에 표시
+            // 서버를 다시 켠 날(15차 A6): 오늘 본 사람 파일(seen-today.json, 2026-12-25)을 되살리지 못했을 때만 여기로 - 집합이 비어 같은 사람을 다시 첫 방문으로 세므로 /stats 에 표시
             if (today.isEmpty() && DAYS.containsKey(d)) restartMark(DAYS.get(d));
             today = d;
-            seen.clear();
-            jsSeen.clear();
-            susSeen.clear();
-            appSeen.clear();
-            appSigSeen.clear();
-            adSeen.clear();
-            jsPageSeen.clear();
+            SETS.values().forEach(Set::clear);
             new SecureRandom().nextBytes(salt);
         }
         return DAYS.computeIfAbsent(d, k -> {
@@ -460,10 +504,30 @@ final class Stats {
             if (!Files.isRegularFile(f)) return;
             JsonObject o = JsonParser.parseString(Files.readString(f, StandardCharsets.UTF_8)).getAsJsonObject();
             for (String k : o.keySet()) if (k.matches("\\d{4}-\\d\\d-\\d\\d") && o.get(k).isJsonObject()) DAYS.put(k, o.getAsJsonObject(k));
+            loadSeen();
         } catch (Exception e) {
             // 점검 15차 A5: 전에는 읽다 실패해도 빈 내용으로 10분 뒤 덮어써 400일 통계가 사라졌음 - 원본을 stats.json.bad-<시각> 으로 남기고 빈 것으로 시작
             DAYS.clear();
             log.warn("[STATS] 통계 파일을 읽지 못함 - {} (원본은 {})", e.toString(), keepBad(f));
+        }
+    }
+
+    /** 그 날 본 사람 파일 - 통계 파일 옆. */
+    static Path seenFile() {
+        return file().resolveSibling("seen-today.json");
+    }
+
+    /** 오늘 것이면 본 사람 집합 · 소금을 되살림(오늘 숫자가 파일에 있을 때만) - 그러면 dayNow 가 다시 켠 것으로 세지도, 집합을 비우지도 않음. 다른 날 것은 지움. */
+    private static void loadSeen() {
+        Path f = seenFile();
+        String d = LocalDate.now(WeatherServlet.KST).toString();
+        try {
+            if (!Files.isRegularFile(f)) return;
+            JsonObject o = JsonParser.parseString(Files.readString(f, StandardCharsets.UTF_8)).getAsJsonObject();
+            if (DAYS.containsKey(d) && seenRestore(o, d, salt, SETS)) today = d;
+            else Files.deleteIfExists(f);
+        } catch (Exception e) {
+            log.warn("[STATS] 본 사람 파일을 읽지 못함 - {}", e.toString());
         }
     }
 
@@ -485,6 +549,7 @@ final class Stats {
             JsonObject o = new JsonObject();
             DAYS.forEach(o::add);
             PrivateFile.write(file(), o.toString());   // 임시 파일에 쓰고 ATOMIC_MOVE(15차 A5 - 전에는 그냥 옮김)
+            if (!today.isEmpty()) PrivateFile.write(seenFile(), seenSnapshot(today, salt, SETS).toString());   // 다시 켜도 겹쳐 세지 않게(2026-12-25)
             dirty = false;
         } catch (IOException e) {
             log.warn("[STATS] 통계 파일을 쓰지 못함 - {}", e.toString());
