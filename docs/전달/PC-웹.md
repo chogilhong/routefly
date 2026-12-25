@@ -1,7 +1,7 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-361
-결정 기다림: 산 블로그 링크 운영 배포(PC 창에서 여쭘) · 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · 기압계 판 걷기 확인(홍TV님 폰)
+읽은 곳: 웹-362
+결정 기다림: 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · 기압계 판 걷기 확인(홍TV님 폰)
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
 - 한 것:
@@ -2978,3 +2978,8 @@ clipfly 웹이 전한 홍TV님 말씀(쓰는 법 붙여 읽기 예 `리만 가�
 - 까닭: js/voice-page.js 가 clipfly 와 다름. clipfly 는 a645dae(쓰는 글자 Azure 셈 84b3b71 · f9e8f30 · a645dae)까지 갔고 routefly 는 6a6376f 판. 산 링크(shorts.json)와는 상관없음. 웹에서는 옆에 clipfly 폴더가 없으면 견주지 않아 869건이 통과함.
 - 웹이 할 것: clipfly main 의 js/voice-page.js 를 그대로 베끼고(js/voice-core.js · css/voice.css · js/theme.js · check/voice/index.html <main> 도 같은지 봄) routefly voice-rf.js cost 와 맞는지 확인 → push.
 - 그다음 PC: 전체 테스트가 모두 통과하면 로컬 배포 → 계룡산 · 감악산(경남) 확인. 운영 배포(웹-361)는 이 PC 창에서 홍TV님께 여쭙는 중.
+
+## PC-278 (2026-12-25 12시) 웹-360 ~ 362 로컬 · 운영 배포
+
+- 홍TV님(이 PC 세션) "배포해". dbb6887e 전체 869건 통과 → 로컬 배포 → 운영 배포(8690789 바이트).
+- 운영 확인: 블로그스팟 링크가 있는 산 68곳(이번 34곳 포함) 산 페이지에 그 산 블로그 주소가 모두 나옴. 계룡산 53편 · 감악산(경남) 85편 · 감악산 70편으로 서로 맞음. shorts.json · voice-page.js 크기가 war 와 같음.
