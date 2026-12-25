@@ -25,21 +25,14 @@ public class AdVideoRailTest {
 
     @Test
     public void 쿠팡_왼쪽_화면의_오른쪽_자리에_소개_영상() throws Exception {
+        // 2026-12-26 홍TV님 "pc화면에서 오른쪽에 뜨는 광고 영상 이제 내려줘. 광고 영상이 보이는 곳 모두 안 보이게 해" - 오른쪽 자리 영상을 모든 화면에서 뺌(자리는 빈 채로)
         String js = read("js/ads.js");
-        assertTrue("서버 줄과 같은 영상", js.contains("var VIDEO = \"" + MountainServlet.AD_VIDEO + "\";"));
-        assertEquals("m8H_qN4twAg", MountainServlet.AD_VIDEO);
-        assertTrue("소리 없이 되풀이 · 개인정보 보호 강화 모드", js.contains("\"https://www.youtube-nocookie.com/embed/\" + id + \"?autoplay=\" + (still ? 0 : 1) + \"&mute=1&loop=1&playlist=\" + id"));
-        assertTrue("움직임 줄이기면 저절로 틀지 않음", js.contains("matchMedia(\"(prefers-reduced-motion: reduce)\")"));
-        assertTrue("영어 화면은 영어 자막", js.contains("(en ? \"&cc_load_policy=1&cc_lang_pref=en\" : \"\")"));
-        // 쿠팡을 넣는 곳(애드센스 설정이 없을 때 side 자리 모두)에서 오른쪽만 영상 - 왼쪽은 쿠팡 그대로
+        assertFalse("오른쪽 자리 영상 없음", js.contains("videoRail") || js.contains("youtube-nocookie.com") || js.contains("var VIDEO ="));
         int cr = js.indexOf("function coupangRails(spots) {"), end = js.indexOf("fetch(root + \"api/partners\")", cr);
         String head = js.substring(cr, end);
-        assertTrue(head.contains("var rights = spots.filter(right);") && head.contains("spots = spots.filter(function (s) { return !right(s); });"));
-        // 왼쪽 쿠팡 카드가 나올 때만 오른쪽 영상(점검 18차 W3) - 상품이 없으면 영상도 없음
-        int empty = js.indexOf("if (!list.length) { drop(spots); return; }", cr), vid = js.indexOf("rights.forEach(videoRail);", cr);
-        assertTrue("상품을 본 뒤에 영상", empty > 0 && vid > empty);
+        assertTrue("오른쪽은 쿠팡도 영상도 없이 빈 자리", head.contains("spots = spots.filter(function (s) { return !right(s); });") && !head.contains("var rights"));
         assertTrue("애드센스 설정이 없을 때만 coupangRails", js.contains("if (where === \"side\") { coupangRails(byWhere[where]); return; }"));
-        assertFalse("화면마다 따로 표시하지 않음(한 벌)", js.contains("data-vid"));
+        assertEquals("m8H_qN4twAg", MountainServlet.AD_VIDEO);   // 코스 모음 ▶ 광고 영상 링크 줄은 그대로(유튜브로 가는 글 링크)
 
         // 자리는 코스 모음 · 산 페이지 · 정적 화면 모두 같은 빈 자리 한 쌍
         String pair = "<div class=\"adSpot adRail left\" data-where=\"side\"></div><div class=\"adSpot adRail right\" data-where=\"side\"></div>";
@@ -57,7 +50,7 @@ public class AdVideoRailTest {
         assertTrue("설명 아래 · 찾기 칸 위", lead >= 0 && nav > lead && form > nav);
         assertTrue(en.contains("<b>▶ routefly video</b><small>1 min · what it does · English subtitles</small>"));
         assertTrue("줄 하나뿐이면 밑줄 없음", read("css/mountain.css").contains("\n.adVid:last-child { border-bottom-color:transparent; }"));
-        assertTrue("개인정보처리방침 10번", read("privacy.html").contains("양옆 광고 자리 중 오른쪽") && read("privacy.html").contains("youtube-nocookie.com")
-                && read("privacy-en.html").contains("youtube-nocookie.com"));
+        assertTrue("개인정보처리방침 10번 - 뺀 날", read("privacy.html").contains("routefly 소개 영상(유튜브, 2026-12-22부터)은 2026-12-26에 뺐습니다")
+                && read("privacy-en.html").contains("was removed on 2026-12-26"));
     }
 }

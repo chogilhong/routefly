@@ -163,7 +163,7 @@ pending.push(Promise.all([adsRun("ko"), adsRun("en")]).then(function (r) {
     eq("그림 설명은 비우고 링크 이름에 새 창(16차 K15)", [r[0].alt, r[0].label, r[1].label, r[0].cap], ["", "등산 스틱 (새 창)", "등산 스틱 (opens in a new tab)", "등산 스틱"]);
 }));
 
-// ---- 2026-12-02 홍TV님 "모든 화면에서 쿠팡 광고 사진을 빼줘. 왼쪽은 놔 두고 오른쪽만" - 오른쪽 자리는 쿠팡 없이 지우지 않음(애드센스 자리) - 2026-12-22 부터 그 자리에 우리 소개 영상
+// ---- 2026-12-02 홍TV님 "모든 화면에서 쿠팡 광고 사진을 빼줘. 왼쪽은 놔 두고 오른쪽만" - 오른쪽 자리는 쿠팡 없이 지우지 않음(애드센스 자리) - 2026-12-22 ~ 12-26 그 자리에 우리 소개 영상(뺌)
 (function () {
     var body = El("body"), left = El("div", { "data-where": "side" }), right = El("div", { "data-where": "side" });
     left.classList.add("adRail"); left.classList.add("left"); right.classList.add("adRail"); right.classList.add("right");
@@ -177,11 +177,8 @@ pending.push(Promise.all([adsRun("ko"), adsRun("en")]).then(function (r) {
     ctx.window = ctx;
     vm.runInNewContext(read("js/ads.js"), ctx);
     pending.push(later(10).then(function () {
-        // 2026-12-22 홍TV님 "왼쪽에 쿠팡 광고 잇는 곳에는 오른쪽에는 모두 넣어" - 오른쪽 빈 자리에 routefly 광고 영상(쿠팡 아님)
-        var rbox = right.children[0], frame = rbox && rbox.children[1];
-        eq("왼쪽만 쿠팡 카드 · 오른쪽은 우리 소개 영상", [left.children.length, right.children.length, right.parentNode === body, frame && frame.tagName, /^https:\/\/www\.youtube-nocookie\.com\/embed\/m8H_qN4twAg\?/.test(frame && frame.src || ""), /coupang/.test(JSON.stringify(rbox.children.map(function (c) { return c.href || c.src || ""; })))],
-            [1, 1, true, "iframe", true, false]);
-        eq("움직임 줄이기(이 시험 matchMedia 는 늘 맞음)면 저절로 틀지 않음 · 소리 없이", [/autoplay=0/.test(frame.src), /mute=1/.test(frame.src)], [true, true]);
+        // 2026-12-26 홍TV님 "pc화면에서 오른쪽에 뜨는 광고 영상 이제 내려줘" - 오른쪽 빈 자리는 다시 비움(쿠팡도 영상도 없음, 자리는 지우지 않음)
+        eq("왼쪽만 쿠팡 카드 · 오른쪽은 빈 자리", [left.children.length, right.children.length, right.parentNode === body], [1, 0, true]);
     }));
 })();
 

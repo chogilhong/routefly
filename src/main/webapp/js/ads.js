@@ -82,46 +82,10 @@
      */
     var LAW_KO = "이 안내는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";   // course-kit COUPANG_NOTE 와 같은 글(공정위 추천 · 보증 심사지침)
     var LAW_EN = "As part of Coupang Partners, routefly receives a commission from this.";
-    /**
-     * 오른쪽 자리에 routefly 소개 영상 - 애드센스가 없을 때 비워 두던 자리(2026-12-22 홍TV님 "pc 로 열면 오른쪽 화면에 자동으로 틀어주던가" → "왼쪽에 쿠팡 광고 잇는 곳에는 오른쪽에는 모두 넣어").
-     * 브라우저가 소리 있는 자동 재생을 막아 소리 없이(mute) 되풀이, 소리는 영상의 소리 단추로. 움직임 줄이기 설정이면 저절로 틀지 않음.
-     * 개인정보 보호 강화 모드(youtube-nocookie.com) - 개인정보처리방침 10번에 적음.
-     */
-    var VIDEO = "m8H_qN4twAg";   // routefly 광고 쇼츠(MountainServlet.AD_VIDEO 와 같은 값)
-    function videoRail(spot) {
-        var id = VIDEO;
-        var still = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-        whenShown(spot, function () {
-            var box = document.createElement("aside"), note = document.createElement("p"), f = document.createElement("iframe");
-            box.className = "adBox";
-            box.setAttribute("aria-label", en ? "routefly video" : "routefly 소개 영상");
-            box.style.cssText = "margin:0;border:0;padding:0";
-            note.className = "adNote";
-            note.textContent = en ? "▶ routefly in 1 minute" : "▶ routefly 1분 소개";
-            note.style.cssText = "margin:0 0 4px;font-size:12px;color:var(--dim,#6b7684)";
-            f.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=" + (still ? 0 : 1) + "&mute=1&loop=1&playlist=" + id + "&playsinline=1&rel=0" + (en ? "&cc_load_policy=1&cc_lang_pref=en" : "");   // 영어 화면은 영어 자막을 켜서
-            f.title = en ? "routefly video" : "routefly 소개 영상";
-            f.width = "160"; f.height = "284";
-            f.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; fullscreen");
-            f.setAttribute("allowfullscreen", "");
-            f.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
-            f.style.cssText = "display:block;width:160px;height:284px;border:0;border-radius:10px;background:#000";
-            box.appendChild(note); box.appendChild(f);
-            spot.appendChild(box);
-            // 자리가 숨으면(창을 좁힘 · 따라가기에서 코스를 엶) 영상을 멈춤 - 안 보이는 데서 계속 받고 돌았음(점검 18차 W5), 다시 보이면 이어 틂
-            var src = f.src;
-            if (window.IntersectionObserver) new IntersectionObserver(function (es) {
-                var on = es.some(function (e) { return e.isIntersecting; }) && spot.offsetWidth > 0;
-                if (!on && f.getAttribute("src")) f.removeAttribute("src");
-                else if (on && !f.getAttribute("src")) f.src = src;
-            }).observe(spot);
-        });
-    }
     function coupangRails(spots) {
         // 오른쪽 자리는 쿠팡을 넣지 않고 빈 채로 둠(2026-12-02 홍TV님 "왼쪽은 놔 두고 오른쪽만" 쿠팡 사진을 뺌) - 자리는 지우지 않아 애드센스 설정이 생기면 fill 이 채움
         function right(s) { return s.classList.contains("adRail") && s.classList.contains("right"); }
-        // 그 빈 오른쪽 자리에 우리 소개 영상 - 왼쪽에 쿠팡 카드가 실제로 나올 때만(점검 18차 W3, 홍TV님 "왼쪽에 쿠팡 광고 잇는 곳에는 오른쪽에는 모두 넣어")
-        var rights = spots.filter(right);
+        // 2026-12-22 ~ 12-26 그 빈 오른쪽 자리에 우리 소개 영상을 넣었다가 뺌(2026-12-26 홍TV님 "pc화면에서 오른쪽에 뜨는 광고 영상 이제 내려줘. 광고 영상이 보이는 곳 모두 안 보이게 해") - 오른쪽은 다시 빈 자리
         spots = spots.filter(function (s) { return !right(s); });
         if (!spots.length) return;
         // 산 · 코스 페이지가 이미 받은 것이 있으면 그것(window.rfPartnersP - 같은 화면에서 두 번 나가던 것, 점검 15차 D8)
@@ -130,7 +94,6 @@
                 return f && f.name && /^https:\/\/(link\.coupang\.com|coupa\.ng)\//.test(f.href || "") && /^https:\/\//.test(f.img || "");
             });
             if (!list.length) { drop(spots); return; }
-            rights.forEach(videoRail);
             var start = Math.floor(Math.random() * list.length);
             spots.forEach(function (spot, i) {
                 var f = list[(start + i) % list.length];

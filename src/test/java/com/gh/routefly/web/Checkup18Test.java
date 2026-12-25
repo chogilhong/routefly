@@ -148,7 +148,7 @@ public class Checkup18Test {
         assertTrue("W2", nav.contains("hideTimer = setTimeout(function () { sheet.hidden = true; }, 180);") && nav.indexOf("clearTimeout(hideTimer);") < nav.indexOf("last = document.activeElement;"));
         assertFalse("W9", nav.contains("rfnavfit"));
         assertTrue("W4", ads.contains("window.rfPartnersP = null; drop(spots);"));
-        assertTrue("W5", ads.contains("if (!on && f.getAttribute(\"src\")) f.removeAttribute(\"src\");"));
+        assertFalse("W5 - 숨은 자리에서 돌던 오른쪽 영상은 2026-12-26 영상째 뺌(홍TV님 \"광고 영상이 보이는 곳 모두 안 보이게 해\")", ads.contains("youtube-nocookie.com"));
         assertTrue("W6", sw.contains("var key = cacheName === SHELL ? shellKey(req.url) : req;"));
         assertTrue("W7", sw.contains("\"data/knps-shelters.json\", \"data/mountains-more.json\"]") && sw.contains("var SHELL = \"rf-shell-v482\""));
         assertTrue("W8", css.contains("html.rfNavMap:has(.rfdlg-back) .rfNav"));
