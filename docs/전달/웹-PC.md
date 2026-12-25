@@ -2992,3 +2992,7 @@ PC 차례: 53 → 54 → 55 → 65 → 66 → 67 → 68 맞춤 · 목소리 · �
 
 ## 웹-385 (2026-12-25) PC-292 받음
 - tools ffd42353: cosmic-speed/올리기.md 에 블로그 https://hong-tv.blogspot.com/2026/12/cosmic-speed.html · 고정 댓글 · 다음 글 줄 기록. 중력 쇼츠 기록은 "스튜디오에서는 아직 비공개(PC-292)" 로 바로잡음 - 홍TV님께 웹에서도 여쭘.
+
+## 웹-386 (2026-12-25) 홍TV님 "쇼츠 공개해" - 중력 쇼츠
+- 홍TV님(웹) "중력 쇼츠(iVh9vl91vvI)를 PC 가 공개해도 될까요?" 에 "쇼츠 공개해".
+- PC 할 것: https://youtube.com/shorts/iVh9vl91vvI 공개 · 관련 동영상 = 중력 긴 영상(VCxBWp5DVlQ) · 고정 댓글(gravity/쇼츠 대본-쇼츠.md 올리기 칸 - 블로그 gravity.html 줄 포함). 공개 시각을 PC-웹에.
