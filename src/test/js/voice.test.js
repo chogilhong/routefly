@@ -292,7 +292,9 @@ test('소리 틀기 실패 · 이어 듣기 자리 · 서버가 센 글자(route
   assert.ok(js.includes('playOr(a, function () { if (audio === a) { stop(); info(PLAY_FAIL); } });'));
   assert.ok(js.includes('playOr(a, function () { if (audio === a) { pause(); info(PLAY_FAIL); } });'));
   assert.ok(js.includes("billed: +r.headers.get('X-Billed-Chars')"), '웹 길은 서버가 센 글자 머리');
-  assert.ok(js.includes('billed = got.billed || x.length'), '셈이 없으면 글 길이(clipfly 서버 셈)');
+  assert.ok(js.includes('billed = got.billed || cost(x, voice, rate)'), '셈이 없으면 같은 셈의 어림(2026-12-24 "모두 Azure 셈" - clipfly a645dae)');
+  assert.ok(js.includes('isGoogle(voice) ? String(x).trim().length : billedGuess(x, voice, rate)'), 'clipfly 서버 어림 - Azure 는 꼬리표까지, Google 은 글 길이');
+  assert.ok(js.includes("['글', chars.toLocaleString() + '자'], ['쓰는 글자', bill.toLocaleString()]") && js.includes('if (!billSeen[bk]) { billSeen[bk] = 1; bill += cost(say, L.voice, L.rate); }'), '줄 요약에 글 · 쓰는 글자를 나눠(PC-269), 같은 줄은 한 번(PC-270)');
   assert.ok(js.includes('return s + cost(t.say, t.voice, t.rate);'), '이번 작업 전체 어림도 서버 잇기의 셈으로(화자 줄은 그 목소리로 - 2026-12-13)');
 });
 

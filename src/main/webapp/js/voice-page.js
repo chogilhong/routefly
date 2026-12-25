@@ -9,7 +9,7 @@
   var V = window.VC;
   var lines = V.lines, lineNumbers = V.lineNumbers, spoken = V.spoken, shown = V.shown, playSig = V.playSig, clock = V.clock, cacheKey = V.cacheKey, parseWav = V.parseWav,
     joinWav = V.joinWav, srt = V.srt, enSrt = V.enSrt, lineAt = V.lineAt, lineStart = V.lineStart, voiceLabel = V.voiceLabel, isGoogle = V.isGoogle, voiceGroups = V.voiceGroups, favToggle = V.favToggle, resumeFrom = V.resumeFrom, usageText = V.usageText,
-    fromFile = V.fromFile, projKeys = V.projKeys, projFile = V.projFile;
+    fromFile = V.fromFile, projKeys = V.projKeys, projFile = V.projFile, billedGuess = V.billedGuess;
   var API = '../../api/', LIMIT = 0, loadVoices = function () {};
 
   // ---------- 로그인(clipfly 회원 - /api/login 토큰) ----------
@@ -72,7 +72,7 @@
   function render() {
     var o = opts(), ul = $('vcLines');
     ul.innerHTML = '';
-    var xs = lines($('vcText').value), done = 0, secs = 0, chars = 0, cast = V.castOf($('vcText').value).cast;
+    var xs = lines($('vcText').value), done = 0, secs = 0, chars = 0, bill = 0, billSeen = {}, cast = V.castOf($('vcText').value).cast;
     castPaint();
     xs.forEach(function (x, i) {
       var li = document.createElement('li'), no = document.createElement('span'), sp = document.createElement('div'), sm = document.createElement('small'), bt = document.createElement('div'), play = document.createElement('button'), redo = document.createElement('button');
@@ -86,6 +86,8 @@
       li.className = c && c.err ? 'bad' : c ? 'ok' : '';
       if (c && !c.err) { done++; secs += d; }
       chars += say.length;
+      var bk = cacheKey(L.voice, L.rate, say);   // 쓰는 글자 - 서버가 세는 대로(Azure 꼬리표 포함, PC-269), 같은 줄은 한 번만 만드니 한 번만(PC-270 - make() 의 seen 과 같게)
+      if (!billSeen[bk]) { billSeen[bk] = 1; bill += cost(say, L.voice, L.rate); }
       bt.className = 'bt';
       play.textContent = '🔊'; play.title = '이 줄 듣기'; play.disabled = !c || !!c.err;
       play.onclick = function () { playParts([c.wav]); };
@@ -101,15 +103,18 @@
       ul.appendChild(li);
     });
     if (nowLine >= 0 && ul.children[nowLine]) ul.children[nowLine].classList.add('now');   // 다시 그려도 읽는 줄 밝힘은 그대로
-    // 줄 요약 - 만든 줄 · 글자 · 길이(만든 것은 실제, 남은 것은 1초 약 6.9글자로 어림)
+    // 줄 요약 - 만든 줄 · 글(읽는 글 길이) · 쓰는 글자(한도에서 빠지는 셈 - "이번 작업" 과 같음) · 길이(만든 것은 실제, 남은 것은 1초 약 6.9글자로 어림)
     $('vcSum').innerHTML = '';
-    [['줄', xs.length], ['만듦', done + ' / ' + xs.length], ['글자', chars.toLocaleString()], [done === xs.length && xs.length ? '길이' : '길이(어림)', clock(done === xs.length ? secs + (xs.length - 1) * o.gap / 1000 : chars / 6.9 + (xs.length - 1) * o.gap / 1000)]]
+    [['줄', xs.length], ['만듦', done + ' / ' + xs.length], ['글', chars.toLocaleString() + '자'], ['쓰는 글자', bill.toLocaleString()], [done === xs.length && xs.length ? '길이' : '길이(어림)', clock(done === xs.length ? secs + (xs.length - 1) * o.gap / 1000 : chars / 6.9 + (xs.length - 1) * o.gap / 1000)]]
       .forEach(function (p) { var s2 = document.createElement('span'), b = document.createElement('b'); s2.textContent = p[0] + ' '; b.textContent = p[1]; s2.appendChild(b); $('vcSum').appendChild(s2); });
     $('vcProg').style.width = xs.length ? Math.round(done / xs.length * 100) + '%' : '0';
   }
 
-  /** 이 줄을 만들면 서버가 셀 글자 어림 - 서버 잇기가 셈을 주면(routefly voice-rf.js cost = billedGuess) 그것, 아니면 글 길이(clipfly 서버 셈). */
-  function cost(x, voice, rate) { return window.VoiceApi && window.VoiceApi.cost ? window.VoiceApi.cost(x, voice, rate) : x.length; }
+  /**
+   * 이 줄을 만들면 서버가 셀 글자 어림 - 서버 잇기가 셈을 주면(routefly voice-rf.js cost) 그것, 아니면 clipfly 서버 셈과 같게(2026-12-24 홍TV님 "모두 Azure 셈"):
+   * Azure 는 SSML 꼬리표까지(billedGuess - 서버 VoiceServlet.billed 와 같은 셈), Google 은 글 길이.
+   */
+  function cost(x, voice, rate) { return window.VoiceApi && window.VoiceApi.cost ? window.VoiceApi.cost(x, voice, rate) : isGoogle(voice) ? String(x).trim().length : billedGuess(x, voice, rate); }
 
   /** 한 줄을 서버에서 받아 cache 에 넣음(promise). */
   function fetchLine(x, voice, rate) {
@@ -126,7 +131,7 @@
       });
     return req
       .then(function (got) {
-        var w = parseWav(got.wav), billed = got.billed || x.length;   // 서버가 센 글자(X-Billed-Chars - routefly 는 Azure 가 세는 대로), 없으면 글 길이(clipfly 서버 셈)
+        var w = parseWav(got.wav), billed = got.billed || cost(x, voice, rate);   // 서버가 센 글자(X-Billed-Chars - 두 서버 모두 Azure 가 세는 대로), 없으면(예전 서버) 같은 셈의 어림
         if (!w) throw new Error('wav 모양이 아닙니다');
         cache[k] = { wav: w };
         sent += billed; jobSent += billed;
