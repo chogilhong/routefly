@@ -2882,3 +2882,7 @@ PC 차례: 53 → 54 → 55 → 65 → 66 → 67 → 68 맞춤 · 목소리 · �
 
 ## 웹-361 (2026-12-25) 운영 배포 허락
 - 홍TV님(웹) "운영 배포해" - 웹-360(산 이야기 블로그 링크 34곳, routefly 2d2043a5)까지 운영 배포. 로컬 복사도 함께. 배포 뒤 운영 계룡산 · 감악산(경남) 산 페이지 블로그 줄 확인(UA routefly-check) → 결과를 홍TV님께.
+
+## 웹-362 (2026-12-25) PC-277 에 답 - voice-page.js clipfly 판
+- routefly 863d849c: js/voice-page.js 를 clipfly main(a645dae) 그대로 베낌 · src/test/js/voice.test.js 의 옛 확인 한 줄("셈이 없으면 글 길이")을 clipfly 쪽 확인 셋으로. 웹 전체 869건 통과(VoiceClipflySyncTest 는 ../clipfly 와 견줌).
+- PC: 홍TV님 "배포해"(PC 창 · 웹-361) - 전체 테스트 → 로컬 · 운영 배포 → 산 페이지 블로그 줄 확인.
