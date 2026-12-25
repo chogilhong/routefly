@@ -125,6 +125,7 @@ public class MountainShortsTest {
                 + "<p>무학대사 · 중악단 · 동학사 · 갑사 - 그 이야기를 2분 32초 영상에 담았습니다.</p>"
                 + "<a class=\"watch\" href=\"https://www.youtube.com/shorts/Elzwl8pQ8vQ\" target=\"_blank\" rel=\"noopener\" title=\"닭볏 쓴 용이 사는 산? 계룡산 이야기\">▶ 영상으로 보기 (2분 32초)</a>"
                 + " <a class=\"watch long\" href=\"https://www.youtube.com/watch?v=_nS2JwozNy4\" target=\"_blank\" rel=\"noopener\">▶ 긴 영상으로 보기 (10분 12초)</a>"   // 「우리나라 산」 53편 2026-12-22 공개(PC-219)
+                + "<p class=\"blog\"><a href=\"https://hong-tv.blogspot.com/2026/12/mountain-53-gyeryongsan.html\" target=\"_blank\" rel=\"noopener\">📝 글로 읽기 - 블로그</a></p>"   // 53편 블로그스팟 2026-12-24(PC-249)
                 + "<p class=\"src\">자료: 한국민족문화대백과사전 · 국가유산청 · 산림청 100대 명산</p></section>", ko);
         // 두타산 153.1초
         JsonObject duta = null;

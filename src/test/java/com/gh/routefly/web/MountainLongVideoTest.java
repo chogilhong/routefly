@@ -76,13 +76,14 @@ public class MountainLongVideoTest {
         assertTrue(jr, jr.contains("</a><p class=\"blog\"><a href=\"https://hongtv.tistory.com/2741\" target=\"_blank\" rel=\"noopener\">📝 글로 읽기 - 블로그</a></p><p class=\"src\">"));
         int n = 0;
         for (String m : videos.keySet()) if (MountainServlet.storyBlock(videos.getAsJsonArray(m)) != null && MountainServlet.storyBlock(videos.getAsJsonArray(m)).contains("class=\"blog\"")) n++;
-        assertEquals("블로그가 있는 47곳만(1 ~ 13편 티스토리 - 무등산은 산 이야기 편 2749 + 14 ~ 47편 블로그스팟 34편(2026-12-22 PC 발행, 산 이야기 편 티스토리 9곳은 긴 영상 글로 바꿈) - 48 ~ 85편은 Blogger 한도로 다음에)", 47, n);
+        assertEquals("블로그가 있는 81곳(1 ~ 13편 티스토리 - 무등산은 산 이야기 편 2749 + 14 ~ 47편 블로그스팟 34편(2026-12-22 PC 발행, 산 이야기 편 티스토리 9곳은 긴 영상 글로 바꿈) + 48 ~ 85편 34편(2026-12-24 · 25 PC 발행, 긴 영상이 없는 편 52 · 78 · 80 · 82 빼고) - 쇼츠만 있는 15곳은 없음)", 81, n);
+        assertTrue(MountainServlet.storyBlock(videos.getAsJsonArray("감악산(경남)")).contains("<p class=\"blog\"><a href=\"https://hong-tv.blogspot.com/2026/12/"));
         assertTrue(MountainServlet.storyBlock(videos.getAsJsonArray("덕유산")).contains("<p class=\"blog\"><a href=\"https://hong-tv.blogspot.com/2026/12/mountain-14-deogyusan.html\""));
         assertTrue(MountainServlet.storyBlock(videos.getAsJsonArray("축령산")).contains("<p class=\"blog\"><a href=\"https://hong-tv.blogspot.com/2026/12/mountain-47-chukryeongsan.html\""));
         assertTrue(MountainServlet.storyBlock(videos.getAsJsonArray("속리산")).contains("<p class=\"blog\"><a href=\"https://hongtv.tistory.com/2823\""));
         // 2026-12-13 산 이야기 편 첫날(clipfly PC 세션 발행 - 전달 PC-62): 무등산 2749
         assertTrue(MountainServlet.storyBlock(videos.getAsJsonArray("무등산")).contains("<p class=\"blog\"><a href=\"https://hongtv.tistory.com/2749\""));
-        assertFalse("블로그 없는 산은 줄 없음", MountainServlet.storyBlock(videos.getAsJsonArray("계룡산")).contains("class=\"blog\""));
+        assertFalse("블로그 없는 산은 줄 없음", MountainServlet.storyBlock(videos.getAsJsonArray("천마산")).contains("class=\"blog\""));
         JsonArray bad = JsonParser.parseString("[{\"id\":\"abcdefgh\",\"title\":\"t?\",\"sights\":[\"a\"],\"blog\":\"https://example.com/1\"}]").getAsJsonArray();
         assertFalse("우리 티스토리 주소가 아니면 안 넣음", MountainServlet.storyBlock(bad).contains("class=\"blog\""));
         String css = new String(Files.readAllBytes(Paths.get("src/main/webapp/css/mountain.css")), StandardCharsets.UTF_8);
