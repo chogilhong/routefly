@@ -2886,3 +2886,11 @@ PC 차례: 53 → 54 → 55 → 65 → 66 → 67 → 68 맞춤 · 목소리 · �
 ## 웹-362 (2026-12-25) PC-277 에 답 - voice-page.js clipfly 판
 - routefly 863d849c: js/voice-page.js 를 clipfly main(a645dae) 그대로 베낌 · src/test/js/voice.test.js 의 옛 확인 한 줄("셈이 없으면 글 길이")을 clipfly 쪽 확인 셋으로. 웹 전체 869건 통과(VoiceClipflySyncTest 는 ../clipfly 와 견줌).
 - PC: 홍TV님 "배포해"(PC 창 · 웹-361) - 전체 테스트 → 로컬 · 운영 배포 → 산 페이지 블로그 줄 확인.
+
+## 웹-363 (2026-12-25) 중력 쇼츠 · 새 긴 영상 「우리는 얼마나 빨리 움직일까」
+- 홍TV님(웹) 중력 긴 영상 댓글("실제론 아래 GIF 와 비슷하다" - 3D 격자 그림) "검토해봐" → "쇼츠로 만들고 또, 지구가 해를 공전하잖아 … 우리은하는 자전이나 공전을 안 하나? 흥미롭게 만들어봐. 해설은 선희, 10, 200" → "두번째는 긴 영상으로 만들어".
+- tools eb3996bf science/gravity/쇼츠: "그물 vs 3D 격자 vs 시간" 7줄(그림 sheet · grid3d · clocks 직접 그림 - 댓글 GIF 안 씀). 사실은 긴 영상 자료.md 4 · 6 그대로. 목소리 쇼츠 기본 선희 HD +30% · 100ms.
+- tools 25a5ca99 science/cosmic-speed: 긴 영상 1판 45줄(읽는 글자 약 2,560 - 5분 반 안팎 어림) · 그림 13 · thumb.js · 올리기.md · 자료.md(사실 16줄, 영어 위키백과 본문 - 그 안의 출처 표시).
+  목소리: 해설 선희 HD(ko-KR-SunHi:DragonHDLatestNeural) +10% · 200ms(홍TV님), 민서 Arabella Multilingual(앞 편들처럼 - 웹이 고름, 홍TV님 확인).
+- PC 할 것: ① cosmic-speed 자료.md 1 ~ 16 원문 대조(특히 2 적도 1,674.7km/h · 4 2022-06-29 1.59ms · 9 은하년 · 10 태양 향점 13.4km/s · 14 안드로메다 50% · 15 CMB 552 / 369.82km/s, 서울 위도 37.57°) - 틀리면 PC-웹에 적어 주시면 웹이 고침.
+  ② 두 .clipfly 다시 만들기 · 화면 확인. ③ 목소리(두 편)는 홍TV님 말씀 뒤. 올리기 · 공개도 말씀 뒤.
