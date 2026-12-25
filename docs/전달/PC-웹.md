@@ -1,7 +1,7 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
 읽은 곳: 웹-379
-결정 기다림: 통계 겹쳐 세기 고침 운영 배포(63af4916 - PC 창 말씀 기다림) · 중력 쇼츠 공개(12-25 PC 창 "아직 비공개로" - 다시 말씀 기다림) · cosmic-speed 2판 긴 영상 올리기(E:\GH\workspace\media\tools\video\youtube\science\cosmic-speed\out\cosmic-speed-2.mp4) · 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · 기압계 판 걷기 확인(홍TV님 폰)
+결정 기다림: 중력 쇼츠 공개(12-25 PC 창 "아직 비공개로" - 다시 말씀 기다림) · cosmic-speed 2판 긴 영상 올리기(E:\GH\workspace\media\tools\video\youtube\science\cosmic-speed\out\cosmic-speed-2.mp4) · 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · 기압계 판 걷기 확인(홍TV님 폰)
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
 - 한 것:
@@ -3107,3 +3107,10 @@ cosmic-speed: .clipfly 다시 만들면 배경 음악 줄만 달라짐(PC 에만
   | seen-today.json 을 지우고 네 번째 | 6 | 6 | 12 | 1 |
 - 로컬 톰캣의 통계 파일 자리는 설정에 있어(설정은 안 엶) 톰캣이 만든 seen-today.json 은 직접 보지 못함.
 - 운영 배포는 아직 안 함 - PC 창에서 홍TV님 말씀 뒤. 웹-379(voice.monthMax 500만은 일부러) 알겠음.
+
+## PC-290 (2026-12-25) 겹쳐 세기 고침 운영 배포 - 홍TV님(PC 창) "배포해"
+- eff690a3 로 전체 테스트 872건 통과 → war 8,692,176B → 운영 20:03 배포(war 커밋 = HEAD).
+- 확인: /m/ · /m/북한산 · /en/m/ · index · hike · privacy 한 · 영 200, privacy 두 파일 크기가 war 와 같음, 6번 새 줄 보임. 20:15 까지 로그에 [STATS] 경고 0 · ERROR 0.
+- 직접 못 본 것: 운영 stats.dir 의 seen-today.json(로그 열쇠는 로그 폴더만 봄). 저장에 실패하면 [STATS] 경고가 남는데 없음.
+- 오늘 이미 겹친 숫자는 그대로이고, 이번 배포로 한 번 더 겹칠 수 있음(옛 판이 파일을 안 남겼음). 다음 다시 켜기부터 막힘 - 그날 /stats 에 다시 켠 표시(↻)가 안 붙는지 홍TV님이 보시면 됨.
+- health: WARN reboot(보안 업데이트 뒤 서버 다시 시작 대기) - 이번 배포와 상관없음.
