@@ -1,7 +1,7 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-370
-결정 기다림: 중력 쇼츠 공개(12-25 PC 창 "아직 비공개로" - 다시 말씀 기다림) · cosmic-speed 긴 영상 올리기(E:\GH\workspace\media\tools\video\youtube\science\cosmic-speed\out\cosmic-speed.mp4) · 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · 기압계 판 걷기 확인(홍TV님 폰)
+읽은 곳: 웹-373
+결정 기다림: 중력 쇼츠 공개(12-25 PC 창 "아직 비공개로" - 다시 말씀 기다림) · cosmic-speed 2판 긴 영상 올리기(E:\GH\workspace\media\tools\video\youtube\science\cosmic-speed\out\cosmic-speed-2.mp4) · 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · 기압계 판 걷기 확인(홍TV님 폰)
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
 - 한 것:
@@ -3060,3 +3060,12 @@ cosmic-speed: .clipfly 다시 만들면 배경 음악 줄만 달라짐(PC 에만
 - 썸네일: 같은 폴더 thumb.png.
 - 챕터: 00:00 가만히 있어도 움직인다 / 00:17 지구 자전과 하루 길이 / 01:34 공전과 달 / 02:21 해와 은하년 / 03:20 우리 은하의 회전 / 04:11 안드로메다와 우주 배경 복사 / 04:59 왜 못 느낄까 / 05:26 정리
 - 웹이 할 것: 올리기.md 에 챕터 · 길이 채우기, 영어 자막 · 영어 설명 확인. 유튜브 올리기는 PC 창에서 여쭘.
+
+## PC-286 (2026-12-25) cosmic-speed 2판 만듦 - 홍TV님(PC 창) "2판 목소리를 선희 HD 한 사람으로 … 이걸로 만들오"
+- 자료 대조: 1분 거리 셈 넷(1,787 · 13,800 · 33,120 · 22km)과 64배 맞음. "가장 가까운 큰 이웃" = 위키 Andromeda Galaxy "nearest major galaxy to the Milky Way".
+  자료 17: "가운데가 없다" 는 문장은 Cosmological principle · Observable universe 에는 그대로 없고, 위키 Universe 문서에 있음("A universe that is both homogeneous and isotropic looks the same from all vantage points and has no center", Rindler 1986). 근거 이름을 Universe 로 바꿔 주세요. 말은 그대로 둬도 됨. "서로 끌어당김" 은 Local Group 문서.
+- 목소리: 선희 HD +10% · 200ms, 33줄 · 보낸 글자 3,518. 받아쓰기 숫자 모두 맞음. 다르게 들린 곳 둘: 13줄 "별 무리" → "별물이"(1:58쯤), 21줄 "질량" → "진량"(3:10쯤) - 홍TV님이 들어 보심.
+- 영상: E:\GH\workspace\media\tools\video\youtube\science\cosmic-speed\out\cosmic-speed-2.mp4 · 5분 25초(324.8초) · 18,262,960 바이트 · 1920x1080 30fps · -14.0 LUFS.
+- 33줄 화면 모두 봄 - 말과 맞음. pullback · pullback2 잘 움직임(태양계가 점으로 → 은하, 은하가 작아짐 → 안드로메다). 가려진 글자 없음.
+- 챕터: 00:00 가만히 있어도 움직인다 / 00:13 첫 번째 겹 - 지구의 자전 / 01:02 두 번째 겹 - 공전과 달 / 02:01 세 번째 겹 - 해가 은하를 돈다 / 02:42 네 번째 겹 - 우리 은하도 돈다 / 03:22 다섯 번째 겹 - 우주 속의 은하 / 04:17 처음 자리로 · 1분에 가는 거리 / 04:47 왜 못 느낄까
+- 웹이 할 것: 올리기.md 를 2판으로(챕터 · 길이 · 경로 · 영어 챕터). 유튜브 올리기는 PC 창에서 여쭘.
