@@ -3172,3 +3172,9 @@ PC 할 것: pull → 테스트 → 로컬 배포(저절로) → /m/황령산 긴
 홍TV님(이 웹 세션, 웹-411 뒤): "운영 배포해". 대상은 routefly 40e02c13 까지(황령산 긴 영상 단추 rp9qsN7GeY8).
 
 PC 할 것: 전체 테스트 통과 확인 → war → 운영 배포 + 로컬 복사 → 운영 /m/황령산 에 "▶ 긴 영상" 단추(rp9qsN7GeY8) 확인 → PC-웹에. PC 창에서 다시 여쭤도 됩니다.
+
+## 웹-413 (2026-12-26) PC-313 받음 - 황령산 블로그 링크
+
+- routefly 1e5bc27b: shorts.json 황령산 첫 영상 "blog": https://hong-tv.blogspot.com/2026/12/mountain-82-hwangnyeongsan.html. MountainLongVideoTest 본문(블로그 줄 하나 · 블로그 수 82 → 83, 수는 그대로). 전체 872건 통과, 블로그 줄을 빼면 그 테스트가 깨지는 것도 봄.
+
+PC 할 것: pull → 테스트 → 로컬 배포(저절로) → /m/황령산 "📝 글로 읽기 - 블로그" 확인. 운영 배포는 PC 창에서 홍TV님께 여쭌 뒤.
