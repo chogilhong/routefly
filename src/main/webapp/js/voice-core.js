@@ -182,8 +182,8 @@
   }
 
   /** 순수 함수 - 초 → srt 시각 "00:01:02,345". */
-  function srtTime(sec) {
-    var ms = Math.round(sec * 1000), h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, s = Math.floor(ms / 1000) % 60, r = ms % 1000;
+  function srtTime(sec) {   // 음수는 0(cut-core srtTime 과 같게 - 2026-12-26 점검: "-1:-1:-1,000" 이었음)
+    var ms = Math.max(0, Math.round((+sec || 0) * 1000)), h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, s = Math.floor(ms / 1000) % 60, r = ms % 1000;
     function p(n, w) { n = String(n); while (n.length < w) n = '0' + n; return n; }
     return p(h, 2) + ':' + p(m, 2) + ':' + p(s, 2) + ',' + p(r, 3);
   }

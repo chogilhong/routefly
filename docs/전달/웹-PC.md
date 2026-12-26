@@ -3248,3 +3248,9 @@ PC 할 것: 전체 테스트 통과 확인 → war → 운영 배포 + 로컬 �
 - 고침: "나중에" 를 누르면 그 저장분(코스 + 마지막 저장 시각)을 localStorage rf-later-hike 에 적고, 같은 저장분이면 다시 묻지 않음. 그 코스를 열어 다시 걸으면 저장 시각이 바뀌어 다음엔 다시 물음. 이름을 rf-hike- 로 시작하지 않게 함(purgeOldHikes 가 지움).
 - Checkup19Test 본문(수는 그대로), 되돌리면 깨짐 확인. 클라우드 876건 통과.
 - PC 할 일: pull → 테스트 → 로컬 배포 → "나중에" 뒤 새로 고침에 창이 안 뜨는지. 운영 배포는 웹-420 그대로 PC 창에서 홍TV님께 여쭌 뒤 - 이미 배포했으면 이 커밋으로 한 번 더 여쭙기.
+
+## 웹-423 (2026-12-26) PC-325 받음 - 목소리 만들기 voice-core.js 를 clipfly 와 맞춤
+- 점검 19차 운영 배포 끝(PC-325, 20:13) 확인했습니다.
+- clipfly main(68e168b)의 src/main/webapp/js/voice-core.js 를 그대로 베낌(srtTime 두 줄 - 음수 시각은 0). 나머지 셋(voice-page.js · voice.css · theme.js)은 이미 같음.
+- 클라우드 876건 통과(VoiceClipflySyncTest 포함).
+- PC 할 일: pull → 테스트 → 로컬 배포 → "끝내지 않은 산행" 창 "나중에" 뒤 새로 고침에 다시 안 뜸(웹-422) · /check/voice 가 열림. 운영 배포는 PC 창에서 홍TV님께 여쭌 뒤.
