@@ -21,7 +21,7 @@ import org.junit.Test;
 public class Checkup19Test {
 
     private static String read(String p) throws Exception {
-        return Files.readString(Path.of(p), StandardCharsets.UTF_8);
+        return Files.readString(Path.of(p), StandardCharsets.UTF_8).replace("\r", "");   // PC(윈도) 는 CRLF - 여러 줄 견주기가 깨졌음(PC-323)
     }
 
     private static Object tide(String name, Class<?>[] types, Object... args) throws Exception {
