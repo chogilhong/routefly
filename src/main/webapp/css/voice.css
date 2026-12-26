@@ -1,8 +1,9 @@
 /* 목소리 만들기 웹 화면(2026-11-29) - routefly VoiceServlet.page() 의 모양을 옮김. 색은 routefly mountain.css 대신 clipfly 어두운 색. */
 :root{color-scheme:dark;--bg:#0d141b;--panel:#16202b;--ln:#26333f;--tx:#e8eef4;--dim:#8a9aab;--sky:#38d9ea}
 /* 밝은 화면(2026-12-02) - js/theme.js, 프로그램 안에서는 바깥 화면을 따라감 */
-:root[data-theme="light"]{color-scheme:light;--bg:#f3f5f8;--panel:#ffffff;--ln:#d3dbe4;--tx:#16202a;--dim:#5c6b7a;--sky:#0b8fa3}
-:root[data-theme="light"] #vcLines .rd{color:#b06d00}
+:root[data-theme="light"]{color-scheme:light;--bg:#f3f5f8;--panel:#ffffff;--ln:#d3dbe4;--tx:#16202a;--dim:#5c6b7a;--sky:#087586}
+:root[data-theme="light"] #vcLines .rd{color:#965c00}
+:root[data-theme="light"] .vc button.pri{color:#fff}
 :root[data-theme="light"] #vcLines li.bad .no,:root[data-theme="light"] #vcLines li.bad .st{color:#d63939;border-color:#d63939}
 .vc button.vc-theme{min-width:40px;font-size:16px;padding:6px 10px}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font-family:"Pretendard","Malgun Gothic","맑은 고딕","Noto Sans KR",sans-serif}

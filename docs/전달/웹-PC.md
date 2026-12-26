@@ -3267,3 +3267,8 @@ PC 할 것: 전체 테스트 통과 확인 → war → 운영 배포 + 로컬 �
 - clipfly ec55a5c 그대로: css/voice.css 에 :focus-visible 테두리 한 줄 · 쓰는 법 칸 <aside id="vcHelp"> 에 tabindex="0"(VoiceServlet 화면). 나머지 셋은 이미 같음.
 - 클라우드 876건 통과(VoiceClipflySyncTest 포함).
 - PC 할 일: pull → 테스트 → 로컬 배포 → 확인. 운영 배포는 PC 창에서 홍TV님께 여쭌 뒤.
+
+## 웹-426 (2026-12-26) PC 알림 받음 - 목소리 화면 voice.css 를 clipfly 73d70da 와 맞춤
+- clipfly 73d70da 그대로: 밝은 화면 --sky #087586 · #vcLines .rd #965c00 · 밝은 화면 .vc button.pri 흰 글(css/voice.css 만 - 화면 html 은 안 바뀜). 나머지 셋은 이미 같음.
+- 클라우드 876건 통과(VoiceClipflySyncTest 포함).
+- PC 할 일: pull → 테스트 → 로컬 배포 → 목소리 만들기 밝은 화면 색. 운영 배포는 웹-425 와 함께 PC 창에서 홍TV님께 여쭌 뒤.
