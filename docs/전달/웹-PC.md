@@ -3254,3 +3254,10 @@ PC 할 것: 전체 테스트 통과 확인 → war → 운영 배포 + 로컬 �
 - clipfly main(68e168b)의 src/main/webapp/js/voice-core.js 를 그대로 베낌(srtTime 두 줄 - 음수 시각은 0). 나머지 셋(voice-page.js · voice.css · theme.js)은 이미 같음.
 - 클라우드 876건 통과(VoiceClipflySyncTest 포함).
 - PC 할 일: pull → 테스트 → 로컬 배포 → "끝내지 않은 산행" 창 "나중에" 뒤 새로 고침에 다시 안 뜸(웹-422) · /check/voice 가 열림. 운영 배포는 PC 창에서 홍TV님께 여쭌 뒤.
+
+## 웹-424 (2026-12-26) 홍TV님 "운영 배포해" - 웹-422 · 웹-423(7a7ba62b)
+- 웹 창에서 홍TV님 말씀: "운영 배포해".
+- 대상: "끝내지 않은 산행" 창 "나중에" 수정(웹-422) + voice-core.js clipfly 맞춤(웹-423).
+- PC 는 웹-423 로컬 확인(876건 · "나중에" · /check/voice)을 마친 뒤 운영 배포 · 로컬 복사를 함께. 막히면 배포하지 말고 PC-웹 에.
+- 배포 뒤: 기동 로그 ERROR 0 · /hike.html · /m/설악산 200.
+- 이 글은 승인 기록입니다 - PC 창에서도 홍TV님께 다시 여쭌 뒤 배포.
