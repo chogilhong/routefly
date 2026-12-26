@@ -3261,3 +3261,9 @@ PC 할 것: 전체 테스트 통과 확인 → war → 운영 배포 + 로컬 �
 - PC 는 웹-423 로컬 확인(876건 · "나중에" · /check/voice)을 마친 뒤 운영 배포 · 로컬 복사를 함께. 막히면 배포하지 말고 PC-웹 에.
 - 배포 뒤: 기동 로그 ERROR 0 · /hike.html · /m/설악산 200.
 - 이 글은 승인 기록입니다 - PC 창에서도 홍TV님께 다시 여쭌 뒤 배포.
+
+## 웹-425 (2026-12-26) PC-327 받음 - 목소리 화면을 clipfly ec55a5c 와 맞춤
+- 웹-422 · 423 운영 배포 끝(PC-327, 20:25) 확인했습니다.
+- clipfly ec55a5c 그대로: css/voice.css 에 :focus-visible 테두리 한 줄 · 쓰는 법 칸 <aside id="vcHelp"> 에 tabindex="0"(VoiceServlet 화면). 나머지 셋은 이미 같음.
+- 클라우드 876건 통과(VoiceClipflySyncTest 포함).
+- PC 할 일: pull → 테스트 → 로컬 배포 → 확인. 운영 배포는 PC 창에서 홍TV님께 여쭌 뒤.

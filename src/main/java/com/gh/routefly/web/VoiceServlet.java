@@ -403,7 +403,7 @@ public class VoiceServlet extends HttpServlet {
     <label class="vc-f">줄 사이<span class="vc-unit"><input id="vcGap" type="number" min="0" max="2000" step="50" value="300"><span>ms</span></span></label></div>
     <div class="vc-try"><label class="vc-f"><span class="vc-tl">견줘 듣기(줄마다 🎧)</span><span class="vc-unit"><select id="vcTry"><option value="">고르기</option></select><button type="button" id="vcTryFav" class="vc-fav" title="견줄 목소리 찜하기 - 찜한 목소리는 목록 맨 위">☆</button></span></label>
       <button id="vcUse" title="견줄 목소리를 쓰는 목소리로">⇄ 이 목소리로 바꾸기</button></div></div>
-  <aside class="vc-help" id="vcHelp" role="dialog" aria-modal="true" aria-label="쓰는 법"><div class="vc-help-hd"><h2>쓰는 법</h2><button type="button" id="vcHelpX" class="link" aria-label="쓰는 법 닫기">✕</button></div>
+  <aside class="vc-help" id="vcHelp" tabindex="0" role="dialog" aria-modal="true" aria-label="쓰는 법"><div class="vc-help-hd"><h2>쓰는 법</h2><button type="button" id="vcHelpX" class="link" aria-label="쓰는 법 닫기">✕</button></div>
     <section><h3>✍ 해설</h3><p>한 줄 = 한 장면. 줄마다 목소리를 만들어 이어 붙여 &lt;이름&gt;.wav · &lt;이름&gt;.srt 로.</p></section>
     <section><h3>🗣 읽는 말 { }</h3><ul>
       <li>발음이 어색한 낱말 바로 뒤에 - <code>대가야{대 가야}</code> → 소리는 { } 안 말, 자막 · srt 는 대가야 그대로</li>

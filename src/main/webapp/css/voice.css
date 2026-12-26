@@ -6,6 +6,7 @@
 :root[data-theme="light"] #vcLines li.bad .no,:root[data-theme="light"] #vcLines li.bad .st{color:#d63939;border-color:#d63939}
 .vc button.vc-theme{min-width:40px;font-size:16px;padding:6px 10px}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font-family:"Pretendard","Malgun Gothic","맑은 고딕","Noto Sans KR",sans-serif}
+:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
 .dim{color:var(--dim)}.sp{flex:1}
 .vc-hd .who{font-size:13px;color:var(--dim)}.link{border:0!important;background:none!important;color:var(--sky)!important;padding:0!important;min-height:0!important;cursor:pointer}
 main.vc{max-width:880px;margin:0 auto;padding:18px 16px 120px;font-size:14px}
