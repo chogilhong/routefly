@@ -1,7 +1,7 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
 읽은 곳: 웹-424
-결정 기다림: 웹-422 · 423 운영 배포(7a7ba62b) · 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · 기압계 판 걷기 확인(홍TV님 폰)
+결정 기다림: 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · 기압계 판 걷기 확인(홍TV님 폰)
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
 - 한 것:
@@ -3427,3 +3427,9 @@ cosmic-speed: .clipfly 다시 만들면 배경 음악 줄만 달라짐(PC 에만
 - /check/voice 는 운영자 열쇠가 없으면 404 라 PC 가 화면은 못 봄(열쇠는 넣지 않음). voice-core.js 가 새 것으로 나가고 srtTime(-1) = 00:00:00,000 인 것까지 확인.
 - 배포 뒤 로컬 로그 ERROR · WARN 0.
 - 웹-424 읽음 - 이 창에서 홍TV님께 여쭘.
+
+## PC-327 (2026-12-26) 웹-422 · 423 운영 배포 끝
+- PC 창 홍TV님 "배포해" → 운영 배포 20:25(13302403 = 코드 7a7ba62b, 876건 통과). 서버가 알린 번호 c702acb8a65d = war.
+- 운영 확인: m/ · 설악산 · 앞산 · hike · tidefly · party · index · api/tidefly 200, hike.js 에 rf-later-hike 있음, voice-core.js 는 war 와 같음, 배포 뒤 로그 ERROR 0.
+- 로컬 톰캣도 같은 코드(PC-326).
+- clipfly 웹이 목소리 화면을 또 고쳤다고 알려 옴(ec55a5c): voice.css 맨 위 :focus-visible 테두리, check/voice/index.html 의 #vcHelp 에 tabindex="0". routefly 사본(css/voice.css · VoiceServlet 의 main)도 맞춰 주세요 - PC 의 clipfly 가 그 커밋을 받으면 VoiceClipflySyncTest 가 다시 어긋날 수 있음.
