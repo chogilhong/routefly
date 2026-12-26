@@ -5954,7 +5954,8 @@
                 var act = localStorage.getItem(ACTIVE_KEY);
                 var sv = act && JSON.parse(localStorage.getItem("rf-hike-" + act) || "null");
                 if (sv && sv.t && Date.now() - sv.t < RESUME_MS) history.replaceState(null, "", "#c=" + encodeURIComponent(act));
-                else if (sv && !sv.ended && savedFresh(sv)) staleHike = { id: act, name: sv.name || "" };   // 3시간 넘음 - 저절로 잇지 않고 물음(점검 19차 H1)
+                else if (sv && !sv.ended && savedFresh(sv) && localStorage.getItem("rf-later-hike") !== act + "@" + sv.t)   // "나중에" 를 누른 그 저장분은 다시 묻지 않음(PC-324 - 화면을 열 때마다 떴음). 이름이 rf-hike- 로 시작하면 purgeOldHikes 가 지우므로 rf-later-hike
+                    staleHike = { id: act, name: sv.name || "", later: act + "@" + sv.t };   // 3시간 넘음 - 저절로 잇지 않고 물음(점검 19차 H1)
             } catch (e) { /* 그냥 목록 */ }
         }
         route();
@@ -5962,7 +5963,10 @@
         rescueOrphans();   // 하루 지난 끝내지 못한 산행 → 내 기록(점검 19차 H1)
         if (staleHike) hAsk(T("끝내지 않은 산행이 있습니다" + (staleHike.name ? ": " + NM(staleHike.name) : "") + ". 그 코스를 열어 이어 가거나 끝낼까요? (하루가 지나면 내 기록에 \"끝내지 않음\" 으로 남습니다)",
                               "You have an unfinished hike" + (staleHike.name ? ": " + NM(staleHike.name) : "") + ". Open that trail to continue or finish it? (After a day it is saved to My records as \"not finished\")"),
-                              { ok: T("열기", "Open"), cancel: T("나중에", "Later") }).then(function (ok) { if (ok) location.hash = "#c=" + encodeURIComponent(staleHike.id); });
+                              { ok: T("열기", "Open"), cancel: T("나중에", "Later") }).then(function (ok) {
+                                  if (ok) location.hash = "#c=" + encodeURIComponent(staleHike.id);
+                                  else try { localStorage.setItem("rf-later-hike", staleHike.later); } catch (e) { /* 막힘 - 다음에 또 물음 */ }
+                              });
         if (location.hash === "#vid") { history.replaceState(null, "", location.pathname + location.search); vidReady(); }   // 3D 화면이 만든 영상(app.js videoRecord)
     });
 })();

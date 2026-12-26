@@ -38,7 +38,8 @@ public class Checkup19Test {
         assertTrue("H1 지우기 전에 살림", hj.contains("var rec = RF.orphanRecord(k.slice(8), v, tr, nt);") || hj.contains("RF.orphanRecord(k.slice(8), v,"));
         assertTrue("H1 기록을 읽은 뒤 내 기록으로", hj.contains("function rescueOrphans() {") && hj.contains("rescueOrphans();   // 하루 지난 끝내지 못한 산행"));
         assertTrue("H1 저장분에 이름 · 종류", hj.contains("name: c.course.name, kind: c.course.kind }));"));
-        assertTrue("H1 3시간 지난 산행은 물음", hj.contains("staleHike = { id: act, name: sv.name || \"\" };") && hj.contains("{ ok: T(\"열기\", \"Open\"), cancel: T(\"나중에\", \"Later\") }"));
+        assertTrue("H1 3시간 지난 산행은 물음", hj.contains("staleHike = { id: act, name: sv.name || \"\", later: act + \"@\" + sv.t };") && hj.contains("{ ok: T(\"열기\", \"Open\"), cancel: T(\"나중에\", \"Later\") }"));
+        assertTrue("H1 나중에 를 누른 저장분은 다시 묻지 않음(PC-324)", hj.contains("localStorage.getItem(\"rf-later-hike\") !== act + \"@\" + sv.t") && hj.contains("localStorage.setItem(\"rf-later-hike\", staleHike.later)"));
         // H2 · H3: 30개 넘으면 오래된 기록이 말없이 빠졌음 → 200개, 백업 불러오기는 빠질 수를 먼저 알림
         assertTrue("H2 200개", hj.contains("REC_MAX = 200"));
         assertTrue("H3 빠지는 수를 알림", hj.contains("RF.mergeLost(records(), o.records, REC_MAX)"));
