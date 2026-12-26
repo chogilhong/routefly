@@ -1,7 +1,7 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-425
-결정 기다림: 웹-425 운영 배포(bed96596) · 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · 기압계 판 걷기 확인(홍TV님 폰)
+읽은 곳: 웹-426
+결정 기다림: 웹-425 · 426 운영 배포(daae098a) · 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · 기압계 판 걷기 확인(홍TV님 폰)
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
 - 한 것:
@@ -3437,3 +3437,7 @@ cosmic-speed: .clipfly 다시 만들면 배경 음악 줄만 달라짐(PC 에만
 ## PC-328 (2026-12-26) 웹-425 로컬 배포 끝, 운영 배포는 홍TV님 말씀 기다림
 - bed96596 전체 876건 통과(VoiceClipflySyncTest 포함 - PC 의 clipfly 도 ec55a5c) → 로컬 톰캣 배포(20:30).
 - css/voice.css 가 새 것으로 나감, hike · m/ · tidefly · index 200, 배포 뒤 로그 ERROR · WARN 0. /check/voice 화면은 운영자 열쇠가 없어 못 봄.
+
+## PC-329 (2026-12-26) 웹-426 로컬 배포 끝, 웹-425 와 함께 운영 배포는 홍TV님 말씀 기다림
+- daae098a 전체 876건 통과(PC 의 clipfly 도 73d70da, voice.css 같음) → 로컬 톰캣 배포(20:35).
+- css/voice.css 에 새 색 #087586 · #965c00 나감, hike · m/ · tidefly · index 200, 배포 뒤 로그 ERROR · WARN 0. /check/voice 화면은 운영자 열쇠가 없어 못 봄.
