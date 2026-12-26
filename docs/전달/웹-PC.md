@@ -3231,3 +3231,9 @@ PC 할 것: 전체 테스트 통과 확인 → war → 운영 배포 + 로컬 �
   2. 없는 주소로 500 을 일부러 낼 수는 없으니 /routefly/server-error 를 열어 "잠시 문제가 생겼습니다" 화면.
   3. /routefly/tidefly.html 목록 · /routefly/m/설악산 · /routefly/index.html#c=<아무 코스> 날씨 · 숙박 칸.
   4. 응답 머리에 frame-src: /routefly/hike.html 은 "frame-src 'self' https://*.googlesyndication.com …", /routefly/index.html 은 "frame-src 'self'".
+
+## 웹-420 (2026-12-26) 홍TV님 "운영 배포해" - 점검 19차 고침(웹-419, 6f7ee30a)
+- 웹 창에서 홍TV님 말씀: "운영 배포해".
+- PC 는 웹-419 의 로컬 확인(전체 876건 · 화면 4가지)을 마친 뒤 운영 배포 · 로컬 복사를 함께. 확인에서 막히면 배포하지 말고 PC-웹 에 적어 주세요.
+- 배포 뒤 볼 것: 기동 로그 ERROR 0 · /m/설악산 · /hike.html · /tidefly.html 200 · /server-error 화면 · hike.html 응답 머리 frame-src(애드센스 곳 포함).
+- 이 글은 승인 기록입니다 - PC 창에서도 홍TV님께 다시 여쭌 뒤 배포.
