@@ -56,7 +56,7 @@ final class Ads {
     }
 
     /** 영어 산 페이지 · 코스 모음(/en/m/ - 한 단 더 깊음)은 rel "../.."(MountainEn.REL). */
-    // 오른쪽 자리는 애드센스가 없을 때 js/ads.js 가 routefly 광고 영상(소리 없이 저절로)을 넣음(2026-12-22 홍TV님 "왼쪽에 쿠팡 광고 잇는 곳에는 오른쪽에는 모두 넣어")
+    // 오른쪽 자리는 애드센스가 없을 때 비어 있음 - 2026-12-22 에 넣은 routefly 광고 영상은 2026-12-26 홍TV님 "광고 영상이 보이는 곳 모두 안 보이게 해" 로 뺌(점검 19차 C2)
     static String rails(String rel) {
         return "<div class=\"adSpot adRail left\" data-where=\"side\"></div><div class=\"adSpot adRail right\" data-where=\"side\"></div>"
                 + "<script src=\"" + rel + "/" + AssetVersion.of("js/ads.js") + "\" defer></script>";

@@ -223,7 +223,7 @@ pending.push(Promise.all([swInstall(["https://x/routefly/anbu.html"]), swInstall
         gRow: function (a) { return el("div", "gRow", a); }, gLink: function (t) { return el("a", "", t); }, encodeURIComponent: encodeURIComponent, Math: Math, String: String,
         RF: { at: function () { return { lat: 37.5, lon: 127, ele: 100 }; }, courseAccess: function () { return null; }, num: String },
         getJson: function (u) { return new Promise(function (res, rej) { waits.push({ u: u, res: res, rej: rej }); }); } };
-    vm.runInNewContext("var guideSeq = 0;" + fn(APP, "openGuide") + " this.open = openGuide;", ctx);
+    vm.runInNewContext("var guideSeq = 0, wxMemo = {};" + fn(APP, "openGuide") + " this.open = openGuide;", ctx);
     ctx.open("weather", null);
     ctx.open("road", null);
     var road = $("guideBody").children.map(function (x) { return x.textContent; });

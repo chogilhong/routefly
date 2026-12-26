@@ -94,14 +94,17 @@ public class CourseUploadServlet extends HttpServlet {
      * 올림 폴더의 kind/u-날짜-시각.gpx 로 쓰고(임시 파일 → 옮김) 만든 이를 남김(CourseMakers - "" 이면 routefly, 2026-11-01 홍TV님 "만든 이는 이름에서 빼고 따로").
      * from 은 길 출처("" 이면 없음 - 2026-12-04 홍TV님, 공공 코스를 이어 올린 코스). 같은 번호가 있으면 null.
      */
-    static String save(File dir, String name, String kind, List<double[]> pts, String maker, String from, CourseMakers makers, long now) throws IOException {
+    static synchronized String save(File dir, String name, String kind, List<double[]> pts, String maker, String from, CourseMakers makers, long now) throws IOException {
+        // synchronized + 같은 초면 -2 ~ -9(점검 19차 S4 - 같은 초에 두 번 올리면 exists 와 쓰기 사이에 앞 GPX · 만든 이 줄이 말없이 덮였음)
         String id = "u-" + ZonedDateTime.ofInstant(java.time.Instant.ofEpochMilli(now), ZoneId.of("Asia/Seoul")).format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"));
         File kd = new File(dir, kind);
         // kind 폴더는 만들기만 하고 권한은 손대지 않음 - setPosixFilePermissions 가 setgid(2750)를 지워, 새 파일 묶음이 tomcat 이 되어
         // 배치(routefly 묶음)가 AccessDenied 로 못 읽었음(2026-11-16 PC: 종주 5개가 11-15 부터 코스 목록에 안 들어감). 새 폴더는 부모의 setgid · 묶음을 이어받음
         if (!kd.isDirectory() && !kd.mkdir()) throw new IOException("올림 폴더를 만들지 못함");
         File out = new File(kd, id + ".gpx");
+        for (int i = 2; out.exists() && i <= 9; i++) out = new File(kd, id + "-" + i + ".gpx");
         if (out.exists()) return null;
+        id = out.getName().substring(0, out.getName().length() - 4);
         // 처음부터 640 으로 만들어 한 번 쓰고 옮김(점검 16차 G12: 기본 권한으로 만든 뒤 chmod 하던 사이 · 남은 .tmp 바로 가기 · 실패하면 .tmp 가 남던 것) -
         // setgid 가 없어도 파일 묶음을 폴더 묶음으로(톰캣이 그 묶음 소속일 때만 됨)
         PrivateFile.write(out.toPath(), gpx(name, kind, pts).getBytes(StandardCharsets.UTF_8), "rw-r-----", tmp -> sameGroup(tmp, kd.toPath()));

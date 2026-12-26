@@ -131,13 +131,17 @@ final class Access {
     }
 
     /** 모든 요청의 결과 번호(SecurityFilter). path - 컨텍스트를 뺀 경로(? 뒤 없음). */
-    static synchronized void status(String path, int code, long now) {
-        roll(now);
-        status.merge(code, 1, Integer::sum);
+    static void status(String path, int code, long now) {
+        // 404 경로 다듬기(정규식)는 잠금 밖에서(점검 19차 P8 - 모든 요청이 이 잠금을 지나는데, 404 훑기가 몰리면 정규식 동안 다른 요청이 기다렸음)
+        String p = null;
         if (code == 404 && path != null) {
-            String p = path.replaceAll("[^\\x21-\\x7e]", "?");
-            if (p.length() > 80) p = p.substring(0, 80);
-            if (notFound.containsKey(p) || notFound.size() < MAX_NOTFOUND) notFound.merge(p, 1, Integer::sum);
+            p = path.length() > 80 ? path.substring(0, 80) : path;
+            p = p.replaceAll("[^\\x21-\\x7e]", "?");
+        }
+        synchronized (Access.class) {
+            roll(now);
+            status.merge(code, 1, Integer::sum);
+            if (p != null && (notFound.containsKey(p) || notFound.size() < MAX_NOTFOUND)) notFound.merge(p, 1, Integer::sum);
         }
     }
 

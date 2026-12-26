@@ -107,7 +107,7 @@ public class WxServlet extends HttpServlet {
         if (hit != null) return hit == NONE ? null : hit;
         String kakao = RouteflyConfig.get("kakao.restKey");
         if (kakao == null || !QUOTA.allow(ip, now)) return null;   // 상한 - 이번엔 없이(기억하지 않음)
-        String t = OpenApi.get(REGION_URL + String.format(java.util.Locale.ROOT, "?x=%.6f&y=%.6f", lon, lat), "WX-REGION", java.time.Duration.ofSeconds(4), "Authorization", "KakaoAK " + kakao);
+        String t = Flight.once("wx-region|" + key, () -> OpenApi.get(REGION_URL + String.format(java.util.Locale.ROOT, "?x=%.6f&y=%.6f", lon, lat), "WX-REGION", java.time.Duration.ofSeconds(4), "Authorization", "KakaoAK " + kakao));   // 같은 칸 동시 요청은 한 번만(점검 19차 P4)
         if (t == null) return null;   // 연결 문제 - 기억하지 않음
         JsonObject r = parseRegion(t);
         REGIONS.put(key, r == null ? NONE : r, now);

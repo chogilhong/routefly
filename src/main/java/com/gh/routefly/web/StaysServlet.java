@@ -59,7 +59,9 @@ public class StaysServlet extends HttpServlet {
         if (out == null) out = PARTIAL.get(key, now);
         if (out == null) {
             String ip = SecurityFilter.clientIp(req.getRemoteAddr(), req.getHeader("CF-Connecting-IP"), req.getHeader("X-Forwarded-For"));
-            out = QUOTA.allow(ip, now) ? fetch(at[0], at[1], type, pet) : unavailable();
+            out = QUOTA.allow(ip, now) ? Flight.once("stays|" + key, () -> fetch(at[0], at[1], type, pet)) : unavailable();   // 같은 열쇠 동시 요청은 한 번만 바깥에(점검 19차 P4)
+            if (out == null) out = unavailable();   // 앞 요청을 기다리다 못 받음
+            out = out.deepCopy();   // 같이 받은 요청끼리 아래 remove 가 서로의 답을 바꾸지 않게
             // 관광공사 · 카카오 한쪽이 실패한 반쪽 답은 10분만(점검 11차 A10, 2026-11-16 - 하루 동안 숙소 절반이 빠졌음)
             if (out.remove("partial") != null) PARTIAL.put(key, out, now);
             else if (!out.has("unavailable")) CACHE.put(key, out, now);

@@ -2653,3 +2653,16 @@ eq("올린 코스 길 출처", [RF.sourceText({ kind: "maker", text: "routefly",
     eq("영어 이름 없음", RF.toiletText(nt[2]), "Restroom · 560 m south · paid");
     RF.setLang("ko");
 })();
+
+// 점검 19차 H1 · H3(2026-12-26 홍TV님 "전부 고쳐") - 끝내지 못한 산행 → 기록 · 합치기에서 빠지는 기록 수
+(function () {
+    var tr = [[37.66, 126.98, 1000, 100, 5], [37.661, 126.98, 61000, 110, 5], [37.662, 126.98, 121000, 120, 5]];
+    var r = RF.orphanRecord("frst-1", { start: 900, t: 130000, walked: 0, d: 150.4, name: "북한산 · 도선사 → 백운대", kind: "hike" }, tr, [{ t: 5000, text: "정상" }]);
+    eq("끝내지 못한 산행 - 기록 한 줄", [r.courseId, r.name, r.kind, r.start, r.end, r.walked, r.done, r.track.length, r.notes.length, r.unfinished], ["frst-1", "북한산 · 도선사 → 백운대", "hike", 900, 121000, 222, 150, 3, 1, true]);
+    var o = RF.orphanRecord("frst-2", { start: 900 }, tr, null);
+    eq("이름 · 종류가 없는 옛 저장분 - 코스 번호 · hike, 메모 없음", [o.name, o.kind, "notes" in o], ["frst-2", "hike", false]);
+    eq("살리지 않음 - 끝낸 산행 · 점 1개 · 길 없음 · 저장분 없음", [RF.orphanRecord("a", { start: 1, ended: true }, tr), RF.orphanRecord("a", { start: 1 }, tr.slice(0, 1)), RF.orphanRecord("a", { start: 1 }, null), RF.orphanRecord("a", null, tr)], [null, null, null, null]);
+    function rec(s) { return { start: s, courseId: "c", track: [] }; }
+    var cur = [rec(5), rec(4), rec(3)];
+    eq("합치기에서 빠지는 지금 기록 수", [RF.mergeLost(cur, [rec(9), rec(8)], 3), RF.mergeLost(cur, [rec(1)], 3), RF.mergeLost(cur, [rec(5)], 3), RF.mergeLost([], [rec(1)], 3)], [2, 0, 0, 0]);
+})();

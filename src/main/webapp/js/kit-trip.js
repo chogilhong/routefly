@@ -1703,9 +1703,9 @@
                     q.onerror = function () { db.close(); resolve(null); };
                 } catch (e) { db.close(); resolve(null); }
             };
-        }).then(function (list) {   // 따라가기가 IndexedDB 를 못 써 localStorage 에만 남긴 기록도 합침(따라가기 recordsReady 와 같게, 30개)
+        }).then(function (list) {   // 따라가기가 IndexedDB 를 못 써 localStorage 에만 남긴 기록도 합침(따라가기 recordsReady 와 같게, 200개 - 점검 19차 H2)
             var ls = local();
-            return list ? (ls.length ? mergeRecords(list, ls, 30) : list) : ls;
+            return list ? (ls.length ? mergeRecords(list, ls, 200) : list) : ls;
         });
     }
 

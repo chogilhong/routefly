@@ -29,6 +29,8 @@ public class StatsServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
     /** 운영자 기기 쿠키 이름 - 있으면 방문 수에 안 셈. */
     static final String OWNER_COOKIE = "rf-owner";
+    /** 운영자 기기 쿠키 기간(초) - 90일(점검 19차 S6, 전에는 2년). */
+    static final int OWNER_MAX_AGE = 90 * 24 * 3600;
     /** 보기 쿠키 - ?key= 로 한 번 들어오면 이것으로 바꾸고 주소에서 열쇠를 뺌(2026-10-21 점검: 방문 기록 · 화면 공유에 열쇠가 남았음). 30일. */
     static final String SEE_COOKIE = "rf-stats";
 
@@ -104,8 +106,9 @@ public class StatsServlet extends HttpServlet {
                 resp.addHeader("Set-Cookie", SEE_COOKIE + "=" + seeToken(want) + "; Max-Age=" + (30 * 24 * 3600) + "; Path=" + req.getContextPath() + path + "; HttpOnly; SameSite=Strict" + secure);
             resp.setHeader("Referrer-Policy", "no-referrer");
         }
-        // 운영자 기기 표시(2026-10-20 홍TV님 "우리가 접속한 것도 잡히지?") - 이 기기의 방문은 그 뒤로 세지 않음(StatsFilter). 2년.
-        resp.addHeader("Set-Cookie", OWNER_COOKIE + "=" + ownerToken(want) + "; Max-Age=" + (2 * 365 * 24 * 3600) + "; Path=" + (req.getContextPath().isEmpty() ? "/" : req.getContextPath())
+        // 운영자 기기 표시(2026-10-20 홍TV님 "우리가 접속한 것도 잡히지?") - 이 기기의 방문은 그 뒤로 세지 않음(StatsFilter).
+        // 2년 → 90일(점검 19차 S6 - 코스 올리기 · 받은 코스 보기도 이 쿠키라, 잃어버린 기기가 오래 열려 있었음). /stats 를 열 때마다 새로 90일
+        resp.addHeader("Set-Cookie", OWNER_COOKIE + "=" + ownerToken(want) + "; Max-Age=" + OWNER_MAX_AGE + "; Path=" + (req.getContextPath().isEmpty() ? "/" : req.getContextPath())
                 + "; HttpOnly; SameSite=Lax" + secure);
         if (voiceWanted(req)) { goVoice(resp); return; }   // 열쇠 칸에서 목소리 만들기로 온 것 - 쿠키는 위에서 줌
         resp.setContentType("text/html");

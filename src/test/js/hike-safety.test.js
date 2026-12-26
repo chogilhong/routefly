@@ -57,7 +57,7 @@ has("산 페이지 저장이 있으면 캐시를 통째로 지우지 않음", "}
 has("지울 목록에서 산 페이지 주소는 뺌", "urls = urls.filter(function (u) { return !mountainKeeps(u); });");
 
 // ---- 입산 통제 · 하산 시각 알림: 알린 것을 산행 저장분에(이어서 · 새로 고침 뒤 되풀이 안 함)
-has("저장분에 said", "segT0: hike.segT0, said: ruleSaid, t: Date.now() }");
+has("저장분에 said", "segT0: hike.segT0, said: ruleSaid, t: Date.now(),");   // 점검 19차 H1 - 뒤에 name · kind
 has("이어 할 때 되살림", "ruleSaid = saved && saved.said ? saved.said : {};");
 
 // ---- 속도 · 배터리(2026-11-02 점검)
@@ -115,7 +115,7 @@ eq("마지막 저장 25시간 전 - 지움", fresh({ start: NOW - 30 * 3600000, 
 eq("t 없는 옛 저장분은 시작으로", [fresh({ start: NOW - 3600000 }), fresh({ start: NOW - 25 * 3600000 })], [true, false]);
 eq("빈 것 · 깨진 것", [fresh(null), fresh({})], [false, false]);
 has("loadSaved 도 savedFresh", "return savedFresh(s) && !s.ended ? s : null;");
-has("처음 지우기도 savedFresh", "if (!savedFresh(v)) old.push(k);");
+has("처음 지우기도 savedFresh", "if (savedFresh(v)) continue;");   // 점검 19차 H1 - 하루 지난 끝내지 못한 산행은 지우기 전에 내 기록으로(orphans)
 
 // 8: 기록 쓰기 - 늘 다시 읽어 합침(탭 둘이 서로 덮지 않게), 이 화면에 보였는데 없는 것만 지운 것
 // 기록 열쇠는 course-kit 한 벌(RF.recKey, 점검 14차 F2) - hike.js 는 그것을 씀

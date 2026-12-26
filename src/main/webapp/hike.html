@@ -44,7 +44,7 @@ button { font-family:inherit; }
 #top #back { flex:0 0 auto; display:inline-flex; align-items:center; gap:2px; height:44px; padding:0 11px 0 7px; border-radius:22px;   /* 2026-10-10 점검: 32 → 40px, 점검 12차 D7: 44px(tidefly · dronefly 와 같게) */
              background:rgba(56,217,234,0.16); border:1px solid var(--sky); color:var(--sky); font-size:14px; font-weight:bold; }
 #top #back b { font-size:22px; line-height:1; margin-top:-3px; }
-#top .rfFavBtn { flex:0 0 auto; background:none; border:0; color:var(--dim); font-size:22px; line-height:1; min-width:32px; height:40px; padding:0 2px; margin-left:-6px; }
+#top .rfFavBtn { flex:0 0 auto; background:none; border:0; color:var(--dim); font-size:22px; line-height:1; min-width:44px; height:44px; padding:0 2px; margin-left:-6px; }
 #top .rfFavBtn.on { color:#ffd43b; }
 #top .rfFavBtn[hidden] { display:none; }
 /* 코스 이름은 두 줄까지(2026-11-07 전체 점검: 360px 폰에서 ‹ · ☆ · GPS · ⓘ · SOS 사이에 "백…" 한 글자만 보였음) */
@@ -87,7 +87,7 @@ html.picking.partyOn #pick { padding-bottom:calc(var(--pbH, 120px) + 4px); box-s
 #partyAlarm[hidden] { display:none; }
 #partyAlarmOk { margin-top:8px; font:inherit; font-weight:700; padding:8px 14px; border-radius:9px; border:0; background:#fff; color:#c0262d; }
 #gpsLost.perm { background:rgba(220,38,38,0.95); font-weight:normal; line-height:1.4; }   /* 위치 권한 없음(2026-11-02) - 고치는 법 + 다시 시도 */
-#gpsLost .retry { margin-left:4px; min-height:36px; padding:0 12px; border-radius:8px; border:0; background:#fff; color:#b91c1c; font-weight:bold; font-size:14px; }
+#gpsLost .retry { margin-left:4px; min-height:44px; padding:0 12px; border-radius:8px; border:0; background:#fff; color:#b91c1c; font-weight:bold; font-size:14px; }
 
 /* 지도 위 표시 */
 .km { width:22px; height:22px; border-radius:50%; background:rgba(0,0,0,0.65); border:1.5px solid #fff; color:#fff; font-size:11px;
@@ -115,7 +115,7 @@ body.compact #statGrids { display:none; }
 #next b { color:var(--sky); }
 #sign { font-size:12.5px; color:var(--tx); margin:-3px 0 6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; opacity:.85; }
 /* 🚻 가까운 화장실(2026-12-14 홍TV님) - 위치표지 아래 한 줄, 누르면 지도에 가까운 화장실 */
-#toiletRow { display:block; width:100%; min-height:30px; font:inherit; font-size:12.5px; color:var(--tx); background:none; border:0; padding:0; margin:-3px 0 6px; text-align:left;
+#toiletRow { display:block; width:100%; min-height:44px; font:inherit; font-size:12.5px; color:var(--tx); background:none; border:0; padding:0; margin:-3px 0 6px; text-align:left;
              white-space:nowrap; overflow:hidden; text-overflow:ellipsis; opacity:.85; cursor:pointer; }
 #toiletRow.on { opacity:1; text-decoration:underline; }
 .toiletMk { font-size:18px; line-height:1; background:#fff; border-radius:50%; width:28px; height:28px; display:flex; align-items:center; justify-content:center;

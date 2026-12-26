@@ -242,7 +242,7 @@ function stuckPage() {
  */
 var TILE_FAIL_MS = 90000, TILE_FAIL_KEEP = 2000, tileFails = new Map();
 /** 받아 둔 것 먼저, 없으면 받아서(타일이면 조금 남겨 둠). */
-function cacheFirst(req, cacheName) {
+function cacheFirst(req, cacheName, e) {
     return caches.match(req, { ignoreVary: true }).then(function (hit) {
         if (hit) return hit;
         var tile = isTile(req.url), failed = tile && tileFails.get(req.url);
@@ -251,10 +251,13 @@ function cacheFirst(req, cacheName) {
             if (tile) tileFails.delete(req.url);
             if (res && res.ok && cacheName) {
                 var copy = res.clone();
-                caches.open(cacheName).then(function (c) {
-                    c.put(req, copy);
-                    if (cacheName === TILES && ++puts % 50 === 0) trim(TILES, TILE_KEEP);
-                });
+                // 점검 19차 W3: 응답을 돌려준 뒤 워커가 꺼지면 저장이 끝나지 않을 수 있었음(산속에서 본 곳 타일이 빔) - waitUntil 로 묶고, 공간이 모자란 실패는 그냥 넘김
+                var put = caches.open(cacheName).then(function (c) {
+                    return c.put(req, copy).then(function () {
+                        if (cacheName === TILES && ++puts % 50 === 0) return trim(TILES, TILE_KEEP);
+                    });
+                }).catch(function () { /* 저장 공간 부족 등 - 다음에 */ });
+                if (e && e.waitUntil) e.waitUntil(put);
             }
             return res;
         }, function (err) {
@@ -298,7 +301,7 @@ self.addEventListener("fetch", function (e) {
     if (req.method !== "GET") return;
     var url = req.url;
     // 오프라인 저장(hike.js saveOffline)이 받는 타일은 OFFLINE 캐시에 들어가므로 여기에는 넣지 않습니다(두 번 저장되던 것)
-    if (isTile(url)) { e.respondWith(cacheFirst(req, req.cache === "no-store" ? null : TILES)); return; }
+    if (isTile(url)) { e.respondWith(cacheFirst(req, req.cache === "no-store" ? null : TILES, e)); return; }
     if (url.indexOf(self.location.origin) !== 0) return;   // 그 밖의 다른 사이트는 손대지 않음
     if (/\.pmtiles(?:[?#]|$)/.test(url)) return;
     if (url.indexOf("/img/hero/") >= 0) return;   // 산 페이지 대표 사진(2026-12-11 - 330장 넘게 war 밖 서버 폴더에서) - 캐시에 쌓지 않고 서버(nginx)로, 같은 이름으로 바꾼 사진도 바로   // 바탕 지도 파일(2026-11-22) - 조각(Range) 요청이라 캐시에 담지 않고 서버로
@@ -306,12 +309,13 @@ self.addEventListener("fetch", function (e) {
     if (url.indexOf("/api/course-upload") >= 0) return;   // 운영자 기기인가(쿠키마다 답이 다름) - 받아 둔 옛 답이 남지 않게 늘 서버로(점검 14차 B5)
     if (url.indexOf("/api/rain") >= 0) return;   // 걷는 중 비구름(2026-11-14) - 산속에서 받아 둔 옛 비를 지금 비처럼 보이지 않게 늘 서버로
     if (url.indexOf("/api/tidefly") >= 0) return;   // 출조 판단 ○ △ ✕ · 물때(점검 10차 A2) - 늦을 때 받아 둔 옛 판단을 지금 것처럼 보이지 않게 늘 서버로
-    if (url.indexOf("/api/") >= 0) { e.respondWith(networkFirst(e, API)); return; }
-    if (url.indexOf("/vendor/") >= 0) { e.respondWith(cacheFirst(req, SHELL)); return; }
-    if (/\/(?:js|css)\/[^/?#]+\.(?:js|css)\?v=/.test(url)) { e.respondWith(versioned(e)); return; }
+    // 점검 19차 W6: 운영자 · 공유 주소는 /api/ 분기보다 먼저 거름 - 뒤에 있어 /api/stats · /check/api 같은 주소가 생기면 API 캐시에 담길 뻔했음
     if (url.indexOf("/s/") >= 0) return;   // 공유 링크는 서버로
     if (isStats(url)) return;   // 통계(운영자만)도 서버로 - 점검 15차 B4
     if (url.indexOf("/check/") >= 0) return;   // 점검 화면(관리자 - 높이 점검 등)도 받아 두지 않고 서버로(2026-11-01 점검)
+    if (url.indexOf("/api/") >= 0) { e.respondWith(networkFirst(e, API)); return; }
+    if (url.indexOf("/vendor/") >= 0) { e.respondWith(cacheFirst(req, SHELL, e)); return; }
+    if (/\/(?:js|css)\/[^/?#]+\.(?:js|css)\?v=/.test(url)) { e.respondWith(versioned(e)); return; }
     e.respondWith(networkFirst(e, SHELL));
 });
 

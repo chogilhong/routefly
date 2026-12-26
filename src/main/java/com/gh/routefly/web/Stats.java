@@ -542,17 +542,31 @@ final class Stats {
         }
     }
 
-    /** 바뀐 것이 있으면 파일로(임시 파일에 쓰고 바꿔 끼움). */
-    static synchronized void save() {
-        if (!dirty) return;
-        try {
-            JsonObject o = new JsonObject();
-            DAYS.forEach(o::add);
-            PrivateFile.write(file(), o.toString());   // 임시 파일에 쓰고 ATOMIC_MOVE(15차 A5 - 전에는 그냥 옮김)
-            if (!today.isEmpty()) PrivateFile.write(seenFile(), seenSnapshot(today, salt, SETS).toString());   // 다시 켜도 겹쳐 세지 않게(2026-12-25)
-            dirty = false;
-        } catch (IOException e) {
-            log.warn("[STATS] 통계 파일을 쓰지 못함 - {}", e.toString());
+    /** 파일 쓰기 차례(save 가 둘 겹쳐도 옛 글이 새 글을 덮지 않게). */
+    private static final Object WRITE = new Object();
+
+    /**
+     * 바뀐 것이 있으면 파일로(임시 파일에 쓰고 바꿔 끼움). 점검 19차 P8: 글로 만드는 것만 잠금 안에서, 디스크에 쓰는 것은 잠금 밖에서 -
+     * 전에는 쓰는 동안(느린 디스크면 수백 ms) 모든 방문 세기(hit · js …)가 기다렸음.
+     */
+    static void save() {
+        synchronized (WRITE) {
+            String days, seen;
+            synchronized (Stats.class) {
+                if (!dirty) return;
+                JsonObject o = new JsonObject();
+                DAYS.forEach(o::add);
+                days = o.toString();
+                seen = today.isEmpty() ? null : seenSnapshot(today, salt, SETS).toString();
+                dirty = false;
+            }
+            try {
+                PrivateFile.write(file(), days);   // 임시 파일에 쓰고 ATOMIC_MOVE(15차 A5 - 전에는 그냥 옮김)
+                if (seen != null) PrivateFile.write(seenFile(), seen);   // 다시 켜도 겹쳐 세지 않게(2026-12-25)
+            } catch (IOException e) {
+                synchronized (Stats.class) { dirty = true; }   // 다음에 다시
+                log.warn("[STATS] 통계 파일을 쓰지 못함 - {}", e.toString());
+            }
         }
     }
 }

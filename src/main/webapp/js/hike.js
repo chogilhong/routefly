@@ -1430,7 +1430,8 @@
         if (hike.sim) return;
         hike.savedAt = Date.now();
         try { localStorage.setItem(saveKey(), JSON.stringify({ start: hike.start, d: hike.d, walked: hike.walked, d0: hike.d0, dMax: hike.dMax, drop: hike.drop || null,
-                                                        base: hike.base, rev: !!c.rev, segT0: hike.segT0, said: ruleSaid, t: Date.now() }));
+                                                        base: hike.base, rev: !!c.rev, segT0: hike.segT0, said: ruleSaid, t: Date.now(),
+                                                        name: c.course.name, kind: c.course.kind }));   // 이름 · 종류 - 끝내지 못하고 하루 지나면 이 저장분으로 기록을 남김(점검 19차 H1)
               localStorage.setItem(ACTIVE_KEY, c.id); } catch (e) { /* 저장 못 해도 산행은 계속 */ }
     }
 
@@ -1440,7 +1441,12 @@
      */
     var ACTIVE_KEY = "rf-hike-active";
 
-    /** 2026-10-09 점검: 하루 지나 이어 할 수 없는 산행 저장분(rf-hike-<코스> · -track · -notes)을 처음에 지웁니다(쌓여 저장 공간을 채움). */
+    /**
+     * 2026-10-09 점검: 하루 지나 이어 할 수 없는 산행 저장분(rf-hike-<코스> · -track · -notes)을 처음에 지웁니다(쌓여 저장 공간을 채움).
+     * 점검 19차 H1(2026-12-26 홍TV님 "전부 고쳐"): 끝내기를 못 누른 산행(배터리 꺼짐 등)은 걸은 길 · 사진 메모를 말없이 지웠음 -
+     * 걸은 점이 2개 넘으면 지우지 않고 orphans 에 모아 두었다가 기록을 읽은 뒤 내 기록에 "끝내지 않음" 으로 남기고 나서 지움(rescueOrphans).
+     */
+    var orphans = [], staleHike = null;
     (function purgeOldHikes() {
         try {
             var old = [];
@@ -1449,7 +1455,11 @@
                 if (!/^rf-hike-/.test(k) || k === ACTIVE_KEY || /-(track|notes)$/.test(k)) continue;
                 var v = null;
                 try { v = JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { /* 깨진 값도 지움 */ }
-                if (!savedFresh(v)) old.push(k);   // 마지막 저장에서 하루(loadSaved 와 같음)
+                if (savedFresh(v)) continue;   // 마지막 저장에서 하루(loadSaved 와 같음)
+                var tr = null, nt = null;
+                try { tr = JSON.parse(localStorage.getItem(k + "-track") || "null"); nt = JSON.parse(localStorage.getItem(k + "-notes") || "null"); } catch (e) { /* 깨진 길은 살리지 못함 */ }
+                var rec = RF.orphanRecord(k.slice(8), v, tr, nt);
+                if (rec) orphans.push({ key: k, rec: rec }); else old.push(k);
             }
             old.forEach(function (k) { localStorage.removeItem(k); localStorage.removeItem(k + "-track"); localStorage.removeItem(k + "-notes"); });
         } catch (e) { /* 다음에 */ }
@@ -1516,7 +1526,7 @@
      * 예전 기록이 말없이 지워졌습니다 - IndexedDB("rf-records", 사진과 같은 방식)로 옮깁니다. 화면은 메모리 사본(recCache)을 읽고,
      * 바꿀 때 IndexedDB 에 씁니다. 예전 localStorage 기록은 처음 한 번 옮기고 지웁니다. IndexedDB 가 없으면 예전처럼.
      */
-    var REC_LS = "rf-records", REC_MAX = 30, recCache = [];
+    var REC_LS = "rf-records", REC_MAX = 200, recCache = [];   // 30 → 200(점검 19차 H2 - 31번째부터 가장 오래된 기록의 걸은 길 · 사진이 말없이 지워졌음, IndexedDB 라 여유)
     function recLs() { try { return JSON.parse(localStorage.getItem(REC_LS) || "[]"); } catch (e) { return []; } }
     function recTx(mode, fn) {
         return new Promise(function (resolve, reject) {
@@ -1554,6 +1564,21 @@
     // gcPhotos 가 옛 사진까지 지웠습니다. recBad 동안은 쓰기 전에 다시 읽어 합치고, 그래도 못 읽으면 IndexedDB 를 덮지 않고(localStorage 에만) 사진도 지우지 않음
     var recBad = false;
     var recKey = RF.recKey;   // 기록 보기 · GPX 편집과 같은 열쇠(점검 14차 F2)
+
+    /** 끝내지 못한 산행(purgeOldHikes 가 모은 orphans)을 내 기록에 남기고, 다 쓴 뒤에만 저장분을 지움 - 못 쓰면 다음에 다시(점검 19차 H1). */
+    function rescueOrphans() {
+        if (!orphans.length) return;
+        var got = orphans.slice();
+        orphans = [];
+        recordsReady.then(function () {
+            return writeRecords(RF.mergeRecords(records(), got.map(function (o) { return o.rec; }), REC_MAX));
+        }).then(function (ok) {
+            if (!ok) return;
+            got.forEach(function (o) { try { localStorage.removeItem(o.key); localStorage.removeItem(o.key + "-track"); localStorage.removeItem(o.key + "-notes"); } catch (e) { /* 다음에 */ } });
+            addLog(got.map(function (o) { return RF.logEntry(o.rec); }));
+            toast(T("끝내지 않은 산행 " + got.length + "개를 내 기록에 남겼습니다.", got.length + " unfinished hike(s) were saved to My records."), 6000);
+        }, function () { /* 다음에 다시 */ });
+    }
 
     function records() { return recCache.slice(); }
 
@@ -1797,7 +1822,7 @@
     }
 
     // ------------------------------------------------------------------ 인증센터 도장 · 완주(2026-10-11 홍TV님 - series.html 에서 모아 봄)
-    // 기록(최근 30개)과 따로 이 핸드폰에 오래 남깁니다: rf-stamps {stampKey: {name, t, course}} · rf-done {코스ID: {name, t}} · rf-peaks {peakKey: {name, t, course}}
+    // 기록(최근 200개)과 따로 이 핸드폰에 오래 남깁니다: rf-stamps {stampKey: {name, t, course}} · rf-done {코스ID: {name, t}} · rf-peaks {peakKey: {name, t, course}}
     var STAMPS = "rf-stamps", DONE = "rf-done", NPSTAMPS = "rf-npstamps";
     // 국립공원 스탬프투어 인증지(2026-10-28 홍TV님, data/np-stamps.json - 국립공원공단 공식 목록): 지도에 🏅, 가까이 가면 다녀감을 남기고 알림
     var NPS = [];
@@ -1886,7 +1911,7 @@
         saveMap(DONE, done);
     }
 
-    /** 산행을 끝낼 때 - 기록을 "내 기록" 에 남기고 요약을 보여 줍니다(최근 30개만). 아주 짧거나 코스와 먼 곳이면 남기지 않습니다. */
+    /** 산행을 끝낼 때 - 기록을 "내 기록" 에 남기고 요약을 보여 줍니다(최근 200개만). 아주 짧거나 코스와 먼 곳이면 남기지 않습니다. */
     /** sim - 시험 걷기: 기록 · 완주 · 결산에 남기지 않고 산행 기록 창만 보여 줌(2026-10-28 PC - "다음은?" 을 시험 걷기로도 확인). */
     /** 산행 기록을 남김. 돌려줌: 기록을 쓰면 저장했는지(true/false)의 Promise, 남길 기록이 없으면 null(stopHike 가 저장분을 지울 때를 정함). */
     function finishRecord(sim) {
@@ -1925,7 +1950,7 @@
                 return writeRecords(list);
             });
             stored.then(function () { return gcPhotos(); }).then(keepStorage);
-            addLog([RF.logEntry(rec)]);   // 30개 밖으로 밀려난 기록의 사진
+            addLog([RF.logEntry(rec)]);   // 200개 밖으로 밀려난 기록의 결산
         }
         backupNagShow(!sim);
         var sum = $("doneSum");
@@ -2095,7 +2120,7 @@
     }
 
     // ------------------------------------------------------------------ 산행 결산(2026-10-15 홍TV님: 월별 · 분기별 · 올해 누적 · 연도별)
-    // 기록은 최근 30개만 남아 결산용 요약을 따로 쌓음(rf-log, 끝낸 산행마다 한 줄 - 백업에도 들어감). 처음엔 남아 있는 기록으로 채움
+    // 기록은 최근 200개만 남아 결산용 요약을 따로 쌓음(rf-log, 끝낸 산행마다 한 줄 - 백업에도 들어감). 처음엔 남아 있는 기록으로 채움
     var LOG_KEY = "rf-log";
     function readLog() { try { var l = JSON.parse(localStorage.getItem(LOG_KEY) || "[]"); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
     function addLog(entries) {
@@ -2199,7 +2224,7 @@
             var row = document.createElement("div");
             row.className = "rec";
             var info = document.createElement("div"), b = document.createElement("b"), sp = document.createElement("span");
-            b.textContent = NM(r.name);
+            b.textContent = NM(r.name) + (r.unfinished ? T(" (끝내지 않음)", " (not finished)") : "");   // 끝내기를 못 누른 산행을 하루 뒤 살린 기록(점검 19차 H1)
             var d = new Date(r.start);
             sp.textContent = d.getFullYear() + "." + (d.getMonth() + 1) + "." + d.getDate() + " · " + km(RF.recDist(r)) + "km · " + hhmmss(r.end - r.start)
                 + (r.kcal != null ? " · " + num(r.kcal) + "kcal" : "") + (r.steps != null ? " · " + num(r.steps) + T("보", " steps") : "");
@@ -2236,7 +2261,7 @@
             l.forEach(function (x, i) { if (at < 0 && recKey(x) === k) at = i; });
             if (at < 0) { toast(T("그 기록을 찾지 못했습니다 - 내 기록을 다시 열어 주세요.", "Could not find that record - reopen My records."), 5000); drawRecords(); return; }
             l.splice(at, 1);
-            // 직접 지운 기록은 결산에서도 뺌(2026-10-28 홍TV님) - 30개가 넘어 저절로 밀려난 기록은 결산에 남음
+            // 직접 지운 기록은 결산에서도 뺌(2026-10-28 홍TV님) - 200개가 넘어 저절로 밀려난 기록은 결산에 남음
             try { localStorage.setItem(LOG_KEY, JSON.stringify(RF.dropLog(readLog(), r))); } catch (e) { /* 저장 공간 */ }
             writeRecords(l).then(gcPhotos);
             drawRecords();
@@ -2285,7 +2310,7 @@
         location.href = "trip.html?rec=" + encodeURIComponent(recKey(rec)) + (EN ? "&lang=en" : "");
     }
 
-    /** 내 기록 통계(2026-10-15 홍TV님) - 올해 · 남아 있는 기록 전체(최근 30개). */
+    /** 내 기록 통계(2026-10-15 홍TV님) - 올해 · 남아 있는 기록 전체(최근 200개). */
     function drawRecStats(list) {
         var box = $("recStats"), y = new Date(now() + 9 * 3600000).getUTCFullYear(), sy = RF.recordStats(list, y), sa = RF.recordStats(list);
         box.innerHTML = "";
@@ -2363,9 +2388,13 @@
             if (bad) { toast(bad, 6000); return; }
             var photos = o.photos && typeof o.photos === "object" ? o.photos : {};
             var one = o.kind === "records";   // 친구가 보낸 기록 파일
-            hAsk(one ? T("받은 기록(" + o.records.map(function (x) { return NM(x.name); }).slice(0, 3).join(", ") + " · 사진 " + Object.keys(photos).length + "장)을 내 기록에 넣을까요?\n지금 기록은 지우지 않습니다.",
-                "Add the received record (" + o.records.map(function (x) { return NM(x.name); }).slice(0, 3).join(", ") + " · " + Object.keys(photos).length + " photos) to your records?\nYour current records are kept.") : EN ? "Merge this backup (" + o.records.length + " records · " + Object.keys(photos).length + " photos) into this device?\nYour current records are kept (up to the latest " + REC_MAX + ")."
-                : "백업(기록 " + o.records.length + "개 · 사진 " + Object.keys(photos).length + "장)을 이 기기에 합칠까요?\n지금 기록은 지우지 않습니다(기록은 최근 " + REC_MAX + "개까지).", { ok: T("합치기", "Merge") }).then(function (ok) {
+            recordsReady.then(function () { return RF.mergeLost(records(), o.records, REC_MAX); }, function () { return 0; }).then(function (lost) {
+            // 점검 19차 H3: 합친 뒤 REC_MAX 를 넘어 빠지는 지금 기록이 있으면 "지우지 않습니다" 대신 그 수를 알림
+            var keep = lost > 0 ? T("\n기록이 " + REC_MAX + "개를 넘어 지금 기록 가운데 오래된 " + lost + "개가 빠집니다 - 먼저 백업해 두세요.", "\nOver " + REC_MAX + " records: the oldest " + lost + " of your current records will be dropped - back them up first.") : "";
+            return hAsk((one ? T("받은 기록(" + o.records.map(function (x) { return NM(x.name); }).slice(0, 3).join(", ") + " · 사진 " + Object.keys(photos).length + "장)을 내 기록에 넣을까요?" + (lost > 0 ? "" : "\n지금 기록은 지우지 않습니다."),
+                "Add the received record (" + o.records.map(function (x) { return NM(x.name); }).slice(0, 3).join(", ") + " · " + Object.keys(photos).length + " photos) to your records?" + (lost > 0 ? "" : "\nYour current records are kept.")) : EN ? "Merge this backup (" + o.records.length + " records · " + Object.keys(photos).length + " photos) into this device?" + (lost > 0 ? "" : "\nYour current records are kept (up to the latest " + REC_MAX + ").")
+                : "백업(기록 " + o.records.length + "개 · 사진 " + Object.keys(photos).length + "장)을 이 기기에 합칠까요?" + (lost > 0 ? "" : "\n지금 기록은 지우지 않습니다(기록은 최근 " + REC_MAX + "개까지).")) + keep, { ok: T("합치기", "Merge") });
+            }).then(function (ok) {
             if (!ok) return;
             return recordsReady.then(function () {
                 var merged = RF.mergeRecords(records(), o.records, REC_MAX);
@@ -2541,7 +2570,7 @@
     function photoPut(id, blob) { return photoTx("readwrite", function (st) { st.put(blob, id); }); }
     function photoGet(id) { return photoTx("readonly", function (st) { return st.get(id); }); }
     /**
-     * 어느 기록 · 저장해 둔 산행 · 지금 산행에도 없는 사진을 지웁니다(기록을 지우거나 30개 밖으로 밀려났을 때).
+     * 어느 기록 · 저장해 둔 산행 · 지금 산행에도 없는 사진을 지웁니다(기록을 지우거나 200개 밖으로 밀려났을 때).
      * 2026-11-02 홍TV님 점검: 이 탭의 기억(recCache)만 보면 다른 탭이 막 남긴 기록의 사진을 지울 수 있어, 저장소의 기록을 다시 읽어 함께 봄 - 못 읽으면 지우지 않음.
      */
     function gcPhotos() {
@@ -4996,9 +5025,12 @@
         function fit() {
             try { var b = f.contentDocument && f.contentDocument.body; if (b && b.offsetHeight) f.style.height = Math.ceil(b.getBoundingClientRect().height) + "px"; } catch (e) { /* 다른 출처가 될 일은 없음 */ }
         }
+        var ro = null, iv = 0;   // 안에서 링크를 눌러 다시 읽힐 때마다 관찰자 · 타이머가 하나씩 쌓였음 - 붙이기 전에 앞 것을 끊음(점검 19차 W5)
         f.addEventListener("load", function () {
             fit();
-            try { if (window.ResizeObserver) new ResizeObserver(fit).observe(f.contentDocument.body); else setInterval(fit, 2000); } catch (e) { setInterval(fit, 2000); }
+            if (ro) ro.disconnect();
+            clearInterval(iv);
+            try { if (window.ResizeObserver) { ro = new ResizeObserver(fit); ro.observe(f.contentDocument.body); } else iv = setInterval(fit, 2000); } catch (e) { iv = setInterval(fit, 2000); }
         });
         f.setAttribute("src", "series.html?embed=1&lang=" + (EN ? "en" : "ko"));
     }
@@ -5922,10 +5954,15 @@
                 var act = localStorage.getItem(ACTIVE_KEY);
                 var sv = act && JSON.parse(localStorage.getItem("rf-hike-" + act) || "null");
                 if (sv && sv.t && Date.now() - sv.t < RESUME_MS) history.replaceState(null, "", "#c=" + encodeURIComponent(act));
+                else if (sv && !sv.ended && savedFresh(sv)) staleHike = { id: act, name: sv.name || "" };   // 3시간 넘음 - 저절로 잇지 않고 물음(점검 19차 H1)
             } catch (e) { /* 그냥 목록 */ }
         }
         route();
         window.rfGpxInbox();   // 앱이 받아 둔 GPX(카톡 · 파일 앱 "routefly 로 열기") - 주소의 코스보다 나중이라 받은 GPX 가 열림
+        rescueOrphans();   // 하루 지난 끝내지 못한 산행 → 내 기록(점검 19차 H1)
+        if (staleHike) hAsk(T("끝내지 않은 산행이 있습니다" + (staleHike.name ? ": " + NM(staleHike.name) : "") + ". 그 코스를 열어 이어 가거나 끝낼까요? (하루가 지나면 내 기록에 \"끝내지 않음\" 으로 남습니다)",
+                              "You have an unfinished hike" + (staleHike.name ? ": " + NM(staleHike.name) : "") + ". Open that trail to continue or finish it? (After a day it is saved to My records as \"not finished\")"),
+                              { ok: T("열기", "Open"), cancel: T("나중에", "Later") }).then(function (ok) { if (ok) location.hash = "#c=" + encodeURIComponent(staleHike.id); });
         if (location.hash === "#vid") { history.replaceState(null, "", location.pathname + location.search); vidReady(); }   // 3D 화면이 만든 영상(app.js videoRecord)
     });
 })();

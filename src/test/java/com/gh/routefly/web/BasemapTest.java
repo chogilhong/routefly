@@ -76,7 +76,7 @@ public class BasemapTest {
         String app = read("src/main/webapp/js/app.js"), stayPart = app.substring(app.indexOf("} else if (kind === \"stay\" || kind === \"food\") {"));
         stayPart = stayPart.substring(0, stayPart.indexOf("$(\"guideBar\").addEventListener"));
         assertTrue("3D 숙박 칸은 날씨 칸의 wxP 를 쓰지 않음 - 쓰면 숙박 칸 전체가 깨짐(2026-11-23 PC 운영 v347)", !stayPart.contains("wxP")
-            && stayPart.contains("var regionP = getJson(\"api/wx?regionOnly=1&lat=\" + start.lat.toFixed(4)") && stayPart.contains("Promise.all([partners(), regionP])"));
+            && stayPart.contains("var regionP = (wxHad || getJson(\"api/wx?regionOnly=1&lat=\" + start.lat.toFixed(4)")   /* 19차 P9 - 날씨 칸이 이미 받은 답은 wxMemo 로(wxP 를 직접 쓰지 않음) */ && stayPart.contains("Promise.all([partners(), regionP])"));
         assertTrue("대피소 사진 - 말풍선 · 사진 목록(기록 위 거리 차례), CC BY-SA 는 자르지 않음, 출처 늘(2026-11-23 홍TV님)", js.contains("RF.stopsAlong(rc, fam.huts.filter(function (h) { return hutPhotos[h.name]; }), HUT_CARD_M)")
             && js.contains("var hp = hutPhotoAt(g[1], g[0]);") && js.contains("(p.sa ? \" asis\" : \"\")") && html.contains(".hutImg.asis { object-fit:contain !important;")
             && read("src/main/webapp/data/shelter-photos.json").contains("\"photos\":"));

@@ -69,7 +69,7 @@ public class FoodServlet extends HttpServlet {
             if (kakao == null || !QUOTA.allow(ip, now)) { partial |= kakao != null; continue; }
             try {
                 jobs.put(show, POOL.submit(() -> {
-                    String t = OpenApi.get(url(at[0], at[1], show), "FOOD-KAKAO", java.time.Duration.ofSeconds(6), "Authorization", "KakaoAK " + kakao);
+                    String t = Flight.once("food|" + key, () -> OpenApi.get(url(at[0], at[1], show), "FOOD-KAKAO", java.time.Duration.ofSeconds(6), "Authorization", "KakaoAK " + kakao));   // 같은 열쇠 동시 요청은 한 번만 바깥에(점검 19차 P4)
                     JsonArray a = t == null ? null : StaysServlet.kakaoStays(t);
                     if (a == null && t != null) OpenApi.warn("FOOD-KAKAO", t);
                     if (a != null) CACHE.put(key, a, System.currentTimeMillis());

@@ -1567,7 +1567,7 @@
 
   function load() {
     clearTimeout(timer);
-    fetch('api/tidefly', { cache: 'no-store' }).then(function (r) {
+    fetch('api/tidefly', { cache: 'no-cache' }).then(function (r) {   // no-cache - 서버 ETag 로 304(점검 19차 P2 - no-store 는 If-None-Match 를 안 보내 10분마다 목록 통째)
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.text();
     }).then(function (text) {

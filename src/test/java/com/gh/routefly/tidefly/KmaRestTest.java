@@ -24,7 +24,7 @@ public class KmaRestTest {
         assertEquals(0, TideflyServlet.kmaRest(500, 0, now));                    // 서버 오류 한 번은 칸마다의 10분 쉬기(SEA_FAIL_MS)로
         String s = new String(Files.readAllBytes(Path.of("src/main/java/com/gh/routefly/tidefly/TideflyServlet.java")), StandardCharsets.UTF_8);
         assertTrue("쉬는 동안은 묻지 않음", s.contains("if (System.currentTimeMillis() < kmaRestUntil) return null;"));
-        assertTrue("첫 바퀴는 소해구 예측을 묻지 않음", s.contains("if (key != null && !firstWarm) for (JsonObject p : points().values()) {"));
+        assertTrue("첫 바퀴는 소해구 예측을 묻지 않음", s.contains("if (key != null && !firstWarm && !idle(lastAsk, System.currentTimeMillis())) for (JsonObject p : points().values()) {"));
         assertTrue(s.contains("kmaSeen(res.statusCode(), tag);") && s.contains("kmaSeen(-1, tag);"));
     }
 }

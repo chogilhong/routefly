@@ -109,7 +109,7 @@ final class CourseQueries {
             try {
                 b[i] = Double.parseDouble(parts[i].trim());
             } catch (NumberFormatException e) {
-                throw new IllegalArgumentException("bbox 에 숫자가 아닌 값이 있습니다: " + parts[i].trim());
+                throw new IllegalArgumentException("bbox 에 숫자가 아닌 값이 있습니다.");   // 보낸 값은 되돌리지 않음(점검 19차 S7)
             }
             if (Double.isNaN(b[i]) || Double.isInfinite(b[i])) throw new IllegalArgumentException("bbox 값이 숫자가 아닙니다.");
         }

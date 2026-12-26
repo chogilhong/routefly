@@ -1785,6 +1785,12 @@
         return e;
     }
 
+    function bearingOf(lat1, lon1, lat2, lon2) {
+        var r = Math.PI / 180, y = Math.sin((lon2 - lon1) * r) * Math.cos(lat2 * r);
+        var x = Math.cos(lat1 * r) * Math.sin(lat2 * r) - Math.sin(lat1 * r) * Math.cos(lat2 * r) * Math.cos((lon2 - lon1) * r);
+        return (Math.atan2(y, x) / r + 360) % 360;
+    }
+
     /** 순수 함수 - 그날 해 지는 시각(ms, 그 위치 기준). 극지방처럼 해가 안 지면 null. (Almanac for Computers 공식) */
     function sunset(dateMs, lat, lon) { return sunTime(dateMs, lat, lon, false); }
     /** 순수 함수 - 그 날 해 뜨는 시각(산 소개 페이지, 2026-10-14). 계산은 sunset 과 같음. */
@@ -2653,6 +2659,7 @@
         showName: showName,
         at: at,
         grade: grade,
+        bearingOf: bearingOf,
         sunset: sunset,
         sunrise: sunrise,
         kindOf: kindOf,

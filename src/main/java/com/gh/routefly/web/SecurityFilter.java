@@ -37,8 +37,13 @@ public class SecurityFilter extends HttpFilter {
      * 혹시 이름 등에 스크립트가 끼어들어도 돌지 않게. 지도(MapLibre)는 일꾼을 blob: 으로 띄우므로 worker-src 에 blob:.
      * 이미지 · 지도 타일 · 지형(connect) 출처는 설정마다 달라 막지 않습니다.
      */
-    static final String CSP = "default-src 'self' https: data: blob:; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https:; "
+    static final String CSP_BASE = "default-src 'self' https: data: blob:; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https:; "
             + "img-src 'self' https: data: blob:; connect-src 'self' https: data: blob:; frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'";
+    /**
+     * 점검 19차 S3(2026-12-26 홍TV님 "전부 고쳐"): frame-src 를 정하지 않아 default-src(https: 전체)를 따라 아무 https 칸(iframe)이나 들어올 수 있었음 -
+     * 우리 칸(내 기록 도장 칸 series.html)만. connect-src 는 지도 바탕 · 지형 주소가 설정(map.*)마다 달라 그대로.
+     */
+    static final String CSP = CSP_BASE + "; frame-src 'self'";
 
     /**
      * 🧰 별거 별거(tools.html - 2026-10-18 홍TV님)만 카카오(다음) 우편번호 스크립트(*.daumcdn.net)를 더 허용. 다른 화면은 {@link #CSP} 그대로.
@@ -52,14 +57,16 @@ public class SecurityFilter extends HttpFilter {
 
     // 도구 화면 맨 아래 광고 칸(2026-11-01 홍TV님)이 있어 애드센스 곳도 더함
     // *.kakaocdn.net - 스크립트 주소가 t1.kakaocdn.net 으로 바뀜(카카오 공지 2026-11-30 daumcdn 종료). 스크립트가 안에서 부르는 곳이 아직 daumcdn 일 수 있어 둘 다
-    static final String CSP_TOOLS = CSP.replace("script-src 'self';", "script-src 'self' https://*.kakaocdn.net https://*.daumcdn.net " + ADS_SRC + "; "
+    static final String CSP_TOOLS = CSP_BASE.replace("script-src 'self';", "script-src 'self' https://*.kakaocdn.net https://*.daumcdn.net " + ADS_SRC + "; "
             // postcode.v2.js 가 창 주소를 "//postcode.map.kakao.com" 처럼 써서 http(PC localhost)에서는 창도 http - 그 두 곳만 더(2026-10-18 PC). https 서버 · 앱은 https
             + "frame-src 'self' https: http://postcode.map.kakao.com http://postcode.map.daum.net;");
 
     /**
      * 산 · 코스 소개 페이지 - 구글 애드센스(2026-10-28, js/ads.js 가 부름). 애드센스가 부르는 스크립트 곳만 더함(화면 안 스크립트는 그대로 막음).
      */
-    static final String CSP_ADS = CSP.replace("script-src 'self';", "script-src 'self' " + ADS_SRC + "; ");
+    /** 애드센스 광고 칸(iframe)이 뜨는 곳 - 스크립트 곳과 같은 좁은 목록(점검 19차 S3). 승인 뒤 막힌 곳이 보이면 그곳만 더함. */
+    static final String ADS_FRAME = "https://*.googlesyndication.com https://*.doubleclick.net https://*.adtrafficquality.google";
+    static final String CSP_ADS = CSP_BASE.replace("script-src 'self';", "script-src 'self' " + ADS_SRC + "; ") + "; frame-src 'self' " + ADS_FRAME;
 
     /** 순수 함수 - 이 경로에 줄 CSP. */
     static String cspFor(String path) {
@@ -109,6 +116,7 @@ public class SecurityFilter extends HttpFilter {
      */
     static boolean limited(String path) {
         return path.startsWith("/api/") || path.startsWith("/s/") || path.startsWith("/m/") || path.startsWith("/en/m/") || path.startsWith("/og/")
+                || path.startsWith("/drone-quiz/")   // 점검 19차 S5 - 요청마다 문항 수백 개를 글로 만드는데 빠져 있었음
                 || path.startsWith("/c/") || path.startsWith("/tide/") || path.equals("/stats") || path.startsWith("/check/")
                 || path.equals("/sitemap.xml");   // 점검 11차 B6 - 코스 2만여 줄을 읽어 만드는 큰 글
     }

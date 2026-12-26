@@ -339,7 +339,7 @@ final class MountainEn {
         b.append(tips());
         return b.append(MountainServlet.staySearchBox(null, true))
                 .append(Ads.box("m", true))
-                .append(Ads.rails(REL))   // PC 넓은 화면 양옆 광고(2026-11-24), 주소는 /en/m/ 깊이(../..) - 비어 있던 오른쪽은 routefly 광고 영상(영어 자막, 2026-12-22, js/ads.js)
+                .append(Ads.rails(REL))   // PC 넓은 화면 양옆 광고(2026-11-24), 주소는 /en/m/ 깊이(../..) - 오른쪽은 비어 있음(광고 영상은 2026-12-26 홍TV님 "모두 안 보이게 해" 로 뺌)
                 .append(foot(REL + "/m/")).toString();
     }
 

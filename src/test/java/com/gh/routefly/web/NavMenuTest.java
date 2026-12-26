@@ -98,7 +98,7 @@ public class NavMenuTest {
         assertTrue("내 기록 탭 셋", hike.contains("<div class=\"tabs\" id=\"recTabs\" role=\"tablist\"") && hike.contains("data-t=\"sum\"") && hike.contains("data-t=\"stamps\"")
                 && hike.contains("<div id=\"recPaneSum\" role=\"tabpanel\" hidden>") && hike.indexOf("id=\"sumRows\"") > hike.indexOf("id=\"recPaneSum\"") && !hike.contains("id=\"sumSheet\"") && !hike.contains("id=\"sumOpen\""));
         assertTrue("도장 칸은 처음 열 때 받고 높이를 맞춤", hike.contains("<iframe id=\"recStampsFrame\"") && hj.contains("f.setAttribute(\"src\", \"series.html?embed=1&lang=\" + (EN ? \"en\" : \"ko\"));")
-                && hj.contains("new ResizeObserver(fit).observe(f.contentDocument.body)") && !hj.contains("sumSheet"));
+                && hj.contains("ro = new ResizeObserver(fit); ro.observe(f.contentDocument.body);") && !hj.contains("sumSheet"));
         assertTrue("안에서는 위 줄 · 광고 · 메뉴 없이, 링크는 화면 전체로", read("series.html").contains("html.rfEmbed .rfBar, html.rfEmbed .adRail { display:none !important; }")
                 && read("js/series.js").contains("bt.target = \"_top\";") && read("js/nav.js").contains("if (window.top !== window) return;"));
         assertFalse("따라가기 단추 줄의 도장은 뺌 - 내 기록에만(2026-12-06 홍TV님 \"빼줘\")", hike.contains("href=\"series.html\" data-en=\"🏅 Stamps\""));

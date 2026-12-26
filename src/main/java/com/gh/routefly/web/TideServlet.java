@@ -53,7 +53,9 @@ public class TideServlet extends HttpServlet {
         if (out == null) {
             String ip = SecurityFilter.clientIp(req.getRemoteAddr(), req.getHeader("CF-Connecting-IP"), req.getHeader("X-Forwarded-For"));
             if (QUOTA.allow(ip, now)) {
-                out = fetch(obs, d);
+                final LocalDate day = d;
+                out = Flight.once("tide|" + k, () -> fetch(obs, day));   // 같은 열쇠 동시 요청은 한 번만 바깥에(점검 19차 P4)
+                if (out == null) out = fetch(obs, day);   // 앞 요청을 기다리다 못 받음 - 이 요청만 직접
                 (out.has("unavailable") ? FAILED : CACHE).put(k, out, now);
             } else {   // 상한 - 이 요청만 못 받음(기억하지 않음)
                 out = new JsonObject();

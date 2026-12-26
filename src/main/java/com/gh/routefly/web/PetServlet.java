@@ -60,7 +60,8 @@ public class PetServlet extends HttpServlet {
         if (out == null) out = EMPTY.get(id, now);
         if (out == null) {
             String ip = SecurityFilter.clientIp(req.getRemoteAddr(), req.getHeader("CF-Connecting-IP"), req.getHeader("X-Forwarded-For"));
-            out = QUOTA.allow(ip, now) ? fetch(id) : unavailable();
+            out = QUOTA.allow(ip, now) ? Flight.once("pet|" + id, () -> fetch(id)) : unavailable();   // 같은 열쇠 동시 요청은 한 번만 바깥에(점검 19차 P4)
+            if (out == null) out = unavailable();
             if (!out.has("unavailable")) {   // 빈 결과는 짧게만(주소를 바꿔도 이레 동안 빈 채로 남았음)
                 if (out.getAsJsonArray("pet").size() > 0) CACHE.put(id, out, now); else EMPTY.put(id, out, now);
             }

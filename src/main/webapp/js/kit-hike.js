@@ -1687,6 +1687,21 @@
         return Math.round(m);
     }
 
+    /**
+     * 순수 함수 - 끝내지 못한 산행 저장분(rf-hike-<코스> · -track · -notes)을 내 기록 한 줄로(점검 19차 H1, 2026-12-26 홍TV님 "전부 고쳐" -
+     * 배터리가 꺼져 끝내기를 못 누르면 하루 뒤 purgeOldHikes 가 걸은 길 · 사진 메모를 말없이 지웠음). 걸은 점이 2개 안 되거나 끝낸 산행(ended)이면 null.
+     * 점 꼴 [위도, 경도, 시각, 높이, 오차, 기압] - 끝 시각은 마지막 점, 걸은 거리가 없으면 점 사이 거리. unfinished: true(내 기록 목록에 "끝내지 않음").
+     */
+    function orphanRecord(id, sv, track, notes) {
+        if (!sv || sv.ended || !Array.isArray(track) || track.length < 2) return null;
+        var last = track[track.length - 1], t0 = track[0][2];
+        var rec = { courseId: id, name: typeof sv.name === "string" && sv.name ? sv.name : id, kind: /^(hike|walk|bike)$/.test(sv.kind || "") ? sv.kind : "hike",
+                    start: +sv.start || t0, end: +last[2] || +sv.t || +sv.start || t0,
+                    walked: +sv.walked > 0 ? Math.round(+sv.walked) : trackWalk(track), done: Math.round(+sv.d || 0), track: track, unfinished: true };
+        if (Array.isArray(notes) && notes.length) rec.notes = notes;
+        return rec;
+    }
+
     var SPEED_HALF_MS = 60000;
 
     /**
@@ -4196,6 +4211,13 @@
         return out.slice(0, max);
     }
 
+    /** 순수 함수 - mergeRecords(cur, add, max) 뒤에 빠지는 지금 기록(cur)의 수(점검 19차 H3 - 백업 합치기 창이 "지우지 않습니다" 라고만 했음). */
+    function mergeLost(cur, add, max) {
+        var kept = {};
+        mergeRecords(cur, add, max).forEach(function (r) { kept[recKey(r)] = 1; });
+        return (cur || []).filter(function (r) { return r && typeof r.start === "number" && Array.isArray(r.track) && !kept[recKey(r)]; }).length;
+    }
+
     /** 순수 함수 - 도장 · 완주 같은 {열쇠: 값} 합치기(지금 있는 것은 그대로, 없는 열쇠만 더함). 찜 · 몸무게 같은 배열 · 값은 지금 것이 없을 때만. */
     function mergeStore(cur, add) {
         if (add == null) return cur;
@@ -4696,10 +4718,12 @@
         BACKUP_KEYS: BACKUP_KEYS,
         backupCheck: backupCheck,
         mergeRecords: mergeRecords,
+        mergeLost: mergeLost,
         mergeStore: mergeStore,
         photoIds: photoIds,
         trackTake: trackTake,
         dropClean: dropClean,
+        orphanRecord: orphanRecord,
         baroEle: baroEle,
         recDist: recDist,
         dropLog: dropLog,

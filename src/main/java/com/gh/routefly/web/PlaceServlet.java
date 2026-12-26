@@ -45,7 +45,8 @@ public class PlaceServlet extends HttpServlet {
         JsonObject out = CACHE.get(q, now);
         if (out == null) {
             String ip = SecurityFilter.clientIp(req.getRemoteAddr(), req.getHeader("CF-Connecting-IP"), req.getHeader("X-Forwarded-For"));
-            out = QUOTA.allow(ip, now) ? fetch(q) : empty(true);
+            out = QUOTA.allow(ip, now) ? Flight.once("place|" + q, () -> fetch(q)) : empty(true);   // 같은 열쇠 동시 요청은 한 번만 바깥에(점검 19차 P4)
+            if (out == null) out = empty(true);
             if (!out.has("unavailable")) CACHE.put(q, out, now);
         }
         Json.okPrivate(req, resp, out);   // 사람이 친 검색어의 답 - 공용 캐시에 남기지 않음(점검 12차 B6)

@@ -113,6 +113,8 @@ public final class OpenApi {
             }
             if (code == 200) { BLOCK.remove(tag); return body; }
             log.warn("[{}] HTTP {} {}", tag, code, head(body));
+            // 점검 19차 S8: 4xx(한도 429 는 위에서)는 그 요청의 값 탓이라 쉬기에 세지 않음 - 손님 한 사람의 이상한 값 몇 번으로 그 기능이 모두에게 5 ~ 15분 꺼질 수 있었음
+            if (code >= 400 && code < 500) return null;
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return null;

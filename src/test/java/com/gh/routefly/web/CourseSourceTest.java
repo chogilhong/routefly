@@ -101,7 +101,7 @@ public class CourseSourceTest {
         String gpx = Files.readString(new File(dir, "hike/" + id + ".gpx").toPath(), StandardCharsets.UTF_8);
         assertTrue("이름은 깨끗하게(만든 이 없음)", gpx.contains("<name>북한산 숨은벽 · 밤골 → 백운대 → 우이동</name>") && !gpx.contains("시험대장"));
         assertEquals("만든 이: 시험대장 (routefly 점검)", CourseSource.line(CourseSource.of(id, makers.get(id)), false));
-        assertNull("같은 번호면 null", CourseUploadServlet.save(dir, "북한산 숨은벽", "hike", pts, "", "", makers, now));
+        assertEquals("같은 번호면 -2 를 붙임(점검 19차 S4 - 전에는 null 로 올리기가 실패)", "u-20261101-120000-2", CourseUploadServlet.save(dir, "북한산 숨은벽", "hike", pts, "", "", makers, now));
         assertEquals("다듬기 - 꺾쇠 · 따옴표는 빈칸으로", "a b", CourseSubmitServlet.clean("a<\"b"));
     }
 

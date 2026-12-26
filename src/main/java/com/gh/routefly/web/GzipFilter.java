@@ -51,6 +51,37 @@ public class GzipFilter extends HttpFilter {
         return false;
     }
 
+    /** 큰 응답의 압축본 - 내용 SHA-256 → gzip(점검 19차 P5: 담아 둔 공원 · 등산로 수백 KB 를 요청마다 다시 줄였음). 이 크기 넘는 것만, 모두 합쳐 ZIP_MAX_BYTES 까지. */
+    static final int ZIP_MIN_BYTES = 32 * 1024;
+    static final long ZIP_MAX_BYTES = 16L * 1024 * 1024;
+    private static final java.util.LinkedHashMap<String, byte[]> ZIPPED = new java.util.LinkedHashMap<>(64, 0.75f, true);
+    private static long zippedBytes;
+
+    /** 줄인 것 - 큰 것은 같은 내용을 한 번만 줄임(SHA-256 은 gzip 보다 열 배 남짓 빠름). */
+    static byte[] zipped(byte[] body) throws IOException {
+        if (body.length < ZIP_MIN_BYTES) return gzip(body);
+        String key;
+        try {
+            key = java.util.Base64.getEncoder().encodeToString(java.security.MessageDigest.getInstance("SHA-256").digest(body));
+        } catch (java.security.NoSuchAlgorithmException e) {
+            return gzip(body);
+        }
+        synchronized (ZIPPED) {
+            byte[] hit = ZIPPED.get(key);
+            if (hit != null) return hit;
+        }
+        byte[] z = gzip(body);
+        synchronized (ZIPPED) {
+            byte[] old = ZIPPED.put(key, z);   // 둘이 함께 줄였으면 뒤 것으로 바꿔 끼움
+            zippedBytes += z.length - (old == null ? 0 : old.length);
+            for (java.util.Iterator<byte[]> it = ZIPPED.values().iterator(); zippedBytes > ZIP_MAX_BYTES && it.hasNext(); ) {
+                zippedBytes -= it.next().length;
+                it.remove();
+            }
+        }
+        return z;
+    }
+
     static byte[] gzip(byte[] body) throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream(body.length / 4 + 64);
         try (GZIPOutputStream z = new GZIPOutputStream(out)) {
@@ -131,7 +162,7 @@ public class GzipFilter extends HttpFilter {
             }
             // 서블릿이 미리 줄여 보낸 것(AirspaceServlet - 16차 K16)은 다시 줄이지 않음
             if (body.length >= MIN_BYTES && !"gzip".equalsIgnoreCase(res.getHeader("Content-Encoding"))) {
-                body = gzip(body);
+                body = zipped(body);
                 res.setHeader("Content-Encoding", "gzip");
             }
             res.setContentLength(body.length);

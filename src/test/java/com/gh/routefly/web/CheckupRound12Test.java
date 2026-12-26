@@ -80,7 +80,7 @@ public class CheckupRound12Test {
         assertTrue("C2", read("src/main/webapp/js/dronefly.js").contains("if (cfg && cfg.vworldKey) { st.layers = st.layers.filter(function (l) { return l.id !== 'hillshade'; }); delete st.sources.hillshade; }"));
         assertTrue("C3", read("src/main/java/com/gh/routefly/web/HeritageServlet.java").contains("Json.notModified(req, resp, tag, \"public, max-age=86400\")"));
         String tf = read("src/main/java/com/gh/routefly/tidefly/TideflyServlet.java");
-        assertTrue("C4", tf.contains("if (cached != null && now - listAt < 60_000) { sendList(req, resp, cached); return; }") && tf.contains("if (!missing) { listCache = text; listAt = now; } else listCache = null;")
+        assertTrue("C4", tf.contains("if (cached != null && now - listAt < 60_000) { sendList(req, resp, cached); return; }") && tf.contains("listAt = missing ? now - 45_000 : now;")
                 && tf.contains("resp.setHeader(\"Cache-Control\", \"private, max-age=3600\");"));
         String t = com.gh.routefly.tidefly.TideflyServlet.etag("{}");
         // C5(2026-11-18 홍TV님 "2,3 번 작업 진행해"): 펼친 카드가 없으면 1분마다 다시 그리지 않음

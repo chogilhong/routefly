@@ -114,7 +114,7 @@ public class FuelServlet extends HttpServlet {
         if (FAILED.get(k, now) != null) return null;
         if (!QUOTA.allow(ip, now)) return null;   // 상한 - 이번엔 없이(기억하지 않음)
         String u = RouteflyConfig.get("opinet.url");
-        String text = OpenApi.get(url(u != null ? u : DEFAULT_URL, what, query, key), "FUEL");
+        String text = Flight.once("fuel|" + k, () -> OpenApi.get(url(u != null ? u : DEFAULT_URL, what, query, key), "FUEL"));   // 같은 열쇠 동시 요청은 한 번만 바깥에(점검 19차 P4)
         JsonArray a = text == null ? null : oil(text);
         if (a == null && text != null) OpenApi.warn("FUEL", text);
         if (a != null) CACHE.put(k, a, now);

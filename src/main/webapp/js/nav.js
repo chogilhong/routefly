@@ -182,7 +182,15 @@
         moreBtn.addEventListener("click", function () { if (sheet.hidden) open(); else close(); });
         sheet.querySelector(".rfNavBack").addEventListener("click", close);
         sheet.querySelector(".rfNavClose").addEventListener("click", close);
-        sheet.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+        sheet.addEventListener("keydown", function (e) {
+            if (e.key === "Escape") { close(); return; }
+            if (e.key !== "Tab") return;   // 창 안에서만 돎(점검 19차 W2 - aria-modal 인데 Tab 이 창 밖 지도 · 탭으로 나갔음)
+            var f = Array.prototype.filter.call(sheet.querySelectorAll("a[href], button:not([disabled])"), function (x) { return x.offsetParent !== null; });
+            if (!f.length) return;
+            var i = f.indexOf(document.activeElement);
+            if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+            else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+        });
         // 따라가기 화면에서 📒 내 기록 - 같은 화면이라 주소 # 만 바꾸면 hike.js 가 hashchange 로 내 기록 창을 엶(창을 닫으면 #rec 를 지우므로 다시 눌러도 열림)
         // 아래 탭 "코스 찾기" · 로고는 처음 열린 화면처럼(펼친 칸 · 보던 자리 없이 - course-kit foldMemory 가 rf-fold-home 을 보고 지움, 2026-12-07 홍TV님)
         Array.prototype.forEach.call(nav.querySelectorAll('[data-k="find"], .rfNavLogo'), function (a) {

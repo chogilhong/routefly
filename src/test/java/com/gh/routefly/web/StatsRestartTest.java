@@ -61,7 +61,7 @@ public class StatsRestartTest {
     @Test
     public void wiredIntoLoadSaveAndPolicy() throws Exception {
         String src = Files.readString(Path.of("src/main/java/com/gh/routefly/web/Stats.java"));
-        assertTrue("save 가 그 날 본 사람 파일도 씀", src.contains("PrivateFile.write(seenFile(), seenSnapshot(today, salt, SETS)"));
+        assertTrue("save 가 그 날 본 사람 파일도 씀", src.contains("seen = today.isEmpty() ? null : seenSnapshot(today, salt, SETS).toString();") && src.contains("PrivateFile.write(seenFile(), seen)"));
         assertTrue("load 가 되살림", src.contains("loadSeen();"));
         assertTrue("날이 바뀌면 집합을 모두 비움", src.contains("SETS.values().forEach(Set::clear);"));
         assertTrue("개인정보처리방침", Files.readString(Path.of("src/main/webapp/privacy.html")).contains("그 날의 섞은 값만 서버 파일에 두었다가 날이 바뀌면 지움"));

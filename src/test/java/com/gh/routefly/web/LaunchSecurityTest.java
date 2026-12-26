@@ -30,7 +30,9 @@ public class LaunchSecurityTest {
         // 2026-11-19 카카오 공지(t1.daumcdn.net 2026-11-30 종료) - 스크립트는 t1.kakaocdn.net 에서
         assertTrue(java.nio.file.Files.readString(java.nio.file.Paths.get("src/main/webapp/js/tools.js")).contains("var PC_JS = \"https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js\";"));
         assertTrue("PC http 에서도 우편번호 창", SecurityFilter.cspFor("/tools.html").contains("frame-src 'self' https: http://postcode.map.kakao.com http://postcode.map.daum.net;"));
-        assertFalse(SecurityFilter.CSP.contains("frame-src"));
+        assertTrue("칸(iframe)은 우리 것만(점검 19차 S3)", SecurityFilter.CSP.endsWith("; frame-src 'self'"));
+        assertEquals("frame-src 는 한 번만(도구 화면)", 1, SecurityFilter.CSP_TOOLS.split("frame-src", -1).length - 1);
+        assertEquals("frame-src 는 한 번만(광고 화면)", 1, SecurityFilter.CSP_ADS.split("frame-src", -1).length - 1);
         assertEquals("다른 화면은 그대로", SecurityFilter.CSP, SecurityFilter.cspFor("/index.html"));
         assertEquals("산악회 방 · 사무실은 양옆 광고에 따라가기와 같은 좁은 곳만(2026-11-24)", SecurityFilter.CSP_ADS, SecurityFilter.cspFor("/party.html"));
         assertEquals(SecurityFilter.CSP_ADS, SecurityFilter.cspFor("/party-office.html"));

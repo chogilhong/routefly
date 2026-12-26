@@ -77,6 +77,21 @@ public class OgServlet extends HttpServlet {
         }
         String id = MountainEn.id(peak), cacheKey = (en ? "en:" : "ko:") + id;
         byte[] png = cache.get(cacheKey);
+        if (png == null) png = Flight.once("og|" + cacheKey, () -> draw(peak, en, id, cacheKey));   // 같은 그림을 동시에 여럿이 그리지 않게(점검 19차 P7 - 카톡 · 봇이 한꺼번에 물으면 1.4MB 그림을 요청 수만큼 그렸음)
+        if (png == null) png = FAILED;   // 앞 요청을 기다리다 못 받음 - 이번만 기본 그림
+        if (png == FAILED) {
+            resp.sendRedirect(req.getContextPath() + "/img/og.jpg?v=3");
+            return;
+        }
+        resp.setContentType(jpeg(png) ? "image/jpeg" : "image/png");   // 사진 바탕은 jpg(2026-11-21 PC: png 1.4MB 안팎) - 주소는 .png 그대로
+        resp.setHeader("Cache-Control", "public, max-age=86400");
+        resp.setContentLength(png.length);
+        resp.getOutputStream().write(png);
+    }
+
+    /** 그림을 그려 담아 둠(산 수만큼만 - 열쇠는 찾은 산뿐이라 끝없이 늘지 않음). */
+    private byte[] draw(JsonObject peak, boolean en, String id, String cacheKey) {
+        byte[] png = cache.get(cacheKey);
         if (png == null) {
             try {
                 JsonObject hero = peak.has("hero") ? MountainServlet.heroOk(peak.get("hero")) : null;   // 대표 사진(data/hero.json)이 있으면 바탕으로(2026-11-21 "고급지게" 5번)
@@ -88,14 +103,7 @@ public class OgServlet extends HttpServlet {
             }
             cache.put(cacheKey, png);
         }
-        if (png == FAILED) {
-            resp.sendRedirect(req.getContextPath() + "/img/og.jpg?v=3");
-            return;
-        }
-        resp.setContentType(jpeg(png) ? "image/jpeg" : "image/png");   // 사진 바탕은 jpg(2026-11-21 PC: png 1.4MB 안팎) - 주소는 .png 그대로
-        resp.setHeader("Cache-Control", "public, max-age=86400");
-        resp.setContentLength(png.length);
-        resp.getOutputStream().write(png);
+        return png;
     }
 
     /** 순수 함수 - 한국어 그림의 글 [제목, 둘째 줄, 셋째 줄]. 한글 글꼴이 없으면 png 가 영어 글(english)로 바꿈. */

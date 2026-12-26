@@ -108,10 +108,11 @@ public final class TideflyServlet extends HttpServlet {
             t.setDaemon(true);
             return t;
         });
+        lastAsk = System.currentTimeMillis();
         wrnTimer.scheduleWithFixedDelay(() -> {
             try {
                 String key = com.gh.routefly.web.RouteflyConfig.get("kma.apihub.key");
-                if (key != null) warnings(key, System.currentTimeMillis());
+                if (key != null && !idle(lastAsk, System.currentTimeMillis())) warnings(key, System.currentTimeMillis());   // 아무도 안 보면 쉼(점검 19차 P3)
             } catch (RuntimeException e) {
                 log.warn("[TIDEFLY-WRN] 특보 받기 실패 - {}", e.toString());
             }
@@ -127,17 +128,28 @@ public final class TideflyServlet extends HttpServlet {
     }
 
     /** 미리 받기 한 바퀴 - 포인트마다 소해구 예측(같은 칸은 한 번, 사이 0.3초) · 물때(특보는 wrnTimer 가 따로). */
+    /** 마지막으로 화면이 물은 때(점검 19차 P3 - 보는 사람이 없어도 소해구 예측 · 특보를 24시간 물었음, 레이더는 쉬었음). */
+    private volatile long lastAsk;
+    /** 이만큼 아무도 안 물으면 소해구 예측 미리 받기 · 특보 받기를 쉼 - 다시 물으면 warming 으로 곧 받음. 물때 파일은 그대로. */
+    static final long IDLE_MS = 3 * 3600_000L;
+
+    /** 순수 함수 - 쉴 때인가. */
+    static boolean idle(long lastAsk, long now) {
+        return now - lastAsk > IDLE_MS;
+    }
+
     private void warm() {
         if (!warming.compareAndSet(false, true)) return;
         try {
             String key = com.gh.routefly.web.RouteflyConfig.get("kma.apihub.key");
             ZonedDateTime nowUtc = ZonedDateTime.now(ZoneOffset.UTC);
+            if (key != null && cachedWarnings(System.currentTimeMillis()) == null && !idle(lastAsk, System.currentTimeMillis())) warnings(key, System.currentTimeMillis());   // 쉬다 깨면 특보부터(점검 19차 P3)
             int asked = 0, failed = 0;
             // 기상청 키가 없어도 물때는 받음(점검 10차 C6 - 전에는 여기서 끝나 물때도 안 받았음)
             // 같은 칸은 한 바퀴에 한 번, 실패한 칸은 SEA_FAIL_MS 동안 묻지 않음(점검 10차 C1 - 전에는 실패한 칸을 포인트마다 2번씩 다시 물었음)
             java.util.Set<String> tried = new java.util.HashSet<>();
             // 톰캣이 뜬 첫 바퀴는 소해구 예측을 묻지 않음(배포마다 158칸을 한꺼번에 물었음 - 2026-11-18 PC) - 보는 사람이 펼친 칸은 그때 묻고, 나머지는 10분 뒤 바퀴에서
-            if (key != null && !firstWarm) for (JsonObject p : points().values()) {
+            if (key != null && !firstWarm && !idle(lastAsk, System.currentTimeMillis())) for (JsonObject p : points().values()) {
                 if (System.currentTimeMillis() < kmaRestUntil) { log.info("[TIDEFLY-SEA] 기상청 API허브 쉬는 중 - 이번 바퀴 예측은 여기까지"); break; }
                 int lz = p.get("lzone").getAsInt(), sz = p.get("szone").getAsInt();
                 if (!tried.add(lz + ":" + sz) || exactSea(lz, sz, nowUtc) != null || seaFailing(lz, sz)) continue;
@@ -254,6 +266,7 @@ public final class TideflyServlet extends HttpServlet {
         }
         if (name == null) {
             // 점검 12차 C4(2026-11-18): 다 만든 목록을 1분 담아 두고 ETag 로 304 - 384곳 · 갯바위 1,405곳을 요청마다 새로 셌음. 받는 중(warming)이면 담지 않음
+            lastAsk = now;
             String cached = listCache;
             if (cached != null && now - listAt < 60_000) { sendList(req, resp, cached); return; }
             List<SeaWarning> wrn = cachedWarnings(now);
@@ -280,7 +293,8 @@ public final class TideflyServlet extends HttpServlet {
             // 갯바위 · 선상 자리 판단도 같은 특보 · 예측으로 함께(2026-11-15 점검 10차 A1 - 전에는 화면이 ?spots=1 로 처음 한 번만 받아, 그 뒤 특보가 나와도 먼바다 자리가 ○ 로 남았음)
             out.add("marks", spotMarks(wrn, nowUtc));
             String text = out.toString();
-            if (!missing) { listCache = text; listAt = now; } else listCache = null;
+            listCache = text;
+            listAt = missing ? now - 45_000 : now;   // 받는 중이어도 15초는 담아 둠(점검 19차 P1 - 물때 하나만 빠져도 요청마다 384곳 · 갯바위 1,405곳을 다시 셌음)
             sendList(req, resp, text);
             return;
         }
@@ -722,9 +736,12 @@ public final class TideflyServlet extends HttpServlet {
         try {
             HttpRequest r = HttpRequest.newBuilder(URI.create(url + "&serviceKey=" + URLEncoder.encode(key, StandardCharsets.UTF_8)))
                     .timeout(Duration.ofSeconds(8)).GET().build();
-            HttpResponse<String> res = HTTP.send(r, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
-            long now = System.currentTimeMillis(), until = restUntil(res.statusCode(), res.body(), now);
-            if (res.statusCode() == 200 && until == 0) return res.body();
+            HttpResponse<InputStream> res = HTTP.send(r, HttpResponse.BodyHandlers.ofInputStream());
+            byte[] raw = capped(res.body());
+            if (raw == null) { log.warn("[TIDEFLY-TIDE] 응답이 {}MB 를 넘어 버림", MAX_BYTES >> 20); return null; }
+            String body = new String(raw, StandardCharsets.UTF_8);
+            long now = System.currentTimeMillis(), until = restUntil(res.statusCode(), body, now);
+            if (res.statusCode() == 200 && until == 0) return body;
             if (until > portalRestUntil) {
                 portalRestUntil = until;
                 log.warn("[TIDEFLY-TIDE] HTTP {} - 포털 한도로 보고 {}분 쉼(미리 받기)", res.statusCode(), (until - now) / 60_000);
@@ -770,8 +787,10 @@ public final class TideflyServlet extends HttpServlet {
         try {
             HttpRequest r = HttpRequest.newBuilder(URI.create(url + "&authKey=" + URLEncoder.encode(key, StandardCharsets.UTF_8)))
                     .timeout(Duration.ofSeconds(8)).GET().build();
-            HttpResponse<byte[]> res = HTTP.send(r, HttpResponse.BodyHandlers.ofByteArray());
-            String body = KmaText.text(res.body(), res.headers().firstValue("Content-Type").orElse(""));
+            HttpResponse<InputStream> res = HTTP.send(r, HttpResponse.BodyHandlers.ofInputStream());
+            byte[] raw = capped(res.body());
+            if (raw == null) { log.warn("[{}] 응답이 {}MB 를 넘어 버림", tag, MAX_BYTES >> 20); return null; }
+            String body = KmaText.text(raw, res.headers().firstValue("Content-Type").orElse(""));
             kmaSeen(res.statusCode(), tag);
             if (res.statusCode() == 200) return body;
             if (res.statusCode() != 403 && res.statusCode() != 401) log.warn("[{}] HTTP {}", tag, res.statusCode());   // 주소에 키가 있어 주소는 적지 않음(403 · 401 은 kmaSeen 이 한 번만)
@@ -782,6 +801,24 @@ public final class TideflyServlet extends HttpServlet {
             if (System.currentTimeMillis() >= kmaRestUntil) log.warn("[{}] 호출 실패 - {}", tag, e.getClass().getSimpleName());
         }
         return null;
+    }
+
+    /** 바깥 응답 상한(web.OpenApi 와 같은 32MB - 점검 19차 S1: 포털 · 기상청 응답을 통째로 받아 큰 오류 덤프가 오면 힙이 바닥날 수 있었음). */
+    static final int MAX_BYTES = 32 << 20;
+
+    /** 순수 함수 - 스트림을 바이트로, MAX_BYTES 를 넘으면 null(스트림은 닫음). */
+    static byte[] capped(InputStream in) throws IOException {
+        try (InputStream s = in) {
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream(8192);
+            byte[] buf = new byte[8192];
+            int n, total = 0;
+            while ((n = s.read(buf)) > 0) {
+                total += n;
+                if (total > MAX_BYTES) return null;
+                out.write(buf, 0, n);
+            }
+            return out.toByteArray();
+        }
     }
 
     private Map<String, JsonObject> points() {

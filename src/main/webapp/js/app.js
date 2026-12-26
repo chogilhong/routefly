@@ -20,6 +20,7 @@
     var LANG = (function () { var s = null; try { s = localStorage.getItem("rf-lang"); } catch (e) { /* 없음 */ } return RF.pageLang(location.search, s); })();
     if (/[?&]lang=(en|ko)\b/.test(location.search)) { try { localStorage.setItem("rf-lang", LANG); } catch (e) { /* 이번만 */ } }
     var demNow = null;   // 지형 그림 주소(start 에서) - 영상의 높이 글 · 그래프가 지형 높이를 읽음
+    var wxMemo = {};   // 들머리 좌표 → api/wx 약속(날씨 칸 · 숙박 칸이 함께 씀, 점검 19차 P9)
     var VIDEO = RF.videoOpts(location.search);   // 영상 모드(?video=1 - 쇼츠 마무리 3D 비행 녹화용, 2026-11-20): 단추 · 칸 숨김, 출처 늘 보임, 기본 위성 없음, 저절로 날기
     var EN = LANG === "en", T = RF.tr, NM = RF.nameIn;
     RF.setLang(LANG);
@@ -67,13 +68,7 @@
         });
     }
 
-    /** 두 점 사이 방위각(도, 북 0 · 동 90). */
-    function bearingOf(lon1, lat1, lon2, lat2) {
-        var p1 = lat1 * Math.PI / 180, p2 = lat2 * Math.PI / 180, dl = (lon2 - lon1) * Math.PI / 180;
-        var y = Math.sin(dl) * Math.cos(p2);
-        var x = Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl);
-        return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
-    }
+    // 두 점 사이 방위각은 RF.bearingOf(위도, 경도 차례) 하나로(점검 19차 C3 - 여기만 경도 · 위도 차례인 같은 이름 함수가 있어 헷갈렸음)
     /** a → b 로 가는 가장 짧은 회전(-180 ~ 180). */
     function angleDiff(a, b) { return ((b - a + 540) % 360) - 180; }
 
@@ -844,7 +839,9 @@
             body.appendChild(el("div", "gNote", T("불러오는 중…", "Loading…")));
             var top = Math.max.apply(null, c.ele.filter(function (e) { return e != null; }).concat([start.ele || 0]));
             // 단기 · 중기예보(4~10일 뒤) · 미세먼지를 한 요청으로(api/wx - 산 페이지와 같음, 2026-10-28 속도 점검: 예전엔 셋)
-            var wxP = getJson("api/wx?lat=" + start.lat.toFixed(4) + "&lon=" + start.lon.toFixed(4));
+            var wxK = start.lat.toFixed(4) + "," + start.lon.toFixed(4);
+            var wxP = wxMemo[wxK] = getJson("api/wx?lat=" + start.lat.toFixed(4) + "&lon=" + start.lon.toFixed(4));
+            wxP.catch(function () { if (wxMemo[wxK] === wxP) delete wxMemo[wxK]; });   // 못 받으면 다음에 다시
             var airP = wxP.then(function (x) { return x.air || null; }).catch(function () { return null; });
             var midP = wxP.then(function (x) { return x.mid || null; }).catch(function () { return null; });
             var region = null;   // 행정동 - 기상청 날씨누리 링크(2026-10-30)
@@ -933,7 +930,9 @@
                     body.appendChild(ag);
                     // 트립닷컴 검색어는 산행 끝 화면과 같게 넓은 지역(시 · 도 + 시 · 군 · 구, RF.areaWide) - 들머리 행정동은 api/wx 가 이미 알려 줌(2026-11-23 홍TV님 "다른 곳도 동일하게")
                     // 행정동은 따로 받음 - 날씨 칸의 응답 약속은 여기(숙박 칸)에 없음(2026-11-23 PC: 그 약속을 불러 숙박 칸 전체가 "받지 못했습니다" 로 깨졌음). 못 받으면 이름 없이
-                    var regionP = getJson("api/wx?regionOnly=1&lat=" + start.lat.toFixed(4) + "&lon=" + start.lon.toFixed(4)).then(function (j) { return j && j.region && j.region.name; }, function () { return null; });
+                    // 날씨 칸에서 같은 들머리 api/wx 를 이미 받았으면 그 답의 행정동(점검 19차 P9 - 같은 좌표로 두 번 물었음), 아니면 행정동만
+                    var wxHad = wxMemo[start.lat.toFixed(4) + "," + start.lon.toFixed(4)];
+                    var regionP = (wxHad || getJson("api/wx?regionOnly=1&lat=" + start.lat.toFixed(4) + "&lon=" + start.lon.toFixed(4))).then(function (j) { return j && j.region && j.region.name; }, function () { return null; });
                     Promise.all([partners(), regionP]).then(function (pr) {
                         var p = pr[0], wide = RF.areaWide(pr[1]);
                         if (!p.agoda && !p.trip) { ag.remove(); return; }
@@ -1014,7 +1013,7 @@
         map.fitBounds(bounds(cur), {
             padding: { top: 70, bottom: ($("bottom").offsetHeight || 150) + 40, left: window.innerWidth > 640 ? 340 : 40, right: 60 },
             pitch: 50,
-            bearing: first ? bearingOf(cur.lon[0], cur.lat[0], cur.lon[n], cur.lat[n]) - 20 : map.getBearing(),
+            bearing: first ? RF.bearingOf(cur.lat[0], cur.lon[0], cur.lat[n], cur.lon[n]) - 20 : map.getBearing(),
             duration: 1800, maxZoom: 15
         });
     }
@@ -1257,7 +1256,7 @@
         [0.5, 1, 1.6].forEach(function (k, i) {
             var q = at(c, Math.min(d + c.plan.lookAhead * k, c.total));
             if (q.lon === p.lon && q.lat === p.lat) return;
-            var b = bearingOf(p.lon, p.lat, q.lon, q.lat) * Math.PI / 180, w = 1 + i;
+            var b = RF.bearingOf(p.lat, p.lon, q.lat, q.lon) * Math.PI / 180, w = 1 + i;
             x += Math.sin(b) * w;
             y += Math.cos(b) * w;
         });

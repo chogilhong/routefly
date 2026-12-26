@@ -311,18 +311,24 @@
                 };
                 map.on("mousedown", "verts", down);
                 map.on("touchstart", "verts", function (e) { if (e.points && e.points.length === 1) down(e); });
+                var dragDraw = 0;
                 var move = function (e) {
                     if (dragI == null) return;
                     var c = cur();
                     if (!moved) { push(); c.track = c.track.slice(); moved = true; }   // 처음 움직일 때만 되돌리기에 남김(누르기만 하면 고르기)
                     var p = c.track[dragI];
                     c.track[dragI] = [e.lngLat.lat, e.lngLat.lng, p[2], p[3]];
-                    map.getSource("sel").setData(line(c.track));
-                    map.getSource("verts").setData(verts(c.track));
+                    // 그리기는 한 프레임에 한 번(점검 19차 W4 - 마우스 · 손가락이 움직일 때마다 길 전체를 다시 만들어 큰 GPX 에서 버벅였음)
+                    if (!dragDraw) dragDraw = requestAnimationFrame(function () {
+                        dragDraw = 0;
+                        var t = cur().track;
+                        map.getSource("sel").setData(line(t));
+                        map.getSource("verts").setData(verts(t));
+                    });
                 };
                 map.on("mousemove", move);
                 map.on("touchmove", move);
-                var up = function () { if (dragI == null) return; dragI = null; map.dragPan.enable(); draw(false); ptsInfo(); };
+                var up = function () { if (dragI == null) return; dragI = null; cancelAnimationFrame(dragDraw); dragDraw = 0; map.dragPan.enable(); draw(false); ptsInfo(); };
                 map.on("mouseup", up);
                 map.on("touchend", up);
                 map.on("mouseenter", "verts", function () { map.getCanvas().style.cursor = "grab"; });
