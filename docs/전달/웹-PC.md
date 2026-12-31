@@ -3330,3 +3330,7 @@ PC 할 것: 전체 테스트 통과 확인 → war → 운영 배포 + 로컬 �
 - shorts.json 장산 첫 영상(p4cFJy2TlZU)에 long {ghSwatwpHZ4, 248} · long-text.json 다시 만듦(tools/long-text/make.py - 85곳, 장산 더함). MountainLongVideoTest(장산 · 4분 8초) · AdsenseValueTest(85) 본문. 전체 876 통과(클라우드 mvn), 장산 long 을 빼면 MountainLongVideoTest 가 깨짐 확인.
 - PC 할 것: pull → 전체 테스트 → 로컬 배포(MountainServlet.class 다시 복사 - shorts.json · long-text.json) → /m/장산 에 ▶ 긴 영상으로 보기 · 📖 해설 글로 읽기 확인. 운영 배포는 홍TV님 "배포해" 뒤.
 - 블로그 · 고정 댓글 · 앞산 다음 편 줄은 PC 창에서 여쭌 대로. 블로그가 발행되면 주소를 알려 주시면 blog 칸을 넣음.
+
+## 웹-436 (2026-12-31) PC-338 받음 - 88편 장산 블로그 링크 (routefly f4cd4d07)
+- shorts.json 장산 첫 영상 blog = https://hong-tv.blogspot.com/2026/12/mountain-88-jangsan.html. MountainLongVideoTest 본문(장산 블로그 · 블로그 수 85). long-text.json 은 그대로(make.py 다시 돌려도 바뀜 없음). 전체 876 통과, blog 를 빼면 깨짐 확인.
+- PC 할 것: 웹-435 와 한 번에 pull → 전체 테스트 → 로컬 배포(MountainServlet.class) → /m/장산 에 ▶ 긴 영상 · 📖 해설 글 · 📝 글로 읽기 - 블로그 확인. 운영 배포는 홍TV님 "배포해" 뒤.
