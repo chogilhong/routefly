@@ -11,6 +11,9 @@
 """
 import json, os, re, sys
 
+# 글에는 사진이 없어 사진을 가리키는 말을 덜어 냄 - (대본 글, 바꿀 글)
+TEXT_FIX = [('장산 계곡에는 이렇게 바위벽 사이로', '장산 계곡에는 바위벽 사이로')]   # 88 장산 18(PC-340)
+
 def clean(t):
     t = re.sub(r'\[([^\]]*)\]\{[^}]*\}', r'\1', t)
     t = re.sub(r'\{[^}]*\}', '', t)
@@ -28,8 +31,10 @@ def scenes(path):
         kind, say = c[2], c[-2]
         if not say or (kind == '3D' and '날아' in say):
             continue
-        if kind == '3D':   # 3D 화면을 가리키는 문장("화면은 …")은 글에서 뺌
-            say = re.sub(r'\s*화면은.*?\.(?=\s|$)', '', say)
+        if kind == '3D':   # 3D 화면을 가리키는 문장("화면은 …")과, 빠진 날아 보는 말을 받는 "이 길은 · 이 길도 …" 문장은 글에서 뺌(PC-340)
+            say = re.sub(r'\s*(화면은|이 길[은도]) .*?\.(?=\s|$)', '', say)
+        for a, b in TEXT_FIX:
+            say = say.replace(a, b)
         out.append(clean(say))
     return out
 
