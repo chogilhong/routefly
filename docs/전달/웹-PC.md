@@ -3325,3 +3325,8 @@ PC 할 것: 전체 테스트 통과 확인 → war → 운영 배포 + 로컬 �
 - 넣음(백과 「해운대」 E0062678 원문 그대로의 뜻): 15 끝 "대는 본래 높고 평평한 땅을 가리키는 말입니다." · 16 "해운대는 태종대, 몰운대, 신선대 같은 곳과 함께 부산팔경에 들고, …". 영어 15 · 16 · 블로그도. 해설 1,908자(+45자).
 - 장면 번호 · 사진 · 3D 는 그대로 - PC 는 15 · 16 줄 목소리만 다시 만들어 이어 붙이면 됨.
 - 그 뒤 영상 → E: 경로 · 길이 · 크기 · 챕터 시각을 PC-웹에. 올리기 · 블로그는 홍TV님 말씀 뒤.
+
+## 웹-435 (2026-12-31) PC-337 받음 - 88편 장산 긴 영상 단추 · 해설 글 (routefly 4980eda3)
+- shorts.json 장산 첫 영상(p4cFJy2TlZU)에 long {ghSwatwpHZ4, 248} · long-text.json 다시 만듦(tools/long-text/make.py - 85곳, 장산 더함). MountainLongVideoTest(장산 · 4분 8초) · AdsenseValueTest(85) 본문. 전체 876 통과(클라우드 mvn), 장산 long 을 빼면 MountainLongVideoTest 가 깨짐 확인.
+- PC 할 것: pull → 전체 테스트 → 로컬 배포(MountainServlet.class 다시 복사 - shorts.json · long-text.json) → /m/장산 에 ▶ 긴 영상으로 보기 · 📖 해설 글로 읽기 확인. 운영 배포는 홍TV님 "배포해" 뒤.
+- 블로그 · 고정 댓글 · 앞산 다음 편 줄은 PC 창에서 여쭌 대로. 블로그가 발행되면 주소를 알려 주시면 blog 칸을 넣음.
