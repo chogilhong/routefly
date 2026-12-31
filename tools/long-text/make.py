@@ -3,7 +3,8 @@
 
 2026-12-22 홍TV님 "1,2 둘 다 진행하자" - 애드센스 세 번째 "가치가 별로 없는 콘텐츠" 뒤, 사람이 쓰고 원문으로 확인한 해설을 산 페이지 글로.
 쓰는 법: python3 tools/long-text/make.py <tools 저장소>/video/youtube/docs/long
-- 대본 NN-산.md 의 장면 표(| 번호 | 종류 | 무엇 | 화면 글 | 말 |)에서 "말" 만. 3D 장면(날아 보는 말)은 뺌.
+- 대본 NN-산.md 의 장면 표(| 번호 | 종류 | 무엇 | 화면 글 | 말 |)에서 "말" 만. 3D 장면 가운데 날아 보는 말("날아" 가 든 줄)만 뺌 -
+  사진이 모자라 이야기를 3D 위에 얹은 편(88 장산 - 웃뫼 · 화산 · 대마도 · 이무기)도 글에 들어감(2026-12-31 PC-339).
 - 읽는 말 표시는 자막 글로: [낱말]{읽기} → 낱말, 낱말{읽기} → 낱말, {,} 같은 쉼도 지움.
 - "이제 X입니다." 로 시작하는 장면에서 새 묶음(제목 X). 산 이름은 파일 이름(shorts.json · 산 페이지 id 와 같음).
 - 공개한 편만: 올린-주소.tsv 에 영상 ID 가 있는 편.
@@ -25,8 +26,10 @@ def scenes(path):
         if len(c) < 6:
             continue
         kind, say = c[2], c[-2]
-        if kind == '3D' or not say:
+        if not say or (kind == '3D' and '날아' in say):
             continue
+        if kind == '3D':   # 3D 화면을 가리키는 문장("화면은 …")은 글에서 뺌
+            say = re.sub(r'\s*화면은.*?\.(?=\s|$)', '', say)
         out.append(clean(say))
     return out
 

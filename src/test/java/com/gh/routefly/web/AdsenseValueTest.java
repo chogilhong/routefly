@@ -53,6 +53,9 @@ public class AdsenseValueTest {
         assertTrue("영상 링크", h.contains("https://www.youtube.com/watch?v=J5x0zHW9etA"));
         assertTrue("첫 문단 - 3D 장면(날아 보는 말)은 빼고 사진 장면부터", h.contains("<p>덕유산은 전북특별자치도 무주군 설천면과 안성면의 경계에 있는 산으로,") && !h.contains("날아 보겠습니다"));
         assertTrue("장 제목", h.contains("<h3>숲과 눈꽃</h3><p>향적봉을 중심으로 한 덕유산은"));
+        assertTrue("3D 장면의 이야기는 남기고 \"화면은 …\" 문장만 뺌(2026-12-31 PC-339)", h.contains("12개의 탐방 코스를 꼽습니다. 루트플라이") && !h.contains("화면은 영각사"));
+        String jang = all.getAsJsonObject("장산").toString();
+        assertTrue("88편 장산 - 3D 위에 얹은 이야기도 글에(웃뫼 · 화산 · 대마도 · 이무기)", jang.contains("웃뫼라고") && jang.contains("백악기 말의 화산") && jang.contains("대마도를 바라보기에") && jang.contains("이무기"));
         assertTrue("읽는 말 표시는 자막 글로", h.contains("100대 명산") && !h.contains("{") && !h.contains("백대"));
         String folded = MountainServlet.foldSec(h);
         assertTrue("다른 칸처럼 접는 칸", folded.contains("<details class=\"fold sec\" name=\"msec\"><summary><h2 class=\"ft\">📖 덕유산 이야기 - 글로 읽기</h2>"));
