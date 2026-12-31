@@ -32,7 +32,8 @@ def scenes(path):
         if not say or (kind == '3D' and '날아' in say):
             continue
         if kind == '3D':   # 3D 화면을 가리키는 문장("화면은 …")과, 빠진 날아 보는 말을 받는 "이 길은 · 이 길도 …" 문장은 글에서 뺌(PC-340)
-            say = re.sub(r'\s*(화면은|이 길[은도]) .*?\.(?=\s|$)', '', say)
+            say = ' '.join(s for s in re.split(r'(?<=\.)\s+', say)
+                           if not re.match(r'화면은 ', s) and not re.search(r'(^|\s)이 길[은도] ', s))   # 문장째(PC-341 북악산)
         for a, b in TEXT_FIX:
             say = say.replace(a, b)
         out.append(clean(say))

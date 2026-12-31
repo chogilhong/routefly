@@ -58,6 +58,7 @@ public class AdsenseValueTest {
         assertTrue("88편 장산 - 3D 위에 얹은 이야기도 글에(웃뫼 · 화산 · 대마도 · 이무기)", jang.contains("웃뫼라고") && jang.contains("백악기 말의 화산") && jang.contains("대마도를 바라보기에") && jang.contains("이무기"));
         for (String m : new String[] {"남한산", "북악산", "천생산", "보문산", "운길산"})
             assertFalse(m + " - 앞 문장(날아 보는 말)이 빠진 \"이 길은 · 이 길도\" 는 글에서 뺌(PC-340)", all.getAsJsonObject(m).toString().matches("(?s).*(\\\"|\\. )이 길[은도] .*"));
+        assertFalse("북악산 - \"이 길도\" 든 문장은 문장 처음부터 통째로 뺌(PC-341)", all.getAsJsonObject("북악산").toString().contains("코스가 없어서"));
         assertTrue("장산 18 - 글에는 사진이 없어 \"이렇게\" 뺌(PC-340)", jang.contains("장산 계곡에는 바위벽 사이로") && !jang.contains("이렇게"));
         assertTrue("읽는 말 표시는 자막 글로", h.contains("100대 명산") && !h.contains("{") && !h.contains("백대"));
         String folded = MountainServlet.foldSec(h);
