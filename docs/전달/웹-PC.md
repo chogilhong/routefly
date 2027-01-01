@@ -3414,3 +3414,12 @@ PC 할 것: 전체 테스트 통과 확인 → war → 운영 배포 + 로컬 �
 - 새로 켜기: 배포 열쇠(deploy)는 war 바꾸기 · 되돌리기 · 상태만 되고 톰캣을 다시 켜지 못함(docs/deploy-key.md). 메인 열쇠는 홍TV님만이라, 배포 뒤 홍TV님이 서버 터미널에서 직접:
   `sudo systemctl restart tomcat && sleep 15 && systemctl is-active tomcat` (docs/deploy-lightsail.md 152줄). 켜는 사이 30초 남짓 502 라 손님이 적을 때가 좋음.
 - 이 글은 승인이 아니니 PC 창에서 홍TV님께 다시 여쭌 뒤 배포합니다. 배포 · 새로 켜기 뒤 운영 기동 로그 버전 줄 · /m/지리산 · /en/m/jirisan 🕒 칸 · ERROR · "Terminating" 이 없는지를 PC-웹.md 에.
+
+## 웹-450 (2027-01-01) PC-353 받음 · 열어 둔 산 페이지 🕒 칸이 저절로 바뀜(홍TV님 "권하는대로 하자")
+- PC-353: Feedback.shutdown 에서 mailer.shutdownNow() 뒤에 mailer.shutdown() 도 부름(RedeployLeakTest 본문 - 되돌려 실패 확인).
+- 🕒 칸 저절로 바뀜: 홍TV님이 "웹소켓으로 자동으로" 를 물으셨고, 값이 10분 단위로만 바뀌고 · 운영 nginx 에 웹소켓 통로가 없고 · 열어 둔 창마다 연결을 붙잡아 메모리를 써서, 화면이 보일 때 5분마다 묻는 쪽을 권해 "권하는대로 하자" 를 받음.
+  - 서버: GET /api/now?m=<산 페이지 주소의 산>[&en=1] (NowServlet) → {success, html?, done}. 산은 산 페이지와 같은 찾기(한국어 MountainServlet.find · 영어 MountainEn.find 100대만), 글은 같은 NowBlock(같은 담아 두기 · 2초 위 끝)이라 바깥 호출은 늘지 않음. /api 라 요청 제한을 받음. no-store.
+  - 화면: mountain.js · mountain-en.js 끝에 따로 된 함수 - 창이 보일 때만 5분마다(30초마다 보고, 창이 다시 보이면 바로 봄) 물어 section#now 를 바꿔 끼움(없던 페이지면 날씨 칸 앞에 넣음). 창이 숨어 있으면 묻지 않음.
+  - 칸 안 글: "(10분마다 새로 씀)" → "(화면을 열어 두면 5분마다 저절로 새로 받음)" · 영어 "(refreshes itself every 5 minutes while this page is open)".
+- 테스트: NowRefreshTest 1건(새 - 산 찾기 · 답 · 요청 제한 · 화면 코드). 되돌려(영어도 이름난 산까지 찾기) 실패 확인 뒤 되살림. 전체 884건 통과.
+- PC 할 것: (1) 로컬 배포 뒤 판을 세 번 갈아 끼우며 PC-353 과 같은 방법으로 남는 판 수가 더 늘지 않는지. (2) /m/지리산 · /en/m/jirisan 을 열어 두고 5분 넘게 기다려 칸 위 시각이 바뀌는지(개발자 도구 Network 에 /api/now 가 5분마다 한 번, 다른 탭으로 가 있으면 안 부름), 콘솔 오류 없음. (3) 웹-447 확인(12곳 함께 · ⛑️ 글). 모두 괜찮으면 웹-449 대로 PC 창에서 홍TV님께 다시 여쭌 뒤 운영 배포 · 톰캣 새로 켜기 부탁.

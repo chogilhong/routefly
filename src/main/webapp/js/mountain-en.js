@@ -338,3 +338,24 @@
         draw();
     }).catch(function () { show([sunLine(Date.now()), "Weather is not available right now."]); });
 })();
+// 🕒 지금 칸 - 화면이 보이는 동안 5분마다 새 글(2027-01-01 홍TV님 "권하는대로 하자" - 웹소켓 대신, 창이 숨어 있으면 묻지 않음). 서버 글(NowServlet · NowBlock)을 그대로 바꿔 끼움
+(function () {
+    var wxSec = document.getElementById("wx"), key = decodeURIComponent(location.pathname.split("/").pop() || "");
+    if (!wxSec || !key || !window.fetch) return;
+    var EVERY = 5 * 60000, last = Date.now();
+    function pull() {
+        if (document.hidden || Date.now() - last < EVERY) return;
+        last = Date.now();
+        fetch("../../api/now?en=1&m=" + encodeURIComponent(key)).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+            if (!j || !j.html) return;
+            var box = document.createElement("div"), old = document.getElementById("now");
+            box.innerHTML = j.html;
+            var sec = box.firstElementChild;
+            if (!sec || sec.id !== "now") return;
+            if (old) old.parentNode.replaceChild(sec, old);
+            else wxSec.parentNode.insertBefore(sec, wxSec);
+        }).catch(function () {});
+    }
+    setInterval(pull, 30000);
+    document.addEventListener("visibilitychange", pull);
+})();

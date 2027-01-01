@@ -183,8 +183,8 @@ final class NowBlock {
         if (li.isEmpty()) return null;
         StringBuilder b = new StringBuilder("<section id=\"now\"><h2>🕒 ").append(en ? "Now at " : "지금 ").append(esc(name)).append("</h2><p class=\"dim\">");
         if (en) b.append("Written from KMA · Korea Forest Service values the routefly server held at ").append(now.format(AT))
-                .append(" KST (rewritten every 10 minutes). If this is old, check the weather and safety sections below or the KMA.</p><ul class=\"wl\">");
-        else b.append(now.format(AT)).append(" 에 routefly 서버가 받아 둔 기상청 · 산림청 값으로 쓴 글입니다(10분마다 새로 씀). 시각이 지난 글이면 아래 날씨 · 안전 칸이나 기상청에서 다시 보세요.</p><ul class=\"wl\">");
+                .append(" KST (refreshes itself every 5 minutes while this page is open). If this is old, check the weather and safety sections below or the KMA.</p><ul class=\"wl\">");
+        else b.append(now.format(AT)).append(" 에 routefly 서버가 받아 둔 기상청 · 산림청 값으로 쓴 글입니다(화면을 열어 두면 5분마다 저절로 새로 받음). 시각이 지난 글이면 아래 날씨 · 안전 칸이나 기상청에서 다시 보세요.</p><ul class=\"wl\">");
         for (String s : li) b.append("<li><span>").append(esc(s)).append("</span></li>");
         return b.append("</ul></section>").toString();
     }

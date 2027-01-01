@@ -57,6 +57,6 @@ public class RedeployLeakTest {
         assertTrue("드라이버는 풀을 닫은 뒤", sd.indexOf("Db.close();") < sd.indexOf("Leaks.deregisterDrivers("));
         assertTrue("맛집 일꾼", src("src/main/java/com/gh/routefly/web/FoodServlet.java").contains("public void destroy() {\n        POOL.shutdownNow();"));
         assertTrue("출조 바깥 묻기", src("src/main/java/com/gh/routefly/tidefly/TideflyServlet.java").contains("com.gh.routefly.web.Leaks.stopHttp(HTTP);"));
-        assertTrue(src("src/main/java/com/gh/routefly/web/Feedback.java").contains("void shutdown() {\n        mailer.shutdownNow();"));
+        assertTrue(src("src/main/java/com/gh/routefly/web/Feedback.java").contains("void shutdown() {\n        mailer.shutdownNow();\n        mailer.shutdown();"));   // PC-353
     }
 }

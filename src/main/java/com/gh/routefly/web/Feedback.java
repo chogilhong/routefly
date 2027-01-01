@@ -56,6 +56,7 @@ final class Feedback {
     /** 웹앱이 내려갈 때 - 보내던 메일은 마저 보내지 않고 멈춤(스레드가 옛 판을 붙잡지 않게, PC-352). */
     void shutdown() {
         mailer.shutdownNow();
+        mailer.shutdown();   // 자바 21 newSingleThreadExecutor 는 shutdown() 이라야 Cleaner 목록에서 빠짐 - shutdownNow 만이면 옛 판이 남았음(PC-353)
     }
 
     /** 메일을 보내는가 - 서버의 STORE 만. 테스트가 만든 것은 안 보냄(2026-10-21: PC 테스트가 실제 설정으로 "글 0" 메일을 보냈음). */
