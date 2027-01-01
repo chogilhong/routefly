@@ -21,7 +21,7 @@ import com.google.gson.JsonParser;
 public class SafetyMultiSidoTest {
 
     private static String read(String res) throws Exception {
-        return new String(Files.readAllBytes(Paths.get("src/" + res)), StandardCharsets.UTF_8);
+        return new String(Files.readAllBytes(Paths.get("src/" + res)), StandardCharsets.UTF_8).replace("\r", "");
     }
 
     private static JsonObject line(JsonObject w, String type) {

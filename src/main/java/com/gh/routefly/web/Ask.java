@@ -23,16 +23,16 @@ final class Ask {
         {"weekend_good_mountains", "주말"},
         {"nearby_mountains", "가까운산", "근처산", "주변산", "근처에있는산", "다른산"},
         {"toilet_near_mountain", "화장실", "화장"},
-        {"rain_near_summit", "비와", "비오", "비가", "비내", "레이더", "우산"},
+        {"parking_near_mountain", "주차"},   // 비보다 앞("주차비가" 가 비로 걸렸음, PC-358)
+        {"rain_near_summit", "비와", "비오", "비가", "비내", "비왔", "레이더", "우산"},
         {"hiking_safety", "안전", "특보", "경보", "주의보", "산불위험", "위험", "응급", "가도돼", "가도되"},
         {"wildfire_closures", "통제", "입산금지", "출입금지", "막혀", "못가"},
         {"mountain_shelters", "대피소"},
         {"bloom_foliage_season", "벚꽃", "철쭉", "진달래", "단풍", "꽃"},
-        {"parking_near_mountain", "주차"},
         {"lodging_near_mountain", "숙소", "숙박", "펜션", "호텔", "모텔", "잘곳", "잘데"},
         {"tv_restaurants_near_mountain", "tv", "방송", "맛집"},
         {"restaurants_near_mountain", "식당", "밥", "먹을", "음식"},
-        {"mountain_weather", "날씨", "기온", "온도", "춥", "추워", "더워", "덥", "바람", "미세먼지", "눈와", "눈오", "눈이"},
+        {"mountain_weather", "날씨", "기온", "온도", "춥", "추워", "더워", "덥", "바람", "미세먼지", "눈와", "눈오", "눈이", "눈왔", "눈내", "눈쌓", "적설"},
         {"mountain_courses", "코스", "등산로", "길", "몇시간", "얼마나걸", "시간"},
         {"mountain_info", "높이", "몇m", "몇미터", "미터", "정상", "어디"},
     };
@@ -48,7 +48,7 @@ final class Ask {
         {"산불위험", "산불위험은 산림청이 시 · 도마다 내는 산불위험 예보입니다. routefly 는 그 산이 있는 시 · 도의 값을 낮음 · 다소 높음 · 높음 · 매우 높음 넷으로 보여 드리고, 평균 지수와 분석 시각을 함께 적습니다. "
             + "봄 · 가을 산불조심기간에는 국립공원 탐방로 일부가 통제되기도 하니 산 페이지의 통제 안내도 함께 보세요."},
         {"기상특보|특보", "기상특보는 기상청이 발표하는 주의보 · 경보(강풍 · 호우 · 대설 · 한파 · 건조 · 폭염 등)입니다. routefly 는 지금 발효 중인 특보 가운데 그 산이 있는 시 · 도에 걸린 것을 보여 드리고, 발표 시각을 함께 적습니다. "
-            + "시 · 도는 가장 가까운 응급실 주소로, 응급실이 안 잡히면 행정동으로 정합니다."},
+            + "시 · 도는 가장 가까운 응급실 주소로, 응급실이 안 잡히면 행정동으로 정하고, 지리산처럼 여러 시 · 도에 걸친 산은 코스 들머리가 있는 시 · 도의 특보도 봅니다."},
         {"지금칸|🕒", "산 페이지의 🕒 지금 칸은 routefly 서버가 받아 둔 기상청 · 산림청 값(특보 · 레이더 비 · 산불위험 · 정상 날씨 오늘 · 내일 · 미세먼지)을 글로 쓴 것입니다. "
             + "글을 쓴 시각과 자료마다 발표 · 관측 시각을 함께 적고, 화면을 열어 두면 5분마다 저절로 새로 받습니다."},
         {"따라가기", "따라가기는 핸드폰 GPS 로 코스를 따라 걷는 화면입니다. 지도에 코스와 내 위치가 나오고, 기록을 남기며, 산행 중 안전 알림(레이더 비 등)과 SOS 를 씁니다. 회원 가입 없이 쓰고, 기록 · 위치는 핸드폰 안에만 둡니다."},
@@ -64,7 +64,12 @@ final class Ask {
         return null;
     }
 
-    /** 순수 함수 - 질문 → {도구, 산 id(주말 도구는 null)}. 산을 못 찾으면(주말 말고) null. 산만 있고 낱말이 없으면 산 안내. */
+    /** 순수 함수 - 고른 것이 낱말 풀이보다 먼저인가: 낱말로 고른 도구(산 이름만이라 산 안내로 떨어진 것이 아님). */
+    static boolean first(String[] pick) {
+        return pick != null && pick[2] != null;
+    }
+
+    /** 순수 함수 - 질문 → {도구, 산 id(주말 도구는 null), 낱말로 골랐으면 "word" 아니면 null}. 산을 못 찾으면(주말 말고) null. 산만 있고 낱말이 없으면 산 안내. */
     static String[] pick(String q, JsonArray peaks) {
         if (q == null) return null;
         String k = q.replaceAll("\\s+", "").toLowerCase(Locale.ROOT);
@@ -74,14 +79,14 @@ final class Ask {
             for (int i = 1; i < w.length && tool == null; i++) if (k.contains(w[i])) tool = w[0];
             if (tool != null) break;
         }
-        if ("weekend_good_mountains".equals(tool)) return new String[] {tool, null};
+        if ("weekend_good_mountains".equals(tool)) return new String[] {tool, null, "word"};
         String m = mountain(k, peaks);
         if (m == null) return null;
-        return new String[] {tool == null ? "mountain_info" : tool, m};
+        return new String[] {tool == null ? "mountain_info" : tool, m, tool == null ? null : "word"};
     }
 
-    /** "산" 을 뺀 이름이 흔한 말과 같아 뺀 이름만으로는 찾지 않는 산("가야 해" → 가야산이 아님). */
-    static final java.util.Set<String> STEM_STOP = java.util.Set.of("가야");
+    /** "산" 을 뺀 이름이 흔한 말과 같아 뺀 이름만으로는 찾지 않는 산("가야 해" → 가야산, "유명한 산" → 유명산이 아님 - PC-358). */
+    static final java.util.Set<String> STEM_STOP = java.util.Set.of("가야", "유명");
 
     /** 순수 함수 - 빈칸 뺀 질문에 든 가장 긴 산 id(같은 길이면 100대 명산 - 목록 앞). "설악" 처럼 산을 뺀 이름도(세 글자 이상 id 만, STEM_STOP 빼고). */
     static String mountain(String k, JsonArray peaks) {

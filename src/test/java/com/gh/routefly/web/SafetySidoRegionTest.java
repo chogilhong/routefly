@@ -34,8 +34,8 @@ public class SafetySidoRegionTest {
         assertTrue(w.has("lines"));
         String src = new String(Files.readAllBytes(Paths.get("src/main/java/com/gh/routefly/web/SafetyServlet.java")), StandardCharsets.UTF_8);
         // 화면 글도 "응급실 주소로" 만이 아님(PC-351)
-        String[][] texts = {{"src/main/java/com/gh/routefly/web/MountainServlet.java", "응급실이 안 잡히면 행정동으로)"},
-                {"src/main/java/com/gh/routefly/web/MountainEn.java", "or from the district when no ER is found)"},
+        String[][] texts = {{"src/main/java/com/gh/routefly/web/MountainServlet.java", "응급실이 안 잡히면 행정동으로 - 여러 시 · 도에 걸친 산은 코스 들머리 시 · 도의 특보도)"},
+                {"src/main/java/com/gh/routefly/web/MountainEn.java", "or from the district when no ER is found; for a mountain across provinces, warnings also for its trailheads' provinces)"},
                 {"src/main/webapp/tools.html", "응급실이 안 잡히면 행정동으로 정합니다."}, {"src/main/webapp/tools.html", "or from the district when no emergency room is found."},
                 {"src/main/webapp/js/tools.js", "j.er && j.er.length ? T(\"지역은 가장 가까운 응급실 주소로 정했습니다\""}};
         for (String[] x : texts) assertTrue(x[0], new String(Files.readAllBytes(Paths.get(x[0])), StandardCharsets.UTF_8).contains(x[1]));

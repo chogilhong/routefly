@@ -94,8 +94,9 @@ public class McpServlet extends HttpServlet {
         JsonObject o = new JsonObject();
         o.addProperty("success", true);
         String k = q.replaceAll("\\s+", "").toLowerCase(Locale.ROOT);
-        String term = Ask.term(k);
-        String[] pick = term != null ? null : Ask.pick(q, peaks());
+        String[] pick = Ask.pick(q, peaks());
+        String term = Ask.first(pick) ? null : Ask.term(k);   // 산 이름과 도구 낱말이 있으면 그 산의 지금 값이 먼저("지리산 특보 뭐야?" 가 낱말 풀이로 답했음, PC-358)
+        if (term != null) pick = null;
         if (term != null) {
             o.addProperty("text", term);
             o.addProperty("ok", true);

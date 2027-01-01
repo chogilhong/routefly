@@ -19,7 +19,7 @@ import com.google.gson.JsonParser;
 public class AskBoxTest {
 
     private static String read(String f) throws Exception {
-        return new String(Files.readAllBytes(Paths.get(f)), StandardCharsets.UTF_8);
+        return new String(Files.readAllBytes(Paths.get(f)), StandardCharsets.UTF_8).replace("\r", "");   // PC 소스는 CRLF(PC-358)
     }
 
     private static JsonArray peaks() throws Exception {
@@ -42,6 +42,11 @@ public class AskBoxTest {
             {"지리산 높이", "mountain_info", "지리산"},
             {"덕유산", "mountain_info", "덕유산"},
             {"백운산 날씨", "mountain_weather", "백운산"},   // 같은 이름 여럿 - 도구가 "여럿입니다" 로 안내
+            // PC-358 에서 잘못 고른 것
+            {"지리산 특보 뭐야?", "hiking_safety", "지리산"},
+            {"지리산 무슨 특보야?", "hiking_safety", "지리산"},
+            {"설악산 주차비가 얼마야?", "parking_near_mountain", "설악산"},
+            {"지리산 정상에 눈 왔어?", "mountain_weather", "지리산"},
         };
         for (String[] c : cases) {
             String[] got = Ask.pick(c[0], p);
@@ -52,6 +57,13 @@ public class AskBoxTest {
         assertNull("산을 모르면 null(예시 안내)", Ask.pick("오늘 날씨 어때?", p));
         assertNull("가야 해 ≠ 가야산", Ask.pick("오늘 꼭 가야 해?", p));
         assertEquals("가야산은 이름 그대로면 찾음", "가야산", Ask.pick("가야산 날씨", p)[1]);
+        assertNull("유명한 산 ≠ 유명산(PC-358)", Ask.pick("유명한 산 어디야?", p));
+        assertNotEquals("유명산", Ask.pick("단풍 유명한 지리산", p)[1]);
+        // 낱말 풀이보다 먼저: 낱말로 고른 산 도구 · 주말. 산 이름만(산 안내로 떨어짐)이면 풀이가 먼저
+        assertTrue(Ask.first(Ask.pick("지리산 특보 뭐야?", p)));
+        assertTrue(Ask.first(Ask.pick("이번 주말 날씨 좋은 산은?", p)));
+        assertFalse("산 이름만 - 풀이가 먼저", Ask.first(Ask.pick("지리산 따라가기가 뭐야?", p)));
+        assertFalse(Ask.first(null));
         assertNull(Ask.pick("   ", p));
         assertNull(Ask.pick(null, p));
     }
@@ -79,6 +91,7 @@ public class AskBoxTest {
     public void 화면과_서버() throws Exception {
         String sv = read("src/main/java/com/gh/routefly/web/McpServlet.java");
         assertTrue(sv.contains("@WebServlet(urlPatterns = {\"/api/mcp\", \"/api/ask\"})"));
+        assertTrue("산 도구가 풀이보다 먼저(PC-358)", sv.contains("String term = Ask.first(pick) ? null : Ask.term(k);"));
         assertTrue("GET /api/ask 만 물어보기, /api/mcp GET 은 전처럼 405", sv.contains("if (\"/api/ask\".equals(req.getServletPath())) { ask(req, resp); return; }"));
         assertTrue("/api 라 요청 제한", SecurityFilter.limited("/api/ask"));
         String m = read("src/main/java/com/gh/routefly/web/MountainServlet.java");
