@@ -50,6 +50,11 @@ final class OutQuota {
      * AI 창구 전체를 IPv6 한 /48 과 같은 하루 몫(1/2)으로 보고, 한 시간 상한은 두지 않음(하루 몫 안에서만).
      */
     static final String MCP = "mcp";
+    /**
+     * 산 페이지 🕒 칸(NowBlock.QUOTA_KEY) · 들머리(SafetyServlet heads) - 서버가 고른 산 자리만 묻는 열쇠(PC-361: 한 IPv4 몫(한 시간 · 하루 60번)이라 100대 명산을 차례로 열면
+     * 60곳 뒤로 응급실 · 행정동을 못 물어 특보 · 산불 줄이 통째로 없었음). AI 창구처럼 하루 몫 1/2, 한 시간 상한 없음 - 산 수(133 · 들머리 ×12) 안에서 끝남.
+     */
+    static final java.util.Set<String> SERVER = java.util.Set.of(MCP, "page-now", "heads");
     private long day = Long.MIN_VALUE;
     private int dayCount;
     private boolean dayWarned;
@@ -97,7 +102,7 @@ final class OutQuota {
             dayWarned = true;
             return false;
         }
-        boolean mcp = MCP.equals(ip);
+        boolean mcp = ip != null && SERVER.contains(ip);
         String g = RateLimiter.group(ip);
         // 점검 15차 B3(2026-11-29): 집 하나가 받는 /56 · /48 안에서 /64 를 바꿔 가며 부르면 /64 마다 따로 세어, 한 시간 안에 서버 전체 하루 상한을 다 쓰고
         // 자정까지 모든 사용자의 장소 · 맛집 · 날씨가 "지금 못 받음" 이었음. IPv6 는 /48(PartyServlet.missKey) 마다, IPv4 는 주소마다(16차 H1) 하루 몫도 셈.
@@ -106,14 +111,20 @@ final class OutQuota {
         int share = v6 || mcp ? netDay() : ip4Day(), hourCap = mcp ? share : perIpHour;
         // 하루 몫부터 봄(16차 H1): 막힌 /48 이 /64 를 바꿔 가며 주소 칸을 새로 만들면 다른 주소의 시간 몫 칸이 밀려났음
         long[] n = nets.get(nk);
-        if (n != null && n[0] == d && n[1] >= share) return false;
+        if (n != null && n[0] == d && n[1] >= share) {
+            if (n.length > 2 && n[2] != d) {   // 주소 하루 몫에 막힘 - 하루 한 번 로그(PC-361: 서버 전체 상한만 남아 로그로 안 보였음). 주소는 적지 않음(서버 열쇠 이름만)
+                n[2] = d;
+                org.apache.logging.log4j.LogManager.getLogger(OutQuota.class).warn("[QUOTA] {} {} 하루 몫 {} 번 - 오늘은 기억에 있는 답만", tag, mcp ? ip : v6 ? "IPv6 한 곳" : "IPv4 한 주소", share);
+            }
+            return false;
+        }
         long[] c = ips.computeIfAbsent(g, k -> new long[] {h, 0});
         if (c[0] != h) {
             c[0] = h;
             c[1] = 0;
         }
         if (c[1] >= hourCap) return false;
-        n = nets.computeIfAbsent(nk, k -> new long[] {d, 0});
+        n = nets.computeIfAbsent(nk, k -> new long[] {d, 0, Long.MIN_VALUE});
         if (n[0] != d) {
             n[0] = d;
             n[1] = 0;

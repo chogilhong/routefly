@@ -45,7 +45,8 @@ public class NowBlockTest {
 
         JsonObject noSido = safety("서울특별시");
         noSido.remove("sido");
-        assertFalse("내 시도를 모르면 \"특보 없음\" 이라 하지 않음", NowBlock.block("설악산", noSido, null, now, false).contains("기상특보"));
+        String ns = NowBlock.block("설악산", noSido, null, now, false);
+        assertTrue("내 시도를 모르면 \"특보 없음\" 이라 하지 않고 확인하지 못함(PC-361)", ns.contains("기상특보: 지금 확인하지 못함") && !ns.contains("특보 없음"));
         assertNull("받은 것이 없으면 칸 없음", NowBlock.block("설악산", new JsonObject(), null, now, false));
         assertEquals("자정 무렵은 어제 관측", "2026-12-31 23:50", NowBlock.clock("23:50", LocalDateTime.of(2027, 1, 1, 0, 5)));
         assertEquals(" (2027-01-01 10:00 발표)", NowBlock.tm("202701011000", "발표"));
@@ -99,7 +100,7 @@ public class NowBlockTest {
         for (java.util.concurrent.CompletableFuture<?> f : slow) f.join();
         java.util.List<NowBlock.Got> gs = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
         Thread[] ts = new Thread[4];
-        for (int i = 0; i < ts.length; i++) (ts[i] = new Thread(() -> gs.add(NowBlock.fetch(() -> { sleep(300); return new JsonObject(); }, () -> { sleep(300); return new JsonObject(); }, 1500)))).start();
+        for (int i = 0; i < ts.length; i++) (ts[i] = new Thread(() -> gs.add(NowBlock.fetch(() -> { sleep(300); return unavailable(); }, () -> { sleep(300); return new JsonObject(); }, 1500)))).start();
         for (Thread th : ts) th.join();
         assertTrue("네 페이지를 함께 만들어도 모두 기다림 안에", gs.stream().allMatch(NowBlock.Got::done));
     }
@@ -110,5 +111,12 @@ public class NowBlockTest {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
+    }
+
+    /** 키 없는 안전 답(특보를 묻지 않음 - 다 받은 것으로 침). */
+    private static JsonObject unavailable() {
+        JsonObject o = new JsonObject();
+        o.addProperty("unavailable", true);
+        return o;
     }
 }

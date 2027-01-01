@@ -1843,12 +1843,13 @@ eq("calcEval 계산기", ["12+3×4", "10−4−3", "-3÷2", "50%", "200×15%", "
     eq("전국 특보 줄만 기상청 특보 화면 링크", r.map(function (x) { return x.href || ""; }), ["", "https://www.weather.go.kr/w/special-report/overall.do", "", ""]);
     var jp = { sido: "경상남도", sidos: ["경상남도", "전라남도"], sidos_partial: true, warn: { tm: "x", lines: [{ type: "강풍주의보", areas: "전북", mine: false }] } };   // PC-360: 들머리 일부 시도를 못 물음
     eq("safetyRows 못 본 시도가 있으면 없음이라 하지 않음", RF.safetyRows(jp, noon, false)[0].icon + RF.safetyRows(jp, noon, false)[0].val, "❔확인한 시 · 도에는 없음 - 들머리 일부 시 · 도는 확인하지 못함");
+    eq("safetyRows 시도를 모르면 없음이라 하지 않음(PC-361)", RF.safetyRows({ warn: jp.warn }, noon, false)[0].icon + RF.safetyRows({ warn: jp.warn }, noon, false)[0].val, "❔지금 확인하지 못함 - 기상청 특보 화면에서 확인");
     eq("safetyRows 저녁은 내일 자외선", RF.safetyRows(j, eve, false).pop().label + " " + RF.safetyRows(j, eve, false).pop().val, "자외선(내일 가장 높을 때) 6 높음");
     eq("safetyRows 영어", RF.safetyRows(j, noon, true).slice(0, 3).map(function (x) { return x.label + "=" + x.val; }),
         ["Strong wind advisory=in effect here", "Nationwide=Strong wind advisory · Dry air warning", "Wildfire risk=High (61)"]);
     eq("safetyAlert 따라가기 알림", RF.safetyAlert(j, noon, false), "⛑️ 오늘의 산행 안전: 강풍주의보 · 산불위험 높음 (61) · 자외선(오늘 가장 높을 때) 8 매우 높음 · 지금 5");
     eq("safetyAlert 저녁 자외선은 알리지 않음", RF.safetyAlert(j, eve, false), "⛑️ 오늘의 산행 안전: 강풍주의보 · 산불위험 높음 (61)");
-    var calm = { warn: { lines: [{ type: "건조경보", mine: false }] }, fire: { level: 1 }, uv: { date: "2026101806", hours: [{ h: 6, v: 4 }] } };
+    var calm = { sido: "강원특별자치도", warn: { lines: [{ type: "건조경보", mine: false }] }, fire: { level: 1 }, uv: { date: "2026101806", hours: [{ h: 6, v: 4 }] } };
     eq("safetyAlert 별일 없으면 빈 글", [RF.safetyAlert(calm, noon, false), RF.safetyAlert(null, noon, false), RF.safetyAlert({ unavailable: true }, noon, false)], ["", "", ""]);
     eq("safetyRows 내 지역 특보 없음 · 산불 다소 높음", RF.safetyRows(calm, noon, false).slice(0, 3).map(function (x) { return x.label + "=" + x.val + "/" + x.cls; }),
         ["기상특보=발효 중인 특보 없음/", "전국 특보=건조경보/", "산불위험=다소 높음/mid"]);

@@ -158,11 +158,10 @@ public class SafetyServlet extends HttpServlet {
             return t == null ? null : er(t);
         });
         // 응급실이 안 잡히는 깊은 산(오대산 · 속리산, PC-348)은 특보 · 산불위험 줄이 늘 빠졌음 - 그때만 카카오 행정동(날씨 칸과 같은 것, 30일 담아 둠)의 맨 앞 낱말로
-        String sido = sidoOf(er, er != null && er.size() > 0 ? null : WxServlet.region(at[0], at[1], ip));
+        String mid = sidoOf(er, er != null && er.size() > 0 ? null : WxServlet.region(at[0], at[1], ip));
         if (er != null) out.add("er", er);
-        if (sido != null) out.addProperty("sido", sido);
         List<String> sidos = new ArrayList<>();
-        if (sido != null) sidos.add(sido);
+        if (mid != null) sidos.add(mid);
         boolean partial = false;
         for (double[] m : more) {
             JsonObject r = WxServlet.region(m[0], m[1], "heads", HEAD_QUOTA);
@@ -171,6 +170,8 @@ public class SafetyServlet extends HttpServlet {
             if (s != null && !sidos.stream().anyMatch(x -> shortSido(x).equals(shortSido(s)))) sidos.add(s);
         }
         if (partial) out.addProperty("sidos_partial", true);
+        String sido = mid != null ? mid : sidos.isEmpty() ? null : sidos.get(0);   // 가운데 자리 시도를 몰라도(응급실 · 행정동 몫) 들머리 시도로 - 특보 · 산불 줄이 통째로 빠졌음(PC-361)
+        if (sido != null) out.addProperty("sido", sido);
         if (sidos.size() > 1) {
             JsonArray a = new JsonArray();
             for (String s : sidos) a.add(s);

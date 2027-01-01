@@ -70,7 +70,7 @@ final class NowBlock {
         long until = System.currentTimeMillis() + waitMs;
         JsonObject a = get(s, until), b = get(w, until);
         return new Got(a, b, s.isDone() && w.isDone() && !s.isCompletedExceptionally() && !w.isCompletedExceptionally()
-                && (a == null || !a.has("sidos_partial")));   // 들머리 시도를 다 못 물었으면 다 받은 것이 아님 - 그 페이지는 담지 않음(PC-360)
+                && (a == null || !a.has("sidos_partial") && (a.has("unavailable") || warnKnown(a))));   // 시도 · 특보를 못 받았으면 다 받은 것이 아님 - 담지 않음(PC-361)
     }
 
     private static CompletableFuture<JsonObject> start(Supplier<JsonObject> f, java.util.concurrent.Executor pool) {
@@ -120,6 +120,12 @@ final class NowBlock {
     /**
      * 순수 함수 - 받은 안전(sf) · 날씨(wx) 답 → 칸 HTML. 줄이 하나도 없으면 null. now 는 서울 시각. en 이면 영어 산 페이지 글(한글 고유 이름 - 시도 · 산불 지역 · 측정소는 뺌).
      */
+    /** 순수 함수 - 안전 답에 특보 줄을 쓸 만큼(특보 · 시도) 받았나. */
+    static boolean warnKnown(JsonObject sf) {
+        JsonObject w = sf == null ? null : obj(sf, "warn");
+        return w != null && arr(w, "lines") != null && sf.has("sido");
+    }
+
     static String block(String name, JsonObject sf, JsonObject wx, LocalDateTime now, boolean en) {
         List<String> li = new ArrayList<>();
         JsonObject w = obj(sf, "warn");
@@ -137,6 +143,8 @@ final class NowBlock {
                             : "⚠ " + String.join(" · ", mine) + " in effect for " + (many ? "a province of its trailheads" : "this province"))
                     + tm(str(w, "tm"), "issued")
                     : "기상특보: " + (mine.isEmpty() ? (part ? where + "에는 특보 없음 - 들머리 일부 시 · 도는 확인하지 못함(기상청 특보 화면에서 확인)" : where + "에 발효 중인 특보 없음") : "⚠ " + (many ? "" : where + "에 ") + String.join(" · ", mine) + " 발효 중") + tm(str(w, "tm"), "발표"));
+        } else if (sf != null && sf.size() > 0 && !sf.has("unavailable")) {   // 받은 안전 답인데 // 특보 · 시도를 못 받음 - 줄을 그냥 빼면 "특보 없음" 처럼 읽힘(PC-361)
+            li.add(en ? "Weather warnings (KMA): could not be checked just now - see the KMA warning map" : "기상특보: 지금 확인하지 못함(기상청 특보 화면에서 확인)");
         }
         JsonObject r = obj(sf, "rain");
         if (r != null && str(r, "tm") != null) {

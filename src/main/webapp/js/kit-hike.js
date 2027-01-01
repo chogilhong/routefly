@@ -3604,7 +3604,7 @@
         if (!j.unavailable && j.warn && j.warn.lines) {
             var mine = j.warn.lines.filter(function (l) { return l.mine; }), all = j.warn.lines.map(function (l) { return warnName(l.type, en); });
             if (mine.length) mine.forEach(function (l) { out.push({ icon: "⚠", label: warnName(l.type, en), val: t("내 지역 발효 중", "in effect here"), cls: "bad", alert: true }); });
-            else if (j.sidos_partial) out.push({ icon: "❔", label: t("기상특보", "Weather warnings"), val: t("확인한 시 · 도에는 없음 - 들머리 일부 시 · 도는 확인하지 못함", "None in the provinces checked - some trailhead provinces could not be checked"), cls: "", href: WARN_URL });   // 못 물은 시도가 있으면 "없음" 이라 하지 않음(PC-360)
+            else if (j.sidos_partial || !j.sido) out.push({ icon: "❔", label: t("기상특보", "Weather warnings"), val: !j.sido ? t("지금 확인하지 못함 - 기상청 특보 화면에서 확인", "Could not be checked just now - see the KMA warning map") : t("확인한 시 · 도에는 없음 - 들머리 일부 시 · 도는 확인하지 못함", "None in the provinces checked - some trailhead provinces could not be checked"), cls: "", href: WARN_URL });   // 못 물은 시도가 있으면 "없음" 이라 하지 않음(PC-360)
             else out.push({ icon: "✅", label: t("기상특보", "Weather warnings"), val: t("발효 중인 특보 없음", "None in effect"), cls: "" });   // "내 지역 없음" 은 비가 안 온다는 뜻으로 읽혔음(2026-11-14 홍TV님)
             if (all.length) out.push({ icon: "🗺", label: t("전국 특보", "Nationwide"), val: all.join(" · "), cls: "", href: WARN_URL });   // 누르면 기상청 특보 화면(지역은 늘어놓지 않음, 2026-11-20 홍TV님)
         }
