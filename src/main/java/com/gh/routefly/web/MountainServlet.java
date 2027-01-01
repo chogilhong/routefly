@@ -112,15 +112,19 @@ public class MountainServlet extends HttpServlet {
         }
         Shelters.load(getServletContext());   // 🏠 대피소 칸(page 가 Shelters.current 로)
         Toilets.load(getServletContext());   // 🚻 산 둘레 화장실 칸(page 가 Toilets.current 로, 2026-12-14)
+        // 🕒 지금 ○○산(2027-01-01 홍TV님 "모든 산에 해야겠지") - 검색 · AI 가 읽는 글에 특보 · 레이더 비 · 산불위험 · 정상 날씨(받은 시각과 함께). NowBlock
+        java.util.function.Function<String, com.google.gson.JsonElement> api = McpApi.of(getServletContext(), req, resp);
+        String shown = str(peak, "id") != null ? str(peak, "id") : str(peak, "name");
+        double lat = peak.get("lat").getAsDouble(), lon = peak.get("lon").getAsDouble();
         String html = cached("ko|" + name + "|" + day + "|" + base, () -> {
             List<JsonObject> courses = courses(peak);
-            return courses == null ? null : withFire(page(peak, courses, nearbyBoth(all, peak), parking(courses), base,
-                    seasonMonth(all, season, java.time.LocalDate.now(WeatherServlet.KST))), System.currentTimeMillis());
+            return courses == null ? null : NowBlock.insert(withFire(page(peak, courses, nearbyBoth(all, peak), parking(courses), base,
+                    seasonMonth(all, season, java.time.LocalDate.now(WeatherServlet.KST))), System.currentTimeMillis()), shown, lat, lon, api, java.time.LocalDateTime.now(WeatherServlet.KST));
         });
         if (html != null) { sendHtml(req, resp, html); return; }
         resp.setHeader("Cache-Control", "no-store");   // 코스를 못 읽음 - 담지 않음
-        resp.getWriter().print(withFire(page(peak, new ArrayList<>(), nearbyBoth(all, peak), null, base,
-                seasonMonth(all, season, java.time.LocalDate.now(WeatherServlet.KST))), System.currentTimeMillis()));
+        resp.getWriter().print(NowBlock.insert(withFire(page(peak, new ArrayList<>(), nearbyBoth(all, peak), null, base,
+                seasonMonth(all, season, java.time.LocalDate.now(WeatherServlet.KST))), System.currentTimeMillis()), shown, lat, lon, api, java.time.LocalDateTime.now(WeatherServlet.KST)));
     }
 
     /**

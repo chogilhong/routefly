@@ -1,0 +1,171 @@
+package com.gh.routefly.web;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Function;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+
+/**
+ * 산 페이지 "🕒 지금 ○○산" 글 칸(2027-01-01 홍TV님 "모든 산에 해야겠지").
+ * 사람들은 제미나이 · ChatGPT · 구글 AI 개요에 "지리산 오늘 산행 안전해?" 라고 묻고, AI 는 웹 페이지 글을 읽어 답함 - 그런데 산 페이지의 날씨 · 안전 칸은
+ * 화면이 열린 뒤 js 가 받아 채워 검색 · AI 가 읽는 글에는 "이 칸에서 봅니다" 만 있었음. 이 칸은 서버가 페이지를 만들 때 같은 값(/api/safety · /api/wx,
+ * AI 창구와 같은 담아 두기 · McpApi)으로 글을 씀. AI 가 지난 사본을 오늘 것처럼 말하지 않게 만든 시각 · 자료마다 발표 · 관측 시각을 늘 적음.
+ * 받지 못한 줄은 빼고, 하나도 없으면 칸을 넣지 않음. 페이지는 MountainServlet.PAGE_MS(10분) 동안 담아 둠.
+ */
+final class NowBlock {
+
+    private NowBlock() {
+    }
+
+    static final DateTimeFormatter AT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+    /** 칸을 넣을 자리 - 날씨 칸 바로 앞. */
+    static final String ANCHOR = "<section id=\"wx\"";
+    static final String[] SKY = {null, "맑음", null, "구름많음", "흐림"}, PTY = {null, "비", "비/눈", "눈", "소나기"};
+
+    /** 산 정상 자리로 /api/safety · /api/wx 를 불러 칸을 만들어 html 의 날씨 칸 앞에 넣음. api 가 null 이거나 받은 것이 없으면 html 그대로. */
+    static String insert(String html, String name, double lat, double lon, Function<String, JsonElement> api, LocalDateTime now) {
+        if (html == null || api == null) return html;
+        String at = "lat=" + McpMore.num(lat) + "&lon=" + McpMore.num(lon);
+        return put(html, block(name, asObj(api.apply("/api/safety?" + at)), asObj(api.apply("/api/wx?" + at)), now));
+    }
+
+    /** 순수 함수 - 칸(block)을 날씨 칸 앞에. block 이 null 이거나 자리가 없으면 그대로. */
+    static String put(String html, String block) {
+        int i = block == null ? -1 : html.indexOf(ANCHOR);
+        return i < 0 ? html : html.substring(0, i) + block + html.substring(i);
+    }
+
+    private static JsonObject asObj(JsonElement e) {
+        return e != null && e.isJsonObject() ? e.getAsJsonObject() : null;
+    }
+
+    /** 순수 함수 - 받은 안전(sf) · 날씨(wx) 답 → 칸 HTML. 줄이 하나도 없으면 null. now 는 서울 시각. */
+    static String block(String name, JsonObject sf, JsonObject wx, LocalDateTime now) {
+        List<String> li = new ArrayList<>();
+        JsonObject w = obj(sf, "warn");
+        if (w != null && arr(w, "lines") != null && sf.has("sido")) {   // 내 시도를 모르면(응급실 주소에서 얻음) "이 산에 특보 없음" 이라 하지 않음
+            List<String> mine = new ArrayList<>();
+            for (JsonElement e : arr(w, "lines")) {
+                JsonObject l = e.getAsJsonObject();
+                if (str(l, "type") != null && l.has("mine") && l.get("mine").getAsBoolean()) mine.add(str(l, "type"));
+            }
+            li.add("기상특보: " + (mine.isEmpty() ? str(sf, "sido") + "에 발효 중인 특보 없음" : "⚠ " + str(sf, "sido") + "에 " + String.join(" · ", mine) + " 발효 중")
+                    + tm(str(w, "tm"), "발표"));
+        }
+        JsonObject r = obj(sf, "rain");
+        if (r != null && str(r, "tm") != null) {
+            JsonArray rs = arr(r, "rain");
+            Double cnt = dbl(r, "count");
+            if (cnt == null || cnt == 0 || rs == null || rs.size() == 0) li.add("레이더 비(정상 15km 안 관측 지점): 비 없음 (" + clock(str(r, "tm"), now) + " 관측)");
+            else {
+                JsonObject n0 = rs.get(0).getAsJsonObject();
+                String dir = str(n0, "dir");
+                Double max = dbl(r, "max");
+                li.add("레이더 비(정상 15km 안 관측 지점): " + McpMore.n(r, "count") + "곳에서 비 · 가까운 곳 " + (dir == null || dir.isEmpty() ? "바로 근처" : dir + "쪽 " + McpMore.n(n0, "km") + "km")
+                        + (max != null ? " · 가장 센 곳 " + McpMore.rainWord(max) + "(시간당 " + McpMore.n(r, "max") + "mm)" : "") + " (" + clock(str(r, "tm"), now) + " 관측)");
+            }
+        }
+        JsonObject f = obj(sf, "fire");
+        if (f != null && dbl(f, "level") != null) {
+            int lv = Math.max(0, Math.min(3, dbl(f, "level").intValue()));
+            li.add("산불위험(산림청): " + McpMore.FIRE[lv] + (str(f, "name") != null ? " - " + str(f, "name") : "") + (McpMore.n(f, "meanavg") != null ? " 평균 지수 " + McpMore.n(f, "meanavg") : "")
+                    + (str(f, "date") != null ? " (" + str(f, "date") + "시 분석)" : ""));
+        }
+        JsonObject we = obj(wx, "weather");
+        if (we != null && !we.has("unavailable") && arr(we, "hours") != null) {
+            LocalDate today = now.toLocalDate();
+            for (LocalDate d : new LocalDate[] {today, today.plusDays(1)}) {
+                String day = dayLine(we, d, d.equals(today) ? now.getHour() : 0);
+                if (day != null) li.add("정상 날씨 " + (d.equals(today) ? "오늘 " : "내일 ") + McpMore.dayName(d.toString()) + ": " + day);
+            }
+            if (li.stream().anyMatch(s -> s.startsWith("정상 날씨")) && str(we, "base") != null) {
+                int k = li.size() - 1;
+                li.set(k, li.get(k) + " (기상청 단기예보 " + str(we, "base") + " 발표)");
+            }
+        }
+        JsonObject a = obj(wx, "air");
+        if (a != null && !a.has("unavailable") && (str(a, "pm10Word") != null || str(a, "pm25Word") != null))
+            li.add("미세먼지: " + (str(a, "pm10Word") != null ? "미세먼지 " + str(a, "pm10Word") : "") + (str(a, "pm25Word") != null ? " · 초미세먼지 " + str(a, "pm25Word") : "")
+                    + (str(a, "station") != null ? " - " + str(a, "station") + " 측정소" : "") + (str(a, "time") != null ? " (" + str(a, "time") + " 측정)" : ""));
+        if (li.isEmpty()) return null;
+        StringBuilder b = new StringBuilder("<section id=\"now\"><h2>🕒 지금 ").append(esc(name)).append("</h2><p class=\"dim\">")
+                .append(now.format(AT)).append(" 에 routefly 서버가 받아 둔 기상청 · 산림청 값으로 쓴 글입니다(10분마다 새로 씀). 시각이 지난 글이면 아래 날씨 · 안전 칸이나 기상청에서 다시 보세요.</p><ul class=\"wl\">");
+        for (String s : li) b.append("<li><span>").append(esc(s)).append("</span></li>");
+        return b.append("</ul></section>").toString();
+    }
+
+    /** 순수 함수 - 그 날 from 시부터 21시까지: 최저 · 최고, 낮 하늘, 가장 높은 강수확률, 가장 센 바람. 시간 값이 없으면 null. */
+    static String dayLine(JsonObject we, LocalDate d, int from) {
+        String date = d.toString();
+        Integer popMax = null;
+        Double wsdMax = null;
+        String word = null;
+        int wordGap = 99;
+        for (JsonElement e : arr(we, "hours")) {
+            JsonObject h = e.getAsJsonObject();
+            String t = str(h, "t");
+            if (t == null || t.length() < 16 || !t.startsWith(date)) continue;
+            int hh = Integer.parseInt(t.substring(11, 13));
+            if (hh < Math.max(6, from) || hh > 21) continue;
+            Double pop = dbl(h, "pop"), wsd = dbl(h, "wsd"), pty = dbl(h, "pty"), sky = dbl(h, "sky");
+            if (pop != null) popMax = Math.max(popMax == null ? 0 : popMax, pop.intValue());
+            if (wsd != null) wsdMax = Math.max(wsdMax == null ? 0 : wsdMax, wsd);
+            String wd = pty != null && pty >= 1 && pty <= 4 ? PTY[pty.intValue()] : sky != null && sky >= 1 && sky <= 4 ? SKY[sky.intValue()] : null;
+            if (wd != null && (pty != null && pty >= 1 || Math.abs(hh - 12) < wordGap)) {   // 비 · 눈이 오는 때가 있으면 그것, 없으면 12시에 가까운 하늘
+                if (pty != null && pty >= 1) wordGap = -1;
+                else wordGap = Math.abs(hh - 12);
+                word = wd;
+            }
+        }
+        if (popMax == null && wsdMax == null && word == null) return null;
+        JsonObject day = obj(obj(we, "days"), date);
+        List<String> p = new ArrayList<>();
+        if (word != null) p.add(word);
+        if (McpMore.n(day, "tmn") != null) p.add("최저 " + McpMore.n(day, "tmn") + "°C");
+        if (McpMore.n(day, "tmx") != null) p.add("최고 " + McpMore.n(day, "tmx") + "°C");
+        if (popMax != null) p.add("강수확률 최고 " + popMax + "%");
+        if (wsdMax != null) p.add("바람 최고 " + (wsdMax == Math.rint(wsdMax) ? String.valueOf(wsdMax.longValue()) : String.valueOf(Math.round(wsdMax * 10) / 10.0)) + "m/s");
+        return String.join(" · ", p);
+    }
+
+    /** 순수 함수 - 레이더 관측 "HH:mm" 에 날짜를 붙임(AI 가 읽어 간 사본이 며칠 뒤 쓰여도 어느 날 것인지 알게). 지금보다 늦은 시각이면 어제(자정 무렵). 다른 모양은 그대로. */
+    static String clock(String hm, LocalDateTime now) {
+        if (hm == null || !hm.matches("\\d{2}:\\d{2}")) return hm;
+        LocalDate d = java.time.LocalTime.parse(hm).isAfter(now.toLocalTime()) ? now.toLocalDate().minusDays(1) : now.toLocalDate();
+        return d + " " + hm;
+    }
+
+    /** "202701011000" → " (2027-01-01 10:00 발표)". 모양이 다르면 그대로 붙이고, 없으면 "". */
+    static String tm(String t, String what) {
+        if (t == null || t.isBlank()) return "";
+        String s = t.matches("\\d{12}") ? t.substring(0, 4) + "-" + t.substring(4, 6) + "-" + t.substring(6, 8) + " " + t.substring(8, 10) + ":" + t.substring(10, 12) : t;
+        return " (" + s + " " + what + ")";
+    }
+
+    private static String str(JsonObject o, String k) {
+        return o != null && o.has(k) && o.get(k).isJsonPrimitive() ? o.get(k).getAsString() : null;
+    }
+
+    private static JsonObject obj(JsonObject o, String k) {
+        return o != null && o.has(k) && o.get(k).isJsonObject() ? o.getAsJsonObject(k) : null;
+    }
+
+    private static JsonArray arr(JsonObject o, String k) {
+        return o != null && o.has(k) && o.get(k).isJsonArray() ? o.getAsJsonArray(k) : null;
+    }
+
+    private static Double dbl(JsonObject o, String k) {
+        if (o == null || !o.has(k) || !o.get(k).isJsonPrimitive()) return null;
+        try { return o.get(k).getAsDouble(); } catch (NumberFormatException e) { return null; }
+    }
+
+    private static String esc(String s) {
+        return s == null ? "" : s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
+    }
+}

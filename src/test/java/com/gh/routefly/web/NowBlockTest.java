@@ -1,0 +1,72 @@
+package com.gh.routefly.web;
+
+import static org.junit.Assert.*;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.time.LocalDateTime;
+
+import org.junit.Test;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+/** 🕒 산 페이지 "지금 ○○산" 글 칸(2027-01-01 홍TV님 "모든 산에 해야겠지") - 검색 · AI 가 읽는 글에 받은 시각과 함께. 받은 실제 응답으로 봄. */
+public class NowBlockTest {
+
+    private static String read(String res) throws Exception {
+        return new String(Files.readAllBytes(Paths.get("src/test/resources/" + res)), StandardCharsets.UTF_8);
+    }
+
+    private static JsonObject safety(String sido) throws Exception {
+        JsonObject sf = new JsonObject();
+        sf.addProperty("sido", sido);
+        sf.add("fire", SafetyServlet.pickFire(SafetyServlet.fire(read("safety/fire-sido.json")), sido));
+        sf.add("warn", SafetyServlet.mark(SafetyServlet.warn(read("safety/warn-status.json")), sido));
+        sf.add("rain", JsonParser.parseString("{\"tm\":\"11:20\",\"seen\":9,\"count\":2,\"max\":4.5,\"rain\":[{\"km\":3.2,\"dir\":\"북동\",\"mmh\":1.0}]}"));
+        return sf;
+    }
+
+    @Test
+    public void 지금_산_글_칸() throws Exception {
+        JsonObject wx = JsonParser.parseString(read("wx/wx-baekdam.json")).getAsJsonObject();
+        LocalDateTime now = LocalDateTime.of(2026, 11, 24, 11, 30);
+        String b = NowBlock.block("설악산", safety("서울특별시"), wx, now);
+        assertTrue(b, b.startsWith("<section id=\"now\"><h2>🕒 지금 설악산</h2><p class=\"dim\">2026-11-24 11:30 에 routefly 서버가 받아 둔"));
+        assertTrue(b, b.contains("<li><span>기상특보: 서울특별시에 "));
+        assertTrue(b, b.contains(" 발표)</span></li>"));
+        assertTrue(b, b.contains("<li><span>레이더 비(정상 15km 안 관측 지점): 2곳에서 비 · 가까운 곳 북동쪽 3.2km · 가장 센 곳 보통 비(시간당 4.5mm) (2026-11-24 11:20 관측)</span></li>"));
+        assertTrue(b, b.contains("<li><span>산불위험(산림청): 낮음 - 서울특별시 평균 지수 12 (2026-10-18 17시 분석)</span></li>"));
+        assertTrue(b, b.contains("<li><span>정상 날씨 오늘 11-24(화): "));
+        assertTrue(b, b.contains("<li><span>정상 날씨 내일 11-25(수): 맑음 · 최저 -12°C · 최고 -2°C"));
+        assertTrue("예보 발표 시각", b.contains("(기상청 단기예보 2026-11-24 11:00 발표)</span></li>"));
+        assertTrue(b, b.contains("<li><span>미세먼지: 미세먼지 좋음 · 초미세먼지 좋음 - 간성읍 측정소 (2026-11-24 13:00 측정)</span></li>"));
+
+        JsonObject noSido = safety("서울특별시");
+        noSido.remove("sido");
+        assertFalse("내 시도를 모르면 \"특보 없음\" 이라 하지 않음", NowBlock.block("설악산", noSido, null, now).contains("기상특보"));
+        assertNull("받은 것이 없으면 칸 없음", NowBlock.block("설악산", new JsonObject(), null, now));
+        assertEquals("자정 무렵은 어제 관측", "2026-12-31 23:50", NowBlock.clock("23:50", LocalDateTime.of(2027, 1, 1, 0, 5)));
+        assertEquals(" (2027-01-01 10:00 발표)", NowBlock.tm("202701011000", "발표"));
+    }
+
+    @Test
+    public void 날씨_칸_앞에_넣음() {
+        JsonObject gaya = JsonParser.parseString("{\"id\":\"가야산\",\"name\":\"가야산\",\"summit\":\"칠불봉\",\"lat\":35.822544,\"lon\":128.122849,\"elev\":1433}").getAsJsonObject();
+        String html = MountainServlet.page(gaya, new java.util.ArrayList<>(), new java.util.ArrayList<>(), null, "https://routefly.kr/routefly", 1);
+        assertTrue("넣을 자리(날씨 칸)가 산 페이지에 있음", html.contains(NowBlock.ANCHOR));
+        String out = NowBlock.put(html, "<section id=\"now\">X</section>");
+        assertTrue(out.contains("<section id=\"now\">X</section>" + NowBlock.ANCHOR));
+        assertEquals("칸이 없으면 그대로", html, NowBlock.put(html, null));
+        assertEquals("api 가 없으면 그대로", html, NowBlock.insert(html, "가야산", 35.8, 128.1, null, LocalDateTime.now()));
+        assertEquals("받은 것이 없으면 그대로", html, NowBlock.insert(html, "가야산", 35.8, 128.1, p -> null, LocalDateTime.now()));
+    }
+
+    @Test
+    public void 한국어_산_페이지가_부름() throws Exception {
+        String src = new String(Files.readAllBytes(Paths.get("src/main/java/com/gh/routefly/web/MountainServlet.java")), StandardCharsets.UTF_8);
+        assertEquals("코스를 읽은 페이지 · 못 읽은 페이지 둘 다", 2, src.split("NowBlock\\.insert\\(", -1).length - 1);
+        assertTrue("바깥 자료는 화면 · AI 창구와 같은 /api 담아 두기로", src.contains("McpApi.of(getServletContext(), req, resp)"));
+    }
+}
