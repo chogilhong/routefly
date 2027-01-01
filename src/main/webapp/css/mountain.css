@@ -326,3 +326,11 @@ ol.ms { margin:0; padding:0; list-style:none; }
 /* 대피소 칸 "공단 예약시스템 열기 ›" 하나(2026-11-21 홍TV님 - 대피소마다 예약 › 는 헷갈림) - 이야기 칸 단추와 같은 모양 */
 .shOpen { margin:10px 0 6px; }
 .shOpen a { display:inline-flex; align-items:center; min-height:44px; padding:0 16px; border-radius:22px; border:1px solid var(--sky); color:var(--tx); text-decoration:none; font-weight:bold; font-size:14.5px; }
+/* 💬 물어보기(코스 모음 /m/, 2027-01-01) - 검색칸과 같은 모양, 예시 질문은 작은 알약, 답은 줄바꿈 그대로 */
+#ask { margin:0 0 16px; }
+#ask form.mSearch { margin:0 0 8px; }
+.askEx { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 8px; }
+.askQ { min-height:44px; padding:0 12px; border-radius:22px; border:1px solid var(--ln); background:transparent; color:inherit; font:13px var(--font); cursor:pointer; }
+.askOut { white-space:pre-wrap; word-break:break-word; line-height:1.6; padding:12px 14px; border-radius:12px; background:rgba(127,127,127,0.12); margin:0 0 8px; font-size:15px; }
+.askOut a { color:var(--sky); }
+.askNote { font-size:12px; margin:0; }

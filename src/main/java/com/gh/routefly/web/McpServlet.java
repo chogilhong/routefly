@@ -31,7 +31,7 @@ import com.google.gson.JsonParser;
  *   <li>세션 없음(Mcp-Session-Id 를 주지 않음) · 답은 늘 application/json 한 덩이(SSE 없음) · GET 은 405(서버가 먼저 보낼 것이 없음).</li>
  * </ul>
  */
-@WebServlet(urlPatterns = {"/api/mcp"})
+@WebServlet(urlPatterns = {"/api/mcp", "/api/ask"})
 public class McpServlet extends HttpServlet {
 
     private static final long serialVersionUID = 1L;
@@ -45,6 +45,7 @@ public class McpServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        if ("/api/ask".equals(req.getServletPath())) { ask(req, resp); return; }
         resp.setHeader("Allow", "POST");
         resp.sendError(HttpServletResponse.SC_METHOD_NOT_ALLOWED);
     }
@@ -80,6 +81,49 @@ public class McpServlet extends HttpServlet {
             return;
         }
         write(resp, out);
+    }
+
+    /**
+     * 💬 코스 모음 질문 칸(GET /api/ask?q=, 2027-01-01 홍TV님 "2로 하자") → {success, text, tool?, ok}. 유료 AI 없이 Ask 가 낱말로 도구를 골라 AI 창구와 같은 도구 · 같은 답 글.
+     * 못 고르면 ok=false 와 예시 안내. /api 라 요청 제한을 받음.
+     */
+    private void ask(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        String q = req.getParameter("q");
+        q = q == null ? "" : q.strip();
+        if (q.length() > Ask.MAX) q = q.substring(0, Ask.MAX);
+        JsonObject o = new JsonObject();
+        o.addProperty("success", true);
+        String k = q.replaceAll("\\s+", "").toLowerCase(Locale.ROOT);
+        String term = Ask.term(k);
+        String[] pick = term != null ? null : Ask.pick(q, peaks());
+        if (term != null) {
+            o.addProperty("text", term);
+            o.addProperty("ok", true);
+        } else if (pick == null) {
+            o.addProperty("text", Ask.HELP);
+            o.addProperty("ok", false);
+        } else {
+            String base = ShareServlet.baseUrl(RouteflyConfig.get("site.baseUrl"), req.getScheme(), req.getServerName(), req.getServerPort(),
+                    req.getContextPath(), req.getHeader("X-Forwarded-Proto"));
+            McpMore.load(getServletContext());
+            JsonObject args = new JsonObject();
+            if (pick[1] != null) args.addProperty("mountain", pick[1]);
+            JsonObject out;
+            try {
+                out = call(new com.google.gson.JsonPrimitive(1), pick[0], args, peaks(), Toilets.load(getServletContext()), base, Radar::at, McpApi.of(getServletContext(), req, resp));
+            } catch (RuntimeException e) {
+                getServletContext().log("ask: " + e);
+                out = null;
+            }
+            String text = Ask.answerText(out);
+            o.addProperty("text", text != null ? Ask.text(text) : "지금은 답을 받지 못했습니다. 잠시 뒤 다시 물어 주세요.");
+            o.addProperty("tool", pick[0]);
+            o.addProperty("ok", text != null);
+        }
+        resp.setContentType("application/json");
+        resp.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        resp.setHeader("Cache-Control", "no-store");
+        resp.getWriter().print(o.toString());
     }
 
     /** 순수 함수 - 글 값만(객체 · 배열 · 없음은 null) - 모양이 틀린 요청이 500 이 되지 않게(점검 18차 S2). */

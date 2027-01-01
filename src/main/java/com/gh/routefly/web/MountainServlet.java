@@ -2014,6 +2014,21 @@ public class MountainServlet extends HttpServlet {
      * 순수 함수 - 코스 모음 첫 화면 검색칸(2026-11-07 전체 점검 2단계 - 100곳 넘는 목록을 펼쳐 찾던 것을 이름으로).
      * 스크립트 없이도 따라가기 검색(hike.html?q=)으로 가고, js/mountain.js · mountain-en.js 는 목록에 있는 산 이름이면 그 산 페이지로 보냄.
      */
+    /**
+     * 💬 코스 모음 물어보기 칸(한국어 /m/ 만, 2027-01-01) - 유료 AI 없이 Ask 가 질문의 산 이름과 낱말로 AI 창구(PlayMCP)와 같은 도구를 골라 같은 답 글.
+     * 스크립트가 있어야 쓰므로 hidden 으로 두고 js/mountain.js 가 엶. 예시는 PlayMCP 안내 카드와 같은 질문.
+     */
+    static final String ASK_BOX = "<section id=\"ask\" hidden><form class=\"mSearch askForm\" role=\"search\">"
+            + "<input type=\"search\" name=\"q\" maxlength=\"" + Ask.MAX + "\" enterkeyhint=\"send\" autocomplete=\"off\" required aria-label=\"산에 대해 물어보기\" placeholder=\"💬 예: 지리산 오늘 산행 안전해?\">"
+            + "<button type=\"submit\">묻기</button></form>"
+            + "<p class=\"askEx\">" + askEx("지리산 오늘 산행 안전해?") + askEx("설악산 날씨 어때?") + askEx("이번 주말 날씨 좋은 산은?") + askEx("북한산 둘레 화장실 어디 있어?") + askEx("레이더 비가 뭐야?") + "</p>"
+            + "<div id=\"askOut\" class=\"askOut\" aria-live=\"polite\" hidden></div>"
+            + "<p class=\"dim askNote\">질문의 산 이름과 낱말(안전 · 날씨 · 비 · 코스 · 주차 · 숙소 · 식당 · 대피소 · 꽃 · 단풍 · 화장실 …)로 답을 고릅니다. AI 가 아니라 routefly 가 받아 둔 기상청 · 산림청 · 공공데이터 값입니다. 위급하면 119.</p></section>";
+
+    private static String askEx(String q) {
+        return "<button type=\"button\" class=\"askQ\">" + q + "</button>";
+    }
+
     static String searchForm(boolean en) {
         return "<form class=\"mSearch\" role=\"search\" action=\"" + (en ? MountainEn.REL : REL) + "/hike.html\" method=\"get\">"
                 + "<input type=\"hidden\" name=\"lang\" value=\"" + (en ? "en" : "ko") + "\">"
@@ -2122,6 +2137,7 @@ public class MountainServlet extends HttpServlet {
                 .append("<p class=\"lead\">코스를 3D 지형 위로 미리 날아 보고, 핸드폰 GPS 로 따라 걷는 무료 서비스(회원 가입 없음). 산을 고르면 정상까지 가는 코스와 오늘 날씨 · 미세먼지 · 일출 · 일몰을, 길을 고르면 노선 안내도를 봅니다.</p>")   // 처음 온 사람이 무엇을 하는 곳인지(2026-11-12 점검 - root.html 첫 글과 같은 사실만). 끝의 영어 산 목록 링크는 2026-11-18 홍TV님 "이제는 필요없잖아"로 뺌 - 위 한/EN 단추로 감
                 .append(GUIDE_VIDEOS)   // 설명(.lead) 아래 · 산불 안내(withFire 가 .lead 바로 뒤에 넣음) 아래 - 사용자 매뉴얼 · 산악회 방 매뉴얼 영상(2026-11-25 홍TV님 "그림 아래에")
                 .append(searchForm(false))
+                .append(ASK_BOX)   // 💬 물어보기(2027-01-01 홍TV님 "2로 하자" - 낱말로 AI 창구 도구를 골라 답, /api/ask · js/mountain.js)
                 .append(seasonHtml)
                 .append(APP_SLOT)   // 안드로이드 브라우저에만 원스토어 띠 - 맨 아래(foot)에 두었더니 끝까지 내려야 보였음(2026-11-10 홍TV님 "제일 아래에 있네")
                 .append(""

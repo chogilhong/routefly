@@ -45,6 +45,32 @@
             if (d && d.hit) location.href = base + "tidefly.html?lang=ko&q=" + encodeURIComponent(d.q); else go();
         })).catch(once(go));
     });
+    // 💬 물어보기(코스 모음 /m/, 2027-01-01 홍TV님 "2로 하자") - /api/ask(McpServlet · Ask)가 낱말로 AI 창구 도구를 골라 답 글. 글은 textContent 로, 주소만 링크로
+    var ask = document.getElementById("ask"), askF = ask && ask.querySelector("form"), askOut = document.getElementById("askOut");
+    if (ask && askF && askOut && window.fetch) {
+        ask.hidden = false;
+        var askBase = mSearch ? mSearch.action.replace(/hike\.html.*$/, "") : "../";
+        var show = function (text) {
+            askOut.textContent = "";
+            String(text).split(/(https?:\/\/[^\s)]+)/).forEach(function (part, i) {
+                if (i % 2) { var a = document.createElement("a"); a.href = part; a.textContent = part; if (part.indexOf(location.host) < 0) { a.target = "_blank"; a.rel = "noopener"; } askOut.appendChild(a); }
+                else askOut.appendChild(document.createTextNode(part));
+            });
+            askOut.hidden = false;
+        };
+        var askGo = function (q) {
+            q = String(q || "").trim();
+            if (!q) return;
+            show("답을 찾는 중입니다…");
+            fetch(askBase + "api/ask?q=" + encodeURIComponent(q)).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+                show(j && j.text ? j.text : "지금은 답을 받지 못했습니다. 잠시 뒤 다시 물어 주세요.");
+            }).catch(function () { show("지금은 답을 받지 못했습니다(연결). 잠시 뒤 다시 물어 주세요."); });
+        };
+        askF.addEventListener("submit", function (e) { e.preventDefault(); askGo(askF.elements.q.value); });
+        [].forEach.call(ask.querySelectorAll(".askQ"), function (b) {
+            b.addEventListener("click", function () { askF.elements.q.value = b.textContent; askGo(b.textContent); });
+        });
+    }
     // fly(3D) · 따라가기로 갈 때 적어 둠 - 그 화면의 ‹ 뒤로가 새로 고친 뒤에도 history.back() 으로 이 화면 · 스크롤 자리로(2026-10-14 PC)
     document.addEventListener("click", function (e) {
         var a = e.target.closest && e.target.closest(".go a");
