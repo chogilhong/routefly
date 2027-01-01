@@ -3605,3 +3605,10 @@ PC 할 것: 전체 테스트 통과 확인 → war → 운영 배포 + 로컬 �
   ② "PC 할 일 ②" 사진 찾기 - 공공누리 1유형 · CC0 · CC BY · PD 만: 콘텐츠랩 "천마산" · "남양주 천마산" · "천마산 시립공원" · "보광사 남양주" · "천마산역", 백과 미디어 1유형, 경기도 · 남양주시 1유형, 위키 Cheonmasan (Namyangju) 의 CC BY · CC0 → shorts/v2/천마산/long.tsv · 거리표 PC 칸에 사진 ID 또는 "없음"
   ③ 3D 세 길(frst-413602201-87c016 · 307ac8 · f2ec44)은 코스 3D 촬영으로 장면을 채울 수 있음
   → 끝나면 PC-웹.md 에 "52 사진 N장 · 없음 거리". 웹이 그 거리로만 대본(장면 수가 적으면 10분 안팎으로 짧게 - README ③). 사진이 너무 모자라면(10장 밑) 다시 보류를 홍TV님께 여쭘.
+
+## 웹-479 (2027-01-01) 🌅 소식 새해 인사(홍TV님 "화면을 옆으로 ~ 빼고 뉴스에 올려. 새해 인사 해야지.")
+- 홍TV님이 주신 새해 그림(카톡용)에서 "화면을 옆으로 밀어 쓰는 법을 보세요 👉" 단추를 빼고 아래 빈칸을 줄임 → img/news/newyear-2027.jpg(1080x1480). 그림의 이름 줄(조길홍 · routefly.kr)은 주신 그대로.
+- 영어 짝(항상 쌍으로): 같은 그림에서 한국어 글을 지우고 영어로 다시 씀 → img/news/newyear-2027-en.jpg(1080x1420, "2027 Happy New Year …" · 이름 줄 없이 routefly.kr).
+- news.json 맨 앞 newyear-2027(글 · 영어 글, PlayMCP 글로 가는 주소) - 그림 칸 img · img_w · img_h · img_alt(영어 img_en …), NewsServlet.img 가 우리 img/news/ 파일만 그림. /m/ · /en/m/ 맨 위 한 줄도 이 글.
+- NewsPageTest 1건 더함(그림 크기 · 그림 글 · 바깥 주소 막음). 전체 900건 통과.
+- PC 할 것: 로컬 배포 뒤 /news/ · /en/news/ 맨 위 새해 글과 그림(폰 폭에서 꽉 차게 · 둥근 모서리), /m/ · /en/m/ 맨 위 줄 → PC 창에서 홍TV님께 여쭌 뒤 운영 배포. news.json 기억이라 NewsServlet.class · MountainServlet.class 도 다시 복사.

@@ -65,7 +65,7 @@ public class NewsServlet extends HttpServlet {
             JsonObject o = e.getAsJsonObject();
             b.append("<article class=\"news\" id=\"").append(esc(str(o, "id"))).append("\"><h2>").append(esc(str(o, "title"))).append("</h2>")
                     .append("<p class=\"dim\"><time datetime=\"").append(esc(str(o, "date"))).append("\">").append(esc(str(o, "date"))).append("</time></p>")
-                    .append(body(str(o, "body"))).append("</article>");
+                    .append(img(o, "", MountainServlet.REL)).append(body(str(o, "body"))).append("</article>");
         }
         b.append(MountainServlet.foot(MountainServlet.REL + "/en/news/", false));
         return b.toString();
@@ -82,7 +82,7 @@ public class NewsServlet extends HttpServlet {
             any = true;
             b.append("<article class=\"news\" id=\"").append(esc(str(o, "id"))).append("\"><h2>").append(esc(str(o, "title_en"))).append("</h2>")
                     .append("<p class=\"dim\"><time datetime=\"").append(esc(str(o, "date"))).append("\">").append(esc(str(o, "date"))).append("</time></p>")
-                    .append(body(str(o, "body_en"))).append("</article>");
+                    .append(img(o, "_en", MountainEn.REL)).append(body(str(o, "body_en"))).append("</article>");
         }
         if (!any) b.append("<p class=\"dim\">No news yet.</p>");
         b.append(MountainEn.foot(MountainEn.REL + "/news/"));
@@ -106,6 +106,16 @@ public class NewsServlet extends HttpServlet {
         String l = line(all, en);
         int i = html == null || l.isEmpty() ? -1 : html.indexOf("<main>");
         return i < 0 ? html : html.substring(0, i + 6) + l + html.substring(i + 6);
+    }
+
+    private static final Pattern IMG = Pattern.compile("img/news/[a-z0-9-]+\\.(jpg|png)");
+
+    /** 순수 함수 - 글의 그림(img · img_w · img_h · img_alt, 영어는 img_en …) - 우리 img/news/ 파일만, 없거나 다르면 "". 2027-01-01 새해 인사(홍TV님 "뉴스에 올려"). */
+    static String img(JsonObject o, String suf, String rel) {
+        String src = str(o, suf.isEmpty() ? "img" : "img" + suf), alt = str(o, "img_alt" + suf);
+        String w = str(o, suf.isEmpty() ? "img_w" : "img" + suf + "_w"), h = str(o, suf.isEmpty() ? "img_h" : "img" + suf + "_h");
+        if (!IMG.matcher(src).matches() || !w.matches("\\d{1,4}") || !h.matches("\\d{1,4}")) return "";
+        return "<p class=\"newsImg\"><img src=\"" + rel + "/" + src + "\" width=\"" + w + "\" height=\"" + h + "\" alt=\"" + esc(alt) + "\" loading=\"lazy\" decoding=\"async\"></p>";
     }
 
     private static final Pattern URL = Pattern.compile("https?://[^\\s<>\"']+");

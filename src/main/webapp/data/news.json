@@ -1,5 +1,21 @@
 [
   {
+    "id": "newyear-2027",
+    "date": "2027-01-01",
+    "title": "🌅 2027 정미년, 새해 복 많이 받으세요",
+    "body": "올 한 해도 가는 산길마다 맑은 날씨와 안전이 함께하길 바랍니다.\n\n새해 첫 소식은 루트플라이가 카카오 PlayMCP 에 들어간 것이에요.\nAI 에게 \"지리산 오늘 산행 안전해?\" 물으면 루트플라이가 특보 · 산불위험 · 코스로 답해요.\n쓰는 법: https://routefly.kr/routefly/news/#playmcp",
+    "img": "img/news/newyear-2027.jpg",
+    "img_w": 1080,
+    "img_h": 1480,
+    "img_alt": "2027 정미년 새해 복 많이 받으세요 - 산 너머로 해가 뜨는 그림, 새해 첫 소식: 루트플라이가 카카오 PlayMCP 에 들어갔어요",
+    "title_en": "🌅 Happy New Year 2027",
+    "body_en": "May every trail you take this year bring clear skies and a safe return.\n\nOur first news of the year: routefly is now on Kakao PlayMCP.\nAsk an AI \"Is it safe to hike Jirisan today?\" and routefly answers with weather warnings, wildfire risk and trails.\nHow to set it up: https://routefly.kr/routefly/en/news/#playmcp",
+    "img_en": "img/news/newyear-2027-en.jpg",
+    "img_en_w": 1080,
+    "img_en_h": 1420,
+    "img_alt_en": "Happy New Year 2027 - the sun rising over the mountains. First news of the year: routefly is now on Kakao PlayMCP"
+  },
+  {
     "id": "ask-box",
     "date": "2027-01-01",
     "title": "💬 코스 모음에서 바로 물어보세요",
