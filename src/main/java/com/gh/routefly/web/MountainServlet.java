@@ -95,8 +95,9 @@ public class MountainServlet extends HttpServlet {
         if (name.isEmpty()) {
             // ?open=peaks - 예전 산 페이지 "‹ 코스 모음" 링크(2026-10-15, 검색 · 북마크에 남은 주소)는 100대 명산을 펼친 채. 지금 링크는 /m/ - 펼친 칸은 RF.foldMemory 가 되살림(2026-11-24)
             String open = req.getParameter("open"), ok = "peaks".equals(open) ? "peaks" : String.valueOf(SteepRank.openOf(open));
-            sendHtml(req, resp, cached("ko-idx|" + ok + "|" + day + "|" + base, () -> withFire(indexPage(all, seriesGroups(), base, "peaks".equals(open), SteepRank.html(steepRank(hundred(all)), false, SteepRank.openOf(open)),
-                    seasonFold(hundred(all), season, java.time.LocalDate.now(WeatherServlet.KST)), curious), System.currentTimeMillis())));
+            JsonArray newsAll = NewsServlet.load(getServletContext());   // 📢 맨 위 가장 새 소식 한 줄(2027-01-01)
+            sendHtml(req, resp, cached("ko-idx|" + ok + "|" + day + "|" + base, () -> NewsServlet.top(withFire(indexPage(all, seriesGroups(), base, "peaks".equals(open), SteepRank.html(steepRank(hundred(all)), false, SteepRank.openOf(open)),
+                    seasonFold(hundred(all), season, java.time.LocalDate.now(WeatherServlet.KST)), curious), System.currentTimeMillis()), newsAll)));
             return;
         }
         List<JsonObject> same = byName(all, name);

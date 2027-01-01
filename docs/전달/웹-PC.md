@@ -3508,3 +3508,11 @@ PC 할 것: 전체 테스트 통과 확인 → war → 운영 배포 + 로컬 �
 - 웹 창에서 홍TV님 말씀: "PC 확인 뒤 운영 배포해".
 - PC 할 것: 웹-461 로컬 확인(산 페이지만 연 뒤 갈아 끼워 rf-wx 스레드가 남지 않음 · 전체 테스트 통과)이 괜찮으면 운영 배포(로컬 복사도 함께). 이상하면 배포하지 말고 PC-웹.md 에.
 - 이 글은 승인이 아니니 PC 창에서 홍TV님께 다시 여쭌 뒤 배포합니다(9장).
+
+## 웹-463 (2027-01-01) 📢 소식 화면 /news/ (홍TV님 "소식 화면 만들어줘")
+- 홍TV님이 카카오톡에 올린 PlayMCP 글(🤖 루트플라이가 카카오 PlayMCP 에 들어갔어요)을 루트플라이에도 - 글은 홍TV님 글 그대로, 원스토어 · 구글 Play 주소는 app-store.js 에 있던 것.
+- /news/(NewsServlet): data/news.json 의 글을 새 글부터(id · date · title · body - 빈 줄 = 문단, http(s) 주소만 링크, 우리 주소 밖은 새 탭). 검색에 냄 · 사이트맵 /news/ · 광고 없음 · 위 줄 "📢 소식" · 맨 아래 출처 줄.
+- 코스 모음(/m/, 한국어) 맨 위(<main> 바로 뒤)에 가장 새 글 한 줄 "📢 … ›" → ../news/#id. 더보기 안내 묶음 맨 앞 "📢 소식". 통계 화면 이름 "소식".
+- 새 글은 data/news.json 맨 앞에 더함. news.json 은 NewsServlet 이 처음 읽은 뒤 기억 - 로컬 복사 때 NewsServlet.class · MountainServlet.class 도 다시(CLAUDE.md 8장에 적음).
+- 테스트: NewsPageTest 3건(새), FirstScreenSpeedTest 본문 한 줄. 전체 899건 통과.
+- PC 할 것: 로컬 배포 뒤 /routefly/news/ (링크 · 줄바꿈 · 밝은 모드 · 폰 폭), /routefly/m/ 맨 위 한 줄 → 누르면 그 글, 더보기 📢 소식, 콘솔 오류 없음. 운영 배포는 PC 창에서 홍TV님 말씀을 들은 뒤(웹-462 와 함께 올려도 됨).

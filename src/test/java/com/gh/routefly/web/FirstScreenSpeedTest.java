@@ -117,7 +117,7 @@ public class FirstScreenSpeedTest {
         String src = Files.readString(Path.of("src/main/java/com/gh/routefly/web/MountainServlet.java"), StandardCharsets.UTF_8);
         for (String page : new String[] {"withFire(indexPage(", "withFire(choosePage(", "withFire(page(peak, "})
             assertTrue("코스 모음 · 같은 이름 고르기 · 산 페이지 - " + page, src.contains("-> withFire(" + page.substring("withFire(".length())) || src.contains("resp.getWriter().print(" + page)
-                    || src.contains("NowBlock.insert(" + page));   // 15차 D4 - 만든 HTML 을 담음(cached) · 산 페이지는 🕒 지금 칸을 넣음(NowBlock, 2027-01-01)
+                    || src.contains("NowBlock.insert(" + page) || src.contains("NewsServlet.top(" + page));   // 코스 모음은 맨 위 📢 소식 한 줄(2027-01-01)   // 15차 D4 - 만든 HTML 을 담음(cached) · 산 페이지는 🕒 지금 칸을 넣음(NowBlock, 2027-01-01)
         // 영어 화면도 서버가 넣음(2026-11-02 홍TV님 점검 - 예전엔 영어 화면에 산불 안내가 없었음)
         assertTrue("영어 코스 모음", src.contains("() -> withFire(MountainEn.indexPage("));
         assertTrue("영어 산 페이지", src.contains("withFire(MountainEn.page(peak, courses, "));
