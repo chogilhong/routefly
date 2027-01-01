@@ -125,9 +125,9 @@ ul { margin:0; padding:0; list-style:none; }
 #recent .fb { padding:4px 0 10px; }
 /* 접는 칸끼리 사이 · 위아래를 좁게(2026-11-18 홍TV님 "각 사이, 그리고 위아래 폭을 조금 좁혀줘") - 🍁 철 · 📍 내 근처 · 🕘 최근 본 산 · 주말 · 숙소 찾기 · 🧗 가파른 산 순위 · 🎒 추천 상품(같은 날 "이 그림의 것도 동일하게").
    줄 높이는 손가락 44px(10 + 글 24 + 10), 접혀 있을 때는 아래 줄(경계선)을 감춤 - 칸 아래에 빈 줄처럼 보였음 */
-#season, #near, #recent, #weekend, #staySearch, #steep, #curious, #gearIdx { margin-bottom:8px; padding-top:0; padding-bottom:0; }
-#season > .fold > summary, #near > .fold > summary, #recent > .fold > summary, #weekend > .fold > summary, #staySearch > .fold > summary, #steep > .fold > summary, #curious > .fold > summary, #gearIdx > .fold > summary { padding-top:10px; padding-bottom:10px; }
-#season > .fold:not([open]) > summary, #near > .fold:not([open]) > summary, #recent > .fold:not([open]) > summary, #weekend > .fold:not([open]) > summary, #staySearch > .fold:not([open]) > summary, #steep > .fold:not([open]) > summary, #curious > .fold:not([open]) > summary, #gearIdx > .fold:not([open]) > summary { border-bottom-color:transparent; }
+#season, #near, #recent, #weekend, #staySearch, #steep, #curious, #gearIdx, #ask { margin-bottom:8px; padding-top:0; padding-bottom:0; }
+#season > .fold > summary, #near > .fold > summary, #recent > .fold > summary, #weekend > .fold > summary, #staySearch > .fold > summary, #steep > .fold > summary, #curious > .fold > summary, #gearIdx > .fold > summary, #ask > .fold > summary { padding-top:10px; padding-bottom:10px; }
+#season > .fold:not([open]) > summary, #near > .fold:not([open]) > summary, #recent > .fold:not([open]) > summary, #weekend > .fold:not([open]) > summary, #staySearch > .fold:not([open]) > summary, #steep > .fold:not([open]) > summary, #curious > .fold:not([open]) > summary, #gearIdx > .fold:not([open]) > summary, #ask > .fold:not([open]) > summary { border-bottom-color:transparent; }
 #curious .fb { padding:4px 0 10px; }   /* ▶ 산에서 궁금한 것 - 목록 아래 따로 칸(2026-11-27) */
 .cs .go button.cmpBtn { min-height:44px; font-size:14.5px; padding:0 12px; border:1px solid var(--ln); border-radius:22px; background:none; color:var(--tx); cursor:pointer; }
 .cs .go button.cmpBtn.on { border-color:#ffb703; background:rgba(255,183,3,0.15); }
@@ -327,11 +327,10 @@ ol.ms { margin:0; padding:0; list-style:none; }
 .shOpen { margin:10px 0 6px; }
 .shOpen a { display:inline-flex; align-items:center; min-height:44px; padding:0 16px; border-radius:22px; border:1px solid var(--sky); color:var(--tx); text-decoration:none; font-weight:bold; font-size:14.5px; }
 /* 💬 물어보기(코스 모음 /m/, 2027-01-01) - 검색칸과 같은 모양, 예시 질문은 작은 알약, 답은 줄바꿈 그대로 */
-#ask { margin:0 0 16px; }
+#ask { margin:0 0 8px; }
 #ask form.mSearch { margin:0 0 8px; }
-.askFold > summary { min-height:44px; box-sizing:border-box; margin:0 0 10px; }
+.askFold[open] > summary { margin:0 0 10px; }   /* 편 채일 때만 아래 여백 - 접히면 옆 📍 칸과 같은 높이(PC-372: 81px → 묶음) */
 .askFold > summary .ft { font-size:16px; }
-.askFold:not([open]) > summary { margin:0; }
 .askEx { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 8px; }
 .askQ { min-height:44px; padding:0 12px; border-radius:22px; border:1px solid var(--ln); background:transparent; color:inherit; font:13px var(--font); cursor:pointer; }
 .askOut { white-space:pre-wrap; word-break:break-word; line-height:1.6; padding:12px 14px; border-radius:12px; background:rgba(127,127,127,0.12); margin:0 0 8px; font-size:15px; }

@@ -101,6 +101,7 @@ public class AskBoxTest {
         // 펴고 접기(2027-01-01 홍TV님 "펴지고 접히고 하게 해줘") - 처음은 펴 둠 · 다른 칸을 펴도 안 접힘 · 접으면 기억
         assertTrue("접는 칸", MountainServlet.ASK_BOX.startsWith("<section id=\"ask\" hidden><details class=\"fold askFold\" open data-keep=\"1\"><summary>")
                 && MountainServlet.ASK_BOX.endsWith("</div></details></section>"));
+        assertTrue("접으면 옆 칸과 같은 높이 · 밑줄 없음(PC-372)", read("src/main/webapp/css/mountain.css").contains(", #ask > .fold:not([open]) > summary { border-bottom-color:transparent; }"));
         assertTrue("접은 것 기억", read("src/main/webapp/js/mountain.js").contains("localStorage.setItem(\"rf-ask-fold\", askFold.open ? \"1\" : \"0\")"));
         assertTrue("AI 가 아님을 밝힘", MountainServlet.ASK_BOX.contains("AI 가 아니라 routefly 가 받아 둔"));
         String js = read("src/main/webapp/js/mountain.js");
