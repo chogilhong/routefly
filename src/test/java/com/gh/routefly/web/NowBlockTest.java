@@ -84,9 +84,19 @@ public class NowBlockTest {
         assertEquals("다 못 받은 페이지는 브라우저에도 안 남김 - 한국어 · 영어", 2, src.split("sendNow\\(req, resp, html, full\\[0\\]\\)", -1).length - 1);
         assertTrue(src.contains("if (full) { sendHtml(req, resp, html); return; }\n        resp.setHeader(\"Cache-Control\", \"no-store\");"));
         // PC-348: 일꾼이 처음부터 여럿이어야 산 여러 곳을 함께 열어도 기다림 안에 받음
-        assertEquals(NowBlock.WORKERS, NowBlock.POOL.getCorePoolSize());
+        for (java.util.concurrent.ThreadPoolExecutor p : new java.util.concurrent.ThreadPoolExecutor[] {NowBlock.SAFE_POOL, NowBlock.WX_POOL}) {
+            assertEquals(NowBlock.WORKERS, p.getCorePoolSize());
+            assertTrue(p.allowsCoreThreadTimeOut());
+        }
         assertTrue(NowBlock.WORKERS >= 8);
-        assertTrue(NowBlock.POOL.allowsCoreThreadTimeOut());
+        assertNotSame("PC-351: 안전 · 날씨 일꾼은 따로", NowBlock.SAFE_POOL, NowBlock.WX_POOL);
+        // 날씨가 느려 날씨 일꾼이 다 차도 안전 값은 기다림 안에
+        java.util.List<java.util.concurrent.CompletableFuture<?>> slow = new java.util.ArrayList<>();
+        for (int i = 0; i < NowBlock.WORKERS; i++) slow.add(java.util.concurrent.CompletableFuture.runAsync(() -> sleep(1500), NowBlock.WX_POOL));
+        JsonObject safe = new JsonObject();
+        NowBlock.Got busy = NowBlock.fetch(() -> safe, JsonObject::new, 500);
+        assertSame("날씨 일꾼이 다 차도 안전 값은 받음", safe, busy.safety());
+        for (java.util.concurrent.CompletableFuture<?> f : slow) f.join();
         java.util.List<NowBlock.Got> gs = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
         Thread[] ts = new Thread[4];
         for (int i = 0; i < ts.length; i++) (ts[i] = new Thread(() -> gs.add(NowBlock.fetch(() -> { sleep(300); return new JsonObject(); }, () -> { sleep(300); return new JsonObject(); }, 1500)))).start();

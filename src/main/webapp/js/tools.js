@@ -1088,7 +1088,7 @@
         $("sfList").innerHTML = ""; $("sfEr").innerHTML = "";
         fetch("api/safety?lat=" + loc.lat.toFixed(4) + "&lon=" + loc.lon.toFixed(4)).then(function (r) { return r.json(); }).then(function (j) {
             if (!j || j.unavailable && !j.rain) return outSet("sfHead", T("지금은 안전 정보를 받을 수 없습니다", "Safety info is not available right now"));   // 레이더 비는 보임(점검 10차 A12)
-            outSet("sfHead", loc.name + (j.sido ? " · " + j.sido : ""), T("지역은 가장 가까운 응급실 주소로 정했습니다", "Region from the nearest emergency room's address"));
+            outSet("sfHead", loc.name + (j.sido ? " · " + j.sido : ""), (j.er && j.er.length ? T("지역은 가장 가까운 응급실 주소로 정했습니다", "Region from the nearest emergency room's address") : T("응급실이 안 잡혀 지역은 행정동으로 정했습니다", "No emergency room found - region from the district")));
             RF.safetyRender($("sfList"), $("sfEr"), j, EN);
         }).catch(function () { outSet("sfHead", T("안전 정보를 받지 못했습니다 - 인터넷을 확인해 주세요", "Could not load safety info - check your connection")); });
     }

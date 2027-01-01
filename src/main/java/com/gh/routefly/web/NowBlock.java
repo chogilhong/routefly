@@ -35,12 +35,13 @@ final class NowBlock {
     static final String QUOTA_KEY = "page-now";
     /** 일꾼 수 - 처음부터 8(PC-348: 처음 2 · 줄 64 로 두었더니 줄이 차야 늘어 실제로는 둘만 일해, 산 12곳을 함께 열면 7곳이 칸 없이 나갔음). 놀면 30초 뒤 줄어듦. */
     static final int WORKERS = 8;
-    static final java.util.concurrent.ThreadPoolExecutor POOL = pool();
+    /** 안전 · 날씨 일꾼을 따로(PC-351: 바깥 날씨가 느리면 날씨를 기다리는 일이 일꾼을 다 차지해, 이미 받아 둔 안전 값까지 늦었음). */
+    static final java.util.concurrent.ThreadPoolExecutor SAFE_POOL = pool("now-safety"), WX_POOL = pool("now-wx");
 
-    private static java.util.concurrent.ThreadPoolExecutor pool() {
+    private static java.util.concurrent.ThreadPoolExecutor pool(String name) {
         java.util.concurrent.ThreadPoolExecutor p = new java.util.concurrent.ThreadPoolExecutor(WORKERS, WORKERS, 30, java.util.concurrent.TimeUnit.SECONDS,
                 new java.util.concurrent.ArrayBlockingQueue<>(64), r -> {
-                    Thread th = new Thread(r, "now-block");
+                    Thread th = new Thread(r, name);
                     th.setDaemon(true);
                     return th;
                 });
@@ -59,15 +60,15 @@ final class NowBlock {
 
     /** 둘을 함께 부르고 waitMs 까지만 기다림. 늦은 것은 null(받기는 일꾼에서 끝까지 - 담아 두기에 들어감), 일꾼이 다 차면 그것도 null. */
     static Got fetch(Supplier<JsonObject> safety, Supplier<JsonObject> wx, long waitMs) {
-        CompletableFuture<JsonObject> s = start(safety), w = start(wx);
+        CompletableFuture<JsonObject> s = start(safety, SAFE_POOL), w = start(wx, WX_POOL);
         long until = System.currentTimeMillis() + waitMs;
         JsonObject a = get(s, until), b = get(w, until);
         return new Got(a, b, s.isDone() && w.isDone() && !s.isCompletedExceptionally() && !w.isCompletedExceptionally());
     }
 
-    private static CompletableFuture<JsonObject> start(Supplier<JsonObject> f) {
+    private static CompletableFuture<JsonObject> start(Supplier<JsonObject> f, java.util.concurrent.Executor pool) {
         try {
-            return CompletableFuture.supplyAsync(f, POOL);
+            return CompletableFuture.supplyAsync(f, pool);
         } catch (java.util.concurrent.RejectedExecutionException e) {
             return CompletableFuture.failedFuture(e);
         }
