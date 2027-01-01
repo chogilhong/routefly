@@ -56,7 +56,7 @@ DB 는 routefly-batch 가 채우고, 웹은 읽기만 합니다 - 산악회 방 
   지도 설정 · 코스를 MapLibre 보다 먼저 묻는 머리 스크립트 `js/map-early.js` · 쿠팡 featured 줄 넷째 칸 꼬리표(months= · where=) · 산악회 빈 방(아무도 든 적 없음)은 만든 뒤 48시간에 출발이 7일 넘게 남았거나 출발 2시간 뒤에도 비었으면 정리, 방이 이어지지 않은 사무실은 30일.
 - 안전 문구(hike.js 의 `SAFETY_KEY`)를 바꾸면 키의 버전도 올립니다(README).
 - `WEB-INF/web.xml` 은 version="6.0"(web-app_6_0.xsd)으로 둡니다. PC 의 Eclipse WTP 가 6.1 을 몰라 "Loading descriptor" 오류가 났음(2026-11-14 PC, 2950077) - 톰캣 11 은 6.0 도 읽음.
-- 보안 · 속도 필터: `SecurityFilter`(모든 응답에 보안 헤더, /api · /s 는 IP 마다 분당 120번 남짓 제한), `GzipFilter`(/api 응답 1KB 넘으면 gzip).
+- 보안 · 속도 필터: `SecurityFilter`(모든 응답에 보안 헤더, /api · /s 는 IP 마다 한꺼번에 120번 · 그 뒤 1초에 20번 제한 - RateLimiter(120, 20)), `GzipFilter`(/api 응답 1KB 넘으면 gzip).
   공유 링크 주소는 `site.baseUrl` 설정이 있으면 그것을, 없으면 요청의 Host 를 씁니다(X-Forwarded-Host 는 믿지 않음). 오류 응답에 내부 사정(SQL · 예외 글)을 넣지 않습니다.
 - 산 높이(2026-10-16 홍TV님 - 정상 높이는 정확해야 신뢰): 화면의 100대 명산 높이는 `data/peak-elev.json` 의 elev 만 씁니다.
   기준은 ① 정상석에 새겨진 값(src "stone") ② 국토지리정보원 고시값("ngii") ③ 산림청 e-book("ebook" - src 에 없으면 이것). 고칠 때는 elev · src · _fixed(전 → 후 · 근거)를 함께.
