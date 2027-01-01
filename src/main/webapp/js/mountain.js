@@ -54,10 +54,11 @@
         try { if (askFold && localStorage.getItem("rf-ask-fold") === "0") askFold.open = false; } catch (e) { /* 막힘 - 펴 둔 채로 */ }
         if (askFold) askFold.addEventListener("toggle", function () { try { localStorage.setItem("rf-ask-fold", askFold.open ? "1" : "0"); } catch (e) { /* 이번만 */ } });
         var askBase = mSearch ? mSearch.action.replace(/hike\.html.*$/, "") : "../";
+        // 링크는 보이는 글만 한글로(…/m/설악산, PC-376 홍TV님), href 는 그대로
         var show = function (text) {
             askOut.textContent = "";
             String(text).split(/(https?:\/\/[^\s)]+)/).forEach(function (part, i) {
-                if (i % 2) { var a = document.createElement("a"); a.href = part; a.textContent = part; if (part.indexOf(location.host) < 0) { a.target = "_blank"; a.rel = "noopener"; } askOut.appendChild(a); }
+                if (i % 2) { var a = document.createElement("a"); a.href = part; a.textContent = part; try { a.textContent = decodeURI(part); } catch (e) { /* 깨진 주소 - 그대로 */ } if (part.indexOf(location.host) < 0) { a.target = "_blank"; a.rel = "noopener"; } askOut.appendChild(a); }
                 else askOut.appendChild(document.createTextNode(part));
             });
             askOut.hidden = false;
