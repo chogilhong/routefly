@@ -113,18 +113,21 @@ public class MountainServlet extends HttpServlet {
         Shelters.load(getServletContext());   // 🏠 대피소 칸(page 가 Shelters.current 로)
         Toilets.load(getServletContext());   // 🚻 산 둘레 화장실 칸(page 가 Toilets.current 로, 2026-12-14)
         // 🕒 지금 ○○산(2027-01-01 홍TV님 "모든 산에 해야겠지") - 검색 · AI 가 읽는 글에 특보 · 레이더 비 · 산불위험 · 정상 날씨(받은 시각과 함께). NowBlock
-        java.util.function.Function<String, com.google.gson.JsonElement> api = McpApi.of(getServletContext(), req, resp);
         String shown = str(peak, "id") != null ? str(peak, "id") : str(peak, "name");
         double lat = peak.get("lat").getAsDouble(), lon = peak.get("lon").getAsDouble();
+        boolean[] full = {true};   // 🕒 지금 칸 값을 기다림 안에 다 받았나 - 못 받았으면 그 페이지는 담지 않음(다음 요청이 받은 값으로 다시 만듦, PC-347)
         String html = cached("ko|" + name + "|" + day + "|" + base, () -> {
             List<JsonObject> courses = courses(peak);
-            return courses == null ? null : NowBlock.insert(withFire(page(peak, courses, nearbyBoth(all, peak), parking(courses), base,
-                    seasonMonth(all, season, java.time.LocalDate.now(WeatherServlet.KST))), System.currentTimeMillis()), shown, lat, lon, api, java.time.LocalDateTime.now(WeatherServlet.KST));
-        });
+            if (courses == null) return null;
+            NowBlock.Got now = NowBlock.fetch(lat, lon);
+            full[0] = now.done();
+            return NowBlock.insert(withFire(page(peak, courses, nearbyBoth(all, peak), parking(courses), base,
+                    seasonMonth(all, season, java.time.LocalDate.now(WeatherServlet.KST))), System.currentTimeMillis()), shown, now, java.time.LocalDateTime.now(WeatherServlet.KST));
+        }, h -> full[0]);
         if (html != null) { sendHtml(req, resp, html); return; }
         resp.setHeader("Cache-Control", "no-store");   // 코스를 못 읽음 - 담지 않음
         resp.getWriter().print(NowBlock.insert(withFire(page(peak, new ArrayList<>(), nearbyBoth(all, peak), null, base,
-                seasonMonth(all, season, java.time.LocalDate.now(WeatherServlet.KST))), System.currentTimeMillis()), shown, lat, lon, api, java.time.LocalDateTime.now(WeatherServlet.KST)));
+                seasonMonth(all, season, java.time.LocalDate.now(WeatherServlet.KST))), System.currentTimeMillis()), shown, NowBlock.fetch(lat, lon), java.time.LocalDateTime.now(WeatherServlet.KST)));
     }
 
     /**
@@ -139,11 +142,16 @@ public class MountainServlet extends HttpServlet {
 
     /** 담아 둔 것이 있으면 그것, 없으면 make 로 만들어 담음. make 가 null(못 만듦)이면 담지 않고 null. */
     static String cached(String key, java.util.function.Supplier<String> make) {
+        return cached(key, make, h -> true);
+    }
+
+    /** 위와 같되 keep 이 false 인 것(🕒 지금 칸 값을 다 못 받은 산 페이지 - PC-347)은 보내기만 하고 담지 않음. */
+    static String cached(String key, java.util.function.Supplier<String> make, java.util.function.Predicate<String> keep) {
         ResultCache.Entry hit = PAGES.get(key, "-");
         if (hit != null) return hit.body();
         String html = make.get();
         if (html == null) return null;
-        PAGES.put(key, "-", html, "");
+        if (keep.test(html)) PAGES.put(key, "-", html, "");
         return html;
     }
 

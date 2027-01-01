@@ -5,7 +5,8 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Function;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Supplier;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -14,8 +15,8 @@ import com.google.gson.JsonObject;
 /**
  * 산 페이지 "🕒 지금 ○○산" 글 칸(2027-01-01 홍TV님 "모든 산에 해야겠지").
  * 사람들은 제미나이 · ChatGPT · 구글 AI 개요에 "지리산 오늘 산행 안전해?" 라고 묻고, AI 는 웹 페이지 글을 읽어 답함 - 그런데 산 페이지의 날씨 · 안전 칸은
- * 화면이 열린 뒤 js 가 받아 채워 검색 · AI 가 읽는 글에는 "이 칸에서 봅니다" 만 있었음. 이 칸은 서버가 페이지를 만들 때 같은 값(/api/safety · /api/wx,
- * AI 창구와 같은 담아 두기 · McpApi)으로 글을 씀. AI 가 지난 사본을 오늘 것처럼 말하지 않게 만든 시각 · 자료마다 발표 · 관측 시각을 늘 적음.
+ * 화면이 열린 뒤 js 가 받아 채워 검색 · AI 가 읽는 글에는 "이 칸에서 봅니다" 만 있었음. 이 칸은 서버가 페이지를 만들 때 같은 값(SafetyServlet.at · WxServlet.at -
+ * 화면 · AI 창구와 같은 담아 두기)으로 글을 씀. 바깥이 느리면 WAIT_MS 까지만 기다림. AI 가 지난 사본을 오늘 것처럼 말하지 않게 만든 시각 · 자료마다 발표 · 관측 시각을 늘 적음.
  * 받지 못한 줄은 빼고, 하나도 없으면 칸을 넣지 않음. 페이지는 MountainServlet.PAGE_MS(10분) 동안 담아 둠.
  */
 final class NowBlock {
@@ -28,21 +29,62 @@ final class NowBlock {
     static final String ANCHOR = "<section id=\"wx\"";
     static final String[] SKY = {null, "맑음", null, "구름많음", "흐림"}, PTY = {null, "비", "비/눈", "눈", "소나기"};
 
-    /** 산 정상 자리로 /api/safety · /api/wx 를 불러 칸을 만들어 html 의 날씨 칸 앞에 넣음. api 가 null 이거나 받은 것이 없으면 html 그대로. */
-    static String insert(String html, String name, double lat, double lon, Function<String, JsonElement> api, LocalDateTime now) {
-        if (html == null || api == null) return html;
-        String at = "lat=" + McpMore.num(lat) + "&lon=" + McpMore.num(lon);
-        return put(html, block(name, asObj(api.apply("/api/safety?" + at)), asObj(api.apply("/api/wx?" + at)), now));
+    /** 두 값을 함께 기다리는 위 끝(PC-347 2027-01-01: 바깥이 느리면 첫 페이지가 7 ~ 12초 - 늦으면 받은 줄만 쓰고 그 페이지는 담지 않음, 받기는 뒤에서 이어 가 다음 요청에 씀). */
+    static final long WAIT_MS = 2000;
+    /** 바깥 호출 몫(응급실 · 행정동 OutQuota)을 세는 열쇠 - 검색 로봇이 산 페이지를 죽 훑어도 그 로봇 주소 몫이 아니라 이 한 몫으로(PC-347 확인할 것). */
+    static final String QUOTA_KEY = "page-now";
+    private static final java.util.concurrent.ThreadPoolExecutor POOL = new java.util.concurrent.ThreadPoolExecutor(2, 8, 30, java.util.concurrent.TimeUnit.SECONDS,
+            new java.util.concurrent.ArrayBlockingQueue<>(64), r -> {
+                Thread th = new Thread(r, "now-block");
+                th.setDaemon(true);
+                return th;
+            });
+
+    /** 받은 안전 · 날씨 답(못 받았으면 null)과, 둘 다 기다림 안에 끝났는지. */
+    record Got(JsonObject safety, JsonObject wx, boolean done) {
+    }
+
+    /** 산 정상 자리의 안전(SafetyServlet.at) · 날씨(WxServlet.at) - 화면 · AI 창구와 같은 담아 두기, 요청 없이. */
+    static Got fetch(double lat, double lon) {
+        return fetch(() -> SafetyServlet.at(new double[] {lat, lon}, QUOTA_KEY), () -> WxServlet.at(lat, lon, QUOTA_KEY), WAIT_MS);
+    }
+
+    /** 둘을 함께 부르고 waitMs 까지만 기다림. 늦은 것은 null(받기는 일꾼에서 끝까지 - 담아 두기에 들어감), 일꾼이 다 차면 그것도 null. */
+    static Got fetch(Supplier<JsonObject> safety, Supplier<JsonObject> wx, long waitMs) {
+        CompletableFuture<JsonObject> s = start(safety), w = start(wx);
+        long until = System.currentTimeMillis() + waitMs;
+        JsonObject a = get(s, until), b = get(w, until);
+        return new Got(a, b, s.isDone() && w.isDone() && !s.isCompletedExceptionally() && !w.isCompletedExceptionally());
+    }
+
+    private static CompletableFuture<JsonObject> start(Supplier<JsonObject> f) {
+        try {
+            return CompletableFuture.supplyAsync(f, POOL);
+        } catch (java.util.concurrent.RejectedExecutionException e) {
+            return CompletableFuture.failedFuture(e);
+        }
+    }
+
+    private static JsonObject get(CompletableFuture<JsonObject> f, long until) {
+        try {
+            return f.get(Math.max(1, until - System.currentTimeMillis()), java.util.concurrent.TimeUnit.MILLISECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return null;
+        } catch (Exception e) {
+            return null;   // 늦음 · 실패 - 늦은 것은 끊지 않음(끝까지 받아 담아 둠)
+        }
+    }
+
+    /** 받은 것(g)으로 칸을 만들어 html 의 날씨 칸 앞에 넣음. 받은 것이 없으면 html 그대로. */
+    static String insert(String html, String name, Got g, LocalDateTime now) {
+        return html == null || g == null ? html : put(html, block(name, g.safety(), g.wx(), now));
     }
 
     /** 순수 함수 - 칸(block)을 날씨 칸 앞에. block 이 null 이거나 자리가 없으면 그대로. */
     static String put(String html, String block) {
         int i = block == null ? -1 : html.indexOf(ANCHOR);
         return i < 0 ? html : html.substring(0, i) + block + html.substring(i);
-    }
-
-    private static JsonObject asObj(JsonElement e) {
-        return e != null && e.isJsonObject() ? e.getAsJsonObject() : null;
     }
 
     /** 순수 함수 - 받은 안전(sf) · 날씨(wx) 답 → 칸 HTML. 줄이 하나도 없으면 null. now 는 서울 시각. */

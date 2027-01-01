@@ -52,21 +52,42 @@ public class NowBlockTest {
     }
 
     @Test
-    public void 날씨_칸_앞에_넣음() {
+    public void 날씨_칸_앞에_넣음() throws Exception {
         JsonObject gaya = JsonParser.parseString("{\"id\":\"가야산\",\"name\":\"가야산\",\"summit\":\"칠불봉\",\"lat\":35.822544,\"lon\":128.122849,\"elev\":1433}").getAsJsonObject();
         String html = MountainServlet.page(gaya, new java.util.ArrayList<>(), new java.util.ArrayList<>(), null, "https://routefly.kr/routefly", 1);
         assertTrue("넣을 자리(날씨 칸)가 산 페이지에 있음", html.contains(NowBlock.ANCHOR));
         String out = NowBlock.put(html, "<section id=\"now\">X</section>");
         assertTrue(out.contains("<section id=\"now\">X</section>" + NowBlock.ANCHOR));
         assertEquals("칸이 없으면 그대로", html, NowBlock.put(html, null));
-        assertEquals("api 가 없으면 그대로", html, NowBlock.insert(html, "가야산", 35.8, 128.1, null, LocalDateTime.now()));
-        assertEquals("받은 것이 없으면 그대로", html, NowBlock.insert(html, "가야산", 35.8, 128.1, p -> null, LocalDateTime.now()));
+        assertEquals("받은 것이 없으면 그대로", html, NowBlock.insert(html, "가야산", new NowBlock.Got(null, null, false), LocalDateTime.now()));
+        assertEquals(html, NowBlock.insert(html, "가야산", null, LocalDateTime.now()));
+        // 기다림 위 끝(PC-347): 늦은 쪽은 빼고 받은 줄만, 다 받지 못했으면 done=false(그 페이지는 담지 않음)
+        JsonObject fast = safety("서울특별시");
+        long t0 = System.currentTimeMillis();
+        NowBlock.Got g = NowBlock.fetch(() -> fast, () -> { sleep(3000); return new JsonObject(); }, 300);
+        assertTrue("느린 쪽을 기다리지 않음", System.currentTimeMillis() - t0 < 2000);
+        assertEquals(fast, g.safety());
+        assertNull(g.wx());
+        assertFalse(g.done());
+        assertTrue(NowBlock.insert(html, "가야산", g, LocalDateTime.now()).contains("<section id=\"now\">"));
+        NowBlock.Got all = NowBlock.fetch(() -> fast, JsonObject::new, 2000);
+        assertTrue("둘 다 받으면 done", all.done());
+        assertFalse("실패는 다 받은 것이 아님", NowBlock.fetch(() -> fast, () -> { throw new IllegalStateException(); }, 2000).done());
     }
 
     @Test
     public void 한국어_산_페이지가_부름() throws Exception {
         String src = new String(Files.readAllBytes(Paths.get("src/main/java/com/gh/routefly/web/MountainServlet.java")), StandardCharsets.UTF_8);
         assertEquals("코스를 읽은 페이지 · 못 읽은 페이지 둘 다", 2, src.split("NowBlock\\.insert\\(", -1).length - 1);
-        assertTrue("바깥 자료는 화면 · AI 창구와 같은 /api 담아 두기로", src.contains("McpApi.of(getServletContext(), req, resp)"));
+        assertTrue("바깥 자료는 기다림 위 끝을 둔 fetch 로", src.contains("NowBlock.fetch(lat, lon)"));
+        assertTrue("다 못 받은 페이지는 담지 않음", src.contains("full[0] = now.done()") && src.contains("h -> full[0]"));
+    }
+
+    private static void sleep(long ms) {
+        try {
+            Thread.sleep(ms);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 }

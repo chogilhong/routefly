@@ -59,17 +59,25 @@ public class SafetyServlet extends HttpServlet {
             Json.fail(resp, HttpServletResponse.SC_BAD_REQUEST, "lat · lon 은 우리나라 안 좌표입니다.");
             return;
         }
+        String ip = SecurityFilter.clientIp(req.getRemoteAddr(), req.getHeader("CF-Connecting-IP"), req.getHeader("X-Forwarded-For"));
+        JsonObject out = at(at, ip);
+        if (out.has("unavailable")) { Json.ok(req, resp, out); return; }
+        // 내 자리 답 - 이 기기 브라우저에만 1분(15차 D9: 다시 열거나 뒤로 가도 서버에 다시 물었음, 비구름 10분 단위보다 짧게). 남의 캐시 · 공용 캐시에는 안 남음(private)
+        Json.okPrivate(req, resp, out);
+    }
+
+    /** 그 자리의 안전 답 - 화면(doGet)과 산 페이지 🕒 지금 칸(NowBlock, 요청 없이)이 함께 씀. ip 는 응급실 바깥 호출 몫을 세는 열쇠. */
+    static JsonObject at(double[] at, String ip) {
         String key = RouteflyConfig.get("safety.serviceKey");
         if (key == null) key = RouteflyConfig.get("tour.serviceKey");
         JsonObject out = new JsonObject();
         out.addProperty("success", true);
         JsonObject rain = Radar.at(at[0], at[1]);   // 🌧 레이더 비구름(기상청 API허브 - 키가 따로라 공공데이터 키가 없어도, 2026-11-14)
         if (rain != null) out.add("rain", rain);
-        if (key == null) { out.addProperty("unavailable", true); Json.ok(req, resp, out); return; }
+        if (key == null) { out.addProperty("unavailable", true); return out; }
         String k = URLEncoder.encode(key, StandardCharsets.UTF_8);
 
         String erKey = "er@" + String.format(Locale.ROOT, "%.2f,%.2f", at[0], at[1]);
-        String ip = SecurityFilter.clientIp(req.getRemoteAddr(), req.getHeader("CF-Connecting-IP"), req.getHeader("X-Forwarded-For"));
         boolean erOk = ER_CACHE.get(erKey, System.currentTimeMillis()) != null || QUOTA.allow(ip, System.currentTimeMillis());   // 상한이면 응급실 칸만 빠짐(기억하지 않음)
         JsonArray er = !erOk ? null : (JsonArray) cached(erKey, ER_CACHE, () -> {
             String t = OpenApi.get(ER_URL + "?serviceKey=" + k + String.format(Locale.ROOT, "&WGS84_LON=%.5f&WGS84_LAT=%.5f", at[1], at[0]) + "&pageNo=1&numOfRows=" + ER_ASK, "SAFETY-ER");   // 치과병원을 빼고도 ER_MAX 곳 남게 넉넉히(2026-10-18 PC: 가야산 2곳뿐)
@@ -102,8 +110,7 @@ public class SafetyServlet extends HttpServlet {
         });
         if (warn != null) out.add("warn", mark(warn, sido));
         out.addProperty("source", "국립중앙의료원 · 산림청 · 기상청");
-        // 내 자리 답 - 이 기기 브라우저에만 1분(15차 D9: 다시 열거나 뒤로 가도 서버에 다시 물었음, 비구름 10분 단위보다 짧게). 남의 캐시 · 공용 캐시에는 안 남음(private)
-        Json.okPrivate(req, resp, out);
+        return out;
     }
 
     interface Fetch { Object get(); }

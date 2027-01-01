@@ -52,16 +52,21 @@ public class WxServlet extends HttpServlet {
             Json.write(resp, HttpServletResponse.SC_OK, o, false);
             return;
         }
-        JsonObject out = answer(at[0], at[1], System.currentTimeMillis(), () -> {
+        JsonObject out = at(at[0], at[1], ip);
+        if (partial(out)) Json.write(resp, HttpServletResponse.SC_OK, out, false);
+        else Json.okPrivate(req, resp, out);   // 내 자리 답(점검 11차 B4)
+    }
+
+    /** 그 자리의 답 {weather, mid, air, region} - 화면(doGet)과 산 페이지 🕒 지금 칸(NowBlock, 요청 없이)이 함께 씀. ip 는 바깥 호출 몫을 세는 열쇠. */
+    static JsonObject at(double lat, double lon, String ip) {
+        return answer(lat, lon, System.currentTimeMillis(), () -> {
             // 기상청 날씨누리 링크용 행정동(2026-10-30 홍TV님) - 셋과 함께 물음(2026-11-02 홍TV님 점검: 셋을 다 받은 뒤에 물어 그만큼 늦었음). 못 받으면 없이
-            CompletableFuture<JsonObject> rgF = start(() -> region(at[0], at[1], ip));
-            JsonObject o = all(() -> WeatherServlet.forecast(at[0], at[1], ip), () -> MidServlet.at(at[0], at[1], ip), () -> AirServlet.at(at[0], at[1], ip));
+            CompletableFuture<JsonObject> rgF = start(() -> region(lat, lon, ip));
+            JsonObject o = all(() -> WeatherServlet.forecast(lat, lon, ip), () -> MidServlet.at(lat, lon, ip), () -> AirServlet.at(lat, lon, ip));
             JsonObject rg = get(rgF, System.currentTimeMillis() + 1000);   // 행정동은 4초 안에 끝남 - 셋을 기다린 뒤라 거의 늘 끝나 있음
             if (!rg.has("unavailable")) o.add("region", rg);
             return o;
         });
-        if (partial(out)) Json.write(resp, HttpServletResponse.SC_OK, out, false);
-        else Json.okPrivate(req, resp, out);   // 내 자리 답(점검 11차 B4)
     }
 
     /** 다 받은 답을 자리(약 1km)마다 5분 기억(2026-11-02 홍TV님 속도 점검: 셋이 다 기억에 있어도 일꾼 넷에 넘겼다 받았음 - 이제 바로 답함). */
