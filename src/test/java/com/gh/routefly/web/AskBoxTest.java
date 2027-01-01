@@ -102,6 +102,7 @@ public class AskBoxTest {
         assertTrue("접는 칸", MountainServlet.ASK_BOX.startsWith("<section id=\"ask\" hidden><details class=\"fold askFold\" open data-keep=\"1\"><summary>")
                 && MountainServlet.ASK_BOX.endsWith("</div></details></section>"));
         assertTrue("접으면 옆 칸과 같은 높이 · 밑줄 없음(PC-372)", read("src/main/webapp/css/mountain.css").contains(", #ask > .fold:not([open]) > summary { border-bottom-color:transparent; }"));
+        assertTrue("편 채 아래 여백(PC-373)", read("src/main/webapp/css/mountain.css").contains("#ask .fb { padding:0 0 10px; }"));
         assertTrue("접은 것 기억", read("src/main/webapp/js/mountain.js").contains("localStorage.setItem(\"rf-ask-fold\", askFold.open ? \"1\" : \"0\")"));
         assertTrue("AI 가 아님을 밝힘", MountainServlet.ASK_BOX.contains("AI 가 아니라 routefly 가 받아 둔"));
         String js = read("src/main/webapp/js/mountain.js");

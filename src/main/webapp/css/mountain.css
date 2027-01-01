@@ -128,7 +128,8 @@ ul { margin:0; padding:0; list-style:none; }
 #season, #near, #recent, #weekend, #staySearch, #steep, #curious, #gearIdx, #ask { margin-bottom:8px; padding-top:0; padding-bottom:0; }
 #season > .fold > summary, #near > .fold > summary, #recent > .fold > summary, #weekend > .fold > summary, #staySearch > .fold > summary, #steep > .fold > summary, #curious > .fold > summary, #gearIdx > .fold > summary, #ask > .fold > summary { padding-top:10px; padding-bottom:10px; }
 #season > .fold:not([open]) > summary, #near > .fold:not([open]) > summary, #recent > .fold:not([open]) > summary, #weekend > .fold:not([open]) > summary, #staySearch > .fold:not([open]) > summary, #steep > .fold:not([open]) > summary, #curious > .fold:not([open]) > summary, #gearIdx > .fold:not([open]) > summary, #ask > .fold:not([open]) > summary { border-bottom-color:transparent; }
-#curious .fb { padding:4px 0 10px; }   /* ▶ 산에서 궁금한 것 - 목록 아래 따로 칸(2026-11-27) */
+#curious .fb { padding:4px 0 10px; }
+#ask .fb { padding:0 0 10px; }   /* 편 채 맨 아래 안내 글이 칸 테두리에 붙지 않게(PC-373) */   /* ▶ 산에서 궁금한 것 - 목록 아래 따로 칸(2026-11-27) */
 .cs .go button.cmpBtn { min-height:44px; font-size:14.5px; padding:0 12px; border:1px solid var(--ln); border-radius:22px; background:none; color:var(--tx); cursor:pointer; }
 .cs .go button.cmpBtn.on { border-color:#ffb703; background:rgba(255,183,3,0.15); }
 .cmp { margin:8px 0 12px; padding:10px; border:1px solid #ffb703; border-radius:12px; background:rgba(255,183,3,0.06); }
