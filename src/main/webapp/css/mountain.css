@@ -341,3 +341,6 @@ article.news { background:var(--panel); border:1px solid var(--ln); border-radiu
 article.news h2 { margin:0 0 2px; font-size:18px; }
 article.news p { line-height:1.7; word-break:break-word; }
 article.news a { color:var(--sky); }
+/* #글 로 들어오면 제목이 위 고정 줄에 가리지 않게(PC-366) - 폰은 제목 줄(.rfBar 61px) 밑, 넓은 화면은 nav.css 의 scroll-padding-top(두 줄 130px)이 이미 있어 조금만 */
+article.news { scroll-margin-top:72px; }
+@media (min-width:768px) { html.rfNavOn article.news { scroll-margin-top:8px; } }

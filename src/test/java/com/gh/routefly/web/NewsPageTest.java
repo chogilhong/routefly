@@ -62,6 +62,7 @@ public class NewsPageTest {
         assertTrue("사이트맵", read("src/main/java/com/gh/routefly/web/SitemapServlet.java").contains("\"/news/\""));
         assertTrue("더보기 안내 묶음", read("src/main/webapp/js/nav.js").contains("[\"📢 소식\", \"📢 News\", \"news/\"]"));
         assertTrue("통계 화면 이름", read("src/main/java/com/gh/routefly/web/StatsServlet.java").contains("case \"/news/\" -> \"소식\";"));
+        assertTrue("#글 제목이 위 줄에 가리지 않게(PC-366)", read("src/main/webapp/css/mountain.css").contains("article.news { scroll-margin-top:72px; }"));
         assertTrue("누르는 자리 44px", read("src/main/webapp/css/mountain.css").contains(".newsTop a { display:flex; align-items:center; min-height:44px;"));
     }
 }

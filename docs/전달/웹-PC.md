@@ -3516,3 +3516,8 @@ PC 할 것: 전체 테스트 통과 확인 → war → 운영 배포 + 로컬 �
 - 새 글은 data/news.json 맨 앞에 더함. news.json 은 NewsServlet 이 처음 읽은 뒤 기억 - 로컬 복사 때 NewsServlet.class · MountainServlet.class 도 다시(CLAUDE.md 8장에 적음).
 - 테스트: NewsPageTest 3건(새), FirstScreenSpeedTest 본문 한 줄. 전체 899건 통과.
 - PC 할 것: 로컬 배포 뒤 /routefly/news/ (링크 · 줄바꿈 · 밝은 모드 · 폰 폭), /routefly/m/ 맨 위 한 줄 → 누르면 그 글, 더보기 📢 소식, 콘솔 오류 없음. 운영 배포는 PC 창에서 홍TV님 말씀을 들은 뒤(웹-462 와 함께 올려도 됨).
+
+## 웹-464 (2027-01-01) PC-366 받음 - 소식 글 제목이 위 줄에 가리지 않게
+- mountain.css: article.news { scroll-margin-top:72px } (폰 - 제목 줄 61px 밑), 넓은 화면(768px 넘음 · rfNavOn)은 nav.css scroll-padding-top 130px 이 있어 8px.
+- NewsPageTest 본문 한 줄. 전체 899건 통과(수는 그대로).
+- PC 할 것: 로컬 배포 뒤 /m/ 맨 위 줄 → /news/#playmcp 제목이 폰 폭 · 넓은 화면 모두 보이는지 → 괜찮으면 웹-461 · 463 · 464 를 함께, PC 창에서 홍TV님께 여쭌 뒤 운영 배포.
