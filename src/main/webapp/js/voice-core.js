@@ -184,29 +184,27 @@
 
   /**
    * 순수 함수 - 깨진 소리 찾기(2027-01-01 홍TV님 "자동 찾기 넣기" - top-pay 18번 "대통령" 첫소리가 Azure 가 준 소리부터 찢어져 있었는데
-   * 받아쓰기 · 줄 평균 크기로는 안 드러남, PC-355). 16비트 소리만(아니면 null). 20ms 조각마다 크기(RMS)를 재어
-   * ① 가장 큰 조각이 소리 나는 조각 평균의 CRACK.ratio 배를 넘거나 ② 한계(0.995)에 닿은 점이 CRACK.clip 개 넘거나 ③ 이웃 점 사이 튐이 CRACK.jump 를 넘으면 의심.
-   * → { bad, at(그 줄 안 초), ratio, clip, jump, why }. 기준은 PC-355 가 잰 것(깨진 18번 3.3배 · 다시 만든 것 2.1배).
+   * 받아쓰기 · 줄 평균 크기로는 안 드러남, PC-355). 16비트 소리만(아니면 null). 20ms 조각마다
+   * ① 한 조각 안에서 한계(0.995)에 닿은 점이 조각의 CRACK.clip 몫 이상(24000Hz 480점 중 40점)이거나 ② 이웃 점 사이 튐이 CRACK.jump 를 넘으면 의심.
+   * → { bad, at(그 줄 안 초), clip(가장 많이 닿은 조각의 점 수), jump, why }.
+   * 기준은 PC-357 이 실제 줄 파일로 잰 것: 깨진 옛 18번 93점 · 튐 1.74, 멀쩡한 줄 2천여 개의 최대 28점 · 1.42(잘못 잡음 0).
+   * 처음 넣은 "가장 큰 조각이 평균의 3배" 는 멀쩡한 줄 61% 를 잡아 뺌(PC-357).
    */
-  var CRACK = { ratio: 3, clip: 2, jump: 1.2 };
+  var CRACK = { clip: 40 / 480, jump: 1.5 };
   function crackCheck(w) {
     if (!w || w.bits !== 16 || !w.pcm || w.pcm.length < 4) return null;
     var ch = w.channels || 1, n = Math.floor(w.pcm.length / 2), dv = new DataView(w.pcm.buffer, w.pcm.byteOffset, n * 2);
-    var per = Math.max(1, Math.round(w.rate * ch * 0.02)), wins = [], sum = 0, cnt = 0, clip = 0, clipAt = -1, jump = 0, jumpAt = 0;
+    var per = Math.max(1, Math.round(w.rate * ch * 0.02)), need = Math.max(1, Math.ceil(per * CRACK.clip)), cnt = 0, hit = 0, clip = 0, clipAt = 0, jump = 0, jumpAt = 0;
     for (var i = 0; i < n; i++) {
-      var x = dv.getInt16(i * 2, true) / 32768, a = x < 0 ? -x : x;
-      if (a >= 0.995) { clip++; if (clipAt < 0) clipAt = i; }
+      var x = dv.getInt16(i * 2, true) / 32768;
+      if (x >= 0.995 || x <= -0.995) hit++;
       if (i >= ch) { var d = Math.abs(x - dv.getInt16((i - ch) * 2, true) / 32768); if (d > jump) { jump = d; jumpAt = i; } }
-      sum += x * x; cnt++;
-      if (cnt === per || i === n - 1) { wins.push(Math.sqrt(sum / cnt)); sum = 0; cnt = 0; }
+      if (++cnt === per || i === n - 1) { if (hit > clip) { clip = hit; clipAt = i - cnt + 1; } cnt = 0; hit = 0; }
     }
-    var loud = wins.filter(function (r) { return r > 0.01; }), base = loud.length ? loud.reduce(function (t, r) { return t + r; }, 0) / loud.length : 0, peak = 0, peakAt = 0;
-    wins.forEach(function (r, k) { if (r > peak) { peak = r; peakAt = k; } });
-    var ratio = base ? peak / base : 0, why = [], at = -1, sec = function (smp) { return Math.round(smp / ch / w.rate * 10) / 10; };
-    if (ratio > CRACK.ratio) { why.push('크기가 평균의 ' + ratio.toFixed(1) + '배'); at = sec(peakAt * per); }
-    if (clip > CRACK.clip) { why.push('한계에 닿은 점 ' + clip + '개'); if (at < 0) at = sec(clipAt); }
+    var why = [], at = -1, sec = function (smp) { return Math.round(smp / ch / w.rate * 10) / 10; };
+    if (clip >= need) { why.push('20ms 안에 한계에 닿은 점 ' + clip + '개'); at = sec(clipAt); }
     if (jump > CRACK.jump) { why.push('튐 ' + jump.toFixed(2)); if (at < 0) at = sec(jumpAt); }
-    return { bad: why.length > 0, at: at < 0 ? 0 : at, ratio: Math.round(ratio * 10) / 10, clip: clip, jump: Math.round(jump * 100) / 100, why: why.join(' · ') };
+    return { bad: why.length > 0, at: at < 0 ? 0 : at, clip: clip, jump: Math.round(jump * 100) / 100, why: why.join(' · ') };
   }
 
   /** 순수 함수 - 초 → srt 시각 "00:01:02,345". */

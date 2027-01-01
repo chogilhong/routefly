@@ -93,12 +93,15 @@ assert.strictEqual(V.parseWav(big.buffer.slice(big.byteOffset, big.byteOffset + 
 const voiceLike = (sec, f) => Array.from({ length: 24000 * sec }, (_, i) => { const t = i / 24000, env = 0.2 + 0.15 * Math.sin(2 * Math.PI * 3 * t) ** 2; return Math.round(32767 * (f ? f(t, env) : env * Math.sin(2 * Math.PI * 220 * t))); });
 const ok0 = V.crackCheck(V.parseWav(wav(voiceLike(2))));
 assert.strictEqual(ok0.bad, false, JSON.stringify(ok0));
-assert.ok(ok0.ratio < V.CRACK.ratio && ok0.clip === 0);
-// 1.2초 자리에 0.2초 찢어진 소리(한계까지 닿는 큰 소리) - 그 자리를 짚음
+assert.ok(ok0.clip === 0 && ok0.jump <= V.CRACK.jump);
+// 1.2초 자리에 0.2초 찢어진 소리(한계까지 닿는 큰 소리 - 한 조각에 수백 점) - 그 자리를 짚음
 const cr = V.crackCheck(V.parseWav(wav(voiceLike(2, (t, env) => (t >= 1.2 && t < 1.4 ? Math.max(-1, Math.min(0.9999, 3 * Math.sin(2 * Math.PI * 220 * t))) : env * Math.sin(2 * Math.PI * 220 * t))))));
 assert.strictEqual(cr.bad, true);
 assert.ok(cr.at >= 1.2 && cr.at < 1.4, String(cr.at));
-assert.ok(/크기가 평균의 .*배/.test(cr.why) && /한계에 닿은 점/.test(cr.why), cr.why);
+assert.ok(/20ms 안에 한계에 닿은 점 \d+개/.test(cr.why), cr.why);
+// 한계에 닿은 점이 흩어져 있으면(한 조각에 몇 개씩) 의심하지 않음 - 멀쩡한 줄의 최대 28점(PC-357)
+const sp = voiceLike(2); for (let k = 0; k < 40; k++) sp[k * 1000 + 7] = 32767;
+assert.strictEqual(V.crackCheck(V.parseWav(wav(sp))).bad, false);
 // 한 점만 튀는 것(딸깍 소리)
 const clk = voiceLike(2); clk[30000] = 32767; clk[30001] = -32768;
 const ck = V.crackCheck(V.parseWav(wav(clk)));
