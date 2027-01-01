@@ -72,7 +72,7 @@
   function render() {
     var o = opts(), ul = $('vcLines');
     ul.innerHTML = '';
-    var xs = lines($('vcText').value), done = 0, secs = 0, chars = 0, bill = 0, billSeen = {}, cast = V.castOf($('vcText').value).cast;
+    var xs = lines($('vcText').value), done = 0, secs = 0, chars = 0, bill = 0, billSeen = {}, cast = V.castOf($('vcText').value).cast, warned = 0;
     castPaint();
     xs.forEach(function (x, i) {
       var li = document.createElement('li'), no = document.createElement('span'), sp = document.createElement('div'), sm = document.createElement('small'), bt = document.createElement('div'), play = document.createElement('button'), redo = document.createElement('button');
@@ -82,8 +82,11 @@
       if (L.who) sp.title = L.who + ' - ' + (L.voice || '작업 목소리') + ' · ' + L.rate + '%';
       if (say !== shown(L.text)) { var rd = document.createElement('span'); rd.className = 'rd'; rd.textContent = say; sp.appendChild(rd); }   // 읽는 말이 다르면 아래에 작게
       var d = c && !c.err ? c.wav.pcm.length / (c.wav.rate * c.wav.channels * c.wav.bits / 8) : 0;
-      sm.className = 'st'; sm.textContent = c && c.err ? V.failText(c.why) : c ? d.toFixed(1) + '초 · 만듦' : say.length + '자 · 아직';
-      li.className = c && c.err ? 'bad' : c ? 'ok' : '';
+      if (c && !c.err && c.chk === undefined) c.chk = V.crackCheck(c.wav);   // 깨진 소리 찾기(2027-01-01 홍TV님 "자동 찾기 넣기" - PC-355) - 한 번만 재어 둠
+      var ck = c && !c.err && c.chk && c.chk.bad ? c.chk : null;
+      if (ck) warned++;
+      sm.className = 'st'; sm.textContent = c && c.err ? V.failText(c.why) : c ? d.toFixed(1) + '초 · 만듦' + (ck ? ' · ⚠ 깨진 소리 의심 ' + ck.at.toFixed(1) + '초쯤(' + ck.why + ') - 🔊 로 들어 보고 ↻ 로 다시' : '') : say.length + '자 · 아직';
+      li.className = c && c.err ? 'bad' : ck ? 'ok warn' : c ? 'ok' : '';
       if (c && !c.err) { done++; secs += d; }
       chars += say.length;
       var bk = cacheKey(L.voice, L.rate, say);   // 쓰는 글자 - 서버가 세는 대로(Azure 꼬리표 포함, PC-269), 같은 줄은 한 번만 만드니 한 번만(PC-270 - make() 의 seen 과 같게)
@@ -105,7 +108,7 @@
     if (nowLine >= 0 && ul.children[nowLine]) ul.children[nowLine].classList.add('now');   // 다시 그려도 읽는 줄 밝힘은 그대로
     // 줄 요약 - 만든 줄 · 글(읽는 글 길이) · 쓰는 글자(한도에서 빠지는 셈 - "이번 작업" 과 같음) · 길이(만든 것은 실제, 남은 것은 1초 약 6.9글자로 어림)
     $('vcSum').innerHTML = '';
-    [['줄', xs.length], ['만듦', done + ' / ' + xs.length], ['글', chars.toLocaleString() + '자'], ['쓰는 글자', bill.toLocaleString()], [done === xs.length && xs.length ? '길이' : '길이(어림)', clock(done === xs.length ? secs + (xs.length - 1) * o.gap / 1000 : chars / 6.9 + (xs.length - 1) * o.gap / 1000)]]
+    [['줄', xs.length], ['만듦', done + ' / ' + xs.length], ['글', chars.toLocaleString() + '자'], ['쓰는 글자', bill.toLocaleString()], [done === xs.length && xs.length ? '길이' : '길이(어림)', clock(done === xs.length ? secs + (xs.length - 1) * o.gap / 1000 : chars / 6.9 + (xs.length - 1) * o.gap / 1000)]].concat(warned ? [['⚠ 깨진 소리 의심', warned + '줄']] : [])
       .forEach(function (p) { var s2 = document.createElement('span'), b = document.createElement('b'); s2.textContent = p[0] + ' '; b.textContent = p[1]; s2.appendChild(b); $('vcSum').appendChild(s2); });
     $('vcProg').style.width = xs.length ? Math.round(done / xs.length * 100) + '%' : '0';
   }

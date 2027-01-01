@@ -182,6 +182,33 @@
     return { wav: out, times: times };
   }
 
+  /**
+   * 순수 함수 - 깨진 소리 찾기(2027-01-01 홍TV님 "자동 찾기 넣기" - top-pay 18번 "대통령" 첫소리가 Azure 가 준 소리부터 찢어져 있었는데
+   * 받아쓰기 · 줄 평균 크기로는 안 드러남, PC-355). 16비트 소리만(아니면 null). 20ms 조각마다 크기(RMS)를 재어
+   * ① 가장 큰 조각이 소리 나는 조각 평균의 CRACK.ratio 배를 넘거나 ② 한계(0.995)에 닿은 점이 CRACK.clip 개 넘거나 ③ 이웃 점 사이 튐이 CRACK.jump 를 넘으면 의심.
+   * → { bad, at(그 줄 안 초), ratio, clip, jump, why }. 기준은 PC-355 가 잰 것(깨진 18번 3.3배 · 다시 만든 것 2.1배).
+   */
+  var CRACK = { ratio: 3, clip: 2, jump: 1.2 };
+  function crackCheck(w) {
+    if (!w || w.bits !== 16 || !w.pcm || w.pcm.length < 4) return null;
+    var ch = w.channels || 1, n = Math.floor(w.pcm.length / 2), dv = new DataView(w.pcm.buffer, w.pcm.byteOffset, n * 2);
+    var per = Math.max(1, Math.round(w.rate * ch * 0.02)), wins = [], sum = 0, cnt = 0, clip = 0, clipAt = -1, jump = 0, jumpAt = 0;
+    for (var i = 0; i < n; i++) {
+      var x = dv.getInt16(i * 2, true) / 32768, a = x < 0 ? -x : x;
+      if (a >= 0.995) { clip++; if (clipAt < 0) clipAt = i; }
+      if (i >= ch) { var d = Math.abs(x - dv.getInt16((i - ch) * 2, true) / 32768); if (d > jump) { jump = d; jumpAt = i; } }
+      sum += x * x; cnt++;
+      if (cnt === per || i === n - 1) { wins.push(Math.sqrt(sum / cnt)); sum = 0; cnt = 0; }
+    }
+    var loud = wins.filter(function (r) { return r > 0.01; }), base = loud.length ? loud.reduce(function (t, r) { return t + r; }, 0) / loud.length : 0, peak = 0, peakAt = 0;
+    wins.forEach(function (r, k) { if (r > peak) { peak = r; peakAt = k; } });
+    var ratio = base ? peak / base : 0, why = [], at = -1, sec = function (smp) { return Math.round(smp / ch / w.rate * 10) / 10; };
+    if (ratio > CRACK.ratio) { why.push('크기가 평균의 ' + ratio.toFixed(1) + '배'); at = sec(peakAt * per); }
+    if (clip > CRACK.clip) { why.push('한계에 닿은 점 ' + clip + '개'); if (at < 0) at = sec(clipAt); }
+    if (jump > CRACK.jump) { why.push('튐 ' + jump.toFixed(2)); if (at < 0) at = sec(jumpAt); }
+    return { bad: why.length > 0, at: at < 0 ? 0 : at, ratio: Math.round(ratio * 10) / 10, clip: clip, jump: Math.round(jump * 100) / 100, why: why.join(' · ') };
+  }
+
   /** 순수 함수 - 초 → srt 시각 "00:01:02,345". */
   function srtTime(sec) {   // 음수는 0(cut-core srtTime 과 같게 - 2026-12-26 점검: "-1:-1:-1,000" 이었음)
     var ms = Math.max(0, Math.round((+sec || 0) * 1000)), h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, s = Math.floor(ms / 1000) % 60, r = ms % 1000;
@@ -444,7 +471,7 @@
     return '실패 - ' + m;
   }
 
-  var api = { failText: failText, lines: lines, castOf: castOf, castLine: castLine, voiced: voiced, spoken: spoken, shown: shown, clock: clock, cacheKey: cacheKey, parseWav: parseWav, joinWav: joinWav, srtTime: srtTime, srt: srt, enSrt: enSrt,
+  var api = { failText: failText, lines: lines, castOf: castOf, castLine: castLine, voiced: voiced, spoken: spoken, shown: shown, clock: clock, cacheKey: cacheKey, parseWav: parseWav, joinWav: joinWav, crackCheck: crackCheck, CRACK: CRACK, srtTime: srtTime, srt: srt, enSrt: enSrt,
     sinoNum: sinoNum, autoNum: autoNum, digitLines: digitLines, lineAt: lineAt, lineStart: lineStart, voiceLabel: voiceLabel, isGoogle: isGoogle, parseDict: parseDict, setDict: setDict, fromFile: fromFile, projKeys: projKeys, projFile: projFile, readProj: readProj, usageLine: usageLine, b64: b64, unb64: unb64,
     lineNumbers: lineNumbers, isNewText: isNewText, handoff: handoff, space: space, playSig: playSig, resumeFrom: resumeFrom, usageText: usageText, billedGuess: billedGuess, favSplit: favSplit, favToggle: favToggle, voiceGroups: voiceGroups };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

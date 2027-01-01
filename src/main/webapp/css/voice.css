@@ -111,6 +111,8 @@ main.vc.help-on::before{content:'';position:fixed;inset:0;background:rgba(0,0,0,
 #vcLines .rd::after{content:'}';}
 #vcLines .st{grid-column:2;font-size:12px;color:var(--dim)}
 #vcLines li.bad .st{color:#ff8787}
+#vcLines li.warn .no{background:rgba(255,184,77,.15);border-color:var(--warn);color:var(--warn)}
+#vcLines li.warn .st{color:var(--warn);font-weight:700}   /* 깨진 소리 의심(2027-01-01 - PC-355) */
 #vcLines .bt{grid-row:1 / span 2;grid-column:3;display:flex;gap:6px}
 #vcLines .bt button{padding:6px 9px;min-height:34px}
 @media(max-width:560px){.vc-f.wide{grid-column:auto}

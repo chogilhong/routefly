@@ -88,6 +88,26 @@ assert.strictEqual(V.parseWav(fl.buffer.slice(fl.byteOffset, fl.byteOffset + fl.
 // data 크기가 실제보다 크게 적혀도(스트림 응답) 남은 만큼
 const big = Buffer.from(wav([5, 6])); big.writeUInt32LE(0xFFFFFFFF, 40);
 assert.strictEqual(V.parseWav(big.buffer.slice(big.byteOffset, big.byteOffset + big.length)).pcm.length, 4);
+// 깨진 소리 찾기(2027-01-01 - PC-355 top-pay 18번). 지어낸 소리(웹에는 실제 wav 가 없음 - 기준은 PC 가 실제 18번 옛 · 새 소리로 견줌):
+// 2초 말소리 닮은 소리(크기가 오르내리는 220Hz, 가장 큰 곳 약 0.35)
+const voiceLike = (sec, f) => Array.from({ length: 24000 * sec }, (_, i) => { const t = i / 24000, env = 0.2 + 0.15 * Math.sin(2 * Math.PI * 3 * t) ** 2; return Math.round(32767 * (f ? f(t, env) : env * Math.sin(2 * Math.PI * 220 * t))); });
+const ok0 = V.crackCheck(V.parseWav(wav(voiceLike(2))));
+assert.strictEqual(ok0.bad, false, JSON.stringify(ok0));
+assert.ok(ok0.ratio < V.CRACK.ratio && ok0.clip === 0);
+// 1.2초 자리에 0.2초 찢어진 소리(한계까지 닿는 큰 소리) - 그 자리를 짚음
+const cr = V.crackCheck(V.parseWav(wav(voiceLike(2, (t, env) => (t >= 1.2 && t < 1.4 ? Math.max(-1, Math.min(0.9999, 3 * Math.sin(2 * Math.PI * 220 * t))) : env * Math.sin(2 * Math.PI * 220 * t))))));
+assert.strictEqual(cr.bad, true);
+assert.ok(cr.at >= 1.2 && cr.at < 1.4, String(cr.at));
+assert.ok(/크기가 평균의 .*배/.test(cr.why) && /한계에 닿은 점/.test(cr.why), cr.why);
+// 한 점만 튀는 것(딸깍 소리)
+const clk = voiceLike(2); clk[30000] = 32767; clk[30001] = -32768;
+const ck = V.crackCheck(V.parseWav(wav(clk)));
+assert.strictEqual(ck.bad, true); assert.ok(/튐/.test(ck.why), ck.why); assert.ok(ck.at >= 1.2 && ck.at <= 1.3, String(ck.at));   // 30000점 = 1.25초(0.1초로 반올림)
+// 조용한 소리 · 16비트가 아닌 것
+assert.strictEqual(V.crackCheck(V.parseWav(wav(new Array(24000).fill(0)))).bad, false);
+assert.strictEqual(V.crackCheck({ rate: 24000, channels: 1, bits: 8, pcm: new Uint8Array(10) }), null);
+assert.strictEqual(V.crackCheck(null), null);
+
 
 // 이어 붙이기 - 1초 + 0.5초, 줄 사이 300ms
 const b = V.parseWav(wav(new Array(12000).fill(-7)));
