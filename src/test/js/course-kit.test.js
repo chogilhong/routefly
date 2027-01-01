@@ -1844,6 +1844,11 @@ eq("calcEval 계산기", ["12+3×4", "10−4−3", "-3÷2", "50%", "200×15%", "
     var jp = { sido: "경상남도", sidos: ["경상남도", "전라남도"], sidos_partial: true, warn: { tm: "x", lines: [{ type: "강풍주의보", areas: "전북", mine: false }] } };   // PC-360: 들머리 일부 시도를 못 물음
     eq("safetyRows 못 본 시도가 있으면 없음이라 하지 않음", RF.safetyRows(jp, noon, false)[0].icon + RF.safetyRows(jp, noon, false)[0].val, "❔확인한 시 · 도에는 없음 - 들머리 일부 시 · 도는 확인하지 못함");
     eq("safetyRows 시도를 모르면 없음이라 하지 않음(PC-361)", RF.safetyRows({ warn: jp.warn }, noon, false)[0].icon + RF.safetyRows({ warn: jp.warn }, noon, false)[0].val, "❔지금 확인하지 못함 - 기상청 특보 화면에서 확인");
+    var jm = { sido: "경상남도", sidos: ["경상남도", "전남광주통합특별시", "전북특별자치도"], warn: { tm: "x", lines: [{ type: "강풍주의보", mine: true, where: ["전남", "전북"] }, { type: "대설주의보", mine: true, where: ["전남"] }] } };
+    eq("safetyRows 여러 시 · 도 산은 어느 시 · 도 특보인지(홍TV님 \"⛑ 칸에도 전남 · 전북\")", RF.safetyRows(jm, noon, false).slice(0, 2).map(function (x) { return x.label + "=" + x.val; }), ["강풍주의보=전남 · 전북 발효 중", "대설주의보=전남 발효 중"]);
+    jm.warn.lines.forEach(function (l) { l.mine = false; });
+    eq("safetyRows 여러 시 · 도 산 특보 없음", RF.safetyRows(jm, noon, false)[0].val, "경남 · 전남 · 전북에 발효 중인 특보 없음");
+    eq("safetyRows 영어는 한글 이름 없이", RF.safetyRows(jm, noon, true)[0].val, "None in effect");
     eq("safetyRows 저녁은 내일 자외선", RF.safetyRows(j, eve, false).pop().label + " " + RF.safetyRows(j, eve, false).pop().val, "자외선(내일 가장 높을 때) 6 높음");
     eq("safetyRows 영어", RF.safetyRows(j, noon, true).slice(0, 3).map(function (x) { return x.label + "=" + x.val; }),
         ["Strong wind advisory=in effect here", "Nationwide=Strong wind advisory · Dry air warning", "Wildfire risk=High (61)"]);

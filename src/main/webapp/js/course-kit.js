@@ -6403,9 +6403,14 @@
         if (!j) return out;
         if (!j.unavailable && j.warn && j.warn.lines) {
             var mine = j.warn.lines.filter(function (l) { return l.mine; }), all = j.warn.lines.map(function (l) { return warnName(l.type, en); });
-            if (mine.length) mine.forEach(function (l) { out.push({ icon: "⚠", label: warnName(l.type, en), val: t("내 지역 발효 중", "in effect here"), cls: "bad", alert: true }); });
+            var shortSido = function (s) {   // SafetyServlet.shortSido 와 같은 줄임("전남광주통합특별시" → 전남)
+                var m = /^(전라남|전남|전라북|전북|충청남|충남|충청북|충북|경상남|경남|경상북|경북)/.exec(s = String(s || ""));
+                return m ? m[1].charAt(0) + (m[1].length > 2 ? m[1].charAt(2) : m[1].charAt(1)) : s.slice(0, 2);
+            };
+            var sidos = !en && j.sidos && j.sidos.length > 1 ? j.sidos.map(shortSido) : null;   // 여러 시 · 도에 걸친 산(들머리 시도까지) - 어느 시 · 도 특보인지 적음(홍TV님 "⛑ 칸에도 전남 · 전북 적어줘", 영어는 한글 이름을 빼고 전처럼)
+            if (mine.length) mine.forEach(function (l) { out.push({ icon: "⚠", label: warnName(l.type, en), val: sidos && l.where && l.where.length ? l.where.join(" · ") + " 발효 중" : t("내 지역 발효 중", "in effect here"), cls: "bad", alert: true }); });
             else if (j.sidos_partial || !j.sido) out.push({ icon: "❔", label: t("기상특보", "Weather warnings"), val: !j.sido ? t("지금 확인하지 못함 - 기상청 특보 화면에서 확인", "Could not be checked just now - see the KMA warning map") : t("확인한 시 · 도에는 없음 - 들머리 일부 시 · 도는 확인하지 못함", "None in the provinces checked - some trailhead provinces could not be checked"), cls: "", href: WARN_URL });   // 못 물은 시도가 있으면 "없음" 이라 하지 않음(PC-360)
-            else out.push({ icon: "✅", label: t("기상특보", "Weather warnings"), val: t("발효 중인 특보 없음", "None in effect"), cls: "" });   // "내 지역 없음" 은 비가 안 온다는 뜻으로 읽혔음(2026-11-14 홍TV님)
+            else out.push({ icon: "✅", label: t("기상특보", "Weather warnings"), val: sidos ? sidos.join(" · ") + "에 발효 중인 특보 없음" : t("발효 중인 특보 없음", "None in effect"), cls: "" });   // "내 지역 없음" 은 비가 안 온다는 뜻으로 읽혔음(2026-11-14 홍TV님)
             if (all.length) out.push({ icon: "🗺", label: t("전국 특보", "Nationwide"), val: all.join(" · "), cls: "", href: WARN_URL });   // 누르면 기상청 특보 화면(지역은 늘어놓지 않음, 2026-11-20 홍TV님)
         }
         var rr = rainRow(j.rain, en);   // 🌧 레이더 비구름(2026-11-14 홍TV님) - 특보 다음
