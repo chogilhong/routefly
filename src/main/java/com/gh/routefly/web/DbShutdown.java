@@ -11,6 +11,12 @@ public class DbShutdown implements ServletContextListener {
     @Override
     public void contextInitialized(ServletContextEvent e) {
         Radar.start();
+        // 배포마다 옛 판이 남는지 보는 한 줄(PC-380 - 서버 남은 메모리가 배포마다 줄었음): 클래스 수 · 메타가 판마다 늘고 "옛 판 스레드" 가 있으면 그 스레드가 붙잡음
+        try {
+            org.apache.logging.log4j.LogManager.getLogger(DbShutdown.class).info("[LEAKS] 기동 - {}", Leaks.report(DbShutdown.class.getClassLoader()));
+        } catch (RuntimeException | Error x) {
+            // 재기만 못 함 - 기동은 그대로
+        }
     }
 
     @Override
@@ -27,5 +33,7 @@ public class DbShutdown implements ServletContextListener {
         GoogleTts.shutdown();
         Db.close();
         Leaks.deregisterDrivers(DbShutdown.class.getClassLoader());
+        // 로그도 맨 마지막에 닫음(PC-380) - log4j-core 는 웹앱 안에서 스스로 닫지 않아(log4j-jakarta-web 없음) 옛 판의 로그 파일 · 설정이 열린 채 남았음
+        org.apache.logging.log4j.LogManager.shutdown();
     }
 }

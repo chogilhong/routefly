@@ -35,6 +35,13 @@ public class RedeployLeakTest {
         @Override public Logger getParentLogger() { return Logger.getGlobal(); }
     }
 
+    /** 톰캣 웹앱 로더처럼 getStateName 이 있는 시험용 로더. */
+    public static final class FakeWebappClassLoader extends ClassLoader {
+        private final String state;
+        FakeWebappClassLoader(String state) { this.state = state; }
+        public String getStateName() { return state; }
+    }
+
     @Test
     public void 드라이버_스레드_멈춤() throws Exception {
         List<Driver> before = Collections.list(DriverManager.getDrivers());
@@ -64,6 +71,16 @@ public class RedeployLeakTest {
             assertFalse(f + " 늘 http() 로", s.contains("HTTP.send("));
             assertTrue(f, s.contains("if (c == null) throw new java.io.IOException("));
         }
+        // PC-380: 뜰 때 옛 판을 붙잡은 스레드 · 클래스 수 · 메타를 한 줄로, 내려갈 때 로그도 닫음
+        Thread old = new Thread(() -> { }, "old-pump"), now = new Thread(() -> { }, "now-pump"), other = new Thread(() -> { }, "plain");
+        ClassLoader mine = new FakeWebappClassLoader("STARTED");
+        old.setContextClassLoader(new FakeWebappClassLoader("DESTROYED"));
+        now.setContextClassLoader(mine);
+        other.setContextClassLoader(new ClassLoader() {});
+        assertEquals(List.of("old-pump"), Leaks.staleThreads(List.of(old, now, other), mine));
+        assertTrue(Leaks.report(mine).matches("클래스 \\d+개\\(지금까지 내림 \\d+\\) · 힙 \\d+/\\d+MB\\(최대 -?\\d+\\) · 메타 \\d+MB · 옛 판 스레드 \\d+.*"));
+        assertTrue(sd.contains("Leaks.report(DbShutdown.class.getClassLoader())"));
+        assertTrue("로그는 맨 마지막", sd.indexOf("org.apache.logging.log4j.LogManager.shutdown();") > sd.indexOf("Leaks.deregisterDrivers("));
         assertTrue(src("src/main/java/com/gh/routefly/web/Feedback.java").contains("void shutdown() {\n        mailer.shutdownNow();\n        mailer.shutdown();"));   // PC-353
     }
 }

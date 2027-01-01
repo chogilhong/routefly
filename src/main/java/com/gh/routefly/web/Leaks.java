@@ -36,6 +36,38 @@ public final class Leaks {
         }
     }
 
+    /**
+     * 순수 함수 - 옛 웹앱(멈춘 톰캣 웹앱 클래스 로더)을 붙잡고 도는 스레드 이름(PC-380: 배포마다 서버 남은 메모리가 줄어 - 남은 스레드가 있으면 그 판 전체가 남음).
+     * 톰캣 로더는 getStateName()(STARTED · STOPPED · DESTROYED …)이 있음 - 지금 판(mine)과 다른 로더이고 STARTED · STARTING 이 아니면 옛 판.
+     */
+    static java.util.List<String> staleThreads(Iterable<Thread> threads, ClassLoader mine) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        for (Thread t : threads) {
+            ClassLoader l = t.getContextClassLoader();
+            if (l == null || l == mine || !l.getClass().getName().contains("WebappClassLoader")) continue;
+            String st;
+            try {
+                st = String.valueOf(l.getClass().getMethod("getStateName").invoke(l));
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                continue;
+            }
+            if (!st.startsWith("START")) out.add(t.getName());
+        }
+        return out;
+    }
+
+    /** 웹앱이 뜰 때 한 줄(PC-380) - 불러온 · 내린 클래스 수, 힙 · 메타 공간, 옛 판을 붙잡은 스레드. 판마다 클래스 수 · 메타가 늘고 내린 수가 그대로면 옛 판이 남는 것. */
+    static String report(ClassLoader mine) {
+        java.lang.management.ClassLoadingMXBean cl = java.lang.management.ManagementFactory.getClassLoadingMXBean();
+        java.lang.management.MemoryUsage heap = java.lang.management.ManagementFactory.getMemoryMXBean().getHeapMemoryUsage();
+        long meta = 0;
+        for (java.lang.management.MemoryPoolMXBean p : java.lang.management.ManagementFactory.getMemoryPoolMXBeans())
+            if (p.getName().contains("Metaspace")) meta += p.getUsage().getUsed();
+        java.util.List<String> stale = staleThreads(Thread.getAllStackTraces().keySet(), mine);
+        return "클래스 " + cl.getLoadedClassCount() + "개(지금까지 내림 " + cl.getUnloadedClassCount() + ") · 힙 " + (heap.getUsed() >> 20) + "/" + (heap.getCommitted() >> 20)
+                + "MB(최대 " + (heap.getMax() >> 20) + ") · 메타 " + (meta >> 20) + "MB · 옛 판 스레드 " + stale.size() + (stale.isEmpty() ? "" : " " + stale);
+    }
+
     /** 이 웹앱(loader)이 올린 JDBC 드라이버를 내림(톰캣 clearReferencesJdbc 경고 - PC-352). 내린 수. */
     public static int deregisterDrivers(ClassLoader loader) {
         int n = 0;
