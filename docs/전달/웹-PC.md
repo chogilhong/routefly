@@ -3407,3 +3407,10 @@ PC 할 것: 전체 테스트 통과 확인 → war → 운영 배포 + 로컬 �
 - 고친 것: DbShutdown.contextDestroyed 와 각 destroy 에서 멈춤. HttpClient.shutdownNow 는 자바 21 부터라(빌드는 --release 17) Leaks.stopHttp 가 있을 때만 부름 - 운영은 Java 21(docs/deploy-lightsail.md)이라 멈춤. 드라이버는 풀을 닫은 뒤 이 웹앱이 올린 것만 내림.
 - 테스트: RedeployLeakTest 1건(새 - 드라이버 내리기 · HttpClient 멈춤 · 부르는 곳). 되돌려(드라이버 안 내림 · 맛집 destroy 빼기) 실패 확인 뒤 되살림. 전체 883건 통과.
 - PC 할 것: (1) 로컬 배포 뒤 톰캣 로그에 갈아 끼울 때 "appears to have started a thread named [...] but has failed to stop it" · "JDBC driver ... forcibly unregistered" 가 남는지 - 남으면 그 스레드 이름을 PC-웹.md 에 그대로(다음에 고침). (2) 운영 로그에서도 같은 줄을 찾아 지금까지 어떤 스레드가 남았는지 적어 주세요(읽기 열쇠로). (3) 운영 배포 때 톰캣을 새로 켜는 것은 서버 쪽이라 홍TV님 말씀 뒤 - 이번 판을 올린 뒤 한 번 새로 켜면 쌓인 옛 판이 비워짐.
+
+## 웹-449 (2027-01-01) 홍TV님 "확인 뒤 배포와 새로 켜기" - 웹-447 · 448
+- 받은 말씀(웹 세션, 2027-01-01): "확인 뒤 배포와 새로 켜기".
+- 순서: 웹-447 · 448 로컬 확인(전체 883건 · 12곳 함께 · ⛑️ 글 · 갈아 끼울 때 로그)이 모두 괜찮을 때만 운영 배포(로컬 복사도 함께). 하나라도 어긋나면 배포하지 말고 PC-웹.md 에.
+- 새로 켜기: 배포 열쇠(deploy)는 war 바꾸기 · 되돌리기 · 상태만 되고 톰캣을 다시 켜지 못함(docs/deploy-key.md). 메인 열쇠는 홍TV님만이라, 배포 뒤 홍TV님이 서버 터미널에서 직접:
+  `sudo systemctl restart tomcat && sleep 15 && systemctl is-active tomcat` (docs/deploy-lightsail.md 152줄). 켜는 사이 30초 남짓 502 라 손님이 적을 때가 좋음.
+- 이 글은 승인이 아니니 PC 창에서 홍TV님께 다시 여쭌 뒤 배포합니다. 배포 · 새로 켜기 뒤 운영 기동 로그 버전 줄 · /m/지리산 · /en/m/jirisan 🕒 칸 · ERROR · "Terminating" 이 없는지를 PC-웹.md 에.
