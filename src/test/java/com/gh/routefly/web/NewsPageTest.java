@@ -62,10 +62,10 @@ public class NewsPageTest {
     public void 코스_모음_맨_위_한_줄() throws Exception {
         String l = NewsServlet.line(news(), false);
         String m = read("src/main/java/com/gh/routefly/web/MountainServlet.java");
-        assertEquals("<p class=\"newsTop\"><a href=\"../news/#playmcp\">📢 🤖 루트플라이가 카카오 PlayMCP 에 들어갔어요 ›</a></p>", l);
+        assertEquals("가장 새 글", "<p class=\"newsTop\"><a href=\"../news/#ask-box\">📢 💬 코스 모음에서 바로 물어보세요 ›</a></p>", l);
         assertEquals("<main>" + l + "<h1>", NewsServlet.top("<main><h1>", news(), false));
         assertEquals("소식이 없으면 그대로", "<main><h1>", NewsServlet.top("<main><h1>", new JsonArray(), false));
-        assertEquals("영어 /en/m/", "<p class=\"newsTop\"><a href=\"../../en/news/#playmcp\">📢 🤖 routefly is now on Kakao PlayMCP ›</a></p>", NewsServlet.line(news(), true));
+        assertEquals("영어 /en/m/", "<p class=\"newsTop\"><a href=\"../../en/news/#ask-box\">📢 💬 Ask right from the trail list ›</a></p>", NewsServlet.line(news(), true));
         assertTrue(m.contains("() -> NewsServlet.top(withFire(MountainEn.indexPage("));
         assertTrue(m.contains("() -> NewsServlet.top(withFire(indexPage("));
         assertTrue("사이트맵", read("src/main/java/com/gh/routefly/web/SitemapServlet.java").contains("\"/news/\", \"/en/news/\""));
