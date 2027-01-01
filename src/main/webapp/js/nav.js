@@ -63,6 +63,7 @@
         if (/\/(en\/)?m\/[^/]+$/.test(path)) return "./";
         if (/\/c\/[^/]+$/.test(path)) return "../m/";
         if (/\/tide\/[^/]+$/.test(path)) return "../tidefly.html";
+        if (/\/(en\/)?news\/$/.test(path)) return "../m/";   // 📢 소식 → 코스 모음(영어는 /en/m/, 2027-01-01 홍TV님 "뒤로 가거나 닫거나 해서 전 화면으로")
         return null;
     }
 

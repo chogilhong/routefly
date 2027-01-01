@@ -29,6 +29,8 @@ assert.strictEqual(N.backHref("/routefly/m/%EA%B0%80%EB%A6%AC%EC%82%B0"), "./", 
 assert.strictEqual(N.backHref("/routefly/en/m/garisan"), "./", "영어 산 페이지");
 assert.strictEqual(N.backHref("/routefly/c/frst-1"), "../m/", "코스 페이지 → 코스 모음");
 assert.strictEqual(N.backHref("/routefly/tide/x1"), "../tidefly.html", "출조 포인트 → 출조");
+assert.strictEqual(N.backHref("/routefly/news/"), "../m/", "소식 → 코스 모음");
+assert.strictEqual(N.backHref("/routefly/en/news/"), "../m/", "영어 소식 → 영어 코스 모음");
 assert.strictEqual(N.backHref("/routefly/m/"), null, "코스 모음은 첫 화면 - 단추 없음");
 assert.strictEqual(N.backHref("/routefly/series.html"), null);
 // 지도 화면(메뉴만큼 줄인 고정 칸) - 따라가기는 아님(코스 목록일 때만 메뉴, 지도면 숨김)
