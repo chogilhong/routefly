@@ -21,6 +21,7 @@ public class DbShutdown implements ServletContextListener {
         // 옛 판을 붙잡던 스레드 · 드라이버(PC-352 - 켠 채 여러 번 갈아 끼운 뒤 운영 톰캣이 메모리 부족으로 꺼졌음)
         Feedback.STORE.shutdown();
         NowBlock.shutdown();
+        WxServlet.shutdown();   // rf-wx 일꾼(PC-364)
         OpenApi.shutdown();
         VoiceServlet.shutdownHttp();
         GoogleTts.shutdown();

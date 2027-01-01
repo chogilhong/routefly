@@ -51,7 +51,7 @@ public class RedeployLeakTest {
         assertFalse(Leaks.stopHttp(null));
 
         String sd = src("src/main/java/com/gh/routefly/web/DbShutdown.java");
-        for (String call : new String[] {"Feedback.STORE.shutdown();", "NowBlock.shutdown();", "OpenApi.shutdown();", "VoiceServlet.shutdownHttp();", "GoogleTts.shutdown();",
+        for (String call : new String[] {"Feedback.STORE.shutdown();", "NowBlock.shutdown();", "WxServlet.shutdown();", "OpenApi.shutdown();", "VoiceServlet.shutdownHttp();", "GoogleTts.shutdown();",
                 "Leaks.deregisterDrivers(DbShutdown.class.getClassLoader());"})
             assertTrue("웹앱이 내려갈 때 " + call, sd.contains(call));
         assertTrue("드라이버는 풀을 닫은 뒤", sd.indexOf("Db.close();") < sd.indexOf("Leaks.deregisterDrivers("));

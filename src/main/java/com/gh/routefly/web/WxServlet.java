@@ -33,6 +33,11 @@ public class WxServlet extends HttpServlet {
 
     @Override
     public void destroy() {
+        shutdown();
+    }
+
+    /** 일꾼 멈춤 - 서블릿 destroy 는 /api/wx 를 한 번이라도 받은 판에서만 돌아, 산 페이지 🕒 칸(NowBlock → WxServlet.at)만 쓴 판은 rf-wx 6개가 남았음(PC-364). DbShutdown 도 부름. */
+    static void shutdown() {
         POOL.shutdownNow();
     }
 
