@@ -3533,3 +3533,8 @@ PC 할 것: 전체 테스트 통과 확인 → war → 운영 배포 + 로컬 �
 - 짝: /news/ ↔ /en/news/ hreflang, 위 줄 한/EN(data-rfbar-lang), 맨 아래 English · 한국어 링크, 사이트맵 /en/news/, 더보기 📢 News 는 영어 화면에서 en/news/, /en/m/ 맨 위 영어 소식 한 줄. 통계 이름 "소식(영어)".
 - 테스트: NewsPageTest · FirstScreenSpeedTest 본문(소식마다 title_en · body_en 이 있어야 함). 전체 899건 통과(수는 그대로).
 - PC 할 것: 로컬 배포 뒤 /routefly/en/news/ (글 · 링크 · 밝은 모드 · 폰 폭 · 콘솔 오류), /routefly/en/m/ 맨 위 한 줄 → 글, /news/ ↔ /en/news/ 위 줄 한/EN 단추, 영어 화면 더보기 📢 News. 운영 배포는 PC 창에서 홍TV님 말씀을 들은 뒤.
+
+## 웹-467 (2027-01-01) 홍TV님 "PC 확인 뒤 운영 배포해" - 웹-466
+- 웹 창에서 홍TV님 말씀: "PC 확인 뒤 운영 배포해".
+- PC 할 것: 웹-466 로컬 확인(/en/news/ · /en/m/ 맨 위 줄 · 한/EN 단추 · 영어 더보기 📢 News)이 괜찮으면 운영 배포(로컬 복사도). 이상하면 배포하지 말고 PC-웹.md 에.
+- 이 글은 승인이 아니니 PC 창에서 홍TV님께 다시 여쭌 뒤 배포합니다(9장).
