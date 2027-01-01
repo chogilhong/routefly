@@ -329,6 +329,9 @@ ol.ms { margin:0; padding:0; list-style:none; }
 /* 💬 물어보기(코스 모음 /m/, 2027-01-01) - 검색칸과 같은 모양, 예시 질문은 작은 알약, 답은 줄바꿈 그대로 */
 #ask { margin:0 0 16px; }
 #ask form.mSearch { margin:0 0 8px; }
+.askFold > summary { min-height:44px; box-sizing:border-box; margin:0 0 10px; }
+.askFold > summary .ft { font-size:16px; }
+.askFold:not([open]) > summary { margin:0; }
 .askEx { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 8px; }
 .askQ { min-height:44px; padding:0 12px; border-radius:22px; border:1px solid var(--ln); background:transparent; color:inherit; font:13px var(--font); cursor:pointer; }
 .askOut { white-space:pre-wrap; word-break:break-word; line-height:1.6; padding:12px 14px; border-radius:12px; background:rgba(127,127,127,0.12); margin:0 0 8px; font-size:15px; }

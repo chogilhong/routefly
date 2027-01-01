@@ -2020,12 +2020,14 @@ public class MountainServlet extends HttpServlet {
      * 💬 코스 모음 물어보기 칸(한국어 /m/ 만, 2027-01-01) - 유료 AI 없이 Ask 가 질문의 산 이름과 낱말로 AI 창구(PlayMCP)와 같은 도구를 골라 같은 답 글.
      * 스크립트가 있어야 쓰므로 hidden 으로 두고 js/mountain.js 가 엶. 예시는 PlayMCP 안내 카드와 같은 질문.
      */
-    static final String ASK_BOX = "<section id=\"ask\" hidden><form class=\"mSearch askForm\" role=\"search\">"
+    // 펴고 접는 칸(2027-01-01 홍TV님 "펴지고 접히고 하게 해줘") - 처음은 펴 둠, 접으면 이 기기에 기억(mountain.js rf-ask-fold). data-keep - 다른 칸을 펴도 같이 접히지 않음(course-kit foldOne)
+    static final String ASK_BOX = "<section id=\"ask\" hidden><details class=\"fold askFold\" open data-keep=\"1\"><summary><span class=\"ft\">💬 산에 대해 물어보기</span>"
+            + "<span class=\"fs\">안전 · 날씨 · 코스 · 주차 · 화장실 …</span><span class=\"fa\">▾</span></summary><div class=\"fb\"><form class=\"mSearch askForm\" role=\"search\">"
             + "<input type=\"search\" name=\"q\" maxlength=\"" + Ask.MAX + "\" enterkeyhint=\"send\" autocomplete=\"off\" required aria-label=\"산에 대해 물어보기\" placeholder=\"💬 예: 지리산 오늘 산행 안전해?\">"
             + "<button type=\"submit\">묻기</button></form>"
             + "<p class=\"askEx\">" + askEx("지리산 오늘 산행 안전해?") + askEx("설악산 날씨 어때?") + askEx("이번 주말 날씨 좋은 산은?") + askEx("북한산 둘레 화장실 어디 있어?") + askEx("레이더 비가 뭐야?") + "</p>"
             + "<div id=\"askOut\" class=\"askOut\" aria-live=\"polite\" hidden></div>"
-            + "<p class=\"dim askNote\">질문의 산 이름과 낱말(안전 · 날씨 · 비 · 코스 · 주차 · 숙소 · 식당 · 대피소 · 꽃 · 단풍 · 화장실 …)로 답을 고릅니다. AI 가 아니라 routefly 가 받아 둔 기상청 · 산림청 · 공공데이터 값입니다. 위급하면 119.</p></section>";
+            + "<p class=\"dim askNote\">질문의 산 이름과 낱말(안전 · 날씨 · 비 · 코스 · 주차 · 숙소 · 식당 · 대피소 · 꽃 · 단풍 · 화장실 …)로 답을 고릅니다. AI 가 아니라 routefly 가 받아 둔 기상청 · 산림청 · 공공데이터 값입니다. 위급하면 119.</p></div></details></section>";
 
     private static String askEx(String q) {
         return "<button type=\"button\" class=\"askQ\">" + q + "</button>";

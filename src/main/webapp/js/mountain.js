@@ -49,6 +49,10 @@
     var ask = document.getElementById("ask"), askF = ask && ask.querySelector("form"), askOut = document.getElementById("askOut");
     if (ask && askF && askOut && window.fetch) {
         ask.hidden = false;
+        // 펴고 접기(2027-01-01 홍TV님) - 접어 두면 다음에도 접힌 채로(이 기기 안에서만)
+        var askFold = ask.querySelector("details");
+        try { if (askFold && localStorage.getItem("rf-ask-fold") === "0") askFold.open = false; } catch (e) { /* 막힘 - 펴 둔 채로 */ }
+        if (askFold) askFold.addEventListener("toggle", function () { try { localStorage.setItem("rf-ask-fold", askFold.open ? "1" : "0"); } catch (e) { /* 이번만 */ } });
         var askBase = mSearch ? mSearch.action.replace(/hike\.html.*$/, "") : "../";
         var show = function (text) {
             askOut.textContent = "";

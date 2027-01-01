@@ -98,6 +98,10 @@ public class AskBoxTest {
         assertTrue(m.contains(".append(searchForm(false))\n                .append(ASK_BOX)"));
         assertTrue("스크립트가 열 때까지 숨김", MountainServlet.ASK_BOX.startsWith("<section id=\"ask\" hidden>"));
         assertTrue(MountainServlet.ASK_BOX.contains("레이더 비가 뭐야?"));
+        // 펴고 접기(2027-01-01 홍TV님 "펴지고 접히고 하게 해줘") - 처음은 펴 둠 · 다른 칸을 펴도 안 접힘 · 접으면 기억
+        assertTrue("접는 칸", MountainServlet.ASK_BOX.startsWith("<section id=\"ask\" hidden><details class=\"fold askFold\" open data-keep=\"1\"><summary>")
+                && MountainServlet.ASK_BOX.endsWith("</div></details></section>"));
+        assertTrue("접은 것 기억", read("src/main/webapp/js/mountain.js").contains("localStorage.setItem(\"rf-ask-fold\", askFold.open ? \"1\" : \"0\")"));
         assertTrue("AI 가 아님을 밝힘", MountainServlet.ASK_BOX.contains("AI 가 아니라 routefly 가 받아 둔"));
         String js = read("src/main/webapp/js/mountain.js");
         assertTrue(js.contains("fetch(askBase + \"api/ask?q=\" + encodeURIComponent(q))"));
