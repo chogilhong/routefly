@@ -20,7 +20,7 @@ assert.strictEqual(V.spoken('빈 괄호{ }는 앞말'), '빈 괄호는 앞말');
 // 띄어 쓴 여러 낱말은 [ ] 로 묶음(2026-11-25 홍TV님 "켜 두어야{켜두어야} → 켜 켜두어야")
 assert.strictEqual(V.spoken('화면을 [켜 두어야]{켜두어야} 위치가 갑니다.'), '화면을 켜두어야 위치가 갑니다.');
 assert.strictEqual(V.shown('화면을 [켜 두어야]{켜두어야} 위치가 갑니다.'), '화면을 켜 두어야 위치가 갑니다.');
-assert.strictEqual(V.spoken('[켜 두어야]{켜두어야} · 대가야{대 가야}'), '켜두어야 · 대 가야');
+assert.strictEqual(V.spoken('[켜 두어야]{켜두어야} · 대가야{대 가야}'), '켜두어야 대 가야');   // 띄어 쓴 ' · ' 은 소리에서 뺌(2027-01-01 clipfly f6c0188 그대로)
 assert.strictEqual(V.spoken('켜 두어야{켜두어야}'), '켜두어야');   // 2026-11-26 부터 붙인 것이 같으면 [ ] 없이도 앞 낱말들을 함께(예전엔 '켜 켜두어야')
 // [ ] 없이도 띄어 쓴 낱말을 붙여 읽기(2026-11-26 홍TV님 "리만 가설{리만가설} … 리만이 두 번 읽혀")
 assert.strictEqual(V.spoken('리만 가설{리만가설}이 풀렸습니다'), '리만가설이 풀렸습니다');
@@ -334,11 +334,11 @@ test('숫자 자동 읽기 - 늘 한자어로 읽는 단위만', () => {
   assert.strictEqual(V.spoken('2026년의 테슬라'), '이천이십육 년의 테슬라');
   assert.strictEqual(V.spoken('1편에서 봤습니다'), '일 편에서 봤습니다');
   assert.strictEqual(V.spoken('1등은 보스였습니다'), '일 등은 보스였습니다');
-  assert.strictEqual(V.spoken('6월 · 10월 · 3월'), '유월 · 시월 · 삼 월');
+  assert.strictEqual(V.spoken('6월 · 10월 · 3월'), '유월 시월 삼 월');
   assert.strictEqual(V.spoken('98.2% 구간'), '구십팔 점 이 퍼센트 구간');
-  assert.strictEqual(V.spoken('2,850마일 · 212km · 1990년대'), '이천팔백오십 마일 · 이백십이 킬로미터 · 천구백구십 년대');
+  assert.strictEqual(V.spoken('2,850마일 · 212km · 1990년대'), '이천팔백오십 마일 이백십이 킬로미터 천구백구십 년대');
   assert.strictEqual(V.spoken('7억 4,900만 유로'), '7억 4,900만 유로');   // 억 · 만 사이 숫자는 단위가 아니라 그대로 - 아래 검사가 잡음
-  assert.strictEqual(V.spoken('23대 · 5명 · 3시'), '23대 · 5명 · 3시');   // 한 명 / 일 명이 갈리는 단위는 바꾸지 않음
+  assert.strictEqual(V.spoken('23대 · 5명 · 3시'), '23대 5명 3시');   // 한 명 / 일 명이 갈리는 단위는 바꾸지 않음
   assert.strictEqual(V.spoken('2026년{이천이십육 년}'), '이천이십육 년');   // 적어 둔 { } 이 이김(예전 대본 그대로)
   assert.strictEqual(V.shown('2026년의 1편'), '2026년의 1편');   // 자막은 숫자 그대로
 });
