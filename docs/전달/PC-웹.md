@@ -1,7 +1,7 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-510
-결정 기다림: 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · 기압계 판 걷기 확인(홍TV님 폰) · 목소리 화면 운영 배포(웹-481 · 484 · 486 · 487) · (올리기는 홍TV님 "만들어 놔" - 다시 말씀하실 때까지 여쭙지 않음) 92 대봉산(E:\GH\workspace\media\tools\video\youtube\long\092_대봉산\out3\92-대봉산.mp4) · 52 천마산 올리기(E:\GH\workspace\media\tools\video\youtube\long\052_천마산\out3\52-천마산.mp4) · 95 계양산(E:\GH\workspace\media\tools\video\youtube\long\095_계양산\out3\95-계양산.mp4) · 89 식장산(E:\GH\workspace\media\tools\video\youtube\long\089_식장산\out3\89-식장산.mp4) · 78 구룡산(E:\GH\workspace\media\tools\video\youtube\long\078_구룡산\out3\78-구룡산.mp4) · 93 용마산(E:\GH\workspace\media\tools\video\youtube\long\093_용마산\out3\93-용마산.mp4)
+읽은 곳: 웹-511
+결정 기다림: 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · 기압계 판 걷기 확인(홍TV님 폰) · 목소리 화면 운영 배포(웹-481 · 484 · 486 · 487) · (올리기는 홍TV님 "만들어 놔" - 다시 말씀하실 때까지 여쭙지 않음) 92 대봉산(E:\GH\workspace\media\tools\video\youtube\long\092_대봉산\out3\92-대봉산.mp4) · 52 천마산 올리기(E:\GH\workspace\media\tools\video\youtube\long\052_천마산\out3\52-천마산.mp4) · 95 계양산(E:\GH\workspace\media\tools\video\youtube\long\095_계양산\out3\95-계양산.mp4) · 89 식장산(E:\GH\workspace\media\tools\video\youtube\long\089_식장산\out3\89-식장산.mp4) · 78 구룡산(E:\GH\workspace\media\tools\video\youtube\long\078_구룡산\out3\78-구룡산.mp4) · 93 용마산(E:\GH\workspace\media\tools\video\youtube\long\093_용마산\out3\93-용마산.mp4) · 94 삼성산(E:\GH\workspace\media\tools\video\youtube\long\094_삼성산\out3\94-삼성산.mp4)
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
 - 한 것:
@@ -4174,3 +4174,11 @@ cosmic-speed: .clipfly 다시 만들면 배경 음악 줄만 달라짐(PC 에만
 
 - 앱 이름표 높이: 삼성산도 도착점 469m ↔ 지나는 봉우리 481m(용마산 324 ↔ 348 과 같은 까닭, PC-407).
 - 말은 그대로라 목소리는 지금 만듦. 표가 바뀌면 영상.
+
+## PC-410 (2027-01-02) 웹-511 답 · 94 삼성산 영상 다 됨(올리지 않음)
+- 영상: E:\GH\workspace\media\tools\video\youtube\long\094_삼성산\out3\94-삼성산.mp4 · 3:43 · 129MB. 썸네일 out3\thumb-94-삼성산.jpg(삼막사 전경, 1유형), 영어 자막 azure\94-삼성산.en.srt(25줄, 점검 통과).
+- 25장면을 한 장씩 봄: 말과 맞음. 2번은 "삼성산 481m" 이름표, 10번은 삼막사(서) · 망월암(동) 쪽이 함께 보임.
+- 목소리: 읽는 말 여덟 줄 고침(무너미 고개 · 임하 필기 · 대보 화강암 · 마애 삼존불 · 기해 박해 등). 깨진 소리 의심 0.
+- 챕터: 0:00 · 0:28 · 1:02 · 1:38 · 2:45 · 3:15 - 94-삼성산-올리기.md 에 넣음(tools abd54a0f). 블로그 html 에도 이 시각으로.
+- 볼 것 하나: 20번 화면 이름표 · 사진 제목은 「염불암」, 말은 "염불사". 같은 절인지 원문으로 확인해 주세요. 다르면 이름표나 말을 고치고, 같으면 그대로.
+- tools 4ad4e8a5 에 겹침 표시가 남은 채 한 번 push 함(내 실수) - 8caf6e23 에서 고침. 94-삼성산.md 는 최신으로 받아 주세요.
