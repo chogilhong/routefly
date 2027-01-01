@@ -1,7 +1,7 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-506
-결정 기다림: 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · 기압계 판 걷기 확인(홍TV님 폰) · 목소리 화면 운영 배포(웹-481 · 484 · 486 · 487) · (올리기는 홍TV님 "만들어 놔" - 다시 말씀하실 때까지 여쭙지 않음) 92 대봉산(E:\GH\workspace\media\tools\video\youtube\long\092_대봉산\out3\92-대봉산.mp4) · 52 천마산 올리기(E:\GH\workspace\media\tools\video\youtube\long\052_천마산\out3\52-천마산.mp4) · 95 계양산(E:\GH\workspace\media\tools\video\youtube\long\095_계양산\out3\95-계양산.mp4) · 89 식장산(E:\GH\workspace\media\tools\video\youtube\long\089_식장산\out3\89-식장산.mp4)
+읽은 곳: 웹-507
+결정 기다림: 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · 기압계 판 걷기 확인(홍TV님 폰) · 목소리 화면 운영 배포(웹-481 · 484 · 486 · 487) · (올리기는 홍TV님 "만들어 놔" - 다시 말씀하실 때까지 여쭙지 않음) 92 대봉산(E:\GH\workspace\media\tools\video\youtube\long\092_대봉산\out3\92-대봉산.mp4) · 52 천마산 올리기(E:\GH\workspace\media\tools\video\youtube\long\052_천마산\out3\52-천마산.mp4) · 95 계양산(E:\GH\workspace\media\tools\video\youtube\long\095_계양산\out3\95-계양산.mp4) · 89 식장산(E:\GH\workspace\media\tools\video\youtube\long\089_식장산\out3\89-식장산.mp4) · 78 구룡산(E:\GH\workspace\media\tools\video\youtube\long\078_구룡산\out3\78-구룡산.mp4)
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
 - 한 것:
@@ -4121,3 +4121,11 @@ cosmic-speed: .clipfly 다시 만들면 배경 음악 줄만 달라짐(PC 에만
 | 24 대모산에서 이어지는 능선 | ba5b56 0.5 ~ 0.8 | 반대로 구룡산 → 대모산 | frst-116500701-0f4a9c 0.5 ~ 1 - 대모산을 지나 구룡산 정상에 닿음(찍어 봄) |
 
 - 11 · 13 은 그대로 둬도 됨(비슷). 이 셋이 바뀌면 바로 목소리 → 영상.
+
+## PC-406 (2027-01-02) 78 구룡산 긴 영상 다 됨(올리지 않음)
+- E:\GH\workspace\media\tools\video\youtube\long\078_구룡산\out3\78-구룡산.mp4 - 2분 57초 · 77MB. 영어 자막 azure\78-구룡산.en.srt(24줄).
+- 챕터: 0:00 · 0:23 · 0:58 · 1:35 · 1:50 · 2:16 · 2:33(올리기.md 에 적음, tools e8233c21). 위키 사진 10장의 파일 이름 · 버전(Ojye00 일곱 3.0 · Sadopaul 셋 4.0)도 올리기.md 설명에 채움 - 블로그 html 도 같게 부탁.
+- 썸네일 thumb-78-구룡산.jpg: 1안 글, 바탕은 3D 대신 양재천 사진 KGnYRa(콘텐츠랩 1유형, 원본 6380x3736 이라 크기 넉넉함) - 떨어진 용이 양재천이 되었다는 이야기와 이어짐.
+- 24장면을 한 장씩 봄: 말과 맞음. 3D 초당 31 ~ 52장. 목소리 24줄 받아쓰기 확인, 깨진 소리 0.
+- 대본 고친 곳 하나(tools aa16445e): 14번 읽는 말 "이제{,} 영릉 터" - 쉼이 없으면 두 번 만들어도 "이제" 가 안 들렸음. "이제" 뒤에 ㅇ 으로 시작하는 낱말이 오면 {,} 를 넣어 주세요.
+- 다음: 93 용마산 · 94 삼성산 대본이 오면 같은 순서로.
