@@ -32,7 +32,7 @@ public class NowBlockTest {
     public void 지금_산_글_칸() throws Exception {
         JsonObject wx = JsonParser.parseString(read("wx/wx-baekdam.json")).getAsJsonObject();
         LocalDateTime now = LocalDateTime.of(2026, 11, 24, 11, 30);
-        String b = NowBlock.block("설악산", safety("서울특별시"), wx, now);
+        String b = NowBlock.block("설악산", safety("서울특별시"), wx, now, false);
         assertTrue(b, b.startsWith("<section id=\"now\"><h2>🕒 지금 설악산</h2><p class=\"dim\">2026-11-24 11:30 에 routefly 서버가 받아 둔"));
         assertTrue(b, b.contains("<li><span>기상특보: 서울특별시에 "));
         assertTrue(b, b.contains(" 발표)</span></li>"));
@@ -45,8 +45,8 @@ public class NowBlockTest {
 
         JsonObject noSido = safety("서울특별시");
         noSido.remove("sido");
-        assertFalse("내 시도를 모르면 \"특보 없음\" 이라 하지 않음", NowBlock.block("설악산", noSido, null, now).contains("기상특보"));
-        assertNull("받은 것이 없으면 칸 없음", NowBlock.block("설악산", new JsonObject(), null, now));
+        assertFalse("내 시도를 모르면 \"특보 없음\" 이라 하지 않음", NowBlock.block("설악산", noSido, null, now, false).contains("기상특보"));
+        assertNull("받은 것이 없으면 칸 없음", NowBlock.block("설악산", new JsonObject(), null, now, false));
         assertEquals("자정 무렵은 어제 관측", "2026-12-31 23:50", NowBlock.clock("23:50", LocalDateTime.of(2027, 1, 1, 0, 5)));
         assertEquals(" (2027-01-01 10:00 발표)", NowBlock.tm("202701011000", "발표"));
     }
@@ -59,8 +59,8 @@ public class NowBlockTest {
         String out = NowBlock.put(html, "<section id=\"now\">X</section>");
         assertTrue(out.contains("<section id=\"now\">X</section>" + NowBlock.ANCHOR));
         assertEquals("칸이 없으면 그대로", html, NowBlock.put(html, null));
-        assertEquals("받은 것이 없으면 그대로", html, NowBlock.insert(html, "가야산", new NowBlock.Got(null, null, false), LocalDateTime.now()));
-        assertEquals(html, NowBlock.insert(html, "가야산", null, LocalDateTime.now()));
+        assertEquals("받은 것이 없으면 그대로", html, NowBlock.insert(html, "가야산", new NowBlock.Got(null, null, false), LocalDateTime.now(), false));
+        assertEquals(html, NowBlock.insert(html, "가야산", null, LocalDateTime.now(), false));
         // 기다림 위 끝(PC-347): 늦은 쪽은 빼고 받은 줄만, 다 받지 못했으면 done=false(그 페이지는 담지 않음)
         JsonObject fast = safety("서울특별시");
         long t0 = System.currentTimeMillis();
@@ -69,7 +69,7 @@ public class NowBlockTest {
         assertEquals(fast, g.safety());
         assertNull(g.wx());
         assertFalse(g.done());
-        assertTrue(NowBlock.insert(html, "가야산", g, LocalDateTime.now()).contains("<section id=\"now\">"));
+        assertTrue(NowBlock.insert(html, "가야산", g, LocalDateTime.now(), false).contains("<section id=\"now\">"));
         NowBlock.Got all = NowBlock.fetch(() -> fast, JsonObject::new, 2000);
         assertTrue("둘 다 받으면 done", all.done());
         assertFalse("실패는 다 받은 것이 아님", NowBlock.fetch(() -> fast, () -> { throw new IllegalStateException(); }, 2000).done());
@@ -78,9 +78,20 @@ public class NowBlockTest {
     @Test
     public void 한국어_산_페이지가_부름() throws Exception {
         String src = new String(Files.readAllBytes(Paths.get("src/main/java/com/gh/routefly/web/MountainServlet.java")), StandardCharsets.UTF_8);
-        assertEquals("코스를 읽은 페이지 · 못 읽은 페이지 둘 다", 2, src.split("NowBlock\\.insert\\(", -1).length - 1);
+        assertEquals("한국어 · 영어 페이지마다 코스를 읽은 것 · 못 읽은 것", 4, src.split("NowBlock\\.insert\\(", -1).length - 1);
         assertTrue("바깥 자료는 기다림 위 끝을 둔 fetch 로", src.contains("NowBlock.fetch(lat, lon)"));
         assertTrue("다 못 받은 페이지는 담지 않음", src.contains("full[0] = now.done()") && src.contains("h -> full[0]"));
+        assertEquals("다 못 받은 페이지는 브라우저에도 안 남김 - 한국어 · 영어", 2, src.split("sendNow\\(req, resp, html, full\\[0\\]\\)", -1).length - 1);
+        assertTrue(src.contains("if (full) { sendHtml(req, resp, html); return; }\n        resp.setHeader(\"Cache-Control\", \"no-store\");"));
+        // PC-348: 일꾼이 처음부터 여럿이어야 산 여러 곳을 함께 열어도 기다림 안에 받음
+        assertEquals(NowBlock.WORKERS, NowBlock.POOL.getCorePoolSize());
+        assertTrue(NowBlock.WORKERS >= 8);
+        assertTrue(NowBlock.POOL.allowsCoreThreadTimeOut());
+        java.util.List<NowBlock.Got> gs = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
+        Thread[] ts = new Thread[4];
+        for (int i = 0; i < ts.length; i++) (ts[i] = new Thread(() -> gs.add(NowBlock.fetch(() -> { sleep(300); return new JsonObject(); }, () -> { sleep(300); return new JsonObject(); }, 1500)))).start();
+        for (Thread th : ts) th.join();
+        assertTrue("네 페이지를 함께 만들어도 모두 기다림 안에", gs.stream().allMatch(NowBlock.Got::done));
     }
 
     private static void sleep(long ms) {

@@ -33,12 +33,20 @@ final class NowBlock {
     static final long WAIT_MS = 2000;
     /** 바깥 호출 몫(응급실 · 행정동 OutQuota)을 세는 열쇠 - 검색 로봇이 산 페이지를 죽 훑어도 그 로봇 주소 몫이 아니라 이 한 몫으로(PC-347 확인할 것). */
     static final String QUOTA_KEY = "page-now";
-    private static final java.util.concurrent.ThreadPoolExecutor POOL = new java.util.concurrent.ThreadPoolExecutor(2, 8, 30, java.util.concurrent.TimeUnit.SECONDS,
-            new java.util.concurrent.ArrayBlockingQueue<>(64), r -> {
-                Thread th = new Thread(r, "now-block");
-                th.setDaemon(true);
-                return th;
-            });
+    /** 일꾼 수 - 처음부터 8(PC-348: 처음 2 · 줄 64 로 두었더니 줄이 차야 늘어 실제로는 둘만 일해, 산 12곳을 함께 열면 7곳이 칸 없이 나갔음). 놀면 30초 뒤 줄어듦. */
+    static final int WORKERS = 8;
+    static final java.util.concurrent.ThreadPoolExecutor POOL = pool();
+
+    private static java.util.concurrent.ThreadPoolExecutor pool() {
+        java.util.concurrent.ThreadPoolExecutor p = new java.util.concurrent.ThreadPoolExecutor(WORKERS, WORKERS, 30, java.util.concurrent.TimeUnit.SECONDS,
+                new java.util.concurrent.ArrayBlockingQueue<>(64), r -> {
+                    Thread th = new Thread(r, "now-block");
+                    th.setDaemon(true);
+                    return th;
+                });
+        p.allowCoreThreadTimeOut(true);
+        return p;
+    }
 
     /** 받은 안전 · 날씨 답(못 받았으면 null)과, 둘 다 기다림 안에 끝났는지. */
     record Got(JsonObject safety, JsonObject wx, boolean done) {
@@ -77,8 +85,8 @@ final class NowBlock {
     }
 
     /** 받은 것(g)으로 칸을 만들어 html 의 날씨 칸 앞에 넣음. 받은 것이 없으면 html 그대로. */
-    static String insert(String html, String name, Got g, LocalDateTime now) {
-        return html == null || g == null ? html : put(html, block(name, g.safety(), g.wx(), now));
+    static String insert(String html, String name, Got g, LocalDateTime now, boolean en) {
+        return html == null || g == null ? html : put(html, block(name, g.safety(), g.wx(), now, en));
     }
 
     /** 순수 함수 - 칸(block)을 날씨 칸 앞에. block 이 null 이거나 자리가 없으면 그대로. */
@@ -87,68 +95,106 @@ final class NowBlock {
         return i < 0 ? html : html.substring(0, i) + block + html.substring(i);
     }
 
-    /** 순수 함수 - 받은 안전(sf) · 날씨(wx) 답 → 칸 HTML. 줄이 하나도 없으면 null. now 는 서울 시각. */
-    static String block(String name, JsonObject sf, JsonObject wx, LocalDateTime now) {
+    /** 영어 산 페이지 말(course-kit WARN_EN · FIRE_WORD · RAIN_DIR_EN 과 같은 말, 2027-01-01 홍TV님 "영어 산 페이지에도 지금 칸 넣어줘"). */
+    static final java.util.Map<String, String> WARN_EN = java.util.Map.of("강풍", "Strong wind", "호우", "Heavy rain", "한파", "Cold wave", "건조", "Dry air", "폭풍해일", "Storm surge",
+            "풍랑", "High seas", "태풍", "Typhoon", "대설", "Heavy snow", "황사", "Yellow dust", "폭염", "Heat wave");
+    static final java.util.Map<String, String> DIR_EN = java.util.Map.of("북", "N", "북동", "NE", "동", "E", "남동", "SE", "남", "S", "남서", "SW", "서", "W", "북서", "NW");
+    static final java.util.Map<String, String> AIR_EN = java.util.Map.of("좋음", "Good", "보통", "Moderate", "나쁨", "Unhealthy", "매우나쁨", "Very unhealthy");
+    static final String[] FIRE_EN = {"Low", "Moderate", "High", "Very high"};
+    static final String[] SKY_EN = {null, "Clear", null, "Mostly cloudy", "Overcast"}, PTY_EN = {null, "Rain", "Rain/snow", "Snow", "Showers"};
+
+    /** "강풍주의보" → "Strong wind advisory". 모르는 것은 그대로. */
+    static String warnEn(String t) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("^(.+?)(주의보|경보)$").matcher(t == null ? "" : t);
+        return m.find() && WARN_EN.containsKey(m.group(1)) ? WARN_EN.get(m.group(1)) + ("경보".equals(m.group(2)) ? " warning" : " advisory") : t;
+    }
+
+    /**
+     * 순수 함수 - 받은 안전(sf) · 날씨(wx) 답 → 칸 HTML. 줄이 하나도 없으면 null. now 는 서울 시각. en 이면 영어 산 페이지 글(한글 고유 이름 - 시도 · 산불 지역 · 측정소는 뺌).
+     */
+    static String block(String name, JsonObject sf, JsonObject wx, LocalDateTime now, boolean en) {
         List<String> li = new ArrayList<>();
         JsonObject w = obj(sf, "warn");
         if (w != null && arr(w, "lines") != null && sf.has("sido")) {   // 내 시도를 모르면(응급실 주소에서 얻음) "이 산에 특보 없음" 이라 하지 않음
             List<String> mine = new ArrayList<>();
             for (JsonElement e : arr(w, "lines")) {
                 JsonObject l = e.getAsJsonObject();
-                if (str(l, "type") != null && l.has("mine") && l.get("mine").getAsBoolean()) mine.add(str(l, "type"));
+                if (str(l, "type") != null && l.has("mine") && l.get("mine").getAsBoolean()) mine.add(en ? warnEn(str(l, "type")) : str(l, "type"));
             }
-            li.add("기상특보: " + (mine.isEmpty() ? str(sf, "sido") + "에 발효 중인 특보 없음" : "⚠ " + str(sf, "sido") + "에 " + String.join(" · ", mine) + " 발효 중")
-                    + tm(str(w, "tm"), "발표"));
+            li.add(en ? "Weather warnings (KMA): " + (mine.isEmpty() ? "none in effect for this province" : "⚠ " + String.join(" · ", mine) + " in effect for this province")
+                    + tm(str(w, "tm"), "issued")
+                    : "기상특보: " + (mine.isEmpty() ? str(sf, "sido") + "에 발효 중인 특보 없음" : "⚠ " + str(sf, "sido") + "에 " + String.join(" · ", mine) + " 발효 중") + tm(str(w, "tm"), "발표"));
         }
         JsonObject r = obj(sf, "rain");
         if (r != null && str(r, "tm") != null) {
             JsonArray rs = arr(r, "rain");
             Double cnt = dbl(r, "count");
-            if (cnt == null || cnt == 0 || rs == null || rs.size() == 0) li.add("레이더 비(정상 15km 안 관측 지점): 비 없음 (" + clock(str(r, "tm"), now) + " 관측)");
+            String head = en ? "Rain radar (stations within 15 km of the summit): " : "레이더 비(정상 15km 안 관측 지점): ", obs = " (" + clock(str(r, "tm"), now) + (en ? " observed)" : " 관측)");
+            if (cnt == null || cnt == 0 || rs == null || rs.size() == 0) li.add(head + (en ? "no rain" : "비 없음") + obs);
             else {
                 JsonObject n0 = rs.get(0).getAsJsonObject();
                 String dir = str(n0, "dir");
                 Double max = dbl(r, "max");
-                li.add("레이더 비(정상 15km 안 관측 지점): " + McpMore.n(r, "count") + "곳에서 비 · 가까운 곳 " + (dir == null || dir.isEmpty() ? "바로 근처" : dir + "쪽 " + McpMore.n(n0, "km") + "km")
-                        + (max != null ? " · 가장 센 곳 " + McpMore.rainWord(max) + "(시간당 " + McpMore.n(r, "max") + "mm)" : "") + " (" + clock(str(r, "tm"), now) + " 관측)");
+                boolean here = dir == null || dir.isEmpty();
+                li.add(head + (en ? McpMore.n(r, "count") + " spots with rain · nearest " + (here ? "right here" : DIR_EN.getOrDefault(dir, dir) + " " + McpMore.n(n0, "km") + " km")
+                        + (max != null ? " · strongest " + rainEn(max) + " (" + McpMore.n(r, "max") + " mm/h)" : "")
+                        : McpMore.n(r, "count") + "곳에서 비 · 가까운 곳 " + (here ? "바로 근처" : dir + "쪽 " + McpMore.n(n0, "km") + "km")
+                        + (max != null ? " · 가장 센 곳 " + McpMore.rainWord(max) + "(시간당 " + McpMore.n(r, "max") + "mm)" : "")) + obs);
             }
         }
         JsonObject f = obj(sf, "fire");
         if (f != null && dbl(f, "level") != null) {
             int lv = Math.max(0, Math.min(3, dbl(f, "level").intValue()));
-            li.add("산불위험(산림청): " + McpMore.FIRE[lv] + (str(f, "name") != null ? " - " + str(f, "name") : "") + (McpMore.n(f, "meanavg") != null ? " 평균 지수 " + McpMore.n(f, "meanavg") : "")
+            li.add(en ? "Wildfire risk (Korea Forest Service): " + FIRE_EN[lv] + (McpMore.n(f, "meanavg") != null ? " · mean index " + McpMore.n(f, "meanavg") : "")
+                    + (str(f, "date") != null ? " (analysed " + str(f, "date") + ":00)" : "")
+                    : "산불위험(산림청): " + McpMore.FIRE[lv] + (str(f, "name") != null ? " - " + str(f, "name") : "") + (McpMore.n(f, "meanavg") != null ? " 평균 지수 " + McpMore.n(f, "meanavg") : "")
                     + (str(f, "date") != null ? " (" + str(f, "date") + "시 분석)" : ""));
         }
         JsonObject we = obj(wx, "weather");
+        String wxHead = en ? "Summit weather " : "정상 날씨 ";
         if (we != null && !we.has("unavailable") && arr(we, "hours") != null) {
             LocalDate today = now.toLocalDate();
             for (LocalDate d : new LocalDate[] {today, today.plusDays(1)}) {
-                String day = dayLine(we, d, d.equals(today) ? now.getHour() : 0);
-                if (day != null) li.add("정상 날씨 " + (d.equals(today) ? "오늘 " : "내일 ") + McpMore.dayName(d.toString()) + ": " + day);
+                String day = dayLine(we, d, d.equals(today) ? now.getHour() : 0, en);
+                if (day != null) li.add(wxHead + (en ? (d.equals(today) ? "today " : "tomorrow ") + d.toString().substring(5) + " ("
+                        + d.getDayOfWeek().getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.ENGLISH) + "): "
+                        : (d.equals(today) ? "오늘 " : "내일 ") + McpMore.dayName(d.toString()) + ": ") + day);
             }
-            if (li.stream().anyMatch(s -> s.startsWith("정상 날씨")) && str(we, "base") != null) {
+            if (li.stream().anyMatch(s -> s.startsWith(wxHead)) && str(we, "base") != null) {
                 int k = li.size() - 1;
-                li.set(k, li.get(k) + " (기상청 단기예보 " + str(we, "base") + " 발표)");
+                li.set(k, li.get(k) + (en ? " (KMA short-range forecast issued " + str(we, "base") + ")" : " (기상청 단기예보 " + str(we, "base") + " 발표)"));
             }
         }
         JsonObject a = obj(wx, "air");
-        if (a != null && !a.has("unavailable") && (str(a, "pm10Word") != null || str(a, "pm25Word") != null))
-            li.add("미세먼지: " + (str(a, "pm10Word") != null ? "미세먼지 " + str(a, "pm10Word") : "") + (str(a, "pm25Word") != null ? " · 초미세먼지 " + str(a, "pm25Word") : "")
+        if (a != null && !a.has("unavailable") && (str(a, "pm10Word") != null || str(a, "pm25Word") != null)) {
+            String p10 = str(a, "pm10Word"), p25 = str(a, "pm25Word");
+            li.add(en ? "Air quality (AirKorea): " + (p10 != null ? "PM10 " + AIR_EN.getOrDefault(p10, p10) : "") + (p25 != null ? (p10 != null ? " · " : "") + "PM2.5 " + AIR_EN.getOrDefault(p25, p25) : "")
+                    + (str(a, "time") != null ? " (" + str(a, "time") + " measured)" : "")
+                    : "미세먼지: " + (p10 != null ? "미세먼지 " + p10 : "") + (p25 != null ? " · 초미세먼지 " + p25 : "")
                     + (str(a, "station") != null ? " - " + str(a, "station") + " 측정소" : "") + (str(a, "time") != null ? " (" + str(a, "time") + " 측정)" : ""));
+        }
         if (li.isEmpty()) return null;
-        StringBuilder b = new StringBuilder("<section id=\"now\"><h2>🕒 지금 ").append(esc(name)).append("</h2><p class=\"dim\">")
-                .append(now.format(AT)).append(" 에 routefly 서버가 받아 둔 기상청 · 산림청 값으로 쓴 글입니다(10분마다 새로 씀). 시각이 지난 글이면 아래 날씨 · 안전 칸이나 기상청에서 다시 보세요.</p><ul class=\"wl\">");
+        StringBuilder b = new StringBuilder("<section id=\"now\"><h2>🕒 ").append(en ? "Now at " : "지금 ").append(esc(name)).append("</h2><p class=\"dim\">");
+        if (en) b.append("Written from KMA · Korea Forest Service values the routefly server held at ").append(now.format(AT))
+                .append(" KST (rewritten every 10 minutes). If this is old, check the weather and safety sections below or the KMA.</p><ul class=\"wl\">");
+        else b.append(now.format(AT)).append(" 에 routefly 서버가 받아 둔 기상청 · 산림청 값으로 쓴 글입니다(10분마다 새로 씀). 시각이 지난 글이면 아래 날씨 · 안전 칸이나 기상청에서 다시 보세요.</p><ul class=\"wl\">");
         for (String s : li) b.append("<li><span>").append(esc(s)).append("</span></li>");
         return b.append("</ul></section>").toString();
     }
 
+    /** course-kit rainWord(en) 와 같은 기상청 강수강도 말. */
+    static String rainEn(double mmh) {
+        return mmh >= 15 ? "heavy rain" : mmh >= 3 ? "moderate rain" : "light rain";
+    }
+
     /** 순수 함수 - 그 날 from 시부터 21시까지: 최저 · 최고, 낮 하늘, 가장 높은 강수확률, 가장 센 바람. 시간 값이 없으면 null. */
-    static String dayLine(JsonObject we, LocalDate d, int from) {
+    static String dayLine(JsonObject we, LocalDate d, int from, boolean en) {
         String date = d.toString();
         Integer popMax = null;
         Double wsdMax = null;
         String word = null;
         int wordGap = 99;
+        String[] skyW = en ? SKY_EN : SKY, ptyW = en ? PTY_EN : PTY;
         for (JsonElement e : arr(we, "hours")) {
             JsonObject h = e.getAsJsonObject();
             String t = str(h, "t");
@@ -158,7 +204,7 @@ final class NowBlock {
             Double pop = dbl(h, "pop"), wsd = dbl(h, "wsd"), pty = dbl(h, "pty"), sky = dbl(h, "sky");
             if (pop != null) popMax = Math.max(popMax == null ? 0 : popMax, pop.intValue());
             if (wsd != null) wsdMax = Math.max(wsdMax == null ? 0 : wsdMax, wsd);
-            String wd = pty != null && pty >= 1 && pty <= 4 ? PTY[pty.intValue()] : sky != null && sky >= 1 && sky <= 4 ? SKY[sky.intValue()] : null;
+            String wd = pty != null && pty >= 1 && pty <= 4 ? ptyW[pty.intValue()] : sky != null && sky >= 1 && sky <= 4 ? skyW[sky.intValue()] : null;
             if (wd != null && (pty != null && pty >= 1 || Math.abs(hh - 12) < wordGap)) {   // 비 · 눈이 오는 때가 있으면 그것, 없으면 12시에 가까운 하늘
                 if (pty != null && pty >= 1) wordGap = -1;
                 else wordGap = Math.abs(hh - 12);
@@ -169,10 +215,10 @@ final class NowBlock {
         JsonObject day = obj(obj(we, "days"), date);
         List<String> p = new ArrayList<>();
         if (word != null) p.add(word);
-        if (McpMore.n(day, "tmn") != null) p.add("최저 " + McpMore.n(day, "tmn") + "°C");
-        if (McpMore.n(day, "tmx") != null) p.add("최고 " + McpMore.n(day, "tmx") + "°C");
-        if (popMax != null) p.add("강수확률 최고 " + popMax + "%");
-        if (wsdMax != null) p.add("바람 최고 " + (wsdMax == Math.rint(wsdMax) ? String.valueOf(wsdMax.longValue()) : String.valueOf(Math.round(wsdMax * 10) / 10.0)) + "m/s");
+        if (McpMore.n(day, "tmn") != null) p.add((en ? "low " : "최저 ") + McpMore.n(day, "tmn") + "°C");
+        if (McpMore.n(day, "tmx") != null) p.add((en ? "high " : "최고 ") + McpMore.n(day, "tmx") + "°C");
+        if (popMax != null) p.add((en ? "chance of rain up to " : "강수확률 최고 ") + popMax + "%");
+        if (wsdMax != null) p.add((en ? "wind up to " : "바람 최고 ") + (wsdMax == Math.rint(wsdMax) ? String.valueOf(wsdMax.longValue()) : String.valueOf(Math.round(wsdMax * 10) / 10.0)) + " m/s".substring(en ? 0 : 1));
         return String.join(" · ", p);
     }
 

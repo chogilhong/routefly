@@ -122,12 +122,12 @@ public class MountainServlet extends HttpServlet {
             NowBlock.Got now = NowBlock.fetch(lat, lon);
             full[0] = now.done();
             return NowBlock.insert(withFire(page(peak, courses, nearbyBoth(all, peak), parking(courses), base,
-                    seasonMonth(all, season, java.time.LocalDate.now(WeatherServlet.KST))), System.currentTimeMillis()), shown, now, java.time.LocalDateTime.now(WeatherServlet.KST));
+                    seasonMonth(all, season, java.time.LocalDate.now(WeatherServlet.KST))), System.currentTimeMillis()), shown, now, java.time.LocalDateTime.now(WeatherServlet.KST), false);
         }, h -> full[0]);
-        if (html != null) { sendHtml(req, resp, html); return; }
+        if (html != null) { sendNow(req, resp, html, full[0]); return; }
         resp.setHeader("Cache-Control", "no-store");   // 코스를 못 읽음 - 담지 않음
         resp.getWriter().print(NowBlock.insert(withFire(page(peak, new ArrayList<>(), nearbyBoth(all, peak), null, base,
-                seasonMonth(all, season, java.time.LocalDate.now(WeatherServlet.KST))), System.currentTimeMillis()), shown, NowBlock.fetch(lat, lon), java.time.LocalDateTime.now(WeatherServlet.KST)));
+                seasonMonth(all, season, java.time.LocalDate.now(WeatherServlet.KST))), System.currentTimeMillis()), shown, NowBlock.fetch(lat, lon), java.time.LocalDateTime.now(WeatherServlet.KST), false));
     }
 
     /**
@@ -162,6 +162,13 @@ public class MountainServlet extends HttpServlet {
     private static final java.util.Map<String, String> TAGS = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 
     /** HTML 을 ETag 와 함께(10분 public) - 같은 ETag 로 다시 물으면 304(본문 없음). */
+    /** 🕒 지금 칸 값을 다 받은 페이지(full)는 sendHtml(10분), 다 못 받은 것은 브라우저에도 안 남김(PC-348: max-age=600 으로 나가 그 사람은 10분 동안 칸 없는 페이지를 봤음). */
+    static void sendNow(HttpServletRequest req, HttpServletResponse resp, String html, boolean full) throws IOException {
+        if (full) { sendHtml(req, resp, html); return; }
+        resp.setHeader("Cache-Control", "no-store");
+        resp.getWriter().print(html);
+    }
+
     static void sendHtml(HttpServletRequest req, HttpServletResponse resp, String html) throws IOException {
         String tag = TAGS.computeIfAbsent(html, Json::etag);
         resp.setHeader("ETag", tag);
@@ -198,13 +205,21 @@ public class MountainServlet extends HttpServlet {
         }
         Shelters.load(getServletContext());   // 🏠 Shelters 칸(MountainEn.page 가 Shelters.current 로)
         Toilets.load(getServletContext());   // 🚻 Restrooms 칸(MountainEn.page 가 Toilets.current 로, 2026-12-15)
+        String enName = MountainEn.name(peak);
+        double lat = peak.get("lat").getAsDouble(), lon = peak.get("lon").getAsDouble();
+        boolean[] full = {true};   // 🕒 Now at 칸(한국어 페이지와 같은 NowBlock, 2027-01-01 홍TV님 "영어 산 페이지에도") - 다 못 받았으면 담지 않음
         String html = cached("en|" + MountainEn.id(peak) + "|" + day + "|" + base, () -> {
             List<JsonObject> courses = courses(peak);
-            return courses == null ? null : withFire(MountainEn.page(peak, courses, nearby(all, peak, NEARBY_MAX, NEARBY_M), parking(courses), base), System.currentTimeMillis(), true);
-        });
-        if (html != null) { sendHtml(req, resp, html); return; }
+            if (courses == null) return null;
+            NowBlock.Got now = NowBlock.fetch(lat, lon);
+            full[0] = now.done();
+            return NowBlock.insert(withFire(MountainEn.page(peak, courses, nearby(all, peak, NEARBY_MAX, NEARBY_M), parking(courses), base), System.currentTimeMillis(), true),
+                    enName, now, java.time.LocalDateTime.now(WeatherServlet.KST), true);
+        }, h -> full[0]);
+        if (html != null) { sendNow(req, resp, html, full[0]); return; }
         resp.setHeader("Cache-Control", "no-store");   // 코스를 못 읽음 - 담지 않음
-        resp.getWriter().print(withFire(MountainEn.page(peak, new ArrayList<>(), nearby(all, peak, NEARBY_MAX, NEARBY_M), null, base), System.currentTimeMillis(), true));
+        resp.getWriter().print(NowBlock.insert(withFire(MountainEn.page(peak, new ArrayList<>(), nearby(all, peak, NEARBY_MAX, NEARBY_M), null, base), System.currentTimeMillis(), true),
+                enName, NowBlock.fetch(lat, lon), java.time.LocalDateTime.now(WeatherServlet.KST), true));
     }
 
     /**
