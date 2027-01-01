@@ -210,7 +210,7 @@
         var sec = document.getElementById("safe"), ul = document.getElementById("sfList"), er = document.getElementById("sfEr");
         if (!sec || !ul || !window.RF.safetyRender) return;
         var go = function () {
-            fetch("../../api/safety?lat=" + lat.toFixed(4) + "&lon=" + lon.toFixed(4)).then(function (r) { return r.json(); }).then(function (j) {
+            fetch("../../api/safety?lat=" + lat.toFixed(4) + "&lon=" + lon.toFixed(4) + (box.getAttribute("data-more") ? "&more=" + encodeURIComponent(box.getAttribute("data-more")) : "")).then(function (r) { return r.json(); }).then(function (j) {
                 if (!j || j.unavailable && !j.rain) { sec.hidden = true; return; }   // rain row even without the public key (review 10 A12)
                 window.RF.safetyRender(ul, er, j, true, 3);
                 if (!er.children.length) er.previousElementSibling.hidden = true;
@@ -346,7 +346,7 @@
     function pull() {
         if (document.hidden || Date.now() - last < EVERY) return;
         last = Date.now();
-        fetch("../../api/now?en=1&m=" + encodeURIComponent(key)).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        fetch("../../api/now?en=1&m=" + encodeURIComponent(key) + (function () { var w = document.getElementById("wx"), m = w && w.getAttribute("data-more"); return m ? "&more=" + encodeURIComponent(m) : ""; })()).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
             if (!j || !j.html) return;
             var box = document.createElement("div"), old = document.getElementById("now");
             box.innerHTML = j.html;

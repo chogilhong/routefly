@@ -51,7 +51,7 @@ public class SafetyServletTest {
         JsonArray lines = w.getAsJsonArray("lines");
         assertEquals(3, lines.size());
         assertEquals("강풍주의보", lines.get(0).getAsJsonObject().get("type").getAsString());
-        JsonObject gw = SafetyServlet.mark(w, "강원특별자치도"), jb = SafetyServlet.mark(w, "전북특별자치도"), sl = SafetyServlet.mark(w, "서울특별시"), jn = SafetyServlet.mark(w, "전라남도");
+        JsonObject gw = SafetyServlet.mark(w, java.util.List.of("강원특별자치도")), jb = SafetyServlet.mark(w, java.util.List.of("전북특별자치도")), sl = SafetyServlet.mark(w, java.util.List.of("서울특별시")), jn = SafetyServlet.mark(w, java.util.List.of("전라남도"));
         assertTrue("강원 → 강풍", gw.getAsJsonArray("lines").get(0).getAsJsonObject().get("mine").getAsBoolean());
         assertFalse(gw.getAsJsonArray("lines").get(2).getAsJsonObject().get("mine").getAsBoolean());
         assertTrue("전북자치도 → 호우", jb.getAsJsonArray("lines").get(2).getAsJsonObject().get("mine").getAsBoolean());

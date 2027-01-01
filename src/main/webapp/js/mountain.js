@@ -276,7 +276,7 @@
         var sec = document.getElementById("safe"), ul = document.getElementById("sfList"), er = document.getElementById("sfEr");
         if (!sec || !ul || !window.RF.safetyRender) return;
         var go = function () {
-            fetch("../api/safety?lat=" + lat.toFixed(4) + "&lon=" + lon.toFixed(4)).then(function (r) { return r.json(); }).then(function (j) {
+            fetch("../api/safety?lat=" + lat.toFixed(4) + "&lon=" + lon.toFixed(4) + (box.getAttribute("data-more") ? "&more=" + encodeURIComponent(box.getAttribute("data-more")) : "")).then(function (r) { return r.json(); }).then(function (j) {
                 if (!j || j.unavailable && !j.rain) { sec.hidden = true; return; }   // 공공 키가 없어도 레이더 비(rain)가 있으면 보임(점검 10차 A12 - 세 화면 같게)
                 window.RF.safetyRender(ul, er, j, false, 3);
                 if (!er.children.length) er.previousElementSibling.hidden = true;
@@ -420,7 +420,7 @@
     function pull() {
         if (document.hidden || Date.now() - last < EVERY) return;
         last = Date.now();
-        fetch("../api/now?m=" + encodeURIComponent(key)).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        fetch("../api/now?m=" + encodeURIComponent(key) + (function () { var w = document.getElementById("wx"), m = w && w.getAttribute("data-more"); return m ? "&more=" + encodeURIComponent(m) : ""; })()).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
             if (!j || !j.html) return;
             var box = document.createElement("div"), old = document.getElementById("now");
             box.innerHTML = j.html;

@@ -119,7 +119,7 @@ public class MountainServlet extends HttpServlet {
         String html = cached("ko|" + name + "|" + day + "|" + base, () -> {
             List<JsonObject> courses = courses(peak);
             if (courses == null) return null;
-            NowBlock.Got now = NowBlock.fetch(lat, lon);
+            NowBlock.Got now = NowBlock.fetch(lat, lon, more(courses));
             full[0] = now.done();
             return NowBlock.insert(withFire(page(peak, courses, nearbyBoth(all, peak), parking(courses), base,
                     seasonMonth(all, season, java.time.LocalDate.now(WeatherServlet.KST))), System.currentTimeMillis()), shown, now, java.time.LocalDateTime.now(WeatherServlet.KST), false);
@@ -127,7 +127,7 @@ public class MountainServlet extends HttpServlet {
         if (html != null) { sendNow(req, resp, html, full[0]); return; }
         resp.setHeader("Cache-Control", "no-store");   // 코스를 못 읽음 - 담지 않음
         resp.getWriter().print(NowBlock.insert(withFire(page(peak, new ArrayList<>(), nearbyBoth(all, peak), null, base,
-                seasonMonth(all, season, java.time.LocalDate.now(WeatherServlet.KST))), System.currentTimeMillis()), shown, NowBlock.fetch(lat, lon), java.time.LocalDateTime.now(WeatherServlet.KST), false));
+                seasonMonth(all, season, java.time.LocalDate.now(WeatherServlet.KST))), System.currentTimeMillis()), shown, NowBlock.fetch(lat, lon, null), java.time.LocalDateTime.now(WeatherServlet.KST), false));
     }
 
     /**
@@ -211,7 +211,7 @@ public class MountainServlet extends HttpServlet {
         String html = cached("en|" + MountainEn.id(peak) + "|" + day + "|" + base, () -> {
             List<JsonObject> courses = courses(peak);
             if (courses == null) return null;
-            NowBlock.Got now = NowBlock.fetch(lat, lon);
+            NowBlock.Got now = NowBlock.fetch(lat, lon, more(courses));
             full[0] = now.done();
             return NowBlock.insert(withFire(MountainEn.page(peak, courses, nearby(all, peak, NEARBY_MAX, NEARBY_M), parking(courses), base), System.currentTimeMillis(), true),
                     enName, now, java.time.LocalDateTime.now(WeatherServlet.KST), true);
@@ -219,7 +219,7 @@ public class MountainServlet extends HttpServlet {
         if (html != null) { sendNow(req, resp, html, full[0]); return; }
         resp.setHeader("Cache-Control", "no-store");   // 코스를 못 읽음 - 담지 않음
         resp.getWriter().print(NowBlock.insert(withFire(MountainEn.page(peak, new ArrayList<>(), nearby(all, peak, NEARBY_MAX, NEARBY_M), null, base), System.currentTimeMillis(), true),
-                enName, NowBlock.fetch(lat, lon), java.time.LocalDateTime.now(WeatherServlet.KST), true));
+                enName, NowBlock.fetch(lat, lon, null), java.time.LocalDateTime.now(WeatherServlet.KST), true));
     }
 
     /**
@@ -1864,6 +1864,19 @@ public class MountainServlet extends HttpServlet {
         return "<p class=\"studioHere\"><a href=\"" + REL + "/studio.html?at=" + at + "\">📐 이 산 GPX 만들기 <small class=\"dim\">지도에 길을 그려 내 코스로 - 등산로를 따라 이어 줌</small> ›</a></p>";
     }
 
+    /** 순수 함수 - 산 코스들의 들머리 → /api/safety 의 more 값(SafetyServlet.moreOf, 없으면 null) - 여러 시도에 걸친 산의 특보(2027-01-01). */
+    static String more(List<JsonObject> courses) {
+        JsonArray a = new JsonArray();
+        if (courses != null) for (JsonObject c : courses) a.add(c);
+        return SafetyServlet.moreOf(a);
+    }
+
+    /** 순수 함수 - 날씨 칸(section#wx)에 붙일 data-more(js 가 /api/safety 에 붙여 보냄), 없으면 "". */
+    static String moreAttr(List<JsonObject> courses) {
+        String m = more(courses);
+        return m == null ? "" : " data-more=\"" + m + "\"";
+    }
+
     static String page(JsonObject peak, List<JsonObject> courses, List<Object[]> nearby, Integer parking, String base, int month) {
         courses = upward(courses, peak);   // 정상에서 시작하게 적힌 코스는 들머리부터(오르막 · 시간 · 문답 · 링크)
         String name = str(peak, "id") != null ? str(peak, "id") : str(peak, "name"), summit = str(peak, "summit");   // id = 지역 붙은 이름(백운산(광양))
@@ -1898,7 +1911,7 @@ public class MountainServlet extends HttpServlet {
         boolean seasonUp = seasonNow(peak, month);   // 지금 철(그 산에 관측이 있는 벚꽃 · 철쭉 · 단풍)이면 칸을 첫 화면(날씨 칸 위)으로(2026-11-14 홍TV님 "제철에 보여주는 거야?")
         if (seasonUp) b.append(foldSec(seasonBlock(peak, name, month)));   // 철에도 접는 칸(제목은 위에 보임, 2026-11-20 "서로 토글")
         b.append("<section id=\"wx\" data-lat=\"").append(peak.get("lat").getAsDouble()).append("\" data-lon=\"").append(peak.get("lon").getAsDouble())
-                .append("\"><h2>날씨 · 미세먼지 · 일출 · 일몰</h2><div class=\"days\" role=\"group\" aria-label=\"날짜 고르기\"></div><p class=\"dim\" id=\"wxBody\">오늘부터 며칠 뒤까지의 날씨 · 미세먼지 · 일출 · 일몰(기상청 · 에어코리아)을 이 칸에서 봅니다.</p></section>");
+                .append("\"").append(moreAttr(courses)).append("><h2>날씨 · 미세먼지 · 일출 · 일몰</h2><div class=\"days\" role=\"group\" aria-label=\"날짜 고르기\"></div><p class=\"dim\" id=\"wxBody\">오늘부터 며칠 뒤까지의 날씨 · 미세먼지 · 일출 · 일몰(기상청 · 에어코리아)을 이 칸에서 봅니다.</p></section>");
         // ⛑️ 오늘의 산행 안전(api/safety - 2026-10-18 홍TV님: 별거 별거와 같은 것을 산 페이지에도) - 정상 자리로, 보이면 받음(js/mountain.js)
         b.append("<section id=\"safe\"><h2>⛑️ 오늘의 산행 안전</h2><ul class=\"wl sfl\" id=\"sfList\"><li><span>기상특보 · 레이더 비구름 · 산불위험 · 자외선 · 가까운 응급실을 이 칸에서 봅니다.</span></li></ul>")
                 .append("<h3>🏥 가까운 응급실</h3><ul class=\"wl\" id=\"sfEr\"></ul><p class=\"dim\">기상특보 · 레이더 비구름(15km 안 관측 지점, 10분마다) · 자외선은 기상청, 산불위험은 산림청, 응급실은 국립중앙의료원 자료(지역은 가장 가까운 응급실 주소로, 응급실이 안 잡히면 행정동으로). 위급하면 <b>119</b>.</p></section>");

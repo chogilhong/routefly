@@ -24,7 +24,7 @@ public class NowBlockEnTest {
         JsonObject sf = new JsonObject();
         sf.addProperty("sido", "서울특별시");
         sf.add("fire", SafetyServlet.pickFire(SafetyServlet.fire(read("safety/fire-sido.json")), "서울특별시"));
-        sf.add("warn", SafetyServlet.mark(SafetyServlet.warn(read("safety/warn-status.json")), "서울특별시"));
+        sf.add("warn", SafetyServlet.mark(SafetyServlet.warn(read("safety/warn-status.json")), java.util.List.of("서울특별시")));
         sf.add("rain", JsonParser.parseString("{\"tm\":\"11:20\",\"seen\":9,\"count\":2,\"max\":4.5,\"rain\":[{\"km\":3.2,\"dir\":\"북동\",\"mmh\":1.0}]}"));
         JsonObject wx = JsonParser.parseString(read("wx/wx-baekdam.json")).getAsJsonObject();
         String b = NowBlock.block("Seoraksan", sf, wx, LocalDateTime.of(2026, 11, 24, 11, 30), true);

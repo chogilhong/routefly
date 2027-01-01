@@ -59,9 +59,9 @@ final class NowBlock {
     record Got(JsonObject safety, JsonObject wx, boolean done) {
     }
 
-    /** 산 정상 자리의 안전(SafetyServlet.at) · 날씨(WxServlet.at) - 화면 · AI 창구와 같은 담아 두기, 요청 없이. */
-    static Got fetch(double lat, double lon) {
-        return fetch(() -> SafetyServlet.at(new double[] {lat, lon}, QUOTA_KEY), () -> WxServlet.at(lat, lon, QUOTA_KEY), WAIT_MS);
+    /** 산 정상 자리의 안전(SafetyServlet.at - more 는 들머리들, 특보를 그 시도까지) · 날씨(WxServlet.at) - 화면 · AI 창구와 같은 담아 두기, 요청 없이. */
+    static Got fetch(double lat, double lon, String more) {
+        return fetch(() -> SafetyServlet.at(new double[] {lat, lon}, QUOTA_KEY, SafetyServlet.more(more)), () -> WxServlet.at(lat, lon, QUOTA_KEY), WAIT_MS);
     }
 
     /** 둘을 함께 부르고 waitMs 까지만 기다림. 늦은 것은 null(받기는 일꾼에서 끝까지 - 담아 두기에 들어감), 일꾼이 다 차면 그것도 null. */
@@ -126,11 +126,14 @@ final class NowBlock {
             List<String> mine = new ArrayList<>();
             for (JsonElement e : arr(w, "lines")) {
                 JsonObject l = e.getAsJsonObject();
-                if (str(l, "type") != null && l.has("mine") && l.get("mine").getAsBoolean()) mine.add(en ? warnEn(str(l, "type")) : str(l, "type"));
+                if (str(l, "type") != null && l.has("mine") && l.get("mine").getAsBoolean()) mine.add(en ? warnEn(str(l, "type")) : SafetyServlet.lineText(l, str(l, "type")));
             }
-            li.add(en ? "Weather warnings (KMA): " + (mine.isEmpty() ? "none in effect for this province" : "⚠ " + String.join(" · ", mine) + " in effect for this province")
+            boolean many = sf.has("sidos");   // 여러 시도에 걸친 산(들머리 시도까지, 2027-01-01) - 줄마다 걸린 시도를 괄호로
+            String where = SafetyServlet.place(sf);
+            li.add(en ? "Weather warnings (KMA): " + (mine.isEmpty() ? "none in effect for " + (many ? "the provinces of its trailheads" : "this province")
+                            : "⚠ " + String.join(" · ", mine) + " in effect for " + (many ? "a province of its trailheads" : "this province"))
                     + tm(str(w, "tm"), "issued")
-                    : "기상특보: " + (mine.isEmpty() ? str(sf, "sido") + "에 발효 중인 특보 없음" : "⚠ " + str(sf, "sido") + "에 " + String.join(" · ", mine) + " 발효 중") + tm(str(w, "tm"), "발표"));
+                    : "기상특보: " + (mine.isEmpty() ? where + "에 발효 중인 특보 없음" : "⚠ " + (many ? "" : where + "에 ") + String.join(" · ", mine) + " 발효 중") + tm(str(w, "tm"), "발표"));
         }
         JsonObject r = obj(sf, "rain");
         if (r != null && str(r, "tm") != null) {

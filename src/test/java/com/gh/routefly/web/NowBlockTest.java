@@ -23,7 +23,7 @@ public class NowBlockTest {
         JsonObject sf = new JsonObject();
         sf.addProperty("sido", sido);
         sf.add("fire", SafetyServlet.pickFire(SafetyServlet.fire(read("safety/fire-sido.json")), sido));
-        sf.add("warn", SafetyServlet.mark(SafetyServlet.warn(read("safety/warn-status.json")), sido));
+        sf.add("warn", SafetyServlet.mark(SafetyServlet.warn(read("safety/warn-status.json")), java.util.List.of(sido)));
         sf.add("rain", JsonParser.parseString("{\"tm\":\"11:20\",\"seen\":9,\"count\":2,\"max\":4.5,\"rain\":[{\"km\":3.2,\"dir\":\"북동\",\"mmh\":1.0}]}"));
         return sf;
     }
@@ -79,7 +79,7 @@ public class NowBlockTest {
     public void 한국어_산_페이지가_부름() throws Exception {
         String src = new String(Files.readAllBytes(Paths.get("src/main/java/com/gh/routefly/web/MountainServlet.java")), StandardCharsets.UTF_8).replace("\r", "");   // PC 는 줄 끝이 CRLF(PC-349)
         assertEquals("한국어 · 영어 페이지마다 코스를 읽은 것 · 못 읽은 것", 4, src.split("NowBlock\\.insert\\(", -1).length - 1);
-        assertTrue("바깥 자료는 기다림 위 끝을 둔 fetch 로", src.contains("NowBlock.fetch(lat, lon)"));
+        assertTrue("바깥 자료는 기다림 위 끝을 둔 fetch 로", src.contains("NowBlock.fetch(lat, lon, more(courses))"));
         assertTrue("다 못 받은 페이지는 담지 않음", src.contains("full[0] = now.done()") && src.contains("h -> full[0]"));
         assertEquals("다 못 받은 페이지는 브라우저에도 안 남김 - 한국어 · 영어", 2, src.split("sendNow\\(req, resp, html, full\\[0\\]\\)", -1).length - 1);
         assertTrue(src.contains("if (full) { sendHtml(req, resp, html); return; }\n        resp.setHeader(\"Cache-Control\", \"no-store\");"));

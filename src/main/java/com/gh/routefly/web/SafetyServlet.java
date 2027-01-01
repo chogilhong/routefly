@@ -60,14 +60,51 @@ public class SafetyServlet extends HttpServlet {
             return;
         }
         String ip = SecurityFilter.clientIp(req.getRemoteAddr(), req.getHeader("CF-Connecting-IP"), req.getHeader("X-Forwarded-For"));
-        JsonObject out = at(at, ip);
+        JsonObject out = at(at, ip, more(req.getParameter("more")));
         if (out.has("unavailable")) { Json.ok(req, resp, out); return; }
         // 내 자리 답 - 이 기기 브라우저에만 1분(15차 D9: 다시 열거나 뒤로 가도 서버에 다시 물었음, 비구름 10분 단위보다 짧게). 남의 캐시 · 공용 캐시에는 안 남음(private)
         Json.okPrivate(req, resp, out);
     }
 
-    /** 그 자리의 안전 답 - 화면(doGet)과 산 페이지 🕒 지금 칸(NowBlock, 요청 없이)이 함께 씀. ip 는 응급실 바깥 호출 몫을 세는 열쇠. */
-    static JsonObject at(double[] at, String ip) {
+    /** 한 번에 더 볼 들머리 수(more) · 서로 떨어진 거리 - 행정동은 0.01° 칸마다 30일 담아 둠. 지리산처럼 들머리가 많은 산도 다른 쪽 시도 들머리가 빠지지 않게 넉넉히. */
+    static final int MORE_MAX = 12;
+    static final double MORE_KM = 3;
+
+    /** 순수 함수 - more="위도,경도;위도,경도"(산 들머리) → 우리나라 안 좌표만 MORE_MAX 개까지. 없거나 틀리면 빈 목록. */
+    static List<double[]> more(String s) {
+        List<double[]> out = new ArrayList<>();
+        if (s == null || s.length() > 400) return out;
+        for (String p : s.split(";")) {
+            String[] ab = p.split(",");
+            double[] x = ab.length == 2 ? StaysServlet.parse(ab[0].trim(), ab[1].trim()) : null;
+            if (x != null) out.add(x);
+            if (out.size() >= MORE_MAX) break;
+        }
+        return out;
+    }
+
+    /** 순수 함수 - 산 코스들(start_lat · start_lon) → 서로 MORE_KM 넘게 떨어진 들머리 MORE_MAX 곳의 more 값(없으면 null). 산 페이지 · AI 창구가 씀. */
+    static String moreOf(JsonArray courses) {
+        List<double[]> got = new ArrayList<>();
+        if (courses != null) for (JsonElement e : courses) {
+            JsonObject c = e.isJsonObject() ? e.getAsJsonObject() : null;
+            if (c == null || !c.has("start_lat") || !c.has("start_lon") || c.get("start_lat").isJsonNull() || c.get("start_lon").isJsonNull()) continue;
+            double la = c.get("start_lat").getAsDouble(), lo = c.get("start_lon").getAsDouble();
+            boolean near = false;
+            for (double[] g : got) if (Radar.km(la, lo, g[0], g[1]) < MORE_KM) { near = true; break; }
+            if (!near) got.add(new double[] {la, lo});
+            if (got.size() >= MORE_MAX) break;
+        }
+        StringBuilder b = new StringBuilder();
+        for (double[] g : got) b.append(b.length() > 0 ? ";" : "").append(String.format(Locale.ROOT, "%.4f,%.4f", g[0], g[1]));
+        return b.length() == 0 ? null : b.toString();
+    }
+
+    /**
+     * 그 자리의 안전 답 - 화면(doGet)과 산 페이지 🕒 지금 칸(NowBlock, 요청 없이)이 함께 씀. ip 는 응급실 바깥 호출 몫을 세는 열쇠.
+     * more - 산의 다른 들머리들: 그 행정동의 시도도 특보를 봄(2027-01-01 홍TV님 "고쳐" - 지리산은 산청 응급실로 경남만 봐 구례(전남) 한파주의보를 놓쳤음). 산불위험 · 자외선은 첫 시도 그대로.
+     */
+    static JsonObject at(double[] at, String ip, List<double[]> more) {
         String key = RouteflyConfig.get("safety.serviceKey");
         if (key == null) key = RouteflyConfig.get("tour.serviceKey");
         JsonObject out = new JsonObject();
@@ -87,6 +124,18 @@ public class SafetyServlet extends HttpServlet {
         String sido = sidoOf(er, er != null && er.size() > 0 ? null : WxServlet.region(at[0], at[1], ip));
         if (er != null) out.add("er", er);
         if (sido != null) out.addProperty("sido", sido);
+        List<String> sidos = new ArrayList<>();
+        if (sido != null) sidos.add(sido);
+        for (double[] m : more) {
+            JsonObject r = WxServlet.region(m[0], m[1], ip);
+            String s = r != null && r.has("name") ? sido(r.get("name").getAsString()) : null;
+            if (s != null && !sidos.stream().anyMatch(x -> shortSido(x).equals(shortSido(s)))) sidos.add(s);
+        }
+        if (sidos.size() > 1) {
+            JsonArray a = new JsonArray();
+            for (String s : sidos) a.add(s);
+            out.add("sidos", a);
+        }
 
         JsonArray fires = (JsonArray) cached("fire", CACHE, () -> {
             String t = OpenApi.get(FIRE_URL + "?serviceKey=" + k + "&pageNo=1&numOfRows=30&_type=json", "SAFETY-FIRE");
@@ -109,7 +158,7 @@ public class SafetyServlet extends HttpServlet {
             String t = OpenApi.get(WARN_URL + "?serviceKey=" + k + "&pageNo=1&numOfRows=10&dataType=JSON", "SAFETY-WARN");
             return t == null ? null : warn(t);
         });
-        if (warn != null) out.add("warn", mark(warn, sido));
+        if (warn != null) out.add("warn", mark(warn, sidos));
         out.addProperty("source", "국립중앙의료원 · 산림청 · 기상청");
         return out;
     }
@@ -297,9 +346,46 @@ public class SafetyServlet extends HttpServlet {
         }
     }
 
-    /** 순수 함수 - 특보 줄마다 내 시도가 들어 있는지(mine). 예) 강원특별자치도 → "강원", 전북 → "전북"(t6 는 "전북자치도"), 세종 · 인천 같은 시는 이름 그대로. */
-    static JsonObject mark(JsonObject warn, String sido) {
+    /**
+     * 순수 함수 - 특보 줄마다 내 시도(여럿이면 그 가운데 하나)가 들어 있는지(mine)와 걸린 시도 줄임(where, 여럿일 때만 - "전남").
+     * 예) 강원특별자치도 → "강원", 전북 → "전북"(t6 는 "전북자치도"), 세종 · 인천 같은 시는 이름 그대로.
+     */
+    static JsonObject mark(JsonObject warn, List<String> sidos) {
         JsonObject out = warn.deepCopy();
+        List<List<String>> keyss = new ArrayList<>();
+        for (String sido : sidos) keyss.add(keys(sido));
+        for (JsonElement e : out.getAsJsonArray("lines")) {
+            JsonObject l = e.getAsJsonObject();
+            String a = l.get("areas").getAsString();
+            JsonArray where = new JsonArray();
+            for (int i = 0; i < sidos.size(); i++)
+                for (String k : keyss.get(i)) if (a.contains(k)) { where.add(shortSido(sidos.get(i))); break; }
+            l.addProperty("mine", where.size() > 0);
+            if (sidos.size() > 1 && where.size() > 0) l.add("where", where);
+        }
+        return out;
+    }
+
+    /** 순수 함수 - 안전 답의 시도 글: 여럿이면 줄임을 " · " 로("경남 · 전남 · 전북"), 하나면 그 이름, 모르면 null. */
+    static String place(JsonObject sf) {
+        if (sf.has("sidos") && sf.get("sidos").isJsonArray()) {
+            List<String> s = new ArrayList<>();
+            for (JsonElement e : sf.getAsJsonArray("sidos")) s.add(shortSido(e.getAsString()));
+            return String.join(" · ", s);
+        }
+        return sf.has("sido") ? sf.get("sido").getAsString() : null;
+    }
+
+    /** 순수 함수 - 특보 줄 이름 + 걸린 시도(여러 시도 산만 - "한파주의보(전남)"). */
+    static String lineText(JsonObject l, String type) {
+        if (!l.has("where") || !l.get("where").isJsonArray()) return type;
+        List<String> s = new ArrayList<>();
+        for (JsonElement e : l.getAsJsonArray("where")) s.add(e.getAsString());
+        return type + "(" + String.join(" · ", s) + ")";
+    }
+
+    /** 순수 함수 - 시도 → 특보 글(t6)에서 찾을 이름들. */
+    static List<String> keys(String sido) {
         String s = shortSido(sido);
         List<String> keys = new ArrayList<>();
         if (s != null) {
@@ -311,13 +397,6 @@ public class SafetyServlet extends HttpServlet {
             if ("경남".equals(s)) keys.add("경상남도");
             if ("경북".equals(s)) keys.add("경상북도");
         }
-        for (JsonElement e : out.getAsJsonArray("lines")) {
-            JsonObject l = e.getAsJsonObject();
-            String a = l.get("areas").getAsString();
-            boolean mine = false;
-            for (String k : keys) if (a.contains(k)) { mine = true; break; }
-            l.addProperty("mine", mine);
-        }
-        return out;
+        return keys;
     }
 }

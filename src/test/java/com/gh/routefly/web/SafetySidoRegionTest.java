@@ -30,7 +30,7 @@ public class SafetySidoRegionTest {
         assertEquals("응급실이 있으면 전처럼 그 주소", "충청북도", SafetyServlet.sidoOf(er, region));
         // 그 시도로 산불위험 · 특보 줄이 정해짐
         assertNotNull("강원 산불위험", SafetyServlet.pickFire(SafetyServlet.fire(read("safety/fire-sido.json")), sido));
-        JsonObject w = SafetyServlet.mark(SafetyServlet.warn(read("safety/warn-status.json")), sido);
+        JsonObject w = SafetyServlet.mark(SafetyServlet.warn(read("safety/warn-status.json")), java.util.List.of(sido));
         assertTrue(w.has("lines"));
         String src = new String(Files.readAllBytes(Paths.get("src/main/java/com/gh/routefly/web/SafetyServlet.java")), StandardCharsets.UTF_8);
         // 화면 글도 "응급실 주소로" 만이 아님(PC-351)

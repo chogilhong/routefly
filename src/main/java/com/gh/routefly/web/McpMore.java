@@ -120,7 +120,7 @@ final class McpMore {
                         api.apply("/api/wx?" + at), "weather", McpMore::wxText);
             case "hiking_safety":
                 return fromApi(id, s, nm + " 둘레 오늘의 산행 안전 - 기상특보 · 레이더 비(15km, 지난 10분 관측) · 산불위험 · 자외선 · 가까운 응급실. 자료: 기상청 · 산림청 · 국립중앙의료원. 위급하면 119.",
-                        api.apply("/api/safety?" + at), "safety", McpMore::safetyText);
+                        api.apply("/api/safety?" + at + moreParam(courseRows(api, lat, lon))), "safety", McpMore::safetyText);
             case "mountain_courses":
                 return courses(id, s, nm, courseRows(api, lat, lon), base);
             case "parking_near_mountain":
@@ -302,9 +302,11 @@ final class McpMore {
                 JsonObject l = e.getAsJsonObject();
                 if (str(l, "type") == null) continue;
                 all.add(str(l, "type"));
-                if (l.has("mine") && l.get("mine").getAsBoolean()) mine.add(str(l, "type"));
+                if (l.has("mine") && l.get("mine").getAsBoolean()) mine.add(SafetyServlet.lineText(l, str(l, "type")));
             }
-            t.append("- 기상특보: ").append(mine.isEmpty() ? "이 산 시도에 발효 중인 특보 없음" : "⚠ 이 산 시도에 " + String.join(" · ", mine) + " 발효 중").append('\n');
+            String where = SafetyServlet.place(o);
+            String at = where == null ? "이 산 시도" : "이 산 시도(" + where + ")";   // 여러 시도에 걸친 산은 들머리 시도까지(2027-01-01)
+            t.append("- 기상특보: ").append(mine.isEmpty() ? at + "에 발효 중인 특보 없음" : "⚠ " + at + "에 " + String.join(" · ", mine) + " 발효 중").append('\n');
             if (!all.isEmpty()) t.append("- 전국 특보: ").append(String.join(" · ", all)).append(" (지역은 https://www.weather.go.kr/w/special-report/overall.do)\n");
         }
         JsonObject r = obj(o, "rain");
@@ -481,6 +483,12 @@ final class McpMore {
         s.addProperty("course_count", rows.size());
         s.add("courses", arr);
         return McpServlet.toolText(id, t.toString(), s, false);
+    }
+
+    /** 순수 함수 - 코스들 → "&more=…"(들머리 시도까지 특보를 봄, SafetyServlet.moreOf), 없으면 "". */
+    static String moreParam(JsonArray rows) {
+        String m = rows == null ? null : SafetyServlet.moreOf(rows);
+        return m == null ? "" : "&more=" + java.net.URLEncoder.encode(m, java.nio.charset.StandardCharsets.UTF_8);
     }
 
     /** 순수 함수 - 코스 출발점들 → 서로 1km 넘게 떨어진 들머리 max 곳 [{name, lat, lon}](이름은 "A - B" 의 A, 모르면 null). */
