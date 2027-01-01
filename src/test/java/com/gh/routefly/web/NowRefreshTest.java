@@ -47,7 +47,7 @@ public class NowRefreshTest {
         assertTrue("/api 라 요청 제한을 받음", SecurityFilter.limited("/api/now"));
         for (String[] f : new String[][] {{"src/main/webapp/js/mountain.js", "\"../api/now?m=\""}, {"src/main/webapp/js/mountain-en.js", "\"../../api/now?en=1&m=\""}}) {
             String js = read(f[0]);
-            assertTrue(f[0], js.contains("fetch(" + f[1] + " + encodeURIComponent(key) + "));
+            assertTrue(f[0], js.contains("fetch(" + f[1] + " + encodeURIComponent(key)).then("));
             assertTrue("창이 숨어 있으면 묻지 않음 · 5분", js.contains("if (document.hidden || Date.now() - last < EVERY) return;") && js.contains("var EVERY = 5 * 60000"));
             assertTrue("서버 글이 지금 칸일 때만 바꿔 끼움", js.contains("if (!sec || sec.id !== \"now\") return;"));
             assertTrue("PC-354: 칸이 있으면 다 받은 글일 때만", js.contains("if (old && !j.done) {"));

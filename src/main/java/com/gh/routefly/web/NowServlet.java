@@ -36,7 +36,7 @@ public class NowServlet extends HttpServlet {
             Json.fail(resp, HttpServletResponse.SC_NOT_FOUND, "산을 찾지 못했습니다.");
             return;
         }
-        String more = req.getParameter("more");   // 산 페이지 날씨 칸의 data-more(들머리들) - 여러 시도에 걸친 산의 특보(SafetyServlet.more 가 걸러 냄)
+        String more = SafetyServlet.heads(SafetyServlet.headKey(peak));   // 산 페이지가 적어 둔 들머리(PC-360 - 주소로 받지 않음)
         NowBlock.Got g = NowBlock.fetch(peak.get("lat").getAsDouble(), peak.get("lon").getAsDouble(), more);
         Json.write(resp, HttpServletResponse.SC_OK, answer(peak, g, LocalDateTime.now(WeatherServlet.KST), en), false);
     }

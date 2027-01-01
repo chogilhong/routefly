@@ -106,17 +106,27 @@ public class WxServlet extends HttpServlet {
      * 키가 없거나 못 받으면 null(화면은 날씨누리 첫 화면으로).
      */
     static JsonObject region(double lat, double lon, String ip) {
+        return region(lat, lon, ip, QUOTA);
+    }
+
+    /** 몫(q)을 따로 세는 행정동 - 산 들머리(SafetyServlet, 서버가 고른 자리만)는 방문자 몫과 나눔(PC-360: 한 몫 60번을 산 몇 곳이 다 썼음). */
+    static JsonObject region(double lat, double lon, String ip, OutQuota q) {
         String key = String.format(java.util.Locale.ROOT, "%.2f,%.2f", lat, lon);
         long now = System.currentTimeMillis();
         JsonObject hit = REGIONS.get(key, now);
         if (hit != null) return hit == NONE ? null : hit;
         String kakao = RouteflyConfig.get("kakao.restKey");
-        if (kakao == null || !QUOTA.allow(ip, now)) return null;   // 상한 - 이번엔 없이(기억하지 않음)
+        if (kakao == null || !q.allow(ip, now)) return null;   // 상한 - 이번엔 없이(기억하지 않음)
         String t = Flight.once("wx-region|" + key, () -> OpenApi.get(REGION_URL + String.format(java.util.Locale.ROOT, "?x=%.6f&y=%.6f", lon, lat), "WX-REGION", java.time.Duration.ofSeconds(4), "Authorization", "KakaoAK " + kakao));   // 같은 칸 동시 요청은 한 번만(점검 19차 P4)
         if (t == null) return null;   // 연결 문제 - 기억하지 않음
         JsonObject r = parseRegion(t);
         REGIONS.put(key, r == null ? NONE : r, now);
         return r;
+    }
+
+    /** 그 자리의 행정동을 이미 받아 두었나(찾은 것 · 못 찾은 것 모두) - 못 물은 것(키 없음 · 상한 · 연결)과 가름. */
+    static boolean regionKnown(double lat, double lon) {
+        return REGIONS.get(String.format(java.util.Locale.ROOT, "%.2f,%.2f", lat, lon), System.currentTimeMillis()) != null;
     }
 
     /** 순수 함수 - 카카오 좌표 → 행정구역 답에서 행정동(H) {code(숫자 10자리), name}. 없으면 null. */

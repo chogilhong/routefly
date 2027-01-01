@@ -60,11 +60,34 @@ public class SafetyServlet extends HttpServlet {
             return;
         }
         String ip = SecurityFilter.clientIp(req.getRemoteAddr(), req.getHeader("CF-Connecting-IP"), req.getHeader("X-Forwarded-For"));
-        JsonObject out = at(at, ip, more(req.getParameter("more")));
+        JsonObject out = at(at, ip, more(heads(req.getParameter("m"))));   // 들머리는 서버가 고른 것만(m = 산 id, PC-360 - 좌표를 받으면 남이 몫을 쓸 수 있음)
         if (out.has("unavailable")) { Json.ok(req, resp, out); return; }
         // 내 자리 답 - 이 기기 브라우저에만 1분(15차 D9: 다시 열거나 뒤로 가도 서버에 다시 물었음, 비구름 10분 단위보다 짧게). 남의 캐시 · 공용 캐시에는 안 남음(private)
         Json.okPrivate(req, resp, out);
     }
+
+    /** 산 id → 그 산 들머리 more 값(산 페이지 · AI 창구가 코스로 처음 구한 것 하나 - 같은 산은 늘 같은 들머리, PC-360 민주지산). 재시작까지. */
+    private static final java.util.Map<String, String> HEADS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** 산의 들머리 more 값을 적어 둠(이미 있으면 그대로) · 돌려줌. more 가 null 이면 적힌 것. 산 수(명산 + 이름난 산)만큼이라 작음. */
+    static String heads(String id, String more) {
+        if (id == null) return null;
+        if (more != null && HEADS.size() < 1000) HEADS.putIfAbsent(id, more);
+        return HEADS.get(id);
+    }
+
+    static String heads(String id) {
+        return id == null || id.length() > 60 ? null : heads(id, null);
+    }
+
+    /** 산의 들머리 열쇠(한국어 id, 없으면 이름) - 한 · 영 페이지 · AI 창구가 같은 열쇠. */
+    static String headKey(JsonObject peak) {
+        String id = MountainServlet.str(peak, "id");
+        return id != null ? id : MountainServlet.str(peak, "name");
+    }
+
+    /** 들머리 행정동 몫 - 서버가 고른 들머리만 물어 칸은 산 수 × 12 안(30일 담아 둠). 방문자 몫(WxServlet region)과 따로. */
+    private static final OutQuota HEAD_QUOTA = OutQuota.of("region-heads", 3000, 3000);
 
     /** 한 번에 더 볼 들머리 수(more) · 서로 떨어진 거리 - 행정동은 0.01° 칸마다 30일 담아 둠. 지리산처럼 들머리가 많은 산도 다른 쪽 시도 들머리가 빠지지 않게 넉넉히. */
     static final int MORE_MAX = 12;
@@ -140,11 +163,14 @@ public class SafetyServlet extends HttpServlet {
         if (sido != null) out.addProperty("sido", sido);
         List<String> sidos = new ArrayList<>();
         if (sido != null) sidos.add(sido);
+        boolean partial = false;
         for (double[] m : more) {
-            JsonObject r = WxServlet.region(m[0], m[1], ip);
+            JsonObject r = WxServlet.region(m[0], m[1], "heads", HEAD_QUOTA);
+            if (r == null && !WxServlet.regionKnown(m[0], m[1])) partial = true;   // 못 물음(상한 · 연결) - 그 시도 특보를 모르니 "특보 없음" 이라 하지 않음(PC-360)
             String s = r != null && r.has("name") ? sido(r.get("name").getAsString()) : null;
             if (s != null && !sidos.stream().anyMatch(x -> shortSido(x).equals(shortSido(s)))) sidos.add(s);
         }
+        if (partial) out.addProperty("sidos_partial", true);
         if (sidos.size() > 1) {
             JsonArray a = new JsonArray();
             for (String s : sidos) a.add(s);

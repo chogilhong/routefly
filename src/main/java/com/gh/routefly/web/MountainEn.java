@@ -156,7 +156,7 @@ final class MountainEn {
         b.append(MountainServlet.flightBlock(peak, true));   // 🛩 3D traverse video(2026-11-23)
         if (!courses.isEmpty()) b.append("<p class=\"jump\"><a href=\"#trails\">🥾 See the ").append(courses.size()).append(courses.size() == 1 ? " trail" : " trails").append(" ↓</a></p>");
         b.append("<section id=\"wx\" data-lat=\"").append(peak.get("lat").getAsDouble()).append("\" data-lon=\"").append(peak.get("lon").getAsDouble())
-                .append("\"").append(MountainServlet.moreAttr(courses)).append("><h2>Weather · Air quality · Sunrise &amp; Sunset</h2><div class=\"days\" role=\"group\" aria-label=\"Pick a day\"></div><p class=\"dim\" id=\"wxBody\">Weather, air quality, sunrise and sunset (KMA · AirKorea) for today and the next few days appear here.</p></section>");
+                .append("\"").append(MountainServlet.moreAttr(peak, courses)).append("><h2>Weather · Air quality · Sunrise &amp; Sunset</h2><div class=\"days\" role=\"group\" aria-label=\"Pick a day\"></div><p class=\"dim\" id=\"wxBody\">Weather, air quality, sunrise and sunset (KMA · AirKorea) for today and the next few days appear here.</p></section>");
         // ⛑️ Today's hiking safety(api/safety - 한국어 산 페이지와 같게, 2026-10-18) - js/mountain-en.js 가 채움
         b.append("<section id=\"safe\"><h2>⛑️ Today's hiking safety</h2><ul class=\"wl sfl\" id=\"sfList\"><li><span>Weather warnings, radar rain, wildfire risk, UV and the nearest emergency room appear here.</span></li></ul>")
                 // 레이더 비구름(15차 A10 - 한국어 글에는 있고 영어에는 빠졌음)

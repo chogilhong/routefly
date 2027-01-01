@@ -69,7 +69,8 @@ final class NowBlock {
         CompletableFuture<JsonObject> s = start(safety, SAFE_POOL), w = start(wx, WX_POOL);
         long until = System.currentTimeMillis() + waitMs;
         JsonObject a = get(s, until), b = get(w, until);
-        return new Got(a, b, s.isDone() && w.isDone() && !s.isCompletedExceptionally() && !w.isCompletedExceptionally());
+        return new Got(a, b, s.isDone() && w.isDone() && !s.isCompletedExceptionally() && !w.isCompletedExceptionally()
+                && (a == null || !a.has("sidos_partial")));   // 들머리 시도를 다 못 물었으면 다 받은 것이 아님 - 그 페이지는 담지 않음(PC-360)
     }
 
     private static CompletableFuture<JsonObject> start(Supplier<JsonObject> f, java.util.concurrent.Executor pool) {
@@ -130,10 +131,12 @@ final class NowBlock {
             }
             boolean many = sf.has("sidos");   // 여러 시도에 걸친 산(들머리 시도까지, 2027-01-01) - 줄마다 걸린 시도를 괄호로
             String where = SafetyServlet.place(sf);
-            li.add(en ? "Weather warnings (KMA): " + (mine.isEmpty() ? "none in effect for " + (many ? "the provinces of its trailheads" : "this province")
+            boolean part = sf.has("sidos_partial");   // 들머리 일부 시도를 못 물음 - "특보 없음" 이라 하지 않음(PC-360)
+            li.add(en ? "Weather warnings (KMA): " + (mine.isEmpty() ? (part ? "none found for the provinces checked (some trailhead provinces could not be checked - see the KMA warning map)"
+                                    : "none in effect for " + (many ? "the provinces of its trailheads" : "this province"))
                             : "⚠ " + String.join(" · ", mine) + " in effect for " + (many ? "a province of its trailheads" : "this province"))
                     + tm(str(w, "tm"), "issued")
-                    : "기상특보: " + (mine.isEmpty() ? where + "에 발효 중인 특보 없음" : "⚠ " + (many ? "" : where + "에 ") + String.join(" · ", mine) + " 발효 중") + tm(str(w, "tm"), "발표"));
+                    : "기상특보: " + (mine.isEmpty() ? (part ? where + "에는 특보 없음 - 들머리 일부 시 · 도는 확인하지 못함(기상청 특보 화면에서 확인)" : where + "에 발효 중인 특보 없음") : "⚠ " + (many ? "" : where + "에 ") + String.join(" · ", mine) + " 발효 중") + tm(str(w, "tm"), "발표"));
         }
         JsonObject r = obj(sf, "rain");
         if (r != null && str(r, "tm") != null) {

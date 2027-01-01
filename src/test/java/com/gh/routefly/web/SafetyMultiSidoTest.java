@@ -88,19 +88,21 @@ public class SafetyMultiSidoTest {
         assertEquals("우리나라 밖 · 틀린 값은 뺌", 1, SafetyServlet.more("35.2,127.7;99,99;abc;1,2,3").size());
         assertTrue(SafetyServlet.more(null).isEmpty());
         assertTrue("너무 긴 값은 받지 않음", SafetyServlet.more("35.2,127.7;".repeat(50)).isEmpty());
-        // 쓰는 곳: 산 페이지(서버 🕒 칸 · 날씨 칸 data-more → js 의 /api/safety · /api/now), AI 창구 hiking_safety
+        // 쓰는 곳: 산 페이지(서버 🕒 칸 · 날씨 칸 data-m → js 의 /api/safety), /api/now, AI 창구 hiking_safety - 들머리는 서버가 산 열쇠로 적어 둔 것만(PC-360)
         String sv = read("main/java/com/gh/routefly/web/SafetyServlet.java");
-        assertTrue(sv.contains("JsonObject out = at(at, ip, more(req.getParameter(\"more\")));"));
+        assertTrue("주소로 좌표를 받지 않음(남이 몫을 쓸 수 있음)", sv.contains("JsonObject out = at(at, ip, more(heads(req.getParameter(\"m\"))));") && !sv.contains("req.getParameter(\"more\")"));
+        assertTrue("들머리 행정동은 방문자 몫과 따로", sv.contains("WxServlet.region(m[0], m[1], \"heads\", HEAD_QUOTA)"));
         assertTrue(sv.contains("if (warn != null) out.add(\"warn\", mark(warn, sidos));"));
-        assertTrue(read("main/java/com/gh/routefly/web/MountainServlet.java").contains("NowBlock.Got now = NowBlock.fetch(lat, lon, more(courses));"));
-        assertTrue(read("main/java/com/gh/routefly/web/MountainServlet.java").contains(".append(moreAttr(courses)).append(\"><h2>날씨"));
-        assertTrue(read("main/java/com/gh/routefly/web/MountainEn.java").contains(".append(MountainServlet.moreAttr(courses)).append(\"><h2>Weather"));
-        assertTrue(read("main/java/com/gh/routefly/web/NowServlet.java").contains("NowBlock.fetch(peak.get(\"lat\").getAsDouble(), peak.get(\"lon\").getAsDouble(), more)"));
-        assertTrue(read("main/java/com/gh/routefly/web/McpMore.java").contains("api.apply(\"/api/safety?\" + at + moreParam(courseRows(api, lat, lon)))"));
+        String ms = read("main/java/com/gh/routefly/web/MountainServlet.java");
+        assertEquals("한 · 영 🕒 칸", 2, ms.split("NowBlock.fetch\\(lat, lon, SafetyServlet.heads\\(SafetyServlet.headKey\\(peak\\), more\\(courses\\)\\)\\);", -1).length - 1);
+        assertTrue(ms.contains(".append(moreAttr(peak, courses)).append(\"><h2>날씨"));
+        assertTrue(read("main/java/com/gh/routefly/web/MountainEn.java").contains(".append(MountainServlet.moreAttr(peak, courses)).append(\"><h2>Weather"));
+        assertTrue(read("main/java/com/gh/routefly/web/NowServlet.java").contains("String more = SafetyServlet.heads(SafetyServlet.headKey(peak));"));
+        assertTrue(read("main/java/com/gh/routefly/web/McpMore.java").contains("api.apply(\"/api/safety?\" + at + moreParam(p, courseRows(api, lat, lon)))"));
         for (String f : new String[] {"mountain.js", "mountain-en.js"}) {
             String js = read("main/webapp/js/" + f);
-            assertTrue(f, js.contains("(box.getAttribute(\"data-more\") ? \"&more=\" + encodeURIComponent(box.getAttribute(\"data-more\")) : \"\")"));
-            assertTrue(f, js.contains("m = w && w.getAttribute(\"data-more\"); return m ? \"&more=\" + encodeURIComponent(m) : \"\";"));
+            assertTrue(f, js.contains("(box.getAttribute(\"data-m\") ? \"&m=\" + encodeURIComponent(box.getAttribute(\"data-m\")) : \"\")"));
+            assertFalse(f, js.contains("data-more"));
         }
     }
 }
