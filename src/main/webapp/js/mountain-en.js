@@ -352,6 +352,7 @@
             box.innerHTML = j.html;
             var sec = box.firstElementChild;
             if (!sec || sec.id !== "now") return;
+        if (old && !j.done) { last = Date.now() - EVERY + 60000; return; }   // 칸이 있으면 다 받은 글일 때만 바꿈(PC-354 - 바깥이 느려 줄이 빠진 글로 줄지 않게), 1분 뒤 다시
             if (old) old.parentNode.replaceChild(sec, old);
             else wxSec.parentNode.insertBefore(sec, wxSec);
         }).catch(function () {});

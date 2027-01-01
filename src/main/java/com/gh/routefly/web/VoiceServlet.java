@@ -55,11 +55,20 @@ public class VoiceServlet extends HttpServlet {
      */
     static final long MONTH_MAX = 3_000_000;
 
-    private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
+    private static volatile HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
+
+    /** 바깥 묻기 연결 - 웹앱이 내려간 뒤(HTTP 가 null)에는 IOException(부르는 쪽은 연결 실패로 다룸). */
+    private static HttpClient http() throws java.io.IOException {
+        HttpClient c = HTTP;
+        if (c == null) throw new java.io.IOException("웹앱이 내려가는 중");
+        return c;
+    }
 
     /** 웹앱이 내려갈 때(DbShutdown) - Azure 묻기 스레드를 멈춤(PC-352). */
     static void shutdownHttp() {
-        Leaks.stopHttp(HTTP);
+        HttpClient c = HTTP;
+        HTTP = null;   // static 이 잡고 있으면 shutdownNow 만으로는 옛 판이 남음(PC-354 - Cleaner 목록의 파사드 ↔ static)
+        Leaks.stopHttp(c);
     }
     private static volatile String voicesJson;
     private static volatile long voicesAt;
@@ -82,7 +91,7 @@ public class VoiceServlet extends HttpServlet {
             String list = azure ? voicesJson : "[]";   // Google 키만 있어도 Google 목소리는 고르게(점검 18차 S6 - 만들기 doPost 와 같게)
             if (azure && (list == null || System.currentTimeMillis() - voicesAt > 24 * 3600_000L)) {
                 try {
-                    HttpResponse<String> r = HTTP.send(HttpRequest.newBuilder(URI.create("https://" + region + ".tts.speech.microsoft.com/cognitiveservices/voices/list"))
+                    HttpResponse<String> r = http().send(HttpRequest.newBuilder(URI.create("https://" + region + ".tts.speech.microsoft.com/cognitiveservices/voices/list"))
                             .timeout(Duration.ofSeconds(20)).header("Ocp-Apim-Subscription-Key", key).GET().build(), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
                     if (r.statusCode() != 200) { json(resp, 502, err("목소리 목록을 받지 못했습니다(HTTP " + r.statusCode() + ")")); return; }
                     list = koVoices(r.body()).toString();
@@ -156,7 +165,7 @@ public class VoiceServlet extends HttpServlet {
                 wav = GoogleTts.speak(text.trim(), voice, rate);
                 ok = true;
             } else {
-            HttpResponse<byte[]> r = HTTP.send(HttpRequest.newBuilder(URI.create("https://" + region + ".tts.speech.microsoft.com/cognitiveservices/v1"))
+            HttpResponse<byte[]> r = http().send(HttpRequest.newBuilder(URI.create("https://" + region + ".tts.speech.microsoft.com/cognitiveservices/v1"))
                     .timeout(Duration.ofSeconds(30)).header("Ocp-Apim-Subscription-Key", key).header("Content-Type", "application/ssml+xml")
                     .header("X-Microsoft-OutputFormat", FORMAT).header("User-Agent", "routefly-voice")
                     .POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8)).build(), HttpResponse.BodyHandlers.ofByteArray());

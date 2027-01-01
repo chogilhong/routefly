@@ -21,12 +21,21 @@ final class GoogleTts {
 
     private GoogleTts() {}
 
-    private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
+    private static volatile HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
+
+    /** 바깥 묻기 연결 - 웹앱이 내려간 뒤(HTTP 가 null)에는 IOException(부르는 쪽은 연결 실패로 다룸). */
+    private static HttpClient http() throws java.io.IOException {
+        HttpClient c = HTTP;
+        if (c == null) throw new java.io.IOException("웹앱이 내려가는 중");
+        return c;
+    }
     private static final String URL = "https://texttospeech.googleapis.com/v1/text:synthesize";
 
     /** 웹앱이 내려갈 때(DbShutdown) - Google 묻기 스레드를 멈춤(PC-352). */
     static void shutdown() {
-        Leaks.stopHttp(HTTP);
+        HttpClient c = HTTP;
+        HTTP = null;   // static 이 잡고 있으면 shutdownNow 만으로는 옛 판이 남음(PC-354 - Cleaner 목록의 파사드 ↔ static)
+        Leaks.stopHttp(c);
     }
 
     /** 실패 - status 는 Google HTTP 번호, 연결 실패 0. */
@@ -54,7 +63,7 @@ final class GoogleTts {
                 .header("Content-Type", "application/json; charset=utf-8").POST(HttpRequest.BodyPublishers.ofString(body(text, voice, rate), StandardCharsets.UTF_8)).build();
         HttpResponse<String> r;
         try {
-            r = HTTP.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+            r = http().send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
         } catch (IOException e) {
             throw new Fail(0, "Google 에 연결하지 못했습니다");
         } catch (InterruptedException e) {

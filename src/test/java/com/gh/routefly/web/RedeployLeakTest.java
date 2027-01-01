@@ -56,7 +56,14 @@ public class RedeployLeakTest {
             assertTrue("웹앱이 내려갈 때 " + call, sd.contains(call));
         assertTrue("드라이버는 풀을 닫은 뒤", sd.indexOf("Db.close();") < sd.indexOf("Leaks.deregisterDrivers("));
         assertTrue("맛집 일꾼", src("src/main/java/com/gh/routefly/web/FoodServlet.java").contains("public void destroy() {\n        POOL.shutdownNow();"));
-        assertTrue("출조 바깥 묻기", src("src/main/java/com/gh/routefly/tidefly/TideflyServlet.java").contains("com.gh.routefly.web.Leaks.stopHttp(HTTP);"));
+        // PC-354: static HttpClient 는 shutdownNow 만으로는 옛 판이 남아, 내려갈 때 static 을 비움 - 그 뒤 부르면 IOException(연결 실패로 다룸)
+        for (String f : new String[] {"web/OpenApi.java", "web/VoiceServlet.java", "web/GoogleTts.java", "tidefly/TideflyServlet.java"}) {
+            String s = src("src/main/java/com/gh/routefly/" + f);
+            assertTrue(f, s.contains("private static volatile HttpClient HTTP = "));
+            assertTrue(f + " 내려갈 때 비움", s.contains("HttpClient c = HTTP;\n        HTTP = null;") && s.contains("Leaks.stopHttp(c);"));
+            assertFalse(f + " 늘 http() 로", s.contains("HTTP.send("));
+            assertTrue(f, s.contains("if (c == null) throw new java.io.IOException("));
+        }
         assertTrue(src("src/main/java/com/gh/routefly/web/Feedback.java").contains("void shutdown() {\n        mailer.shutdownNow();\n        mailer.shutdown();"));   // PC-353
     }
 }

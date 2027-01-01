@@ -20,14 +20,23 @@ import org.apache.logging.log4j.Logger;
 public final class OpenApi {
 
     private static final Logger log = LogManager.getLogger(OpenApi.class);
-    private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
+    private static volatile HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
+
+    /** 바깥 묻기 연결 - 웹앱이 내려간 뒤(HTTP 가 null)에는 IOException(부르는 쪽은 연결 실패로 다룸). */
+    private static HttpClient http() throws java.io.IOException {
+        HttpClient c = HTTP;
+        if (c == null) throw new java.io.IOException("웹앱이 내려가는 중");
+        return c;
+    }
 
     private OpenApi() {
     }
 
     /** 웹앱이 내려갈 때(DbShutdown) - 바깥 묻기 스레드를 멈춤(PC-352). */
     static void shutdown() {
-        Leaks.stopHttp(HTTP);
+        HttpClient c = HTTP;
+        HTTP = null;   // static 이 잡고 있으면 shutdownNow 만으로는 옛 판이 남음(PC-354 - Cleaner 목록의 파사드 ↔ static)
+        Leaks.stopHttp(c);
     }
 
     /** GET 한 번(8초 안). 200 이 아니거나 실패하면 null(로그에 tag 와 까닭). */
@@ -98,7 +107,7 @@ public final class OpenApi {
             HttpRequest.Builder rb = HttpRequest.newBuilder(URI.create(url)).timeout(timeout).GET();
             for (int i = 0; i + 1 < headers.length; i += 2) rb.header(headers[i], headers[i + 1]);
             HttpRequest r = rb.build();
-            HttpResponse<java.io.InputStream> raw = HTTP.send(r, HttpResponse.BodyHandlers.ofInputStream());
+            HttpResponse<java.io.InputStream> raw = http().send(r, HttpResponse.BodyHandlers.ofInputStream());
             String text;
             try (java.io.InputStream in = raw.body()) {
                 text = readCapped(in, maxBytes);

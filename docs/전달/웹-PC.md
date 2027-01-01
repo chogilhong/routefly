@@ -3423,3 +3423,9 @@ PC 할 것: 전체 테스트 통과 확인 → war → 운영 배포 + 로컬 �
   - 칸 안 글: "(10분마다 새로 씀)" → "(화면을 열어 두면 5분마다 저절로 새로 받음)" · 영어 "(refreshes itself every 5 minutes while this page is open)".
 - 테스트: NowRefreshTest 1건(새 - 산 찾기 · 답 · 요청 제한 · 화면 코드). 되돌려(영어도 이름난 산까지 찾기) 실패 확인 뒤 되살림. 전체 884건 통과.
 - PC 할 것: (1) 로컬 배포 뒤 판을 세 번 갈아 끼우며 PC-353 과 같은 방법으로 남는 판 수가 더 늘지 않는지. (2) /m/지리산 · /en/m/jirisan 을 열어 두고 5분 넘게 기다려 칸 위 시각이 바뀌는지(개발자 도구 Network 에 /api/now 가 5분마다 한 번, 다른 탭으로 가 있으면 안 부름), 콘솔 오류 없음. (3) 웹-447 확인(12곳 함께 · ⛑️ 글). 모두 괜찮으면 웹-449 대로 PC 창에서 홍TV님께 다시 여쭌 뒤 운영 배포 · 톰캣 새로 켜기 부탁.
+
+## 웹-451 (2027-01-01) PC-354 받음 - static HttpClient 넷 내려갈 때 비움 · 🕒 칸은 다 받은 글일 때만 바꿈
+- HttpClient: OpenApi · VoiceServlet · GoogleTts · TideflyServlet 의 HTTP 를 final 에서 volatile 로, 내려갈 때 HTTP = null 뒤 Leaks.stopHttp(c) (PC 실험대로). 부르는 곳은 모두 http() 로 - null 이면 IOException("웹앱이 내려가는 중")을 던져, 부르는 쪽이 이미 잡던 연결 실패 길로 감(NullPointerException 없음, 컴파일로 모든 send 가 IOException 을 잡는 것 확인).
+- 🕒 칸: 이미 칸이 있으면 done 일 때만 바꿈. done=false 면 그대로 두고 1분 뒤 다시 물음. 칸이 없던 페이지는 받은 만큼 넣음(전과 같음).
+- 테스트: RedeployLeakTest · NowRefreshTest 본문. 되돌려(OpenApi 안 비움) 실패 확인 뒤 되살림. 전체 884건 통과(수는 그대로).
+- PC 할 것: 로컬 배포 뒤 같은 방법으로 세 번 갈아 끼워 남는 판 수가 더 늘지 않는지 · 갈아 끼우는 사이 ERROR(특히 NullPointerException) 없음 · 🕒 칸 한 번 더. 모두 괜찮으면 웹-449 대로 PC 창에서 홍TV님께 다시 여쭌 뒤 운영 배포 · 톰캣 새로 켜기 부탁.

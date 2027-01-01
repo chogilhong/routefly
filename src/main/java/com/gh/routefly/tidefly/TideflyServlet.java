@@ -53,7 +53,14 @@ public final class TideflyServlet extends HttpServlet {
 
     private static final long serialVersionUID = 1L;
     private static final Logger log = LogManager.getLogger(TideflyServlet.class);
-    private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
+    private static volatile HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
+
+    /** 바깥 묻기 연결 - 웹앱이 내려간 뒤(HTTP 가 null)에는 IOException(부르는 쪽은 연결 실패로 다룸). */
+    private static HttpClient http() throws java.io.IOException {
+        HttpClient c = HTTP;
+        if (c == null) throw new java.io.IOException("웹앱이 내려가는 중");
+        return c;
+    }
 
     static final String BASE = "https://apihub.kma.go.kr/api/";
     private static final DateTimeFormatter HOUR = DateTimeFormatter.ofPattern("yyyyMMddHH");
@@ -125,7 +132,9 @@ public final class TideflyServlet extends HttpServlet {
         if (wrnTimer != null) wrnTimer.shutdownNow();
         // 2026-11-15 PC: F5 다시 읽기 때 톰캣이 "tidefly-detail 쓰레드를 중지시키지 못함(메모리 누수 가능)" x 4 - 3일 예보 일꾼도 멈춤
         DETAIL_POOL.shutdownNow();
-        com.gh.routefly.web.Leaks.stopHttp(HTTP);   // 바깥 묻기 스레드도(PC-352)
+        HttpClient c = HTTP;
+        HTTP = null;   // static 을 비워야 옛 판이 풀림(PC-354)
+        com.gh.routefly.web.Leaks.stopHttp(c);   // 바깥 묻기 스레드도(PC-352)
     }
 
     /** 미리 받기 한 바퀴 - 포인트마다 소해구 예측(같은 칸은 한 번, 사이 0.3초) · 물때(특보는 wrnTimer 가 따로). */
@@ -737,7 +746,7 @@ public final class TideflyServlet extends HttpServlet {
         try {
             HttpRequest r = HttpRequest.newBuilder(URI.create(url + "&serviceKey=" + URLEncoder.encode(key, StandardCharsets.UTF_8)))
                     .timeout(Duration.ofSeconds(8)).GET().build();
-            HttpResponse<InputStream> res = HTTP.send(r, HttpResponse.BodyHandlers.ofInputStream());
+            HttpResponse<InputStream> res = http().send(r, HttpResponse.BodyHandlers.ofInputStream());
             byte[] raw = capped(res.body());
             if (raw == null) { log.warn("[TIDEFLY-TIDE] 응답이 {}MB 를 넘어 버림", MAX_BYTES >> 20); return null; }
             String body = new String(raw, StandardCharsets.UTF_8);
@@ -788,7 +797,7 @@ public final class TideflyServlet extends HttpServlet {
         try {
             HttpRequest r = HttpRequest.newBuilder(URI.create(url + "&authKey=" + URLEncoder.encode(key, StandardCharsets.UTF_8)))
                     .timeout(Duration.ofSeconds(8)).GET().build();
-            HttpResponse<InputStream> res = HTTP.send(r, HttpResponse.BodyHandlers.ofInputStream());
+            HttpResponse<InputStream> res = http().send(r, HttpResponse.BodyHandlers.ofInputStream());
             byte[] raw = capped(res.body());
             if (raw == null) { log.warn("[{}] 응답이 {}MB 를 넘어 버림", tag, MAX_BYTES >> 20); return null; }
             String body = KmaText.text(raw, res.headers().firstValue("Content-Type").orElse(""));
