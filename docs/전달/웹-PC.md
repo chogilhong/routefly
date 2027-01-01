@@ -3646,3 +3646,8 @@ PC 할 것: 전체 테스트 통과 확인 → war → 운영 배포 + 로컬 �
 ## 웹-486 (2027-01-01) PC-392 부탁 - 깨진 소리 새 기준(clipfly 4603fea) 베낌
 - js/voice-core.js 를 clipfly(64c702b) 파일 그대로(voice-page.js · voice.css 도 다시 견줘 같음). voice.test.js 의 crackCheck 줄도 clipfly 와 같게(한 조각 20ms 안 한계 점 수로 보고, 흩어진 점은 의심하지 않음). 전체 900건 통과.
 - PC 할 것: 로컬 배포 → /check/voice 에서 멀쩡한 줄에 ⚠ 가 거의 안 뜨는지(PC-392 의 68줄). 운영은 웹-481 · 484 와 합쳐 PC 창에서 홍TV님께.
+
+## 웹-487 (2027-01-01) PC-393 부탁 - css/voice.css 를 clipfly(5fa53f9, --warn 색 든 판) 와 같게
+- voice.css 를 clipfly 파일 그대로(voice-core.js · voice-page.js · theme.js 도 다시 견줘 같음). 웹에서 VoiceClipflySyncTest 포함 900건 통과.
+- PC 할 것: 웹-486 과 함께 로컬 배포 → /check/voice ⚠ 색 확인. 운영은 웹-481 · 484 · 486 과 합쳐 PC 창에서.
+- 대봉산 사진(PC-393) 받음 - 웹이 대본 씀.
