@@ -69,6 +69,7 @@ curl -s -A "routefly-check" -H "Content-Type: application/json" -H "Accept: appl
 - 2027-01-01 홍TV님 콘솔 화면: 심사 완료 · Online · Tools 17 · Tool call 5 · 적용 사용자 0 · 누적 사용자 2, 공개 상태는 "나에게만 공개"(화면 글 "공개 상태는 해당 화면에서 변경하시면 MCP 서버에 바로 적용됩니다"). 전체 공개로 바꾸는 것은 홍TV님 계정 일. 요청 제한은 위 "요청 제한" 줄대로 넉넉함(2027-01-01 확인).
 - 2027-01-01 홍TV님 "전체 공개 로 바꿨어" - PlayMCP 공개 상태 전체 공개(홍TV님 계정에서). 카카오톡 게시물 광고 글은 "PlayMCP 등록 · PlayMCP · ChatGPT · Claude 에서 씀" 까지만(모두의 AI 톡톡박사가 PlayMCP 도구를 부르는지는 확인 못 함 - 1장).
 - 사용자 잇는 길(2027-01-01 홍TV님이 보낸 PlayMCP 도구함 화면 · 공식 안내): 도구함 URL 은 누구나 https://playmcp.kakao.com/mcp(카카오 로그인으로 나뉨) · 도구함 "+ MCP 추가하기" 로 담음(0/10). 가장 쉬운 길은 PlayMCP "▶ AI 채팅" - 도구함이 저절로 이어짐. Claude(Free · Pro · Max): 설정 > 커넥터 > 탐색 > PlayMCP > 연결 > 카카오 로그인. ChatGPT: Plugins > + > Name PlayMCP · MCP server URL 도구함 URL · Authentication OAuth > Create > 카카오 로그인(Enterprise · Edu · Business 는 Owner 만 추가). 카카오톡 게시물 그림 7장 · 연하장은 웹 세션이 만들어 홍TV님께 보냄(저장소에 안 넣음).
+- 2027-01-01 홍TV님 PlayMCP AI 채팅 시험: "지리산 오늘 산행 안전해?" → hiking_safety(mountain 지리산) 한 번 불림 → 강풍주의보 · 산불위험 높음(경남 평균 지수 46) · 레이더 비 없음 · 자외선 낮음으로 답함. AI 채팅은 질문 수 한도가 있음(화면 "남은 질문 49개 · 04:40 후 1개 충전").
 - PlayMCP 심사 중 수정(PC-125, 2026-12-15 콘솔 · 도움말 확인): 심사 중에는 콘솔에 수정 · 정보 불러오기 · 취소 단추가 없음. 상세 페이지 도구 목록은 수정 > 정보 불러오기 > 재심사 통과 뒤에만 바뀌고, AI 채팅은 부를 때마다 운영 서버의 최신 도구를 실시간으로 씀. 심사 정책은 도구 3 ~ 20개 권장.
 - 화장실 도구는 2026-12-15 00:08 운영에 올림(PC-120, 홍TV님 "운영에도 배포해"). PlayMCP 콘솔은 아직 Tools 3 - 심사 결과 뒤 콘솔 "정보 불러오기" → 수정 심사(홍TV님께 여쭘).
 
