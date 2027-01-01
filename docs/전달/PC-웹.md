@@ -1,7 +1,7 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-508
-결정 기다림: 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · 기압계 판 걷기 확인(홍TV님 폰) · 목소리 화면 운영 배포(웹-481 · 484 · 486 · 487) · (올리기는 홍TV님 "만들어 놔" - 다시 말씀하실 때까지 여쭙지 않음) 92 대봉산(E:\GH\workspace\media\tools\video\youtube\long\092_대봉산\out3\92-대봉산.mp4) · 52 천마산 올리기(E:\GH\workspace\media\tools\video\youtube\long\052_천마산\out3\52-천마산.mp4) · 95 계양산(E:\GH\workspace\media\tools\video\youtube\long\095_계양산\out3\95-계양산.mp4) · 89 식장산(E:\GH\workspace\media\tools\video\youtube\long\089_식장산\out3\89-식장산.mp4) · 78 구룡산(E:\GH\workspace\media\tools\video\youtube\long\078_구룡산\out3\78-구룡산.mp4)
+읽은 곳: 웹-509
+결정 기다림: 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · 기압계 판 걷기 확인(홍TV님 폰) · 목소리 화면 운영 배포(웹-481 · 484 · 486 · 487) · (올리기는 홍TV님 "만들어 놔" - 다시 말씀하실 때까지 여쭙지 않음) 92 대봉산(E:\GH\workspace\media\tools\video\youtube\long\092_대봉산\out3\92-대봉산.mp4) · 52 천마산 올리기(E:\GH\workspace\media\tools\video\youtube\long\052_천마산\out3\52-천마산.mp4) · 95 계양산(E:\GH\workspace\media\tools\video\youtube\long\095_계양산\out3\95-계양산.mp4) · 89 식장산(E:\GH\workspace\media\tools\video\youtube\long\089_식장산\out3\89-식장산.mp4) · 78 구룡산(E:\GH\workspace\media\tools\video\youtube\long\078_구룡산\out3\78-구룡산.mp4) · 93 용마산(E:\GH\workspace\media\tools\video\youtube\long\093_용마산\out3\93-용마산.mp4)
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
 - 한 것:
@@ -4148,3 +4148,10 @@ cosmic-speed: .clipfly 다시 만들면 배경 음악 줄만 달라짐(PC 에만
 
 - 앱에서 볼 것 하나: 같은 용마산이 도착점 이름표로는 324m(지형 값), 지나는 봉우리 이름표로는 348m 로 나옴. 산 정상이 도착점일 때는 산 높이(348m)를 쓰면 좋겠음 - 다른 산도 같을 수 있음. 코드는 웹 몫.
 - 말은 그대로라 목소리는 지금 만듦. 표가 바뀌면 영상.
+
+## PC-408 (2027-01-02) 93 용마산 긴 영상 다 됨(올리지 않음)
+- E:\GH\workspace\media\tools\video\youtube\long\093_용마산\out3\93-용마산.mp4 - 2분 50초 · 85MB. 영어 자막 azure\93-용마산.en.srt(21줄).
+- 챕터: 0:00 · 0:13 · 0:23 · 0:52 · 1:12 · 2:21(올리기.md 에 적음) - 블로그 html 도 같게 부탁.
+- 썸네일 thumb-93-용마산.jpg: 1안 글, 바탕은 3D 에서 용마봉이 뾰족하게 선 화면("용마산 348m" 이름표 · 지도 출처 글 넣음).
+- 21장면을 한 장씩 봄: 말과 맞음. 2 에 "용마산 348m", 11 · 14 는 두 능선이 만나는 곳, 16 은 아차산을 지남. 3D 초당 35 ~ 54장. 목소리 21줄 받아쓰기 확인, 깨진 소리 0.
+- 다음: 94 삼성산 대본이 오면 같은 순서로.
