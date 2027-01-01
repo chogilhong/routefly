@@ -83,7 +83,10 @@ public class SafetyServlet extends HttpServlet {
         return out;
     }
 
-    /** 순수 함수 - 산 코스들(start_lat · start_lon) → 서로 MORE_KM 넘게 떨어진 들머리 MORE_MAX 곳의 more 값(없으면 null). 산 페이지 · AI 창구가 씀. */
+    /**
+     * 순수 함수 - 산 코스들(start_lat · start_lon) → 서로 MORE_KM 넘게 떨어진 들머리 가운데 MORE_MAX 곳의 more 값(없으면 null). 산 페이지 · AI 창구가 씀.
+     * 고르기는 서로 가장 먼 곳부터(첫 들머리 → 고른 곳들에서 가장 먼 곳 → …) - 앞에서부터 채우면 지리산은 12곳이 모두 경남이라 전남 · 전북이 빠졌음(PC-359).
+     */
     static String moreOf(JsonArray courses) {
         List<double[]> got = new ArrayList<>();
         if (courses != null) for (JsonElement e : courses) {
@@ -93,10 +96,21 @@ public class SafetyServlet extends HttpServlet {
             boolean near = false;
             for (double[] g : got) if (Radar.km(la, lo, g[0], g[1]) < MORE_KM) { near = true; break; }
             if (!near) got.add(new double[] {la, lo});
-            if (got.size() >= MORE_MAX) break;
+        }
+        List<double[]> pick = new ArrayList<>();
+        if (!got.isEmpty()) pick.add(got.remove(0));
+        while (pick.size() < MORE_MAX && !got.isEmpty()) {
+            int far = 0;
+            double best = -1;
+            for (int i = 0; i < got.size(); i++) {
+                double d = Double.MAX_VALUE;
+                for (double[] q : pick) d = Math.min(d, Radar.km(got.get(i)[0], got.get(i)[1], q[0], q[1]));
+                if (d > best) { best = d; far = i; }
+            }
+            pick.add(got.remove(far));
         }
         StringBuilder b = new StringBuilder();
-        for (double[] g : got) b.append(b.length() > 0 ? ";" : "").append(String.format(Locale.ROOT, "%.4f,%.4f", g[0], g[1]));
+        for (double[] g : pick) b.append(b.length() > 0 ? ";" : "").append(String.format(Locale.ROOT, "%.4f,%.4f", g[0], g[1]));
         return b.length() == 0 ? null : b.toString();
     }
 

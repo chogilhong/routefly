@@ -101,6 +101,7 @@ public class AskBoxTest {
         assertTrue("AI 가 아님을 밝힘", MountainServlet.ASK_BOX.contains("AI 가 아니라 routefly 가 받아 둔"));
         String js = read("src/main/webapp/js/mountain.js");
         assertTrue(js.contains("fetch(askBase + \"api/ask?q=\" + encodeURIComponent(q))"));
+        assertTrue("오래 걸리면 알림(PC-359)", js.contains("처음에 10초 넘게 걸릴 수 있습니다.") && js.contains("clearTimeout(slow);"));
         assertTrue("답은 글로만(HTML 로 넣지 않음)", js.contains("askOut.appendChild(document.createTextNode(part));") && !js.contains("askOut.innerHTML"));
         String css = read("src/main/webapp/css/mountain.css");
         assertTrue("누르는 자리 44px", css.contains(".askQ { min-height:44px;"));

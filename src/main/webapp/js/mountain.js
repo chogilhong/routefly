@@ -62,9 +62,11 @@
             q = String(q || "").trim();
             if (!q) return;
             show("답을 찾는 중입니다…");
+            var slow = setTimeout(function () { show("답을 찾는 중입니다… 여러 곳의 예보를 모으는 질문(주말 날씨 좋은 산 등)은 처음에 10초 넘게 걸릴 수 있습니다."); }, 3000);   // PC-359: 주말 첫 답 12.5초
             fetch(askBase + "api/ask?q=" + encodeURIComponent(q)).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+                clearTimeout(slow);
                 show(j && j.text ? j.text : "지금은 답을 받지 못했습니다. 잠시 뒤 다시 물어 주세요.");
-            }).catch(function () { show("지금은 답을 받지 못했습니다(연결). 잠시 뒤 다시 물어 주세요."); });
+            }).catch(function () { clearTimeout(slow); show("지금은 답을 받지 못했습니다(연결). 잠시 뒤 다시 물어 주세요."); });
         };
         askF.addEventListener("submit", function (e) { e.preventDefault(); askGo(askF.elements.q.value); });
         [].forEach.call(ask.querySelectorAll(".askQ"), function (b) {

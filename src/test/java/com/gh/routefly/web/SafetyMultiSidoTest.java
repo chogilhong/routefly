@@ -66,6 +66,24 @@ public class SafetyMultiSidoTest {
         String m = SafetyServlet.moreOf(cs);
         assertEquals("35.2791,127.7522;35.2610,127.4960;35.3890,127.6010", m);
         assertNull(SafetyServlet.moreOf(new JsonArray()));
+        // PC-359: 한 시도 들머리가 앞에 몰린 모양(경남 15 · 전남 2 · 전북 1 - 지리산처럼) - 앞 12곳이 아니라 서로 먼 곳부터 골라 전남 · 전북도 들어감
+        JsonArray many = new JsonArray();
+        for (int i = 0; i < 15; i++) {   // 경남 쪽(산청 · 함양) - 동쪽에 4km 남짓씩
+            JsonObject c = new JsonObject();
+            c.addProperty("start_lat", 35.20 + 0.04 * (i % 5));
+            c.addProperty("start_lon", 127.70 + 0.05 * (i / 5));
+            many.add(c);
+        }
+        for (double[] xy : new double[][] {{35.2610, 127.4960}, {35.2000, 127.4600}, {35.3720, 127.5790}}) {   // 구례(전남) 둘 · 남원 뱀사골(전북)
+            JsonObject c = new JsonObject();
+            c.addProperty("start_lat", xy[0]);
+            c.addProperty("start_lon", xy[1]);
+            many.add(c);
+        }
+        String sm = SafetyServlet.moreOf(many);
+        assertEquals(SafetyServlet.MORE_MAX, SafetyServlet.more(sm).size());
+        assertTrue("구례", sm.contains("35.2610,127.4960"));
+        assertTrue("남원 뱀사골", sm.contains("35.3720,127.5790"));
         assertEquals(3, SafetyServlet.more(m).size());
         assertEquals("우리나라 밖 · 틀린 값은 뺌", 1, SafetyServlet.more("35.2,127.7;99,99;abc;1,2,3").size());
         assertTrue(SafetyServlet.more(null).isEmpty());
