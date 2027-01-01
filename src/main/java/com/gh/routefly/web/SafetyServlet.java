@@ -83,7 +83,8 @@ public class SafetyServlet extends HttpServlet {
             String t = OpenApi.get(ER_URL + "?serviceKey=" + k + String.format(Locale.ROOT, "&WGS84_LON=%.5f&WGS84_LAT=%.5f", at[1], at[0]) + "&pageNo=1&numOfRows=" + ER_ASK, "SAFETY-ER");   // 치과병원을 빼고도 ER_MAX 곳 남게 넉넉히(2026-10-18 PC: 가야산 2곳뿐)
             return t == null ? null : er(t);
         });
-        String sido = er != null && er.size() > 0 ? sido(er.get(0).getAsJsonObject().get("addr").getAsString()) : null;
+        // 응급실이 안 잡히는 깊은 산(오대산 · 속리산, PC-348)은 특보 · 산불위험 줄이 늘 빠졌음 - 그때만 카카오 행정동(날씨 칸과 같은 것, 30일 담아 둠)의 맨 앞 낱말로
+        String sido = sidoOf(er, er != null && er.size() > 0 ? null : WxServlet.region(at[0], at[1], ip));
         if (er != null) out.add("er", er);
         if (sido != null) out.addProperty("sido", sido);
 
@@ -167,6 +168,12 @@ public class SafetyServlet extends HttpServlet {
             out.add(o);
         }
         return out;
+    }
+
+    /** 순수 함수 - 시도: 가장 가까운 응급실 주소에서, 없으면 행정동 {name} 에서. 둘 다 없으면 null. */
+    static String sidoOf(JsonArray er, JsonObject region) {
+        if (er != null && er.size() > 0) return sido(er.get(0).getAsJsonObject().get("addr").getAsString());
+        return region != null && region.has("name") ? sido(region.get("name").getAsString()) : null;
     }
 
     /** 순수 함수 - 주소의 맨 앞 낱말(시도) "서울특별시 종로구 …" → "서울특별시". */
