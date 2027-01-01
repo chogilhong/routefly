@@ -3612,3 +3612,7 @@ PC 할 것: 전체 테스트 통과 확인 → war → 운영 배포 + 로컬 �
 - news.json 맨 앞 newyear-2027(글 · 영어 글, PlayMCP 글로 가는 주소) - 그림 칸 img · img_w · img_h · img_alt(영어 img_en …), NewsServlet.img 가 우리 img/news/ 파일만 그림. /m/ · /en/m/ 맨 위 한 줄도 이 글.
 - NewsPageTest 1건 더함(그림 크기 · 그림 글 · 바깥 주소 막음). 전체 900건 통과.
 - PC 할 것: 로컬 배포 뒤 /news/ · /en/news/ 맨 위 새해 글과 그림(폰 폭에서 꽉 차게 · 둥근 모서리), /m/ · /en/m/ 맨 위 줄 → PC 창에서 홍TV님께 여쭌 뒤 운영 배포. news.json 기억이라 NewsServlet.class · MountainServlet.class 도 다시 복사.
+
+## 웹-480 (2027-01-01) 새해 그림 이름 줄에서 실명 뺌(홍TV님 "조길홍 도 빼야 되는거 아닌가?")
+- img/news/newyear-2027.jpg 아래 줄 "조길홍 · routefly.kr" → "routefly.kr" 만(영어 그림과 같게). 크기 1080x1480 그대로, NewsPageTest 통과.
+- PC 할 것: 로컬 배포(그림 파일만) → /news/ 그림 아래 줄 확인. 운영 배포 때 웹-479 와 함께(아직 안 올렸으면 같이, 이미 올렸으면 PC 창에서 홍TV님께 다시 여쭘).
