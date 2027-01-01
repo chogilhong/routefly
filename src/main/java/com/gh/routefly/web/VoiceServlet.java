@@ -56,6 +56,11 @@ public class VoiceServlet extends HttpServlet {
     static final long MONTH_MAX = 3_000_000;
 
     private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
+
+    /** 웹앱이 내려갈 때(DbShutdown) - Azure 묻기 스레드를 멈춤(PC-352). */
+    static void shutdownHttp() {
+        Leaks.stopHttp(HTTP);
+    }
     private static volatile String voicesJson;
     private static volatile long voicesAt;
     private static String month = "";

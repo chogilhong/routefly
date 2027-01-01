@@ -24,6 +24,11 @@ final class GoogleTts {
     private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
     private static final String URL = "https://texttospeech.googleapis.com/v1/text:synthesize";
 
+    /** 웹앱이 내려갈 때(DbShutdown) - Google 묻기 스레드를 멈춤(PC-352). */
+    static void shutdown() {
+        Leaks.stopHttp(HTTP);
+    }
+
     /** 실패 - status 는 Google HTTP 번호, 연결 실패 0. */
     static final class Fail extends Exception {
         private static final long serialVersionUID = 1L;

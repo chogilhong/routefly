@@ -18,6 +18,13 @@ public class DbShutdown implements ServletContextListener {
         Party.STORE.shutdown();
         Radar.shutdown();   // 레이더 미리 받기 스레드(2026-11-14)
         PartyTrack.shutdown();
+        // 옛 판을 붙잡던 스레드 · 드라이버(PC-352 - 켠 채 여러 번 갈아 끼운 뒤 운영 톰캣이 메모리 부족으로 꺼졌음)
+        Feedback.STORE.shutdown();
+        NowBlock.shutdown();
+        OpenApi.shutdown();
+        VoiceServlet.shutdownHttp();
+        GoogleTts.shutdown();
         Db.close();
+        Leaks.deregisterDrivers(DbShutdown.class.getClassLoader());
     }
 }

@@ -140,4 +140,10 @@ public class FoodServlet extends HttpServlet {
         for (JsonObject o : all) if (out.size() < ROWS) out.add(o);
         return out;
     }
+
+    /** 웹앱이 내려갈 때 - 카카오 묻기 일꾼 넷을 멈춤(멈추지 않아 옛 판을 붙잡았음, PC-352). */
+    @Override
+    public void destroy() {
+        POOL.shutdownNow();
+    }
 }

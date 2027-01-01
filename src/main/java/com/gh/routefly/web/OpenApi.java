@@ -25,6 +25,11 @@ public final class OpenApi {
     private OpenApi() {
     }
 
+    /** 웹앱이 내려갈 때(DbShutdown) - 바깥 묻기 스레드를 멈춤(PC-352). */
+    static void shutdown() {
+        Leaks.stopHttp(HTTP);
+    }
+
     /** GET 한 번(8초 안). 200 이 아니거나 실패하면 null(로그에 tag 와 까닭). */
     static String get(String url, String tag) {
         return get(url, tag, Duration.ofSeconds(8));

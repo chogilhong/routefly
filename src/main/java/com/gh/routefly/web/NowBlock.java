@@ -49,6 +49,12 @@ final class NowBlock {
         return p;
     }
 
+    /** 웹앱이 내려갈 때(DbShutdown) - 두 일꾼을 멈춤. */
+    static void shutdown() {
+        SAFE_POOL.shutdownNow();
+        WX_POOL.shutdownNow();
+    }
+
     /** 받은 안전 · 날씨 답(못 받았으면 null)과, 둘 다 기다림 안에 끝났는지. */
     record Got(JsonObject safety, JsonObject wx, boolean done) {
     }

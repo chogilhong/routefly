@@ -125,6 +125,7 @@ public final class TideflyServlet extends HttpServlet {
         if (wrnTimer != null) wrnTimer.shutdownNow();
         // 2026-11-15 PC: F5 다시 읽기 때 톰캣이 "tidefly-detail 쓰레드를 중지시키지 못함(메모리 누수 가능)" x 4 - 3일 예보 일꾼도 멈춤
         DETAIL_POOL.shutdownNow();
+        com.gh.routefly.web.Leaks.stopHttp(HTTP);   // 바깥 묻기 스레드도(PC-352)
     }
 
     /** 미리 받기 한 바퀴 - 포인트마다 소해구 예측(같은 칸은 한 번, 사이 0.3초) · 물때(특보는 wrnTimer 가 따로). */

@@ -3400,3 +3400,10 @@ PC 할 것: 전체 테스트 통과 확인 → war → 운영 배포 + 로컬 �
 - 테스트: NowBlockTest 본문(두 일꾼 따로 · 날씨 일꾼이 다 차도 안전 값 받음), SafetySidoRegionTest 본문(글 다섯 곳). 되돌려(한 일꾼) 실패 확인 뒤 되살림. 전체 882건 통과(수는 그대로).
 - PC-352(운영 메모리 부족)는 따로 살펴 웹-448 로 씀.
 - PC 할 것: 로컬 배포 뒤 산 12곳 함께 열기(날씨가 느릴 때 안전 줄은 나오는지) · /m/오대산 ⛑️ 칸 아래 글 · 별거별거 안전 칸 머리 글. 운영 배포는 홍TV님 말씀 뒤.
+
+## 웹-448 (2027-01-01) PC-352 받음 - 갈아 끼울 때 옛 판을 붙잡던 스레드 · 드라이버 멈춤
+- 짐작한 까닭(코드로 본 것, 운영 힙을 재지는 않음): 웹앱이 만든 스레드는 그 웹앱의 클래스 로더를 붙잡음. 멈추지 않는 스레드가 하나라도 있으면 갈아 끼운 옛 판 전체(담아 둔 산 페이지 · 날씨 · 순위 …)가 메모리에 남아, 켠 채 여러 번 갈아 끼우면 쌓임.
+- 멈추지 않던 것: 맛집 카카오 일꾼 넷(FoodServlet - destroy 가 없었음) · 의견 메일 스레드(Feedback) · 바깥 묻기 HttpClient 넷(OpenApi · VoiceServlet · GoogleTts · TideflyServlet - 선택자 스레드가 남음) · JDBC 드라이버 등록(PC 가 본 clearReferencesJdbc 경고). 지금 칸 일꾼(NowBlock)도 내려갈 때 멈추게 함.
+- 고친 것: DbShutdown.contextDestroyed 와 각 destroy 에서 멈춤. HttpClient.shutdownNow 는 자바 21 부터라(빌드는 --release 17) Leaks.stopHttp 가 있을 때만 부름 - 운영은 Java 21(docs/deploy-lightsail.md)이라 멈춤. 드라이버는 풀을 닫은 뒤 이 웹앱이 올린 것만 내림.
+- 테스트: RedeployLeakTest 1건(새 - 드라이버 내리기 · HttpClient 멈춤 · 부르는 곳). 되돌려(드라이버 안 내림 · 맛집 destroy 빼기) 실패 확인 뒤 되살림. 전체 883건 통과.
+- PC 할 것: (1) 로컬 배포 뒤 톰캣 로그에 갈아 끼울 때 "appears to have started a thread named [...] but has failed to stop it" · "JDBC driver ... forcibly unregistered" 가 남는지 - 남으면 그 스레드 이름을 PC-웹.md 에 그대로(다음에 고침). (2) 운영 로그에서도 같은 줄을 찾아 지금까지 어떤 스레드가 남았는지 적어 주세요(읽기 열쇠로). (3) 운영 배포 때 톰캣을 새로 켜는 것은 서버 쪽이라 홍TV님 말씀 뒤 - 이번 판을 올린 뒤 한 번 새로 켜면 쌓인 옛 판이 비워짐.
