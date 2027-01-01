@@ -97,7 +97,7 @@ public class MountainServlet extends HttpServlet {
             String open = req.getParameter("open"), ok = "peaks".equals(open) ? "peaks" : String.valueOf(SteepRank.openOf(open));
             JsonArray newsAll = NewsServlet.load(getServletContext());   // 📢 맨 위 가장 새 소식 한 줄(2027-01-01)
             sendHtml(req, resp, cached("ko-idx|" + ok + "|" + day + "|" + base, () -> NewsServlet.top(withFire(indexPage(all, seriesGroups(), base, "peaks".equals(open), SteepRank.html(steepRank(hundred(all)), false, SteepRank.openOf(open)),
-                    seasonFold(hundred(all), season, java.time.LocalDate.now(WeatherServlet.KST)), curious), System.currentTimeMillis()), newsAll)));
+                    seasonFold(hundred(all), season, java.time.LocalDate.now(WeatherServlet.KST)), curious), System.currentTimeMillis()), newsAll, false)));
             return;
         }
         List<JsonObject> same = byName(all, name);
@@ -194,8 +194,9 @@ public class MountainServlet extends HttpServlet {
     /** 영어 페이지(/en/m/ · /en/m/seoraksan). */
     private void english(String key, JsonArray all, String base, HttpServletRequest req, HttpServletResponse resp, String open, String day) throws IOException {
         if (key.isEmpty()) {
+            JsonArray newsAll = NewsServlet.load(getServletContext());   // 📢 맨 위 가장 새 소식 한 줄(영어, 2027-01-01)
             sendHtml(req, resp, cached("en-idx|" + SteepRank.openOf(open) + "|" + day + "|" + base,
-                    () -> withFire(MountainEn.indexPage(all, seriesGroups(), base, SteepRank.html(steepRank(all), true, SteepRank.openOf(open))), System.currentTimeMillis(), true)));
+                    () -> NewsServlet.top(withFire(MountainEn.indexPage(all, seriesGroups(), base, SteepRank.html(steepRank(all), true, SteepRank.openOf(open))), System.currentTimeMillis(), true), newsAll, true)));
             return;
         }
         JsonObject peak = MountainEn.find(all, key);

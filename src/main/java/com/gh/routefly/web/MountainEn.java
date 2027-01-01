@@ -349,7 +349,7 @@ final class MountainEn {
                 + "/en/m/\">See all mountains</a></p>" + foot(REL + "/m/");
     }
 
-    private static String head(String title, String desc, String url, String koUrl, String base) {
+    static String head(String title, String desc, String url, String koUrl, String base) {
         return head(title, desc, url, koUrl, base, null);
     }
 
@@ -374,7 +374,7 @@ final class MountainEn {
     }
 
     /** koHref - 한국어 페이지 상대 주소(터널 https 에서 http 절대 주소가 막혔음 - 화면의 한/EN 단추도 이 링크를 씀). */
-    private static String foot(String koHref) {
+    static String foot(String koHref) {
         return "<p class=\"dim\">Data: Korea Forest Service (100 Famous Mountains, hiking trails), Korea National Park Service, Korea Meteorological Administration, "
                 + "AirKorea, Durunubi (data.go.kr), © OpenStreetMap contributors. Names follow the Revised Romanization of Korean. "
                 + "<a href=\"" + esc(koHref) + "\" hreflang=\"ko\" lang=\"ko\">한국어</a> · <a href=\"" + REL + "/about-en.html\">Safety · sources</a> · <a href=\"" + REL + "/terms-en.html\">Terms</a> · <a href=\"" + REL + "/privacy-en.html\">Privacy</a> · <a href=\"" + REL + "/lbs-terms-en.html\">Location terms</a></p>"

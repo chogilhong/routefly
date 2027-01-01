@@ -22,7 +22,7 @@ import jakarta.servlet.http.HttpServletResponse;
  * 글은 data/news.json(id · date · title · body) 맨 앞에 더함 - body 는 글 그대로(빈 줄 = 문단, 주소는 링크로). 광고 · 지도 화면에는 넣지 않음.
  * MountainServlet 처럼 처음 읽은 뒤 기억함 - news.json 만 바뀌어도 이 클래스 · MountainServlet 을 다시 복사해 재로드(CLAUDE.md 8장).
  */
-@WebServlet(urlPatterns = {"/news", "/news/"})
+@WebServlet(urlPatterns = {"/news", "/news/", "/en/news", "/en/news/"})   // 영어 /en/news/(2027-01-01 홍TV님 "영어 소식 화면도 만들어줘") - title_en · body_en 이 있는 글만
 public class NewsServlet extends HttpServlet {
 
     private static final long serialVersionUID = 1L;
@@ -30,8 +30,9 @@ public class NewsServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        if ("/news".equals(req.getServletPath()) && req.getPathInfo() == null && !req.getRequestURI().endsWith("/")) {
-            resp.sendRedirect(req.getContextPath() + "/news/");
+        boolean en = req.getServletPath().startsWith("/en/");
+        if (!req.getRequestURI().endsWith("/")) {
+            resp.sendRedirect(req.getContextPath() + (en ? "/en/news/" : "/news/"));
             return;
         }
         String base = ShareServlet.baseUrl(RouteflyConfig.get("site.baseUrl"), req.getScheme(), req.getServerName(), req.getServerPort(),
@@ -39,7 +40,7 @@ public class NewsServlet extends HttpServlet {
         resp.setContentType("text/html");
         resp.setCharacterEncoding(StandardCharsets.UTF_8.name());
         JsonArray all = load(getServletContext());
-        MountainServlet.sendHtml(req, resp, MountainServlet.cached("news|" + base, () -> page(all, base)));
+        MountainServlet.sendHtml(req, resp, MountainServlet.cached((en ? "news-en|" : "news|") + base, () -> en ? pageEn(all, base) : page(all, base)));
     }
 
     /** data/news.json - 못 읽으면 빈 목록. */
@@ -57,8 +58,8 @@ public class NewsServlet extends HttpServlet {
 
     /** 순수 함수 - 소식 화면. */
     static String page(JsonArray all, String base) {
-        StringBuilder b = new StringBuilder(MountainServlet.head("소식", "routefly(루트플라이) 새 소식 - 새 기능 · 안내.", base + "/news/", base, null, null, true));
-        b.append(MountainServlet.topBar("📢 소식", null)).append("<main><h1>루트플라이 소식</h1>");
+        StringBuilder b = new StringBuilder(MountainServlet.head("소식", "routefly(루트플라이) 새 소식 - 새 기능 · 안내.", base + "/news/", base, base + "/en/news/", null, true));
+        b.append(MountainServlet.topBar("📢 소식", MountainServlet.REL + "/en/news/")).append("<main><h1>루트플라이 소식</h1>");
         if (all.isEmpty()) b.append("<p class=\"dim\">아직 소식이 없습니다.</p>");
         for (JsonElement e : all) {
             JsonObject o = e.getAsJsonObject();
@@ -66,20 +67,43 @@ public class NewsServlet extends HttpServlet {
                     .append("<p class=\"dim\"><time datetime=\"").append(esc(str(o, "date"))).append("\">").append(esc(str(o, "date"))).append("</time></p>")
                     .append(body(str(o, "body"))).append("</article>");
         }
-        b.append(MountainServlet.foot(null, false));
+        b.append(MountainServlet.foot(MountainServlet.REL + "/en/news/", false));
         return b.toString();
     }
 
-    /** 순수 함수 - 코스 모음(/m/) 맨 위 가장 새 소식 한 줄(없으면 ""). */
-    static String line(JsonArray all) {
-        if (all == null || all.isEmpty()) return "";
-        JsonObject o = all.get(0).getAsJsonObject();
-        return "<p class=\"newsTop\"><a href=\"" + MountainServlet.REL + "/news/#" + esc(str(o, "id")) + "\">📢 " + esc(str(o, "title")) + " ›</a></p>";
+    /** 순수 함수 - 영어 소식 화면(title_en 이 있는 글만). */
+    static String pageEn(JsonArray all, String base) {
+        StringBuilder b = new StringBuilder(MountainEn.head("News", "routefly news - new features and notices.", base + "/en/news/", base + "/news/", base));
+        b.append(MountainServlet.topBar("📢 News", MountainEn.REL + "/news/")).append("<main><h1>routefly news</h1>");
+        boolean any = false;
+        for (JsonElement e : all) {
+            JsonObject o = e.getAsJsonObject();
+            if (str(o, "title_en").isBlank()) continue;
+            any = true;
+            b.append("<article class=\"news\" id=\"").append(esc(str(o, "id"))).append("\"><h2>").append(esc(str(o, "title_en"))).append("</h2>")
+                    .append("<p class=\"dim\"><time datetime=\"").append(esc(str(o, "date"))).append("\">").append(esc(str(o, "date"))).append("</time></p>")
+                    .append(body(str(o, "body_en"))).append("</article>");
+        }
+        if (!any) b.append("<p class=\"dim\">No news yet.</p>");
+        b.append(MountainEn.foot(MountainEn.REL + "/news/"));
+        return b.toString();
+    }
+
+    /** 순수 함수 - 코스 모음(/m/ · 영어 /en/m/) 맨 위 가장 새 소식 한 줄(없으면 "", 영어는 title_en 이 있는 가장 새 글). */
+    static String line(JsonArray all, boolean en) {
+        if (all == null) return "";
+        for (JsonElement e : all) {
+            JsonObject o = e.getAsJsonObject();
+            String title = str(o, en ? "title_en" : "title");
+            if (title.isBlank()) continue;
+            return "<p class=\"newsTop\"><a href=\"" + (en ? MountainEn.REL + "/en/news/#" : MountainServlet.REL + "/news/#") + esc(str(o, "id")) + "\">📢 " + esc(title) + " ›</a></p>";
+        }
+        return "";
     }
 
     /** 순수 함수 - 코스 모음 HTML 의 첫 &lt;main&gt; 바로 뒤에 소식 한 줄. */
-    static String top(String html, JsonArray all) {
-        String l = line(all);
+    static String top(String html, JsonArray all, boolean en) {
+        String l = line(all, en);
         int i = html == null || l.isEmpty() ? -1 : html.indexOf("<main>");
         return i < 0 ? html : html.substring(0, i + 6) + l + html.substring(i + 6);
     }

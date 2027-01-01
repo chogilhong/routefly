@@ -700,7 +700,8 @@ public class StatsServlet extends HttpServlet {
             case "/party-office.html" -> "산악회 회사 사무실";
             case "/root.html" -> "첫 화면(넘김)";
             case "/tide/" -> "출조 포인트 모음";
-            case "/news/" -> "소식";   // 2026-11-02 홍TV님 - 누구나 쓰게 됨
+            case "/news/" -> "소식";
+            case "/en/news/" -> "소식(영어)";   // 2026-11-02 홍TV님 - 누구나 쓰게 됨
             case "/c/" -> "코스 소개 페이지(검색 손님)";
             case "/s/" -> "공유 링크";
             case "/m/" -> "산 모음";

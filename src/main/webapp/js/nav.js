@@ -46,7 +46,7 @@
             ["함께", "Together", [["🏢 회사 사무실", "🏢 Club office", "party-office.html" + q]]],   // 📘 인솔자 사용법은 산악회 방 화면에 있어 뺌(2026-12-06 홍TV님 "빼줘"),
             ["바다 · 하늘", "Sea · sky", [["🎣 출조(물때 · 바람 · 파고)", "🎣 Tides · fishing", "tidefly.html" + q], ["🛸 드론 비행 정보", "🛸 Drone airspace", "dronefly.html" + q]]],
             ["생활", "Everyday", [["🧰 별거별거", "🧰 Handy tools", "tools.html" + q], ["☀️ 오늘의 안부", "☀️ Daily check-in", "anbu.html" + q], ["🎲 심심풀이 게임", "🎲 Games", "games.html" + q]]],
-            ["안내", "About", [["📢 소식", "📢 News", "news/"], ["📮 의견 보내기", "📮 Feedback", "feedback.html" + q], ["ℹ️ 안전 · 출처 안내", "ℹ️ Safety · sources", en ? "about-en.html" : "about.html"],
+            ["안내", "About", [["📢 소식", "📢 News", en ? "en/news/" : "news/"], ["📮 의견 보내기", "📮 Feedback", "feedback.html" + q], ["ℹ️ 안전 · 출처 안내", "ℹ️ Safety · sources", en ? "about-en.html" : "about.html"],
                 ["이용약관", "Terms", en ? "terms-en.html" : "terms.html"], ["개인정보처리방침", "Privacy", en ? "privacy-en.html" : "privacy.html"], ["위치정보 약관", "Location terms", en ? "lbs-terms-en.html" : "lbs-terms.html"]]]
         ];
         // 통계 · 목소리는 ?login=1 로 - 보기 쿠키가 없으면(앱 웹뷰 · 30일 지남) 404 대신 열쇠 칸(StatsServlet, 2026-12-06 홍TV님)
