@@ -56,7 +56,7 @@ public final class Leaks {
         return out;
     }
 
-    /** 웹앱이 뜰 때 한 줄(PC-380) - 불러온 · 내린 클래스 수, 힙 · 메타 공간, 옛 판을 붙잡은 스레드. 판마다 클래스 수 · 메타가 늘고 내린 수가 그대로면 옛 판이 남는 것. */
+    /** 웹앱이 뜰 때 한 줄(PC-380) - 불러온 · 내린 클래스 수, 힙 · 메타 공간, 옛 판을 붙잡은 스레드. 클래스 · 메타 · 내림은 GC 전 값이라 판마다 늘어 보여도 곧 정리될 수 있음 - 판단은 "옛 판 스레드" 가 0 이 아니거나 판마다 느는지로(PC-381). */
     static String report(ClassLoader mine) {
         java.lang.management.ClassLoadingMXBean cl = java.lang.management.ManagementFactory.getClassLoadingMXBean();
         java.lang.management.MemoryUsage heap = java.lang.management.ManagementFactory.getMemoryMXBean().getHeapMemoryUsage();

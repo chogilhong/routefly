@@ -11,7 +11,7 @@ public class DbShutdown implements ServletContextListener {
     @Override
     public void contextInitialized(ServletContextEvent e) {
         Radar.start();
-        // 배포마다 옛 판이 남는지 보는 한 줄(PC-380 - 서버 남은 메모리가 배포마다 줄었음): 클래스 수 · 메타가 판마다 늘고 "옛 판 스레드" 가 있으면 그 스레드가 붙잡음
+        // 배포마다 옛 판이 남는지 보는 한 줄(PC-380 - 서버 남은 메모리가 배포마다 줄었음): 판단은 "옛 판 스레드" 로(클래스 · 메타는 GC 전 값, PC-381) - 있으면 그 스레드가 옛 판을 붙잡음
         try {
             org.apache.logging.log4j.LogManager.getLogger(DbShutdown.class).info("[LEAKS] 기동 - {}", Leaks.report(DbShutdown.class.getClassLoader()));
         } catch (RuntimeException | Error x) {
