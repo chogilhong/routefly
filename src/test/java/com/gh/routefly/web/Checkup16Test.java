@@ -76,7 +76,7 @@ public class Checkup16Test {
         assertFalse("공원 아닌 산은 표시 없음", plain.contains("data-park"));
         p.addProperty("closePark", true);
         assertTrue(MountainEn.page(p, new java.util.ArrayList<>(), new java.util.ArrayList<>(), null, "https://r.kr").contains("<h1 data-park=\"북한산\">"));
-        assertTrue(read("src/main/webapp/js/mountain-en.js").contains("h1 = document.querySelector(\"h1[data-park]\"), pkName = h1 && h1.getAttribute(\"data-park\");"));
+        assertTrue(read("src/main/webapp/js/mountain-both.js").contains("h1 = document.querySelector(\"h1[data-park]\"), pkName = h1 && h1.getAttribute(\"data-park\");"));
     }
 
     /** 2026-11-29 PC: v504 배포 뒤 톰캣 메모리 넘침 - 산 페이지 HTML 담기는 쪽 수 · 글자 수 상한, 순위 첫 셈의 점은 나눠 받기. */

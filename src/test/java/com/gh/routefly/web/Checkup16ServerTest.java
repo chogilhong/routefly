@@ -312,7 +312,7 @@ public class Checkup16ServerTest {
         MountainServlet.withClosePark(two, java.util.Set.of("가야산", "지리산"));
         assertTrue(MountainServlet.page(gaya, java.util.List.of(), java.util.List.of(), null, "", 11).contains("<h1 data-park=\"가야산\">가야산 등산코스</h1>"));
         assertTrue(MountainServlet.page(dut, java.util.List.of(), java.util.List.of(), null, "", 11).contains("<h1>두타산 등산코스</h1>"));
-        assertTrue(read("src/main/webapp/js/mountain.js").contains("var h1 = document.querySelector(\"h1[data-park]\"), pkName = h1 && h1.getAttribute(\"data-park\");"));
+        assertTrue(read("src/main/webapp/js/mountain-both.js").contains("var h1 = document.querySelector(\"h1[data-park]\"), pkName = h1 && h1.getAttribute(\"data-park\");"));
     }
 
     @Test

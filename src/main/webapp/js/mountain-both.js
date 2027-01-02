@@ -1,6 +1,6 @@
 /*
  * 산 페이지 한 · 영 같은 일(2027-01-02 발전 검토 마4 1단계, 홍TV님 "두 벌 정리 시작") - 한국어 /m/산(js/mountain.js) · 영어 /en/m/산(js/mountain-en.js)에
- * 두 벌로 있던 것을 한 곳에: 🧗 가장 가파른 코스 표시 · ⛑️ 오늘의 산행 안전 칸 · 🕒 지금 칸 5분마다 새 글(+ 🎒 갖고 갈 것 체크) · 🌤 날씨 칸(2단계).
+ * 두 벌로 있던 것을 한 곳에: 🧗 가장 가파른 코스 표시 · ⛑️ 오늘의 산행 안전 칸 · 🕒 지금 칸 5분마다 새 글(+ 🎒 갖고 갈 것 체크) · 🌤 날씨 칸(2단계) · 🔍 찾기 칸 · 쉬운 코스 거르기 · 산불 · 통제 안내 · 🌄 일출 출발 · ☀️ 주말 날씨(3단계).
  * 말은 <html lang> 으로 가름, 앱 뿌리는 한국어 ../ · 영어 ../../. 한쪽만 고치지 않게 여기만 고칩니다.
  * mountain.js · mountain-en.js 보다 먼저 붙음(kit-m.js · safe-card.js 뒤).
  */
@@ -233,4 +233,162 @@
         addMidTabs();
         draw();
     }).catch(function () { show([sunLine(Date.now()), NOT_NOW]); });
+})();
+
+// 찾기 칸 · 코스 줄 거들기 · 안내 줄 · 주말 날씨(2027-01-02 마4 3단계 - 한 · 영 두 벌을 한 곳으로)
+(function () {
+    var EN = document.documentElement.lang === "en", ROOT = EN ? "../../" : "../", L = function (ko, en) { return EN ? en : ko; }, RF = window.RF;
+    // 코스 모음 첫 화면 검색칸(2026-11-07 전체 점검 2단계): 목록에 있는 산 이름이면 그 산 페이지로, 아니면 따라가기 검색(form 그대로 - 스크립트가 없어도 감)
+    var mSearch = document.querySelector("form.mSearch"), FIND_WAIT_MS = 3000;
+    if (mSearch && RF && RF.peakHref) mSearch.addEventListener("submit", function (e) {
+        var items = [].map.call(document.querySelectorAll("ul.ms a"), function (a) {
+            var sm = a.querySelector("small");
+            return { names: [a.textContent, a.firstChild && a.firstChild.nodeValue, sm && sm.textContent], href: a.href };
+        });
+        var to = window.RF.peakHref(mSearch.elements.q.value, items);
+        if (to) { e.preventDefault(); location.href = to; return; }
+        // 산이 아니면 낚시 포인트 · 자리 이름인지 서버에 물음(2026-11-15 홍TV님 "찾기에도 찾아질 수 있도록") - 맞으면 tidefly 찾기로, 아니면(못 물어도) 따라가기 검색 그대로
+        e.preventDefault();
+        var base = mSearch.action.replace(/hike\.html.*$/, ""), q = mSearch.elements.q.value;
+        var go = function () { mSearch.submit(); };
+        if (!window.fetch || (RF.mountainQuery && RF.mountainQuery(q))) return go();   // 산 · 코스 찾기가 분명하면 묻지 않음(점검 16차 K6)
+        // 3초 넘게 답이 없으면(산속 통신) 기다리지 않고 코스 찾기로(점검 10차 G3 - 전에는 응답이 멈추면 검색이 안 됐음)
+        var done = false, once = function (f) { return function (x) { if (!done) { done = true; f(x); } }; };
+        var ctl = window.AbortController ? new AbortController() : null;
+        setTimeout(once(function () { if (ctl) ctl.abort(); go(); }), FIND_WAIT_MS);
+        fetch(base + "api/tidefly?find=" + encodeURIComponent(q), ctl ? { signal: ctl.signal } : {}).then(function (r) { return r.ok ? r.json() : null; }).then(once(function (d) {
+            if (d && d.hit) location.href = base + "tidefly.html?lang=" + L("ko", "en") + "&q=" + encodeURIComponent(d.q); else go();
+        })).catch(once(go));
+    });
+    if (!RF) return;
+    // fly(3D) · 따라가기로 갈 때 적어 둠 - 그 화면의 ‹ 뒤로가 새로 고친 뒤에도 history.back() 으로 이 화면 · 스크롤 자리로(2026-10-14 PC, app.js · hike.js 가 rf-fly-back 을 봄)
+    document.addEventListener("click", function (e) {
+        var a = e.target.closest && e.target.closest(".go a");
+        if (a && !a.classList.contains("way")) try { sessionStorage.setItem("rf-fly-back", "1"); } catch (err) { /* 그때는 새로 엶 */ }
+    });
+    // 쉬운 코스 거르기(2026-10-15 홍TV님) - 코스가 넷 이상이면 "모두 · 2시간 이내 · 4시간 이내"(RF.EASY 의 key, 영어는 글만)
+    var EASY_EN = { "": "All", "2h": "Within 2 h", "4h": "Within 4 h" };
+    var csList = document.querySelector(".cs");
+    if (csList && RF.EASY && csList.children.length >= 4) {
+        var chips = document.createElement("div"), none = document.createElement("p");
+        chips.className = "days easy";
+        var applyEasy = function (key) {
+            var n = 0;
+            Array.prototype.forEach.call(csList.children, function (li) {
+                var ok = RF.easyOk(key, "hike", li.getAttribute("data-dist"), li.getAttribute("data-asc"), li.getAttribute("data-desc"));
+                li.hidden = !ok;
+                if (ok) n++;
+            });
+            Array.prototype.forEach.call(chips.children, function (b) { var on = b.getAttribute("data-k") === key; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+            none.hidden = n > 0;
+        };
+        RF.EASY.forEach(function (e) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.textContent = EN ? EASY_EN[e.key] || e.label : e.label;
+            b.setAttribute("data-k", e.key);
+            b.addEventListener("click", function () { applyEasy(e.key); });
+            chips.appendChild(b);
+        });
+        none.className = "dim";
+        none.textContent = L("이 시간 안에 걸을 수 있는 코스가 없습니다. \"모두\" 를 눌러 보세요.", "No trail fits in this time. Tap \"All\".");
+        csList.parentNode.insertBefore(chips, csList);
+        csList.parentNode.insertBefore(none, csList.nextSibling);
+        applyEasy("");
+    }
+    // 산불조심기간(봄 2/1 ~ 5/15 · 가을 11/1 ~ 12/15) 안내 - 제목 아래(2026-10-15 홍TV님)
+    // 2026-11-02 홍TV님 속도 점검: 이제 서버가 html 에 넣음(MountainServlet.withFire - 늦게 넣어 아래 칸이 밀리던 것). 이미 있으면 그대로
+    var lead = document.querySelector(".lead"), fire = RF.fireNote && RF.fireNote(Date.now());
+    var fireP = document.querySelector(".fire");
+    if (fireP && !fire) fireP.parentNode.removeChild(fireP);   // 받아 둔 옛 화면(신호 없을 때 보기)이 기간이 지났으면 뺌
+    if (!EN && lead && fire && !fireP) { var fp = document.createElement("p"); fp.className = "fire"; fp.textContent = fire; lead.parentNode.insertBefore(fp, lead.nextSibling); }   // 안내 글은 한국어
+    // 국립공원 산이면 그 계절 산불예방 통제 구간 + 공단 통제정보 링크(data/knps-close.json - 2026-11-10 홍TV님 "작업해").
+    // 공원 산만 서버가 제목에 data-park(한글 이름)를 넣음(점검 16차 K5 - 전에는 공원 아닌 산 · 코스 모음도 이 파일을 받은 뒤에야 공원인지 봤음)
+    var h1 = document.querySelector("h1[data-park]"), pkName = h1 && h1.getAttribute("data-park");
+    if (lead && pkName && RF.parkClose) fetch(ROOT + "data/knps-close.json").then(function (r) { return r.json(); }).then(function (d) {
+        var pc = RF.parkClose(d, pkName, Date.now(), EN);
+        if (!pc) return;
+        var p = document.createElement("p"), a = document.createElement("a"), after = document.querySelector(".fire") || lead;
+        p.className = "fire close";
+        p.textContent = pc.text;
+        a.href = pc.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = pc.link;
+        p.appendChild(a);
+        after.parentNode.insertBefore(p, after.nextSibling);
+    }).catch(function () { /* 안내 없이 */ });
+    // 🌄 일출 산행 - 코스마다 "내일 일출(6:39) 보려면 들머리 4:20 출발"(표준 소요 시간, 15분 여유). 정상 좌표로 일출
+    var wxs = document.getElementById("wx");
+    if (wxs && csList) {
+        var rise = RF.sunrise(Date.now() + 86400000, +wxs.getAttribute("data-lat"), +wxs.getAttribute("data-lon"));
+        var hhmm = function (ms) { var d = new Date(ms + 9 * 3600000); return d.getUTCHours() + ":" + String(d.getUTCMinutes()).padStart(2, "0"); };
+        if (rise) Array.prototype.forEach.call(csList.children, function (li) {
+            var span = li.querySelector("span");
+            if (!span) return;
+            // 국립공원 공식 시간(data-min)이 있으면 그것, 없으면 공단 기준 어림(2026-11-04 홍TV님)
+            var up = li.getAttribute("data-min") ? +li.getAttribute("data-min") * 60000 : RF.standardMs("hike", +li.getAttribute("data-dist") || 0, +li.getAttribute("data-asc") || 0, +li.getAttribute("data-desc") || 0);
+            var s = document.createElement("small"), r = hhmm(rise), st = hhmm(RF.sunriseStart(rise, up));
+            s.className = "sunrise";
+            s.textContent = EN ? "🌄 For tomorrow's sunrise (" + r + ") at the top, start by " + st : "🌄 내일 일출(" + r + ") 보려면 들머리 " + st + " 출발";
+            span.parentNode.insertBefore(s, span.nextSibling);
+        });
+    }
+    // ☀️ 이번 주말 날씨 좋은 곳(코스 모음 /m/ · /en/m/ - 2026-10-15 · 10-17 홍TV님): 권역마다 토 · 일 낮 날씨, 좋은 권역의 100대 명산. 영어 산 이름 · 주소는 #peakList 에서(한글 id → 영어)
+    var wk = document.getElementById("weekend");
+    if (wk) fetch(ROOT + "api/weekend").then(function (r) { return r.json(); }).then(function (w) {
+        if (w.unavailable || !(w.regions || []).length) return;
+        var en = {};
+        if (EN) Array.prototype.forEach.call(document.querySelectorAll("#peakList a"), function (a) {
+            var sm = a.querySelector("small");
+            if (sm) en[sm.textContent] = { href: a.getAttribute("href"), name: a.firstChild && a.firstChild.nodeType === 3 ? a.firstChild.nodeValue.trim() : a.textContent };
+        });
+        var DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], regions = function (n) { return n + (n === 1 ? " region" : " regions"); };
+        // 접고 펴는 칸(2026-10-15 홍TV님) - 코스 모음의 등산 · 걷기 · 자전거 칸과 같은 모양, 처음엔 접힘. 접힌 줄에 날마다 좋은 권역 수
+        var today = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+        var goodOf = function (d) { return w.regions.filter(function (r) { return r.days[d] && r.days[d].good; }); };
+        var det = document.createElement("details"), sum = document.createElement("summary"), ft = document.createElement("span"), fs = document.createElement("span"), fa = document.createElement("span"), body = document.createElement("div");
+        det.className = "fold kind";
+        ft.className = "ft"; ft.textContent = L("☀️ 이번 주말 날씨 좋은 곳", "☀️ Good weather this weekend");
+        fs.className = "fs";
+        fs.textContent = w.dates.map(function (d) {
+            var wd = new Date(d + "T00:00:00Z").getUTCDay(), n = goodOf(d).length;
+            return EN ? DAYS[wd] + " " + regions(n) : "일월화수목금토".charAt(wd) + " " + n + "권역";
+        }).join(" · ");
+        fa.className = "fa"; fa.textContent = "▾";
+        sum.appendChild(ft); sum.appendChild(fs); sum.appendChild(fa);
+        body.className = "fb";
+        det.appendChild(sum);
+        det.appendChild(body);
+        w.dates.forEach(function (d) {
+            var good = goodOf(d), p = document.createElement("p"), b = document.createElement("b");
+            b.textContent = EN ? window.RFMountain.dayLabelEn(d, today) : RF.dayLabel(d, today).replace(/^(오늘|내일|모레|글피) /, "$1 · ");
+            p.className = "wday";
+            p.appendChild(b);
+            p.appendChild(document.createTextNode(EN ? (good.length ? " - clear or partly cloudy, low chance of rain: " + regions(good.length) : " - no region with good weather (rain or overcast)")
+                : good.length ? " 맑거나 구름 조금 · 비 걱정 적은 곳 " + good.length + "권역" : " 날씨 좋은 권역이 없습니다 - 비 · 흐림 예보"));
+            body.appendChild(p);
+            good.forEach(function (r) {
+                var row = document.createElement("div"), nm = document.createElement("div"), ul = document.createElement("ul");
+                row.className = "wreg";
+                nm.textContent = EN ? RF.regionEn(r.name) + " · " + RF.weekendWordEn(r.days[d].word) + " · rain " + r.days[d].pop + "%" : r.name + " · " + r.days[d].word + " · 비 " + r.days[d].pop + "%";
+                ul.className = "ms";
+                r.peaks.slice(0, 8).forEach(function (id) {
+                    var li = document.createElement("li"), a = document.createElement("a"), e = en[id];
+                    a.href = !EN ? encodeURIComponent(id) : e ? e.href : "../../m/" + encodeURIComponent(id);
+                    a.textContent = !EN ? id : e ? e.name : RF.enName(id);
+                    li.appendChild(a);
+                    ul.appendChild(li);
+                });
+                if (r.peaks.length > 8) { var more = document.createElement("li"); more.className = "dim"; more.textContent = L("외 " + (r.peaks.length - 8) + "곳", "+" + (r.peaks.length - 8) + " more"); ul.appendChild(more); }
+                row.appendChild(nm);
+                row.appendChild(ul);
+                body.appendChild(row);
+            });
+        });
+        var note = document.createElement("p");
+        note.className = "dim";
+        note.textContent = L("기상청 단기 · 중기예보의 권역 날씨(낮 06 ~ 18시)입니다. 산 위 날씨는 다를 수 있으니 산 페이지의 날짜별 예보를 함께 보세요.",
+            "Regional daytime forecast (6 am - 6 pm) from the Korea Meteorological Administration. Weather on the summit can differ - check each mountain's daily forecast too.");
+        body.appendChild(note);
+        wk.appendChild(det);
+        wk.hidden = false;
+    }).catch(function () { /* 날씨 없이 */ });
 })();

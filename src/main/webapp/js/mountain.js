@@ -5,29 +5,6 @@
 (function () {
     // 🧗 가장 가파른 코스 표시 · ⛑️ 안전 칸 · 🕒 지금 칸 새 글은 js/mountain-both.js(한 · 영 한 벌, 2027-01-02 마4)
     if (window.RF && window.RF.tmapLinks) window.RF.tmapLinks(document, navigator.userAgent);   // 코스 줄 🚗 티맵 - 휴대폰만(2026-11-09)
-    // 코스 모음 첫 화면 검색칸(2026-11-07 전체 점검 2단계): 목록에 있는 산 이름이면 그 산 페이지로, 아니면 따라가기 검색(form 그대로 - 스크립트가 없어도 감)
-    var mSearch = document.querySelector("form.mSearch"), FIND_WAIT_MS = 3000;
-    if (mSearch && window.RF && window.RF.peakHref) mSearch.addEventListener("submit", function (e) {
-        var items = [].map.call(document.querySelectorAll("ul.ms a"), function (a) {
-            var sm = a.querySelector("small");
-            return { names: [a.textContent, a.firstChild && a.firstChild.nodeValue, sm && sm.textContent], href: a.href };
-        });
-        var to = window.RF.peakHref(mSearch.elements.q.value, items);
-        if (to) { e.preventDefault(); location.href = to; return; }
-        // 산이 아니면 낚시 포인트 · 자리 이름인지 서버에 물음(2026-11-15 홍TV님 "찾기에도 찾아질 수 있도록") - 맞으면 tidefly 찾기로, 아니면(못 물어도) 따라가기 검색 그대로.
-        // mountain.js · mountain-en.js 같은 셈(둘 다 고침)
-        e.preventDefault();
-        var base = mSearch.action.replace(/hike\.html.*$/, ""), q = mSearch.elements.q.value;
-        var go = function () { mSearch.submit(); };
-        if (!window.fetch || (window.RF.mountainQuery && window.RF.mountainQuery(q))) return go();   // 산 · 코스 찾기가 분명하면 묻지 않음(점검 16차 K6)
-        // 3초 넘게 답이 없으면(산속 통신) 기다리지 않고 코스 찾기로(점검 10차 G3 - 전에는 응답이 멈추면 검색이 안 됐음)
-        var done = false, once = function (f) { return function (x) { if (!done) { done = true; f(x); } }; };
-        var ctl = window.AbortController ? new AbortController() : null;
-        setTimeout(once(function () { if (ctl) ctl.abort(); go(); }), FIND_WAIT_MS);
-        fetch(base + "api/tidefly?find=" + encodeURIComponent(q), ctl ? { signal: ctl.signal } : {}).then(function (r) { return r.ok ? r.json() : null; }).then(once(function (d) {
-            if (d && d.hit) location.href = base + "tidefly.html?lang=ko&q=" + encodeURIComponent(d.q); else go();
-        })).catch(once(go));
-    });
     // 💬 물어보기(코스 모음 /m/, 2027-01-01 홍TV님 "2로 하자") - /api/ask(McpServlet · Ask)가 낱말로 AI 창구 도구를 골라 답 글. 글은 textContent 로, 주소만 링크로
     var ask = document.getElementById("ask"), askF = ask && ask.querySelector("form"), askOut = document.getElementById("askOut");
     if (ask && askF && askOut && window.fetch) {
@@ -36,7 +13,7 @@
         var askFold = ask.querySelector("details");
         try { if (askFold && localStorage.getItem("rf-ask-fold") === "0") askFold.open = false; } catch (e) { /* 막힘 - 펴 둔 채로 */ }
         if (askFold) askFold.addEventListener("toggle", function () { try { localStorage.setItem("rf-ask-fold", askFold.open ? "1" : "0"); } catch (e) { /* 이번만 */ } });
-        var askBase = mSearch ? mSearch.action.replace(/hike\.html.*$/, "") : "../";
+        var mSearch = document.querySelector("form.mSearch"), askBase = mSearch ? mSearch.action.replace(/hike\.html.*$/, "") : "../";
         // 링크는 보이는 글만 한글로(…/m/설악산, PC-376 홍TV님), href 는 그대로
         var show = function (text) {
             askOut.textContent = "";
@@ -73,76 +50,7 @@
             b.addEventListener("click", function () { askF.elements.q.value = b.textContent; askGo(b.textContent); });
         });
     }
-    // fly(3D) · 따라가기로 갈 때 적어 둠 - 그 화면의 ‹ 뒤로가 새로 고친 뒤에도 history.back() 으로 이 화면 · 스크롤 자리로(2026-10-14 PC)
-    document.addEventListener("click", function (e) {
-        var a = e.target.closest && e.target.closest(".go a");
-        if (a && !a.classList.contains("way")) try { sessionStorage.setItem("rf-fly-back", "1"); } catch (err) { /* 그때는 새로 엶 */ }
-    });
-    // 쉬운 코스 거르기(2026-10-15 홍TV님) - 코스가 넷 이상이면 "모두 · 2시간 이내 · 4시간 이내"
-    var csList = document.querySelector(".cs");
-    if (csList && window.RF && csList.children.length >= 4) {
-        var chips = document.createElement("div");
-        chips.className = "days easy";
-        var apply = function (key) {
-            var n = 0;
-            Array.prototype.forEach.call(csList.children, function (li) {
-                var ok = window.RF.easyOk(key, "hike", li.getAttribute("data-dist"), li.getAttribute("data-asc"), li.getAttribute("data-desc"));
-                li.hidden = !ok;
-                if (ok) n++;
-            });
-            Array.prototype.forEach.call(chips.children, function (b) { var on = b.getAttribute("data-k") === key; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
-            none.hidden = n > 0;
-        };
-        window.RF.EASY.forEach(function (e) {
-            var b = document.createElement("button");
-            b.type = "button";
-            b.textContent = e.label;
-            b.setAttribute("data-k", e.key);
-            b.addEventListener("click", function () { apply(e.key); });
-            chips.appendChild(b);
-        });
-        var none = document.createElement("p");
-        none.className = "dim";
-        none.textContent = "이 시간 안에 걸을 수 있는 코스가 없습니다. \"모두\" 를 눌러 보세요.";
-        csList.parentNode.insertBefore(chips, csList);
-        csList.parentNode.insertBefore(none, csList.nextSibling);
-        apply("");
-    }
-    // 산불조심기간(봄 2/1 ~ 5/15 · 가을 11/1 ~ 12/15) 안내 - 제목 아래(2026-10-15 홍TV님)
-    // 2026-11-02 홍TV님 속도 점검: 이제 서버가 html 에 넣음(MountainServlet.withFire - 늦게 넣어 아래 칸이 밀리던 것). 이미 있으면 그대로
-    var lead = document.querySelector(".lead"), fire = window.RF && window.RF.fireNote(Date.now());
-    var fireP = document.querySelector(".fire");
-    if (fireP && window.RF && !fire) fireP.parentNode.removeChild(fireP);   // 받아 둔 옛 화면(신호 없을 때 보기)이 기간이 지났으면 뺌
-    if (lead && fire && !fireP) { var fp = document.createElement("p"); fp.className = "fire"; fp.textContent = fire; lead.parentNode.insertBefore(fp, lead.nextSibling); }
-    // 국립공원 산이면 그 계절 산불예방 통제 구간 + 공단 통제정보 링크(data/knps-close.json - 2026-11-10 홍TV님 "작업해").
-    // 공원 산만 서버가 제목에 data-park 를 넣음(점검 16차 K5 - 전에는 공원 아닌 산 · 코스 모음도 이 파일을 받은 뒤에야 공원인지 봤음)
-    var h1 = document.querySelector("h1[data-park]"), pkName = h1 && h1.getAttribute("data-park");
-    if (lead && pkName && window.RF && window.RF.parkClose) fetch("../data/knps-close.json").then(function (r) { return r.json(); }).then(function (d) {
-        var pc = window.RF.parkClose(d, pkName, Date.now(), false);
-        if (!pc) return;
-        var p = document.createElement("p"), a = document.createElement("a"), after = document.querySelector(".fire") || lead;
-        p.className = "fire close";
-        p.textContent = pc.text;
-        a.href = pc.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = pc.link;
-        p.appendChild(a);
-        after.parentNode.insertBefore(p, after.nextSibling);
-    }).catch(function () { /* 안내 없이 */ });
-    // 🌄 일출 산행 - 코스마다 "내일 일출(6:39)을 정상에서 보려면 들머리 출발 약 4:20"(표준 소요 시간, 15분 여유). 정상 좌표로 일출
-    var wxs = document.getElementById("wx");
-    if (wxs && window.RF && csList) {
-        var la = +wxs.getAttribute("data-lat"), lo = +wxs.getAttribute("data-lon"), tmr = Date.now() + 86400000, rise = window.RF.sunrise(tmr, la, lo);
-        var hhmm = function (ms) { var d = new Date(ms + 9 * 3600000); return d.getUTCHours() + ":" + String(d.getUTCMinutes()).padStart(2, "0"); };
-        if (rise) Array.prototype.forEach.call(csList.children, function (li) {
-            var span = li.querySelector("span");
-            if (!span) return;
-            // 국립공원 공식 시간(data-min)이 있으면 그것, 없으면 공단 기준 어림(2026-11-04 홍TV님)
-            var up = li.getAttribute("data-min") ? +li.getAttribute("data-min") * 60000 : window.RF.standardMs("hike", +li.getAttribute("data-dist") || 0, +li.getAttribute("data-asc") || 0, +li.getAttribute("data-desc") || 0);
-            var s = document.createElement("small");
-            s.className = "sunrise";
-            s.textContent = "🌄 내일 일출(" + hhmm(rise) + ") 보려면 들머리 " + hhmm(window.RF.sunriseStart(rise, up)) + " 출발";
-            span.parentNode.insertBefore(s, span.nextSibling);
-        });
-    }
+    // 🔍 찾기 칸 · 3D 로 갈 때 적어 두기 · 쉬운 코스 거르기 · 산불 · 통제 안내 · 🌄 일출 출발 · ☀️ 주말 날씨는 js/mountain-both.js(한 · 영 한 벌, 2027-01-02 마4 3단계)
     // 📍 내 근처 100대 명산(2026-10-15 홍TV님) - 위치는 이 핸드폰 안에서만 견줌(서버로 보내지 않음)
     var nearFold = document.getElementById("nearFold"), nearList = document.getElementById("nearList"), nearDone = false;   // 펴면 찾음(2026-10-16 - 접는 칸)
     if (nearFold && nearList && window.RF) nearFold.addEventListener("toggle", function () {
@@ -180,59 +88,6 @@
         window.RF.supportLine(document.getElementById("support"), p.donate, "☕ routefly 후원하기 ›", p.donateEn);
         if (window.RF.socarLine) window.RF.socarLine(document.getElementById("socar"), p.socar, navigator.userAgent);   // 🚗 쏘카(휴대폰만, 2026-11-03)
     }).catch(function () { /* 링크 없이 */ });
-    // ☀️ 이번 주말 날씨 좋은 산(코스 모음 /m/ - 2026-10-15 홍TV님): 권역마다 토 · 일 낮 날씨, 좋은 권역의 100대 명산
-    var wk = document.getElementById("weekend");
-    if (wk && window.RF) fetch("../api/weekend").then(function (r) { return r.json(); }).then(function (w) {
-        if (w.unavailable || !(w.regions || []).length) return;
-        // 접고 펴는 칸(2026-10-15 홍TV님) - 코스 모음의 등산 · 걷기 · 자전거 칸과 같은 모양, 처음엔 접힘. 접힌 줄에 날마다 좋은 권역 수
-        var today = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
-        var det = document.createElement("details"), sum = document.createElement("summary"), ft = document.createElement("span"), fs = document.createElement("span"), fa = document.createElement("span");
-        det.className = "fold kind";
-        ft.className = "ft"; ft.textContent = "☀️ 이번 주말 날씨 좋은 곳";
-        fs.className = "fs";
-        fs.textContent = w.dates.map(function (d) {
-            return "일월화수목금토".charAt(new Date(d + "T00:00:00Z").getUTCDay()) + " " + w.regions.filter(function (r) { return r.days[d] && r.days[d].good; }).length + "권역";
-        }).join(" · ");
-        fa.className = "fa"; fa.textContent = "▾";
-        sum.appendChild(ft); sum.appendChild(fs); sum.appendChild(fa);
-        det.appendChild(sum);
-        var body = document.createElement("div");
-        body.className = "fb";
-        det.appendChild(body);
-        wk.appendChild(det);
-        wk = body;
-        w.dates.forEach(function (d) {
-            var good = w.regions.filter(function (r) { return r.days[d] && r.days[d].good; });
-            var p = document.createElement("p"), b = document.createElement("b");
-            b.textContent = window.RF.dayLabel(d, today).replace(/^(오늘|내일|모레|글피) /, "$1 · ");
-            p.className = "wday";
-            p.appendChild(b);
-            p.appendChild(document.createTextNode(good.length ? " 맑거나 구름 조금 · 비 걱정 적은 곳 " + good.length + "권역" : " 날씨 좋은 권역이 없습니다 - 비 · 흐림 예보"));
-            wk.appendChild(p);
-            good.forEach(function (r) {
-                var row = document.createElement("div"), nm = document.createElement("div"), ul = document.createElement("ul");
-                row.className = "wreg";
-                nm.textContent = r.name + " · " + r.days[d].word + " · 비 " + r.days[d].pop + "%";
-                ul.className = "ms";
-                r.peaks.slice(0, 8).forEach(function (id) {
-                    var li = document.createElement("li"), a = document.createElement("a");
-                    a.href = encodeURIComponent(id);
-                    a.textContent = id;
-                    li.appendChild(a);
-                    ul.appendChild(li);
-                });
-                if (r.peaks.length > 8) { var more = document.createElement("li"); more.className = "dim"; more.textContent = "외 " + (r.peaks.length - 8) + "곳"; ul.appendChild(more); }
-                row.appendChild(nm);
-                row.appendChild(ul);
-                wk.appendChild(row);
-            });
-        });
-        var note = document.createElement("p");
-        note.className = "dim";
-        note.textContent = "기상청 단기 · 중기예보의 권역 날씨(낮 06 ~ 18시)입니다. 산 위 날씨는 다를 수 있으니 산 페이지의 날짜별 예보를 함께 보세요.";
-        wk.appendChild(note);
-        document.getElementById("weekend").hidden = false;
-    }).catch(function () { /* 없이 */ });
     // 위 줄(제목 · ☀ · 가 · EN)은 서버가 .rfBar 로 그리고 js/nav.js 가 단추를 붙임(2026-12-06 - 코스 모음 · 산 페이지 · 코스 페이지 한 벌)
     if (window.RF) window.RF.foldOne(document);   // 하나를 펴면 나머지는 접힘(주말 칸 · 등산 · 걷기 · 자전거)
     if (window.RF) window.RF.foldMemory(document, location.pathname);   // 펼친 칸을 기억했다가 산 페이지에서 돌아오면 그대로(2026-11-24 홍TV님)

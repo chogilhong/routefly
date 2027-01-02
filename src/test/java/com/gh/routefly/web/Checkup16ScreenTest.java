@@ -35,9 +35,9 @@ public class Checkup16ScreenTest {
         String tl = read("src/main/webapp/js/tools.js");
         assertTrue("16차 J15 손전등을 끈 뒤 온 화면 잠금은 바로 놓음", tl.contains("if (wake || $(\"light\").style.display !== \"flex\") { try { w.release(); }"));
         assertTrue("16차 J15 화면을 떠날 때 나침반도", tl.contains("function stopAll() { whStop(); ltStop(); tgStop(); blStop(); cmpStop(); }"));
-        String en = read("src/main/webapp/js/mountain-en.js"), ko = read("src/main/webapp/js/mountain.js");
-        assertTrue("15차 C6 통제 안내 · 거르기 · rf-fly-back - 한국어 · 영어 같은 일", en.contains("RF.parkClose(d, pkName, Date.now(), true)") && ko.contains("window.RF.parkClose(d, pkName, Date.now(), false)")
-                && en.contains("RF.easyOk(key, \"hike\"") && en.contains("sessionStorage.setItem(\"rf-fly-back\", \"1\")"));
+        String en = read("src/main/webapp/js/mountain-en.js"), ko = read("src/main/webapp/js/mountain.js"), both = read("src/main/webapp/js/mountain-both.js");
+        assertTrue("15차 C6 통제 안내 · 거르기 · rf-fly-back - 한국어 · 영어 같은 일", both.contains("RF.parkClose(d, pkName, Date.now(), EN)")
+                && both.contains("RF.easyOk(key, \"hike\"") && both.contains("sessionStorage.setItem(\"rf-fly-back\", \"1\")") && !(en + ko).contains("rf-fly-back"));   // 한 · 영 한 벌(2027-01-02 마4 3단계)
     }
 
     /** 5단계 화면 속도 - node 로 못 돌린 조각은 소스 글로. */
