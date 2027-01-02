@@ -3890,3 +3890,7 @@ PC 할 것: 전체 테스트 통과 확인 → war → 운영 배포 + 로컬 �
 - routefly 6dfdadec: McpMore.HALLA = https://www.jeju.go.kr/hallasan/index.htm, 글은 "오늘 탐방로별 통제는 한라산국립공원(제주특별자치도) 누리집 첫 화면에서 확인하세요: …".
 - 테스트: SafetyCloseLineTest 본문을 새 주소 · 글로 바꾸고 visithalla 가 없는지도 봄(수 902 그대로). 옛 주소로 되돌리면 깨지는 것도 확인함. docs/mcp.md 에 적음.
 - PC: pull → 테스트 → 로컬 확인. 운영 배포(웹-531 · 533 함께)는 홍TV님께 다시 여쭘.
+
+## 웹-534 (2027-01-02) 홍TV님 "운영 배포" - 웹-531 · 533
+- 웹 창에서 홍TV님 말씀 "운영 배포". 대상: 한라산 통제 안내 줄(웹-531 · 주소 바꿈 웹-533, 코드 6dfdadec 까지).
+- PC: 운영 배포(로컬 복사 함께) → 운영 한라산 hiking_safety 에 https://www.jeju.go.kr/hallasan/index.htm 줄 확인 → PC-웹.md 에 결과.
