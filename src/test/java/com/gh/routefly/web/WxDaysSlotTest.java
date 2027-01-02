@@ -19,7 +19,7 @@ public class WxDaysSlotTest {
     public void serverPlacesDaysRowAndScriptsReuseIt() throws Exception {
         assertTrue(read("src/main/java/com/gh/routefly/web/MountainServlet.java").contains("<div class=\\\"days\\\" role=\\\"group\\\" aria-label=\\\"날짜 고르기\\\"></div><p class=\\\"dim\\\" id=\\\"wxBody\\\">"));
         assertTrue(read("src/main/java/com/gh/routefly/web/MountainEn.java").contains("<div class=\\\"days\\\" role=\\\"group\\\" aria-label=\\\"Pick a day\\\"></div><p class=\\\"dim\\\" id=\\\"wxBody\\\">"));
-        for (String js : new String[] {"src/main/webapp/js/mountain.js", "src/main/webapp/js/mountain-en.js"}) {
+        for (String js : new String[] {"src/main/webapp/js/mountain-both.js"}) {
             String s = read(js);
             assertTrue(js + " - 있는 줄을 씀", s.contains("out.parentNode.querySelector(\".days\")") && s.contains("if (!tabs) {"));
             assertEquals(js + " - 새로 만드는 것은 없을 때만", 1, s.split("tabs = document.createElement\\(\"div\"\\)", -1).length - 1);

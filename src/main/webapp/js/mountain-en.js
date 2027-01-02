@@ -99,12 +99,8 @@
         done: function (t) { return "✓ Saved " + t + " - this page, the weather at that time and trail following (line + GPS) open without signal. For map imagery, open a trail in Follow and save it offline there."; } },
         "../..", "mountain-en.js");
     var DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-    var AIR = { "좋음": "Good", "보통": "Moderate", "나쁨": "Unhealthy", "매우나쁨": "Very unhealthy" };
     function clock(ms) { var d = new Date(ms + 9 * 3600000); return d.getUTCHours() + ":" + String(d.getUTCMinutes()).padStart(2, "0"); }
-    function dayLabel(d, today) {
-        var t = Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)), n = Math.round((t - Date.parse(today + "T00:00:00Z")) / 86400000);
-        return (["Today ", "Tomorrow "][n] || "") + DAYS[new Date(t).getUTCDay()] + " " + (+d.slice(5, 7)) + "/" + (+d.slice(8, 10));
-    }
+    var dayLabel = function (d, t) { return window.RFMountain.dayLabelEn(d, t); };   // 날짜 이름표 "Tomorrow Sat 1/3" - js/mountain-both.js 와 한 벌
 
     // ☀️ Good weather this weekend(/en/m/ - 한국어 코스 모음과 같은 api/weekend, 2026-10-17 홍TV님). 산 이름 · 주소는 #peakList 에서(한글 id → 영어)
     var wk = document.getElementById("weekend");
@@ -198,113 +194,5 @@
             : RF.standardMs("hike", +li.getAttribute("data-dist") || 0, +li.getAttribute("data-asc") || 0, +li.getAttribute("data-desc") || 0)));
         span.parentNode.insertBefore(s, span.nextSibling);
     });
-    function sunLine(dayMs) {
-        var r = RF.sunrise(dayMs, lat, lon), s = RF.sunset(dayMs, lat, lon);
-        return "🌅 Sunrise " + (r ? clock(r) : "-") + " · 🌇 Sunset " + (s ? clock(s) : "-") + " (KST)";
-    }
-    function show(lines) {
-        out.textContent = "";
-        lines.forEach(function (t, i) { var p = document.createElement(i ? "div" : "b"); p.textContent = t; out.appendChild(p); });
-        out.className = "";
-    }
-    show([sunLine(Date.now()), "Loading weather…"]);
-    // 날짜 줄은 서버가 자리를 미리 둠(2026-11-02 홍TV님 점검: 늦게 끼워 넣어 아래가 밀렸음) - 옛 화면이면 만들어 넣음
-    var tabs = out.parentNode.querySelector(".days"), airBox = document.createElement("p"), wx = null, mid = null, air = null, today = null, picked = null;
-    if (!tabs) {
-        tabs = document.createElement("div");
-        tabs.className = "days";
-        tabs.setAttribute("role", "group");
-        tabs.setAttribute("aria-label", "Pick a day");
-        out.parentNode.insertBefore(tabs, out);
-    }
-    // 오늘은 단추, 나머지 날(단기예보 ~ 10일 뒤 중기예보)은 고르는 칸 - 한국어 화면과 같은 모양
-    var todayBtn = document.createElement("button"), pick = document.createElement("select"), hint = document.createElement("option");
-    todayBtn.type = "button";
-    todayBtn.addEventListener("click", function () { picked = today; draw(); });
-    pick.setAttribute("aria-label", "Pick another day");
-    hint.value = "";
-    hint.textContent = "Other days";
-    pick.appendChild(hint);
-    pick.addEventListener("change", function () { if (pick.value) { picked = pick.value; draw(); } });
-    tabs.appendChild(todayBtn);
-    tabs.appendChild(pick);
-    airBox.className = "dim";
-    box.appendChild(airBox);
-    function airText(a) {
-        if (!a || a.unavailable || (a.pm10 == null && a.pm25 == null)) return "";
-        var p = [];
-        if (a.pm10 != null) p.push("PM10 " + (AIR[a.pm10Word] || "") + " (" + a.pm10 + " µg/m³)");
-        if (a.pm25 != null) p.push("PM2.5 " + (AIR[a.pm25Word] || "") + " (" + a.pm25 + " µg/m³)");
-        return "😷 Air quality now: " + p.join(" · ") + (a.dist_km != null ? " - station " + a.dist_km + " km away" : "") + " · AirKorea";
-    }
-    function range(n, x) { return [n != null ? "Low " + n + "°C" : "", x != null ? "High " + x + "°C" : ""].filter(Boolean).join(" / "); }
-    function draw() {
-        if (!wx) return;
-        var day = picked || today, mm = wx.days && wx.days[day], lines = [sunLine(Date.parse(day + "T12:00:00+09:00"))];
-        var hours = wx.hours.filter(function (h) { return h.t.slice(0, 10) === day; }), md = mid && mid.days && mid.days[day];
-        if (!hours.length && md) {   // 단기예보 뒤(4~10일) - 기상청 중기예보, 날씨 말은 영어로(RF.wfEn)
-            if (range(md.tmn, md.tmx)) lines.push(range(md.tmn, md.tmx));
-            var half = function (n, w, p) { return (n ? n + " " : "") + (RF.wfEn(w) || "-") + (p != null ? " · rain " + p + "%" : ""); };
-            if (md.wfAm === md.wfPm && md.popAm === md.popPm) lines.push(half("", md.wfAm, md.popAm));
-            else { lines.push(half("Morning", md.wfAm, md.popAm)); lines.push(half("Afternoon", md.wfPm, md.popPm)); }
-            lines.push("Korea Meteorological Administration mid-term regional forecast (issued " + mid.tmFc + " KST). Temperatures are for the nearest city - "
-                + "much colder and windier on the summit. Hourly forecasts appear as the day gets closer.");
-        } else {
-            if (mm && range(mm.tmn, mm.tmx)) lines.push(range(mm.tmn, mm.tmx));
-        }
-        show(lines);
-        if (hours.length) {   // hourly table like the KMA site (2026-10-30)
-            out.appendChild(RF.wxTable(RF.wxCols(wx.hours, day, true, 24), true));   // 24 hours, across midnight (2026-11-21)
-            var src = document.createElement("div");
-            src.className = "dim";
-            src.textContent = "Korea Meteorological Administration short-term forecast (issued " + wx.base + " KST) for a 5 km grid around the summit. The summit can be colder and windier.";
-            out.appendChild(src);
-        }
-        var a = document.createElement("a");   // 기상청 날씨누리(한국어 사이트)
-        a.className = "kma"; a.href = RF.kmaLink(region, lat, lon); a.target = "_blank"; a.rel = "noopener";
-        a.textContent = "More on the KMA weather site (Korean) ›";
-        out.appendChild(a);
-        airBox.textContent = day === today ? airText(air) : "";
-        airBox.hidden = !airBox.textContent;
-        var on = day === today;
-        todayBtn.classList.toggle("on", on);
-        todayBtn.setAttribute("aria-pressed", on ? "true" : "false");
-        pick.classList.toggle("on", !on);
-        pick.value = on ? "" : day;
-    }
-    function addDay(d) {
-        if (d === today) { todayBtn.textContent = dayLabel(d, today); return; }
-        if (pick.querySelector('[value="' + d + '"]')) return;
-        var o = document.createElement("option");
-        o.value = d;
-        o.textContent = dayLabel(d, today);
-        pick.appendChild(o);
-    }
-    function addMid() {
-        if (!wx || !mid || !mid.days) return;
-        var last = pick.options.length > 1 ? pick.options[pick.options.length - 1].value : today;
-        Object.keys(mid.days).sort().forEach(function (d) { if (d > last) addDay(d); });
-    }
-    // 단기 · 중기예보 · 미세먼지를 한 요청으로(api/wx, 2026-10-28 속도 - 예전엔 셋)
-    // 날씨 칸이 보일 때 물음(안전 칸과 같게, 점검 15차 D7 - JS 를 돌리는 검색 로봇 · 위에서 나간 손님까지 단기 · 중기 · 대기를 물었음)
-    var wxAll = new Promise(function (ok) { window.RF.whenSeen(box, ok); }).then(function () {
-        return fetch("../../api/wx?lat=" + lat.toFixed(4) + "&lon=" + lon.toFixed(4)).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
-    });
-    wxAll.then(function (x) { return x.mid; }).then(function (m) {
-        if (m.unavailable) return;
-        mid = m;
-        addMid();
-    }).catch(function () { /* 4일 뒤부터는 없이 */ });
-    wxAll.then(function (x) { if (x.air) { air = x.air; draw(); } }).catch(function () { /* 미세먼지 없이 */ });
-    var region = null;   // 행정동 for the KMA link
-    wxAll.then(function (x) { region = x.region || null; return x.weather || { unavailable: true }; }).then(function (w) {
-        if (w.unavailable || !(w.hours || []).length) { show([sunLine(Date.now()), "Weather is not available right now."]); return; }
-        wx = w;
-        today = w.hours[0].t.slice(0, 10);
-        var days = [];
-        w.hours.forEach(function (h) { var d = h.t.slice(0, 10); if (days.indexOf(d) < 0) days.push(d); });
-        days.forEach(addDay);
-        addMid();
-        draw();
-    }).catch(function () { show([sunLine(Date.now()), "Weather is not available right now."]); });
+    // 🌤 날씨 칸(날짜 고르기 · 시간마다 표 · 중기예보 · 미세먼지)은 js/mountain-both.js(한 · 영 한 벌, 2027-01-02 마4 2단계)
 })();

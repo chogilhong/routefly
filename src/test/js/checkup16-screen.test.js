@@ -448,7 +448,7 @@ function mapEarly(attrs, hash) {
     obs[0].cb([{ isIntersecting: true }]);
     eq("보이기 전에는 안 부르고, 가까이 오면 한 번(15차 D7)", [before, far, n, obs[0].off, obs[0].o.rootMargin], [0, 0, 1, true, "300px"]);
     var M = read("js/mountain.js"), E = read("js/mountain-en.js");
-    eq("한국어 · 영어 산 페이지 날씨 · 안전 모두 whenSeen", [/RF\.whenSeen\(box, ok\); \}\)\.then\(function \(\) \{\n        return fetch\("\.\.\/api\/wx/.test(M), /RF\.whenSeen\(box, ok\); \}\)\.then\(function \(\) \{\n        return fetch\("\.\.\/\.\.\/api\/wx/.test(E),
+    eq("한국어 · 영어 산 페이지 날씨 · 안전 모두 whenSeen", [/RF\.whenSeen\(box, ok\); \}\)\.then\(function \(\) \{\n        return fetch\(ROOT \+ "api\/wx/.test(read("js/mountain-both.js")), !/api\/wx/.test(M + E),   // 날씨 칸도 한 · 영 한 벌(2027-01-02 마4 2단계)
         read("js/mountain-both.js").indexOf("window.RF.whenSeen(sec, go);") > 0, !/api\/safety/.test(M + E)], [true, true, true, true]);   // 안전 칸은 한 · 영 한 벌 mountain-both.js(2027-01-02 마4)
 })();
 
