@@ -61,7 +61,7 @@ public class CourseStartSafetyTest {
         sf.add("rain", JsonParser.parseString("{\"tm\":\"11:20\",\"seen\":9,\"count\":1,\"max\":1.0,\"rain\":[{\"km\":3.2,\"dir\":\"북동\",\"mmh\":1.0}]}"));
         JsonObject wx = JsonParser.parseString(read("src/test/resources/wx/wx-baekdam.json")).getAsJsonObject();
         java.time.LocalDateTime now = java.time.LocalDateTime.of(2026, 11, 24, 11, 30);
-        String st = NowBlock.block(NowServlet.START_NAME, sf, wx, now, false, true), pk = NowBlock.block("설악산", sf, wx, now, false, false);
+        String st = NowServlet.answer(NowServlet.START_NAME, new NowBlock.Got(sf, wx, true), now).get("html").getAsString(), pk = NowBlock.block("설악산", sf, wx, now, false, false);
         assertNotNull(st);
         assertTrue(st.contains("이 코스 출발점 자리") && !st.contains("5분마다") && !st.contains("아래 날씨 · 안전 칸"));
         assertTrue("산 페이지 글은 그대로", pk.contains("5분마다 저절로 새로 받음") && pk.contains("정상 날씨") && pk.contains("정상 시간대별 날씨") && !pk.contains("출발점"));
