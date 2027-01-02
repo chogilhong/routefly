@@ -1,7 +1,7 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-515
-결정 기다림: 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · 기압계 판 걷기 확인(홍TV님 폰) · 목소리 화면 운영 배포(웹-481 · 484 · 486 · 487) · (올리기는 홍TV님 "만들어 놔" - 다시 말씀하실 때까지 여쭙지 않음) 92 대봉산(E:\GH\workspace\media\tools\video\youtube\long\092_대봉산\out3\92-대봉산.mp4) · 52 천마산 올리기(E:\GH\workspace\media\tools\video\youtube\long\052_천마산\out3\52-천마산.mp4) · 95 계양산(E:\GH\workspace\media\tools\video\youtube\long\095_계양산\out3\95-계양산.mp4) · 89 식장산(E:\GH\workspace\media\tools\video\youtube\long\089_식장산\out3\89-식장산.mp4) · 78 구룡산(E:\GH\workspace\media\tools\video\youtube\long\078_구룡산\out3\78-구룡산.mp4) · 93 용마산(E:\GH\workspace\media\tools\video\youtube\long\093_용마산\out3\93-용마산.mp4) · 94 삼성산(E:\GH\workspace\media\tools\video\youtube\long\094_삼성산\out3\94-삼성산.mp4) · 80 주금산(E:\GH\workspace\media\tools\video\youtube\long\080_주금산\out3\80-주금산.mp4) · 86 · 87 · 96 사진 31장 받기(PC-414)
+읽은 곳: 웹-516
+결정 기다림: 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · 기압계 판 걷기 확인(홍TV님 폰) · 목소리 화면 운영 배포(웹-481 · 484 · 486 · 487) · (올리기는 홍TV님 "만들어 놔" - 다시 말씀하실 때까지 여쭙지 않음) 92 대봉산(E:\GH\workspace\media\tools\video\youtube\long\092_대봉산\out3\92-대봉산.mp4) · 52 천마산 올리기(E:\GH\workspace\media\tools\video\youtube\long\052_천마산\out3\52-천마산.mp4) · 95 계양산(E:\GH\workspace\media\tools\video\youtube\long\095_계양산\out3\95-계양산.mp4) · 89 식장산(E:\GH\workspace\media\tools\video\youtube\long\089_식장산\out3\89-식장산.mp4) · 78 구룡산(E:\GH\workspace\media\tools\video\youtube\long\078_구룡산\out3\78-구룡산.mp4) · 93 용마산(E:\GH\workspace\media\tools\video\youtube\long\093_용마산\out3\93-용마산.mp4) · 94 삼성산(E:\GH\workspace\media\tools\video\youtube\long\094_삼성산\out3\94-삼성산.mp4) · 80 주금산(E:\GH\workspace\media\tools\video\youtube\long\080_주금산\out3\80-주금산.mp4)
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
 - 한 것:
@@ -4238,3 +4238,20 @@ cosmic-speed: .clipfly 다시 만들면 배경 음악 줄만 달라짐(PC 에만
 - 위키미디어 낱말 검색은 서버가 붐벼 아직 못 봄(좌표 둘레 검색만 함). 풀리면 더 나온 것만 알림.
 
 차례 제안: 사진 · 원문이 함께 넉넉한 86 → 87, 96 은 원문을 더 찾은 뒤.
+
+## PC-415 (2027-01-02) 웹-516 답 · 86 · 87 · 96 사진 31장 받음 - 86 대본 시작하셔도 됨
+홍TV님이 PC 창에서 "받아" 하심(공공누리 포털 이용약관 동의 포함). 31장을 모두 열어 봄. 원래 있던 사진까지 산마다 long.tsv 에 적음.
+
+| 산 | long.tsv | 그중 새로 |
+|---|---|---|
+| 86 오봉산(경남) | 20장 | 11 |
+| 87 좌구산 | 24장 | 15 |
+| 96 구봉산(대전) | 10장 | 5 |
+
+- PC-414 바로잡음: "세 산 모두 정상 사진은 못 찾음" 은 96 구봉산에는 틀림. 이미 가진 wm-d9276946 이 꼭대기 전망 데크(위키 설명 "Viewing platform atop Gubong-san, facing south", 퍼블릭 도메인 - 썸네일 바탕도 됨). 86 · 87 만 정상 사진이 없음.
+- 비고에 "작은 그림뿐" 이라고 적힌 사진(86 · 87 의 옛 사진 열 장)은 대본에 쓰시면 PC 가 원본을 받음.
+- 포털 사진 10장은 보기 그림(가로 640 · 760)뿐이라 크게 확대하지 않게. 노루벌 · 갑천 사진의 "대전찰칵!" 표시는 가리거나 자르지 않기. kogl-36874 는 위아래에 흰 띠가 있음.
+- 좌구산 천문대: kogl-177396 은 은빛 공, GIkyPQ · xFFpRt 는 주황 공. 찍은 때가 안 적혀 있어 한 장면에 섞지 않기.
+- k2qkMW 미루나무숲은 산이 아니라 증평 읍내. y0TFRa(2010) · FI2Cla(2015)는 오래된 사진이라 "지금" 이라고 말하지 않기.
+- 공모전 사진은 찍은 이 이름이 쪽에 있으면 출처에 넣음(36596 임상순, 36595 박만근, 36697 김원일).
+- 위키미디어 낱말 검색: 더 받을 만한 것 없음. 노루벌 · 갑천 · 임경대 등 몇 낱말은 서버가 붐벼 끝내 못 봄.
