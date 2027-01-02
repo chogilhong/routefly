@@ -120,7 +120,7 @@ final class McpMore {
                         api.apply("/api/wx?" + at), "weather", McpMore::wxText);
             case "hiking_safety":
                 return fromApi(id, s, nm + " 둘레 오늘의 산행 안전 - 기상특보 · 레이더 비(15km, 지난 10분 관측) · 산불위험 · 자외선 · 가까운 응급실. 자료: 기상청 · 산림청 · 국립중앙의료원. 위급하면 119.",
-                        api.apply("/api/safety?" + at + moreParam(p, courseRows(api, lat, lon))), "safety", o -> safetyText(o, closeUrl(p, nm, close)));
+                        api.apply("/api/safety?" + at + moreParam(p, courseRows(api, lat, lon))), "safety", o -> safetyText(o, closeLine(p, nm, close)));
             case "mountain_courses":
                 return courses(id, s, nm, courseRows(api, lat, lon), base);
             case "parking_near_mountain":
@@ -293,7 +293,7 @@ final class McpMore {
     }
 
     /** 순수 함수 - /api/safety → 줄 글(특보 · 레이더 비 · 산불위험 · 자외선 · 응급실). 화면 course-kit safetyRows 와 같은 말. */
-    static String safetyText(JsonObject o, String closeUrl) {
+    static String safetyText(JsonObject o, String closeLine) {
         StringBuilder t = new StringBuilder();
         JsonObject w = obj(o, "warn");
         if (w != null && arr(w, "lines") != null) {
@@ -307,7 +307,7 @@ final class McpMore {
             String where = SafetyServlet.place(o);
             String at = where == null ? "이 산 시도" : "이 산 시도(" + where + ")";   // 여러 시도에 걸친 산은 들머리 시도까지(2027-01-01)
             t.append("- 기상특보: ").append(mine.isEmpty() ? (!o.has("sido") ? "이 산 시도를 지금 확인하지 못함 - 전국 특보에서 이 산 지역을 확인하세요" : o.has("sidos_partial") ? at + "에는 특보 없음 - 들머리 일부 시 · 도는 확인하지 못함(기상청 특보 화면에서 확인)" : at + "에 발효 중인 특보 없음") : "⚠ " + at + "에 " + String.join(" · ", mine) + " 발효 중").append('\n');
-            if (!mine.isEmpty()) t.append(closeLine(closeUrl));
+            if (!mine.isEmpty() && closeLine != null) t.append(closeLine);
             if (!all.isEmpty() || !o.has("sido")) t.append("- 전국 특보: ").append(all.isEmpty() ? "없음" : String.join(" · ", all)).append(" (지역은 https://www.weather.go.kr/w/special-report/overall.do)\n");
         }
         JsonObject r = obj(o, "rain");
@@ -640,14 +640,20 @@ final class McpMore {
         return offices.size() == 1 ? MountainServlet.str(data, "detail") + offices.get(0).getAsJsonArray().get(1).getAsString() : MountainServlet.str(data, "list");
     }
 
+    /** 한라산은 공단이 아니라 제주특별자치도가 관리 - 공단 자료(knps-close.json)에 없음. 주소는 park-notes.json 의 한라산탐방 누리집(첫 화면만, 2027-01-02 홍TV님 "한라산 주소 달기"). */
+    static final String HALLA = "https://visithalla.jeju.go.kr/";
+
     /**
-     * 특보가 있을 때 탐방로 통제 안내 한 줄 - 실시간 통제 공개 자료가 없어(data.go.kr 15179686 도 "실시간 통제 현황이 아님") 값 대신 볼 곳만
-     * (2027-01-02 홍TV님 "안내 한 줄 넣기" - AI 세 곳이 "통제는 공단에서 확인" 이라고만 했음). closeUrl 이 null 이면 국립공원 밖.
+     * 순수 함수 - 특보가 있을 때 탐방로 통제 안내 한 줄. 실시간 통제 공개 자료가 없어(data.go.kr 15179686 도 "실시간 통제 현황이 아님") 값 대신 볼 곳만
+     * (2027-01-02 홍TV님 "안내 한 줄 넣기" - AI 세 곳이 "통제는 공단에서 확인" 이라고만 했음). 국립공원 · 한라산 · 그 밖.
      */
-    static String closeLine(String closeUrl) {
-        return closeUrl != null
-                ? "- 탐방로 통제: 특보 때는 국립공원 탐방로가 통제될 수 있습니다. 오늘 통제는 국립공원공단 출입통제 공지에서 확인하세요: " + closeUrl + " (routefly 에는 실시간 통제 자료가 없음)\n"
-                : "- 입산 통제: 특보 때는 입산이 통제될 수 있습니다. 그 산을 관리하는 지자체 · 산림청 공지를 확인하세요 (routefly 에는 실시간 통제 자료가 없음)\n";
+    static String closeLine(JsonObject p, String nm, JsonObject data) {
+        String url = closeUrl(p, nm, data);
+        String id = MountainServlet.str(p, "id") != null ? MountainServlet.str(p, "id") : nm;
+        String tail = " (routefly 에는 실시간 통제 자료가 없음)\n";
+        if (url != null) return "- 탐방로 통제: 특보 때는 국립공원 탐방로가 통제될 수 있습니다. 오늘 통제는 국립공원공단 출입통제 공지에서 확인하세요: " + url + tail;
+        if ("한라산".equals(id)) return "- 탐방로 통제: 특보 때는 한라산 탐방로가 통제될 수 있습니다. 오늘 통제는 한라산국립공원(제주특별자치도) 한라산탐방 누리집에서 확인하세요: " + HALLA + tail;
+        return "- 입산 통제: 특보 때는 입산이 통제될 수 있습니다. 그 산을 관리하는 지자체 · 산림청 공지를 확인하세요" + tail;
     }
 
     /** 순수 함수 - 60km 안 100대 명산 · 이름난 산(산 페이지 아래 칸과 같은 셈 MountainServlet.nearbyBoth). */

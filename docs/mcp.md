@@ -131,3 +131,4 @@ routefly(루트플라이)는 우리나라 산의 등산 · 걷기 코스를 3D �
 - curl: initialize 2025-11-25 → 2025-11-25 · annotations 다섯 값 · 영문 설명에 routefly · GET 405 · 남의 Origin 403.
 - 2027-01-02 홍TV님 지리산 답 화면 "아직 루트플라이에서 답하지 않네" → 값은 루트플라이 것(특보 전남 · 전북 · 레이더 17:10 · 산불 다소 높음이 같음)인데 AI 가 출처를 "기상청 · 산림청" 으로만 적고 루트플라이 · 산 페이지를 뺌 → "넣어줘": 도구 답 첫 줄 McpServlet.SOURCE(루트플라이 출처 · 산 페이지 주소를 함께 보여 달라) · initialize instructions 에도 같은 말. 못 찾음 · 묻는 말 틀림(isError)에는 안 붙임, 물어보기 칸(/api/ask)은 Ask.text 가 뺌. 따를지는 AI 가 정함(McpSourceTest).
 - 2027-01-02 홍TV님 "안내 한 줄 넣기"(웹-528 - 실시간 탐방로 통제 공개 자료 없음): hiking_safety 답에 이 산 시도 특보가 있으면 "- 탐방로 통제: …국립공원공단 출입통제 공지(knps-close.json list · detail)" 한 줄, 국립공원 밖은 "- 입산 통제: …지자체 · 산림청 공지". 통제 여부 값은 넣지 않음(McpMore.closeLine · SafetyCloseLineTest).
+- 2027-01-02 홍TV님 "한라산 주소 달기"(PC-424): 한라산은 공단 자료에 없어(제주특별자치도 관리) 통제 안내 줄을 "한라산국립공원(제주특별자치도) 한라산탐방 누리집 https://visithalla.jeju.go.kr/" 로(첫 화면만 - park-notes.json 에 있는 누리집, 통제 세부 화면은 확인 못 함). McpMore.HALLA · closeLine.
