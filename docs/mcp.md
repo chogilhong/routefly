@@ -142,3 +142,4 @@ routefly(루트플라이)는 우리나라 산의 등산 · 걷기 코스를 3D �
 - 바깥 요청 없음 · innerHTML 없음(받은 글은 textContent 로만). 값은 도구 글 그대로 - 카드가 새 값을 만들지 않음.
 - 못 그리는 앱(지금 Gemini 일반 앱 · PlayMCP 는 모름)은 지금처럼 글만 씀. 글 · structuredContent 는 바뀌지 않음.
 - AI 창구 답이 한국어만이라 카드도 한국어만(영어 도구 답이 생기면 함께).
+- 2027-01-02 PC-440(진짜 Claude 에서 카드가 안 뜸) 뒤: hiking_safety _meta 에 옛 이름 `ui/resourceUri` 도(ext-apps 2.2.0 registerAppTool 이 새 · 옛 둘 다 씀). initialize 의 capabilities.extensions["io.modelcontextprotocol/ui"] 는 앱이 먼저 알렸을 때만(mimeTypes 에 카드 꼴이 있을 때) 같은 꼴로 답함 - 알리지 않은 앱(PlayMCP 등)에는 지금 꼴 그대로. 규격 문서는 "앱(호스트)이 알리고 서버가 봄" 이라 서버 쪽 알림은 꼭 필요한지 확실하지 않음.

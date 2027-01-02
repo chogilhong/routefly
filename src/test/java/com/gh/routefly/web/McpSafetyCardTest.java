@@ -43,6 +43,13 @@ public class McpSafetyCardTest {
         assertTrue("응급실 줄처럼 쌍점 뒤가 비어도 칸으로", html.contains("/^- ([^:]+): ?(.*)$/"));
         assertTrue(c.getAsJsonObject("_meta").getAsJsonObject("ui").get("prefersBorder").getAsBoolean());
 
+        assertEquals("옛 이름도", McpServlet.CARD_URI, safety.getAsJsonObject("_meta").get("ui/resourceUri").getAsString());
+        // MCP Apps 를 알린 앱에만 extensions 로 답함(PC-440) - 알리지 않은 앱은 지금 꼴 그대로
+        JsonObject asked = rpc("initialize", "{\"protocolVersion\":\"2025-11-25\",\"capabilities\":{\"extensions\":{\"io.modelcontextprotocol/ui\":{\"mimeTypes\":[\"text/html;profile=mcp-app\"]}}}}").getAsJsonObject("result");
+        assertEquals("text/html;profile=mcp-app", asked.getAsJsonObject("capabilities").getAsJsonObject("extensions").getAsJsonObject("io.modelcontextprotocol/ui").getAsJsonArray("mimeTypes").get(0).getAsString());
+        assertFalse(rpc("initialize", "{\"protocolVersion\":\"2025-11-25\",\"capabilities\":{}}").getAsJsonObject("result").getAsJsonObject("capabilities").has("extensions"));
+        assertFalse("다른 mimeType 만 알리면 답하지 않음", rpc("initialize", "{\"capabilities\":{\"extensions\":{\"io.modelcontextprotocol/ui\":{\"mimeTypes\":[\"text/x\"]}}}}").getAsJsonObject("result").getAsJsonObject("capabilities").has("extensions"));
+        assertFalse("꼴이 달라도 그대로", rpc("initialize", "{\"capabilities\":{\"extensions\":[]}}").getAsJsonObject("result").getAsJsonObject("capabilities").has("extensions"));
         assertEquals(-32002, rpc("resources/read", "{\"uri\":\"ui://routefly/none.html\"}").getAsJsonObject("error").get("code").getAsInt());
         assertEquals(0, rpc("resources/templates/list", "{}").getAsJsonObject("result").getAsJsonArray("resourceTemplates").size());
     }

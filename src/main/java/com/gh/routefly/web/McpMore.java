@@ -87,6 +87,7 @@ final class McpMore {
                 JsonObject meta = new JsonObject(), ui = new JsonObject();
                 ui.addProperty("resourceUri", McpServlet.CARD_URI);
                 meta.add("ui", ui);
+                meta.addProperty("ui/resourceUri", McpServlet.CARD_URI);   // 옛 이름도(ext-apps registerAppTool 이 둘 다 씀 - PC-440)
                 tool.add("_meta", meta);
             }
             a.add(tool);

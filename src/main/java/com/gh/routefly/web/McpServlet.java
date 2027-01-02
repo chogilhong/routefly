@@ -207,7 +207,7 @@ public class McpServlet extends HttpServlet {
         JsonObject params = m.has("params") && m.get("params").isJsonObject() ? m.getAsJsonObject("params") : new JsonObject();
         switch (method) {
             case "initialize":
-                return result(id, initialize(str(params, "protocolVersion")));
+                return result(id, initialize(str(params, "protocolVersion"), uiAsked(params)));
             case "ping":
                 return result(id, new JsonObject());
             case "tools/list": {
@@ -273,12 +273,41 @@ public class McpServlet extends HttpServlet {
         return r;
     }
 
+    /** MCP Apps 확장 이름(@modelcontextprotocol/ext-apps EXTENSION_ID). */
+    static final String UI_EXT = "io.modelcontextprotocol/ui";
+
+    /** 앱이 initialize 의 capabilities.extensions 에 MCP Apps(카드 mimeType)를 알렸는지(ext-apps getUiCapability 와 같은 자리). */
+    static boolean uiAsked(JsonObject params) {
+        try {
+            JsonObject ui = params.getAsJsonObject("capabilities").getAsJsonObject("extensions").getAsJsonObject(UI_EXT);
+            if (ui == null) return false;
+            if (!ui.has("mimeTypes")) return true;
+            for (JsonElement m : ui.getAsJsonArray("mimeTypes")) if (CARD_MIME.equals(m.getAsString())) return true;
+            return false;
+        } catch (RuntimeException e) {   // 꼴이 다르면 안 알린 것
+            return false;
+        }
+    }
+
     static JsonObject initialize(String asked) {
+        return initialize(asked, false);
+    }
+
+    /** ui - 앱이 MCP Apps 를 알렸으면 우리도 capabilities.extensions 에 같은 이름으로 답함(알리지 않은 앱에는 지금 꼴 그대로 - PlayMCP 등). */
+    static JsonObject initialize(String asked, boolean ui) {
         JsonObject r = new JsonObject();
         r.addProperty("protocolVersion", asked != null && VERSIONS.contains(asked) ? asked : VERSIONS.get(0));
         JsonObject caps = new JsonObject();
         caps.add("tools", new JsonObject());
         caps.add("resources", new JsonObject());   // 산행 안전 카드(ui://) - MCP Apps 를 그리는 앱만 읽음
+        if (ui) {
+            JsonObject ext = new JsonObject(), u = new JsonObject();
+            JsonArray a = new JsonArray();
+            a.add(CARD_MIME);
+            u.add("mimeTypes", a);
+            ext.add(UI_EXT, u);
+            caps.add("extensions", ext);
+        }
         r.add("capabilities", caps);
         JsonObject info = new JsonObject();
         info.addProperty("name", NAME);

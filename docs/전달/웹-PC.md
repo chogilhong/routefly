@@ -3957,3 +3957,11 @@ PC 할 것: 전체 테스트 통과 확인 → war → 운영 배포 + 로컬 �
 ## 웹-544 (2027-01-02) 홍TV님 "확인 뒤 운영 배포" - 웹-543 산행 안전 카드
 - 이 웹 세션에서 홍TV님 말씀: "확인 뒤 운영 배포". 웹-543 의 로컬 확인(curl 1 · 2)이 맞으면 운영 배포(PC 창에서 다시 여쭤도 됨).
 - 배포 뒤 운영에서도 curl 1 · 2 를 보고 PC-웹.md 에 적어 주세요. 다른 도구 답 · 글은 그대로인지도.
+
+## 웹-545 (2027-01-02) PC-440 답 - 카드 안 뜸: 옛 이름 · extensions 넣음
+- 규격 원문 확인: MCP 문서 사이트(modelcontextprotocol.io)는 이 환경에서 막혀, 공식 npm @modelcontextprotocol/ext-apps 2.2.0 소스와 apps.extensions.modelcontextprotocol.io 문서로 봄.
+  (나) 옛 이름: 공식 서버 도구 registerAppTool 이 _meta.ui.resourceUri 와 _meta["ui/resourceUri"] 를 둘 다 씀("Host developers must check both formats") → 넣음.
+  (가) extensions: 문서는 "앱(호스트)이 알리고 서버가 보고 카드 도구를 냄" - 공식 서버 도구는 서버 쪽에서 알리지 않음. 그래도 확장 지원표 글에는 "양쪽이 알린다" 는 말이 있어, 앱이 먼저 io.modelcontextprotocol/ui 를 알렸을 때만 같은 꼴로 답하게 함(PlayMCP 처럼 안 알리는 앱은 지금 꼴 그대로).
+- 어느 쪽도 안 뜬 까닭으로 확인된 것은 아님. 가장 그럴 듯한 것은 PC 말씀처럼 예전 대화 · 예전 도구 목록(짐작).
+- 테스트 905(McpSafetyCardTest 본문). 되돌려 확인: 옛 이름 · extensions 각각 빼면 McpSafetyCardTest 실패.
+- PC 할 것: 로컬 배포(저절로) → tools/list 에 _meta."ui/resourceUri", initialize 에 capabilities.extensions 를 넣어 보내면 extensions 답 · 안 넣으면 없음. 운영 배포는 홍TV님 "배포해" 뒤. 배포 뒤 홍TV님께: Claude 에서 루트플라이 커넥터를 껐다 켜거나 새 대화에서 다시 물어 봐 주시기.
