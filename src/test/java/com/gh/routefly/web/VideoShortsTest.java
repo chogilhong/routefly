@@ -26,6 +26,7 @@ public class VideoShortsTest {
         assertTrue("끝 카드 2.5초 뒤 멈춤", app.contains("caps.filter(function (x) { return x.d >= c.total - 300; }).pop();") && app.contains("performance.now() - ending > 2500) { mr.stop(); return; }"));
         assertTrue("출처 줄은 끝 카드 위에도 늘", app.indexOf("if (ending) drawEnd(fs); else drawCap(fs);") < app.indexOf("lines.forEach(function (l, i) { g.fillText(l, 20,"));
         assertTrue("찍을 때 지도 배율(PC-465)", app.contains("map.setPixelRatio(RF.videoPixelRatio(box.clientWidth, box.clientHeight, window.devicePixelRatio, VIDEO.tall));"));
+        assertTrue("세로 출처 줄 글자는 높이로(PC-466)", app.contains("var CS = W < H ? Math.max(16, Math.round(H / 80)) : Math.max(16, Math.round(W / 70));") && app.contains("var lines = wrapText(g, credit, W - 40, CS);"));
         for (String js : new String[] {hike, trip})
             assertTrue("넓은 화면만 고름", js.contains("window.innerWidth <= window.innerHeight") && js.contains("▯ 세로(쇼츠)") && js.contains("RF.videoTallUrl(f.url)"));
     }

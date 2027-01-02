@@ -1484,7 +1484,9 @@
             return { d: c.dist[bi], id: n.photo, img: null, shownAt: 0 };
         });
         photos.forEach(function (ph) { flyPhoto(ph.id).then(function (b) { if (!b) return; var im = new Image(), u = URL.createObjectURL(b); im.onload = function () { ph.img = im; URL.revokeObjectURL(u); }; im.onerror = function () { URL.revokeObjectURL(u); }; im.src = u; }); });   // 다 읽은 그림은 주소를 놓음(점검 18차 W11)
-        var lines = wrapText(g, credit, W - 40, Math.max(16, Math.round(W / 70)));
+        // 출처 줄 글자 - 세로 영상은 높이로 셈(PC-466: 1080 폭에서 16px 라 폰에서 읽기 어려웠음 → 1920 높이면 24px), 가로는 전처럼 폭으로
+        var CS = W < H ? Math.max(16, Math.round(H / 80)) : Math.max(16, Math.round(W / 70));
+        var lines = wrapText(g, credit, W - 40, CS);
         // 높이는 기록 보기와 같이 지형 자료 높이(RF.terrainEles - 폰 GPS 높이는 약 25m 높음, 2026-11-25 홍TV님 "둘 다 해"). 받는 동안(6초까지)은 해발 · 그래프를 숨김,
         // 못 받으면 기록 높이 그대로. 비행(카메라)은 그대로 c 를 씀 - 높이 글 · 그래프만 ec
         var ec = c, eleReady = false, vp = null, vpTop = null, fam = null;
@@ -1596,7 +1598,7 @@
             }
             if (ending) drawEnd(fs); else drawCap(fs);
             // 출처 줄(늘 - OSM ODbL · 지형 · 등산로 자료) - 끝 카드 위에도
-            var cs = Math.max(16, Math.round(W / 70));
+            var cs = CS;
             if (!ending) drawProfile(cs);
             g.save();
             g.font = cs + "px sans-serif"; g.textBaseline = "bottom";
