@@ -6743,7 +6743,10 @@
         var yk = "rf-fold-y:" + key, y = null;
         try { y = parseInt(store.getItem(yk), 10); } catch (e) { /* 처음 · 막힘 */ }
         // 주소에 #글(⛑ 오늘 이 산 안전 → #now 등)이 있으면 그 칸으로 - 보던 자리는 되살리지 않고 펼친 칸만(PC-460: 이미 본 산 페이지는 ⛑ 를 눌러도 전에 보던 자리로 갔음)
-        if (/^#./.test((doc.location && doc.location.hash) || "")) y = null;
+        // 단 뒤로 가기로 돌아온 것이면(3D · 따라가기 ‹ - 가파른 산 순위에서 #trails 로 들어온 산 페이지, PC-471) 보던 자리로 - 링크를 눌러 새로 온 것만 그 칸으로
+        var back = false;
+        try { var nv = global.performance && global.performance.getEntriesByType && global.performance.getEntriesByType("navigation")[0]; back = !!nv && nv.type === "back_forward"; } catch (e) { /* 모르면 예전처럼 */ }
+        if (/^#./.test((doc.location && doc.location.hash) || "") && !back) y = null;
         // 보던 줄 잡기(PC-470): 산 페이지는 보일 때 받는 칸(날씨 표 · 안전 칸)이 돌아온 화면에서 아직 비어 위쪽이 480px 짧았음 - 같은 y 로 가면 보던 코스가 화면 위로 지나감.
         // 떠날 때 화면 맨 위에 걸친 코스 줄(.cs li[data-id]) · 칸(section[id])과 그 화면 안 자리를 적고, 돌아오면 그 줄이 같은 자리에 오게 y 를 셈(위 칸이 늦게 차도 fix 가 다시 맞춤). 못 찾으면 예전처럼 y
         var ak = "rf-fold-a:" + key, anc = null;

@@ -1358,6 +1358,15 @@ tick().then(function () {
     var hn = [mk("등산")]; ss["rf-fold:/m/"] = JSON.stringify(["등산"]);
     RF.foldMemory(fakeDoc(hn, "", "#now"), "/m/");
     eq("#now 는 자리 그대로 · 칸은 펼침", [went, hn[0].open], [[], true]);
+    // 뒤로 가기로 돌아온 #trails 주소(가파른 산 순위 → 산 페이지 → 3D → ‹, PC-471)는 보던 자리로
+    W.performance = { getEntriesByType: function (k) { return k === "navigation" ? [{ type: "back_forward" }] : []; } };
+    W.scrollY = 1515; ev.pagehide(); W.scrollY = 0; went = [];
+    RF.foldMemory(fakeDoc([mk("등산")], "?from=steep1&c=c-77", "#trails"), "/m/");
+    eq("뒤로 가기로 온 #trails 는 보던 자리로", went, [1515]);
+    W.performance = { getEntriesByType: function () { return [{ type: "navigate" }]; } }; went = [];
+    RF.foldMemory(fakeDoc([mk("등산")], "", "#trails"), "/m/");
+    eq("링크로 새로 온 #trails 는 그 칸으로(자리 그대로)", went, []);
+    delete W.performance;
     // 보던 코스 줄을 잡아 되돌림(PC-470) - 돌아온 화면은 위 칸(날씨 표 · 안전)이 아직 비어 480px 짧음: 같은 y 가 아니라 그 코스가 같은 화면 자리에 오게
     var rowTop = 812, li8 = { getAttribute: function (k) { return k === "data-id" ? "c8" : null; }, getBoundingClientRect: function () { return { top: rowTop - W.scrollY, bottom: rowTop - W.scrollY + 90, height: 90 }; } };
     var sec = { id: "wx", getAttribute: function () { return null; }, getBoundingClientRect: function () { return { top: 200 - W.scrollY, bottom: 700 - W.scrollY, height: 500 }; } };
