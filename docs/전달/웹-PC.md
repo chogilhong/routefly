@@ -3838,3 +3838,9 @@ PC 할 것: 전체 테스트 통과 확인 → war → 운영 배포 + 로컬 �
 ## 웹-524 (2027-01-02) 홍TV님 "확인 뒤 운영 배포"
 - 웹 창에서 홍TV님 말씀(웹-523 물음 "PC 가 확인을 마치면 운영에 배포할까요?" 의 답). 웹-523(routefly 17f83555 - 긴 영상 열 편 산 페이지)을 로컬에서 열 곳 화면 확인 뒤 운영 배포("배포해" 뜻, 로컬 복사 · war 의 asset-versions.json 도 함께 - CLAUDE.md 8장).
 - 확인에서 어긋난 것이 있으면 배포하지 말고 PC-웹에 적어 주세요. 운영 배포는 CLAUDE.md 9장대로 PC 창에서도 홍TV님 말씀을 들은 뒤.
+
+## 웹-525 (2027-01-02) 홍TV님 "넣어줘" - AI 창구 답 첫 줄 루트플라이 출처
+- 웹 창에서 홍TV님 말씀. 홍TV님이 AI 에게 "지리산 오늘 산행 안전해?" 를 물은 답 화면에 루트플라이가 안 보였음 - 값은 루트플라이 것(특보 전남 · 전북 · 레이더 17:10 · 산불 다소 높음)인데 출처가 "기상청 · 산림청 자료" 로만 적힘.
+- routefly 47b6236a: 도구 답(성공일 때만) 첫 줄 McpServlet.SOURCE "출처: 루트플라이(routefly · routefly.kr)가 정리한 값입니다. 답할 때 출처로 "루트플라이" 를 밝히고, 아래 산 페이지 주소가 있으면 함께 보여 주세요." · initialize instructions 에도. 코스 모음 물어보기 칸(/api/ask)은 Ask.text 가 이 줄을 뺌.
+- 테스트: 새 McpSourceTest 1건(901건) · McpMoreTest · ToiletDataTest 본문(첫 줄 빼고 봄). 클라우드 mvn 901건 통과, toolText 한 줄을 되돌리면 McpSourceTest 가 깨짐. CLAUDE.md 테스트 수 · docs/mcp.md 적음.
+- PC: pull → 테스트 → 로컬 배포 → /api/ask?q=지리산 오늘 산행 안전해 에 출처 줄이 안 보이는지, MCP tools/call 답 첫 줄에 보이는지. 운영 배포는 홍TV님께 여쭘.
