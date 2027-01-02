@@ -1356,6 +1356,8 @@
   "천마산": [
    {
     "id": "QOgK2DHX2Vw",
+    "long": {"id": "r1uSFxVTmto", "sec": 164},
+    "blog": "https://hong-tv.blogspot.com/2027/01/mountain-52-cheonmasan.html",
     "title": "손이 석 자만 길면 하늘을 만진다? 천마산 이야기",
     "sights": [
      "소박맞은 산",
@@ -1424,6 +1426,8 @@
   "삼성산": [
    {
     "id": "6hJ0uD2mrAQ",
+    "long": {"id": "2yclp0lTpwo", "sec": 223},
+    "blog": "https://hong-tv.blogspot.com/2027/01/mountain-94-samseongsan.html",
     "title": "세 고승이 수도한 산? 삼성산 이야기",
     "sights": [
      "이름 두 설",
@@ -1546,6 +1550,8 @@
   "식장산": [
    {
     "id": "7FDxKzipJuQ",
+    "long": {"id": "frwYknrNf-w", "sec": 209},
+    "blog": "https://hong-tv.blogspot.com/2027/01/mountain-89-sikjangsan.html",
     "title": "군량을 쌓아 둔 산? 식장산 이야기",
     "sights": [
      "탄현",
@@ -1597,6 +1603,8 @@
   "계양산": [
    {
     "id": "iOnSr96sLaM",
+    "long": {"id": "pR70IDuOmmE", "sec": 235},
+    "blog": "https://hong-tv.blogspot.com/2027/01/mountain-95-gyeyangsan.html",
     "title": "여의도까지 보이는 산? 계양산 이야기",
     "sights": [
      "계양산성",
@@ -1652,6 +1660,8 @@
   "대봉산": [
    {
     "id": "wohilCeHtG4",
+    "long": {"id": "btucaOwSFw0", "sec": 222},
+    "blog": "https://hong-tv.blogspot.com/2027/01/mountain-92-daebongsan.html",
     "title": "갓을 걸어 둔 산? 대봉산 이야기",
     "sights": [
      "괘관산",
@@ -1667,6 +1677,8 @@
   "주금산": [
    {
     "id": "LsYyDmt4DeM",
+    "long": {"id": "zKPoQuIEOLE", "sec": 180},
+    "blog": "https://hong-tv.blogspot.com/2027/01/mountain-80-jugeumsan.html",
     "title": "비단으로 만든 산? 주금산 이야기",
     "sights": [
      "비단산",
@@ -1683,6 +1695,8 @@
   "구룡산": [
    {
     "id": "0bicW38ATF8",
+    "long": {"id": "Lvq2-K6qrhQ", "sec": 177},
+    "blog": "https://hong-tv.blogspot.com/2027/01/mountain-78-guryongsan.html",
     "title": "아홉 마리 용이 올라간 산? 구룡산 이야기",
     "sights": [
      "국수봉",
@@ -1733,6 +1747,8 @@
   "오봉산(경남)": [
    {
     "id": "CJJLTfiD84Y",
+    "long": {"id": "wZyJFdWwSnQ", "sec": 181},
+    "blog": "https://hong-tv.blogspot.com/2027/01/mountain-86-obongsan-yangsan.html",
     "title": "최치원이 즐겨 놀던 산? 양산 오봉산 이야기",
     "sights": [
      "임경대",
@@ -1748,6 +1764,8 @@
   "좌구산": [
    {
     "id": "P7uf1MbGjOI",
+    "long": {"id": "cveVcx1nmco", "sec": 169},
+    "blog": "https://hong-tv.blogspot.com/2027/01/mountain-87-jwagusan.html",
     "title": "거북이가 앉아 있는 산? 좌구산 이야기",
     "sights": [
      "자귀산",
@@ -1778,6 +1796,8 @@
   "용마산": [
    {
     "id": "bB8s07Czpx8",
+    "long": {"id": "GvdYVIZX6es", "sec": 170},
+    "blog": "https://hong-tv.blogspot.com/2027/01/mountain-93-yongmasan.html",
     "title": "용마가 날아간 산? 용마산 이야기",
     "sights": [
      "용마봉",

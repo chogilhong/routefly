@@ -42,7 +42,7 @@ public class AdsenseValueTest {
     @Test
     public void 산_페이지에_해설_글() throws Exception {
         JsonObject all = JsonParser.parseString(read("src/main/webapp/data/long-text.json")).getAsJsonObject().getAsJsonObject("mountains");
-        assertEquals("공개한 긴 영상 85편 모두(19차 C1 - 상당산 · 황령산 · 앞산 더함, 2026-12-31 장산)", 85, all.size());
+        assertEquals("공개한 긴 영상 95편 모두(19차 C1 - 상당산 · 황령산 · 앞산 더함, 2026-12-31 장산, 2027-01-02 52 · 78 · 80 · 86 · 87 · 89 · 92 · 93 · 94 · 95편 - PC-418)", 95, all.size());
         JsonObject peak = new JsonObject();
         peak.addProperty("id", "덕유산");
         JsonArray peaks = new JsonArray();
