@@ -122,13 +122,18 @@ public class NewsServlet extends HttpServlet {
     /** `글` = 복사할 글(링크로 만들지 않음 - 누르면 오류 화면인 MCP 주소 등, PC-443). */
     private static final Pattern COPY = Pattern.compile("`([^`\\n]+)`");
 
-    /** 순수 함수 - 글 → 문단(빈 줄) · 줄바꿈 · 주소는 링크(다른 곳은 새 탭) · `복사할 글` 은 code. 글은 모두 이스케이프. */
+    /** 순수 함수 - 글 → 문단(빈 줄) · 줄바꿈 · 문단 첫 줄 "## " 는 소제목 · 주소는 링크(다른 곳은 새 탭) · `복사할 글` 은 code. 글은 모두 이스케이프. */
     static String body(String text) {
         StringBuilder b = new StringBuilder();
         for (String para : (text == null ? "" : text.replace("\r", "")).split("\n\\s*\n")) {
             if (para.isBlank()) continue;
-            b.append("<p>");
             String[] lines = para.strip().split("\n");
+            if (lines[0].startsWith("## ")) {   // 문단 첫 줄 "## 글" = 소제목(2027-01-02 홍TV님 "소제목으로 폰트를 키워줘")
+                b.append("<h3 class=\"newsSub\">").append(esc(lines[0].substring(3).strip())).append("</h3>");
+                if (lines.length == 1) continue;
+                lines = java.util.Arrays.copyOfRange(lines, 1, lines.length);
+            }
+            b.append("<p>");
             for (int i = 0; i < lines.length; i++) {
                 if (i > 0) b.append("<br>");
                 Matcher c = COPY.matcher(lines[i]);

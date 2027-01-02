@@ -3985,3 +3985,9 @@ PC 할 것: 전체 테스트 통과 확인 → war → 운영 배포 + 로컬 �
 4) "다른 곳에서 찾은 내용으로" → "루트플라이 도구를 부르지 않아요. 검색으로 루트플라이 산 페이지를 찾아 읽고 답할 때도 있지만, 늘 그렇지는 않아요."(영어도).
 - 테스트 906(NewsCopyLinkTest 1건 새로 · NewsPageTest 본문). 되돌려 확인: 문장부호 빼기 · code 둘 다 각각 되돌리면 NewsCopyLinkTest 실패.
 - PC 할 것: 로컬 배포(저절로) → /news/#ai-connect · /en/news/#ai-connect 보기(링크 끝 · code 칸 · 다른 소식 링크 그대로). 운영 배포는 홍TV님 "배포해" 뒤(웹-547 과 함께).
+
+## 웹-550 (2027-01-02) 홍TV님 "두 위치를 바꿔줘. 그리고 소제목으로 폰트를 키워줘" - 소식 ai-connect
+- 한 · 영 모두 "주소를 직접 넣는 길 - 로그인 없음" 을 먼저, "가장 쉬운 길 - 카카오 PlayMCP" 를 다음으로.
+- 소식 글 문단 첫 줄 "## 글" = 소제목(NewsServlet.body → <h3 class="newsSub">, css/mountain.css 17px 굵게 · 위 여백). 다른 소식은 ## 가 없어 그대로.
+- 테스트 907(NewsSubheadTest 1건 새로).
+- PC 할 것: 로컬 배포(저절로) → /news/#ai-connect · /en/news/#ai-connect 에서 순서 · 소제목 크기 보기(밝은 · 어두운). 운영 배포는 홍TV님 "배포해" 뒤.
