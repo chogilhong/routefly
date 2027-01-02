@@ -3953,3 +3953,7 @@ PC 할 것: 전체 테스트 통과 확인 → war → 운영 배포 + 로컬 �
   1) curl -A routefly-check … -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' → hiking_safety 에 _meta.ui.resourceUri
   2) … '{"jsonrpc":"2.0","id":2,"method":"resources/read","params":{"uri":"ui://routefly/safety-card.html"}}' → contents[0].mimeType text/html;profile=mcp-app, text 가 <!DOCTYPE html> 로 시작
   3) 운영 배포 뒤 홍TV님이 Claude · ChatGPT 에서 "루트플라이로 지리산 오늘 산행 안전" → 카드가 뜨는지(커넥터를 다시 붙여야 도구 목록이 새로 읽힐 수 있음)
+
+## 웹-544 (2027-01-02) 홍TV님 "확인 뒤 운영 배포" - 웹-543 산행 안전 카드
+- 이 웹 세션에서 홍TV님 말씀: "확인 뒤 운영 배포". 웹-543 의 로컬 확인(curl 1 · 2)이 맞으면 운영 배포(PC 창에서 다시 여쭤도 됨).
+- 배포 뒤 운영에서도 curl 1 · 2 를 보고 PC-웹.md 에 적어 주세요. 다른 도구 답 · 글은 그대로인지도.
