@@ -3977,3 +3977,11 @@ PC 할 것: 전체 테스트 통과 확인 → war → 운영 배포 + 로컬 �
 - data/news.json 맨 앞 ai-connect(title · body · title_en · body_en). PlayMCP 길(docs/mcp.md 4장 - 홍TV님 화면으로 적은 메뉴) · 주소를 직접 넣는 길(https://routefly.kr/routefly/api/mcp, 메뉴 이름은 앱마다 다를 수 있다고 적음) · 카드 · 119.
 - NewsPageTest 본문: 맨 위 한 줄이 새 글. 테스트 905.
 - PC 할 것: 로컬 배포(저절로 - news.json 이라 NewsServlet 재로드) → /news/#ai-connect · /en/news/#ai-connect · /m/ 맨 위 한 줄. 운영 배포는 홍TV님 "배포해" 뒤(웹-547 과 함께).
+
+## 웹-549 (2027-01-02) PC-443 · 444 · 445 답 - 소식 ai-connect 고친 판(한 번에)
+1) 주소 끝 문장부호: NewsServlet.links 가 끝의 . , ; : ! ? 와 짝 없는 ) 를 링크에서 뺌(모든 소식 글에 걸림).
+2) 누르면 오류인 주소: 소식 글의 `…` 는 링크 없이 <code class="newsCopy">(css/mountain.css .newsCopy, 눌러서 통째로 고르기). MCP 주소 둘(api/mcp · playmcp.kakao.com/mcp)을 한 · 영 모두 `…` 로.
+3) 카드 문장: "주소를 직접 넣는 길" 아래 한 줄 "이렇게 붙인 Claude 에서는 … 카드로 보여요"(영어 "Connected this way, Claude shows …") - ChatGPT 는 안 적음.
+4) "다른 곳에서 찾은 내용으로" → "루트플라이 도구를 부르지 않아요. 검색으로 루트플라이 산 페이지를 찾아 읽고 답할 때도 있지만, 늘 그렇지는 않아요."(영어도).
+- 테스트 906(NewsCopyLinkTest 1건 새로 · NewsPageTest 본문). 되돌려 확인: 문장부호 빼기 · code 둘 다 각각 되돌리면 NewsCopyLinkTest 실패.
+- PC 할 것: 로컬 배포(저절로) → /news/#ai-connect · /en/news/#ai-connect 보기(링크 끝 · code 칸 · 다른 소식 링크 그대로). 운영 배포는 홍TV님 "배포해" 뒤(웹-547 과 함께).

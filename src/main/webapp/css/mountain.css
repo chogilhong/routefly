@@ -341,6 +341,7 @@ ol.ms { margin:0; padding:0; list-style:none; }
 .newsTop { margin:0 0 12px; }
 .newsTop a { display:flex; align-items:center; min-height:44px; padding:8px 14px; border-radius:12px; background:rgba(127,127,127,0.12); color:inherit; text-decoration:none; font-size:15px; }
 article.news { background:var(--panel); border:1px solid var(--ln); border-radius:12px; padding:14px 16px; margin:0 0 14px; }
+.newsCopy { font-size:14px; padding:1px 6px; border-radius:6px; background:rgba(127,127,127,0.16); word-break:break-all; user-select:all; }
 article.news h2 { margin:0 0 2px; font-size:18px; }
 article.news p { line-height:1.7; word-break:break-word; }
 article.news a { color:var(--sky); }

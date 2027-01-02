@@ -118,9 +118,11 @@ public class NewsServlet extends HttpServlet {
         return "<p class=\"newsImg\"><img src=\"" + rel + "/" + src + "\" width=\"" + w + "\" height=\"" + h + "\" alt=\"" + esc(alt) + "\" loading=\"lazy\" decoding=\"async\"></p>";
     }
 
-    private static final Pattern URL = Pattern.compile("https?://[^\\s<>\"']+");
+    private static final Pattern URL = Pattern.compile("https?://[^\\s<>\"'`]+");
+    /** `글` = 복사할 글(링크로 만들지 않음 - 누르면 오류 화면인 MCP 주소 등, PC-443). */
+    private static final Pattern COPY = Pattern.compile("`([^`\\n]+)`");
 
-    /** 순수 함수 - 글 → 문단(빈 줄) · 줄바꿈 · 주소는 링크(다른 곳은 새 탭). 글은 모두 이스케이프. */
+    /** 순수 함수 - 글 → 문단(빈 줄) · 줄바꿈 · 주소는 링크(다른 곳은 새 탭) · `복사할 글` 은 code. 글은 모두 이스케이프. */
     static String body(String text) {
         StringBuilder b = new StringBuilder();
         for (String para : (text == null ? "" : text.replace("\r", "")).split("\n\\s*\n")) {
@@ -129,20 +131,39 @@ public class NewsServlet extends HttpServlet {
             String[] lines = para.strip().split("\n");
             for (int i = 0; i < lines.length; i++) {
                 if (i > 0) b.append("<br>");
-                Matcher m = URL.matcher(lines[i]);
+                Matcher c = COPY.matcher(lines[i]);
                 int at = 0;
-                while (m.find()) {
-                    b.append(esc(lines[i].substring(at, m.start())));
-                    String u = m.group();
-                    boolean ours = u.startsWith("https://routefly.kr");
-                    b.append("<a href=\"").append(esc(u)).append("\"").append(ours ? "" : " target=\"_blank\" rel=\"noopener\"").append(">").append(esc(u)).append("</a>");
-                    at = m.end();
+                while (c.find()) {
+                    links(b, lines[i].substring(at, c.start()));
+                    b.append("<code class=\"newsCopy\">").append(esc(c.group(1))).append("</code>");
+                    at = c.end();
                 }
-                b.append(esc(lines[i].substring(at)));
+                links(b, lines[i].substring(at));
             }
             b.append("</p>");
         }
         return b.toString();
+    }
+
+    /** 한 줄 조각의 주소를 링크로 - 끝의 문장부호(. , ; : ! ? 와 짝 없는 ))는 주소에서 뺌(PC-443 "…/mcp," ). */
+    private static void links(StringBuilder b, String s) {
+        Matcher m = URL.matcher(s);
+        int at = 0;
+        while (m.find()) {
+            String u = m.group();
+            int end = u.length();
+            while (end > 0) {
+                char ch = u.charAt(end - 1);
+                if (".,;:!?".indexOf(ch) >= 0 || ch == ')' && u.substring(0, end).chars().filter(x -> x == '(').count() < u.substring(0, end).chars().filter(x -> x == ')').count()) end--;
+                else break;
+            }
+            u = u.substring(0, end);
+            b.append(esc(s.substring(at, m.start())));
+            boolean ours = u.startsWith("https://routefly.kr");
+            b.append("<a href=\"").append(esc(u)).append("\"").append(ours ? "" : " target=\"_blank\" rel=\"noopener\"").append(">").append(esc(u)).append("</a>");
+            at = m.start() + end;
+        }
+        b.append(esc(s.substring(at)));
     }
 
     private static String str(JsonObject o, String k) {
