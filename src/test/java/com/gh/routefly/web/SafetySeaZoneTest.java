@@ -1,0 +1,36 @@
+package com.gh.routefly.web;
+
+import static org.junit.Assert.*;
+
+import java.util.List;
+
+import org.junit.Test;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+/** 바다 구역 특보(풍랑)는 산에 안 붙음 - "제주도앞바다" · "경북남부앞바다" 가 시도 낱말에 걸렸음(2027-01-02 홍TV님 "풍랑 살펴보기"). */
+public class SafetySeaZoneTest {
+
+    static JsonObject line(JsonObject w, String type) {
+        for (JsonElement e : w.getAsJsonArray("lines")) if (type.equals(e.getAsJsonObject().get("type").getAsString())) return e.getAsJsonObject();
+        return null;
+    }
+
+    @Test
+    public void 풍랑은_바다_구역만() {
+        // 기상청 특보 현황 글 꼴 그대로(src/test/resources/safety/warn-status.json 의 풍랑주의보 줄)
+        JsonObject raw = JsonParser.parseString("{\"lines\":["
+                + "{\"type\":\"풍랑주의보\",\"areas\":\"동해남부앞바다(경북남부앞바다, 경북북부앞바다), 동해중부전해상, 서해전해상, 제주도앞바다(제주도동부앞바다, 제주도남부앞바다, 제주도서부앞바다), 제주도남쪽바깥먼바다\"},"
+                + "{\"type\":\"대설주의보\",\"areas\":\"제주도(제주도산지, 제주도동부), 경상북도(울릉도, 독도)\"}]}").getAsJsonObject();
+        JsonObject jeju = SafetyServlet.mark(raw, List.of("제주특별자치도"));
+        assertFalse("한라산에 풍랑주의보 안 붙음", line(jeju, "풍랑주의보").get("mine").getAsBoolean());
+        assertTrue("땅 구역 대설은 그대로", line(jeju, "대설주의보").get("mine").getAsBoolean());
+        JsonObject gb = SafetyServlet.mark(raw, List.of("경상북도"));
+        assertFalse("경북 산에도 안 붙음", line(gb, "풍랑주의보").get("mine").getAsBoolean());
+        assertTrue(line(gb, "대설주의보").get("mine").getAsBoolean());
+        assertEquals("제주도(제주도산지, 제주도동부), 경상북도(울릉도, 독도)", SafetyServlet.landAreas("제주도(제주도산지, 제주도동부), 제주도앞바다(제주도동부앞바다), 서해전해상, 경상북도(울릉도, 독도)"));
+        assertEquals("", SafetyServlet.landAreas("동해중부전해상"));
+    }
+}

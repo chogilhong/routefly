@@ -397,7 +397,7 @@ public class SafetyServlet extends HttpServlet {
         for (String sido : sidos) keyss.add(keys(sido));
         for (JsonElement e : out.getAsJsonArray("lines")) {
             JsonObject l = e.getAsJsonObject();
-            String a = l.get("areas").getAsString();
+            String a = landAreas(l.get("areas").getAsString());
             JsonArray where = new JsonArray();
             for (int i = 0; i < sidos.size(); i++)
                 for (String k : keyss.get(i)) if (a.contains(k)) { where.add(shortSido(sidos.get(i))); break; }
@@ -405,6 +405,27 @@ public class SafetyServlet extends HttpServlet {
             if (sidos.size() > 1 && where.size() > 0) l.add("where", where);
         }
         return out;
+    }
+
+    /**
+     * 순수 함수 - 특보 구역 글에서 바다 구역(…앞바다 · …먼바다 · …해상, 괄호 안 작은 구역째)을 뺀 글.
+     * "제주도앞바다" · "경북남부앞바다" 가 시도 낱말(제주 · 경북)에 걸려 한라산 · 경북 산에 풍랑주의보가 붙었음(2027-01-02 홍TV님 "풍랑 살펴보기").
+     */
+    static String landAreas(String a) {
+        StringBuilder out = new StringBuilder(), cur = new StringBuilder();
+        int depth = 0;
+        for (int i = 0; i <= a.length(); i++) {
+            char c = i < a.length() ? a.charAt(i) : ',';
+            if (c == '(') depth++;
+            if (c == ')') depth = Math.max(0, depth - 1);
+            if (c == ',' && depth == 0) {
+                String item = cur.toString().trim();
+                String head = item.indexOf('(') >= 0 ? item.substring(0, item.indexOf('(')) : item;
+                if (!item.isEmpty() && !head.contains("바다") && !head.contains("해상")) out.append(out.length() > 0 ? ", " : "").append(item);
+                cur.setLength(0);
+            } else cur.append(c);
+        }
+        return out.toString();
     }
 
     /** 순수 함수 - 안전 답의 시도 글: 여럿이면 줄임을 " · " 로("경남 · 전남 · 전북"), 하나면 그 이름, 모르면 null. */
