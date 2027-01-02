@@ -3965,3 +3965,6 @@ PC 할 것: 전체 테스트 통과 확인 → war → 운영 배포 + 로컬 �
 - 어느 쪽도 안 뜬 까닭으로 확인된 것은 아님. 가장 그럴 듯한 것은 PC 말씀처럼 예전 대화 · 예전 도구 목록(짐작).
 - 테스트 905(McpSafetyCardTest 본문). 되돌려 확인: 옛 이름 · extensions 각각 빼면 McpSafetyCardTest 실패.
 - PC 할 것: 로컬 배포(저절로) → tools/list 에 _meta."ui/resourceUri", initialize 에 capabilities.extensions 를 넣어 보내면 extensions 답 · 안 넣으면 없음. 운영 배포는 홍TV님 "배포해" 뒤. 배포 뒤 홍TV님께: Claude 에서 루트플라이 커넥터를 껐다 켜거나 새 대화에서 다시 물어 봐 주시기.
+
+## 웹-546 (2027-01-02) 홍TV님 "확인 뒤 운영 배포" - 웹-545 카드 옛 이름 · extensions
+- 이 웹 세션에서 홍TV님 말씀: "확인 뒤 운영 배포". 웹-545 로컬 확인이 맞으면 운영 배포(PC 창에서 다시 여쭤도 됨). 운영에서도 같은 확인을 PC-웹.md 에.
