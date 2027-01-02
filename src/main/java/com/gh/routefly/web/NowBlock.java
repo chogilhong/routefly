@@ -135,12 +135,13 @@ final class NowBlock {
                 JsonObject l = e.getAsJsonObject();
                 if (str(l, "type") != null && l.has("mine") && l.get("mine").getAsBoolean()) mine.add(en ? warnEn(str(l, "type")) : SafetyServlet.lineText(l, str(l, "type")));
             }
-            boolean many = sf.has("sidos");   // 여러 시도에 걸친 산(들머리 시도까지, 2027-01-01) - 줄마다 걸린 시도를 괄호로
+            boolean many = sf.has("sidos");
+            boolean isle = sf.has("warn_area");   // 울릉도 - 영어는 한글 이름 없이 "this island"(PC-435)   // 여러 시도에 걸친 산(들머리 시도까지, 2027-01-01) - 줄마다 걸린 시도를 괄호로
             String where = SafetyServlet.place(sf);
             boolean part = sf.has("sidos_partial");   // 들머리 일부 시도를 못 물음 - "특보 없음" 이라 하지 않음(PC-360)
             li.add(en ? "Weather warnings (KMA): " + (mine.isEmpty() ? (part ? "none found for the provinces checked (some trailhead provinces could not be checked - see the KMA warning map)"
-                                    : "none in effect for " + (many ? "the provinces of its trailheads" : "this province"))
-                            : "⚠ " + String.join(" · ", mine) + " in effect for " + (many ? "a province of its trailheads" : "this province"))
+                                    : "none in effect for " + (many ? "the provinces of its trailheads" : isle ? "this island" : "this province"))
+                            : "⚠ " + String.join(" · ", mine) + " in effect for " + (many ? "a province of its trailheads" : isle ? "this island" : "this province"))
                     + tm(str(w, "tm"), "issued")
                     : "기상특보: " + (mine.isEmpty() ? (part ? where + "에는 특보 없음 - 들머리 일부 시 · 도는 확인하지 못함(기상청 특보 화면에서 확인)" : where + "에 발효 중인 특보 없음") : "⚠ " + (many ? "" : where + "에 ") + String.join(" · ", mine) + " 발효 중") + tm(str(w, "tm"), "발표"));
         } else if (sf != null && sf.size() > 0 && !sf.has("unavailable")) {   // 받은 안전 답인데 // 특보 · 시도를 못 받음 - 줄을 그냥 빼면 "특보 없음" 처럼 읽힘(PC-361)

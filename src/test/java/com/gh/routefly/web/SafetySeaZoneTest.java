@@ -54,6 +54,7 @@ public class SafetySeaZoneTest {
         assertEquals("울릉도", SafetyServlet.place(sf));
         assertTrue(McpMore.safetyText(sf, null), McpMore.safetyText(sf, null).contains("⚠ 이 산 지역(울릉도)에 강풍주의보 발효 중"));
         assertTrue(NowBlock.block("성인봉", sf, null, java.time.LocalDateTime.of(2026, 10, 18, 19, 0), false).contains("울릉도에 강풍주의보 발효 중"));
+        assertTrue("영어는 this island(PC-435)", NowBlock.block("Seonginbong", sf, null, java.time.LocalDateTime.of(2026, 10, 18, 19, 0), true).contains("in effect for this island"));
         String sv = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("src/main/java/com/gh/routefly/web/SafetyServlet.java")), java.nio.charset.StandardCharsets.UTF_8);
         assertTrue("안전 답이 울릉도면 warn_area", sv.contains("if (ulleung(at[0], at[1])) out.addProperty(\"warn_area\", \"울릉도\");"));
     }
