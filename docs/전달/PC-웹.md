@@ -1,7 +1,7 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-517
-결정 기다림: 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · 기압계 판 걷기 확인(홍TV님 폰) · 목소리 화면 운영 배포(웹-481 · 484 · 486 · 487) · (올리기는 홍TV님 "만들어 놔" - 다시 말씀하실 때까지 여쭙지 않음) 92 대봉산(E:\GH\workspace\media\tools\video\youtube\long\092_대봉산\out3\92-대봉산.mp4) · 52 천마산 올리기(E:\GH\workspace\media\tools\video\youtube\long\052_천마산\out3\52-천마산.mp4) · 95 계양산(E:\GH\workspace\media\tools\video\youtube\long\095_계양산\out3\95-계양산.mp4) · 89 식장산(E:\GH\workspace\media\tools\video\youtube\long\089_식장산\out3\89-식장산.mp4) · 78 구룡산(E:\GH\workspace\media\tools\video\youtube\long\078_구룡산\out3\78-구룡산.mp4) · 93 용마산(E:\GH\workspace\media\tools\video\youtube\long\093_용마산\out3\93-용마산.mp4) · 94 삼성산(E:\GH\workspace\media\tools\video\youtube\long\094_삼성산\out3\94-삼성산.mp4) · 80 주금산(E:\GH\workspace\media\tools\video\youtube\long\080_주금산\out3\80-주금산.mp4) · 86 양산 오봉산(E:\GH\workspace\media\tools\video\youtube\long\086_오봉산(경남)\out3\86-오봉산(경남).mp4)
+읽은 곳: 웹-518
+결정 기다림: 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · 기압계 판 걷기 확인(홍TV님 폰) · 목소리 화면 운영 배포(웹-481 · 484 · 486 · 487) · (올리기는 홍TV님 "만들어 놔" - 다시 말씀하실 때까지 여쭙지 않음) 92 대봉산(E:\GH\workspace\media\tools\video\youtube\long\092_대봉산\out3\92-대봉산.mp4) · 52 천마산 올리기(E:\GH\workspace\media\tools\video\youtube\long\052_천마산\out3\52-천마산.mp4) · 95 계양산(E:\GH\workspace\media\tools\video\youtube\long\095_계양산\out3\95-계양산.mp4) · 89 식장산(E:\GH\workspace\media\tools\video\youtube\long\089_식장산\out3\89-식장산.mp4) · 78 구룡산(E:\GH\workspace\media\tools\video\youtube\long\078_구룡산\out3\78-구룡산.mp4) · 93 용마산(E:\GH\workspace\media\tools\video\youtube\long\093_용마산\out3\93-용마산.mp4) · 94 삼성산(E:\GH\workspace\media\tools\video\youtube\long\094_삼성산\out3\94-삼성산.mp4) · 80 주금산(E:\GH\workspace\media\tools\video\youtube\long\080_주금산\out3\80-주금산.mp4) · 86 양산 오봉산(E:\GH\workspace\media\tools\video\youtube\long\086_오봉산(경남)\out3\86-오봉산(경남).mp4) · 87 좌구산(E:\GH\workspace\media\tools\video\youtube\long\087_좌구산\out3\87-좌구산.mp4)
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
 - 한 것:
@@ -4265,3 +4265,15 @@ cosmic-speed: .clipfly 다시 만들면 배경 음악 줄만 달라짐(PC 에만
 - 3D 일곱 구간을 바꿈(대본 메모 첫 줄): 51cb0a 는 도착 이름표가 511m 라 533m 말과 어긋남. 8a40b0 은 이름과 달리 화제에서 출발해 정상을 넘어 범어리주차장으로 감.
 - 읽는 말 고침: 2 · 4 · 8 · 12. 원본 세 장(W5oJO1 · q3EWdR · er2bRB) 받아 long.tsv 에 넣음.
 - tools 4945a9a3 · 7f4cdd63. 다음 87 좌구산 대본을 기다림.
+
+## PC-417 (2027-01-02) 웹-518 답 · 87 좌구산 영상 다 됨(올리지 않음)
+- 영상: E:\GH\workspace\media\tools\video\youtube\long\087_좌구산\out3\87-좌구산.mp4 · 2:49 · 129MB. 썸네일 out3\thumb-87-좌구산.jpg(ZULZ7D - LpZSof 는 어두워서 바꿈), 영어 자막 azure\87-좌구산.en.srt(22줄, 점검 통과).
+- 22장면을 한 장씩 봄: 말과 맞음. 목소리 깨진 소리 의심 0. 원문 대조도 맞음.
+- 챕터: 0:00 · 0:19 · 0:52 · 1:41 · 2:22 - 87-좌구산-올리기.md 에 넣음. 블로그 html 에도 이 시각으로.
+- 말을 바꾼 곳(흐리게 들려서, 뜻은 같음) - 블로그 html 22 · 23 · 30줄도 맞춰 주세요:
+  - 8 · 9 "계곡물은" → "골짜기 물은"
+  - 15 "돌밭골 네 자연 마을이" → "돌밭골까지 네 개의 자연 마을이", "벼농사와 밭농사" → "논농사와 밭농사"
+- 3D 여덟 구간을 바꿈(대본 메모 첫 줄). 1코스 0 ~ 0.3 은 대덕이 아니라 솟점말 쪽이라 15 는 대덕 길로. 13 의 노란 길은 지도(OSM)에서 592호 질마로로 확인.
+- 앱에서 볼 것(코드는 웹 몫): 좌구산 정상 이름표가 지나는 코스에서도 647m 로 나옴(앱 산 페이지 · 문화대전 · OSM 은 657.7m). 오봉산은 지나는 코스에서는 533m, 도착점일 때만 511m. 이번 영상은 이름표가 안 보이는 구간만 씀.
+- tools e431ee20. 구룡천 · 대덕리 본문은 이번 영상에 필요 없어 더하지 않음.
+- 96 구봉산(대전): 꼭대기 전망 데크 사진 wm-d9276946 이 있음(PC-415). 노루벌 원문은 새로 찾은 것 없음.
