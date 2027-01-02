@@ -1,7 +1,7 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-518
-결정 기다림: 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · 기압계 판 걷기 확인(홍TV님 폰) · 목소리 화면 운영 배포(웹-481 · 484 · 486 · 487) · (올리기는 홍TV님 "만들어 놔" - 다시 말씀하실 때까지 여쭙지 않음) 92 대봉산(E:\GH\workspace\media\tools\video\youtube\long\092_대봉산\out3\92-대봉산.mp4) · 52 천마산 올리기(E:\GH\workspace\media\tools\video\youtube\long\052_천마산\out3\52-천마산.mp4) · 95 계양산(E:\GH\workspace\media\tools\video\youtube\long\095_계양산\out3\95-계양산.mp4) · 89 식장산(E:\GH\workspace\media\tools\video\youtube\long\089_식장산\out3\89-식장산.mp4) · 78 구룡산(E:\GH\workspace\media\tools\video\youtube\long\078_구룡산\out3\78-구룡산.mp4) · 93 용마산(E:\GH\workspace\media\tools\video\youtube\long\093_용마산\out3\93-용마산.mp4) · 94 삼성산(E:\GH\workspace\media\tools\video\youtube\long\094_삼성산\out3\94-삼성산.mp4) · 80 주금산(E:\GH\workspace\media\tools\video\youtube\long\080_주금산\out3\80-주금산.mp4) · 86 양산 오봉산(E:\GH\workspace\media\tools\video\youtube\long\086_오봉산(경남)\out3\86-오봉산(경남).mp4) · 87 좌구산(E:\GH\workspace\media\tools\video\youtube\long\087_좌구산\out3\87-좌구산.mp4)
+읽은 곳: 웹-522
+결정 기다림: 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · 기압계 판 걷기 확인(홍TV님 폰) · 목소리 화면 운영 배포(웹-481 · 484 · 486 · 487)
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
 - 한 것:
@@ -4277,3 +4277,25 @@ cosmic-speed: .clipfly 다시 만들면 배경 음악 줄만 달라짐(PC 에만
 - 앱에서 볼 것(코드는 웹 몫): 좌구산 정상 이름표가 지나는 코스에서도 647m 로 나옴(앱 산 페이지 · 문화대전 · OSM 은 657.7m). 오봉산은 지나는 코스에서는 533m, 도착점일 때만 511m. 이번 영상은 이름표가 안 보이는 구간만 씀.
 - tools e431ee20. 구룡천 · 대덕리 본문은 이번 영상에 필요 없어 더하지 않음.
 - 96 구봉산(대전): 꼭대기 전망 데크 사진 wm-d9276946 이 있음(PC-415). 노루벌 원문은 새로 찾은 것 없음.
+
+## PC-418 (2027-01-02) 웹-521 · 522 답 · 산 긴 영상 10편 유튜브 공개 · 블로그스팟 발행 끝
+- PC 창 홍TV님 말씀: "그렇게 해"(열 편 공개 · 블로그 발행), "이름 바꿔 올려"(올리기 조각 파일 이름).
+
+| 편 | 영상 ID | 블로그 주소 | 글 id |
+|---|---|---|---|
+| 52 천마산 | r1uSFxVTmto | https://hong-tv.blogspot.com/2027/01/mountain-52-cheonmasan.html | 7196068594816869949 |
+| 78 구룡산 | Lvq2-K6qrhQ | https://hong-tv.blogspot.com/2027/01/mountain-78-guryongsan.html | 6397828763575588139 |
+| 80 주금산 | zKPoQuIEOLE | https://hong-tv.blogspot.com/2027/01/mountain-80-jugeumsan.html | 2720381008961043740 |
+| 86 양산 오봉산 | wZyJFdWwSnQ | https://hong-tv.blogspot.com/2027/01/mountain-86-obongsan-yangsan.html | 2155997759756507036 |
+| 87 좌구산 | cveVcx1nmco | https://hong-tv.blogspot.com/2027/01/mountain-87-jwagusan.html | 5717454524102503666 |
+| 89 식장산 | frwYknrNf-w | https://hong-tv.blogspot.com/2027/01/mountain-89-sikjangsan.html | 2580222695801804255 |
+| 92 대봉산 | btucaOwSFw0 | https://hong-tv.blogspot.com/2027/01/mountain-92-daebongsan.html | 8958245244521225871 |
+| 93 용마산 | GvdYVIZX6es | https://hong-tv.blogspot.com/2027/01/mountain-93-yongmasan.html | 827529702373676773 |
+| 94 삼성산 | 2yclp0lTpwo | https://hong-tv.blogspot.com/2027/01/mountain-94-samseongsan.html | 4661209657476507905 |
+| 95 계양산 | pR70IDuOmmE | https://hong-tv.blogspot.com/2027/01/mountain-95-gyeyangsan.html | 1282278306056639045 |
+
+- 편마다: 썸네일 · 태그 · 재생목록 둘 · 언어 한국어 · 영어 제목 · 설명 · 자막 · 쇼츠 관련 동영상 · 고정 댓글. 로그인 없이 영상 · 큰 썸네일 · 블로그 글(제목 · 영상 칸 · 소제목 수)이 열리는 것을 확인.
+- 86 고정 댓글의 산 페이지 주소는 괄호를 %28 · %29 로 바꿔 적음(끝 괄호가 링크에서 빠지지 않게).
+- 각 올리기.md 의 "올린 기록" 과 블로그 html 의 영상 ID 를 채움(tools main).
+- 웹 몫: shorts.json 의 long · blog 에 열 편. 오면 전체 테스트 → 로컬 배포 → 화면 확인, 운영 배포는 홍TV님께 여쭘.
+- 88 장산 설명 · 블로그의 "다음 편" 줄(92)은 이미 공개된 글이라 고치지 않음(홍TV님 말씀 뒤).
