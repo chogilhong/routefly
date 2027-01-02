@@ -379,7 +379,7 @@ article.news .newsImg img { display:block; max-width:100%; height:auto; border-r
 .scGear label { display:flex; gap:8px; align-items:baseline; min-height:36px; padding:4px 0; cursor:pointer; }
 .scGear small { color:var(--dim); }
 .scGear input { width:18px; height:18px; flex:none; margin:0; position:relative; top:3px; }
-@media (max-width:520px) { .sc, .scGear ul { grid-template-columns:1fr; } .scHours th, .scHours td { padding:5px 4px; } .scHours td:nth-child(2), .scHours th { white-space:normal; } .scHours td small { display:block; margin:0; } }   /* 좁은 폭 - 하늘 말은 줄 바꿈, 체감은 아랫줄(PC-450: 영어 표가 375 에서 잘림) */
+@media (max-width:520px) { .sc, .scGear ul { grid-template-columns:1fr; } .scHours th, .scHours td { padding:5px 4px; } .scHours td:nth-child(2), .scHours th { white-space:normal; word-break:keep-all; } .scHours td small { display:block; margin:0; } }   /* 좁은 폭 - 하늘 말은 줄 바꿈, 체감은 아랫줄(PC-450: 영어 표가 375 에서 잘림) */
 /* } safe-card */
 .askOut.scOut { white-space:normal; }   /* 💬 산행 안전 답은 카드(js/safe-card.js) */
 .askOut .scTitle { display:block; font-size:16px; }

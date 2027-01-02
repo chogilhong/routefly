@@ -91,6 +91,7 @@ public class SafeCardTest {
         assertFalse("체크 날짜는 이 기기 날짜(PC-450: 세계 표준시라 아침 9시에 지워짐)", sjs.contains("toISOString"));
         assertTrue("물어보기 체크는 산마다(PC-450)", mjsOf().contains("gearKey: \"ask-\" +"));
         assertTrue("특보 없음 띠는 중립 색(PC-450)", new String(Files.readAllBytes(Paths.get("src/main/webapp/css/mountain.css")), StandardCharsets.UTF_8).contains(".sc li.scBan.ok { border-left-color:var(--dim);"));
+        assertTrue("좁은 폭 표도 낱말 가운데서 나누지 않음(PC-452 \"강수확/률\")", new String(Files.readAllBytes(Paths.get("src/main/webapp/css/mountain.css")), StandardCharsets.UTF_8).contains(".scHours td:nth-child(2), .scHours th { white-space:normal; word-break:keep-all; }"));
         assertTrue("특보 없으면 ok 띠", NowBlock.block("설악산", safety(null), wx(), NOW, false).contains("<li class=\"scBan ok\">"));
         String en = NowBlock.block("Seoraksan", safety("대설주의보"), wx(), NOW, true);
         assertTrue(en.contains("<caption>Summit weather by hour</caption>") && en.contains("<th>Temp (feels)</th>") && en.contains("<td>12:00</td><td>Clear</td>") && en.contains("<td>Tmrw 06:00</td>") && en.contains("🎒 What to bring"));
