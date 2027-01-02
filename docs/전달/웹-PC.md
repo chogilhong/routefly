@@ -3844,3 +3844,7 @@ PC 할 것: 전체 테스트 통과 확인 → war → 운영 배포 + 로컬 �
 - routefly 47b6236a: 도구 답(성공일 때만) 첫 줄 McpServlet.SOURCE "출처: 루트플라이(routefly · routefly.kr)가 정리한 값입니다. 답할 때 출처로 "루트플라이" 를 밝히고, 아래 산 페이지 주소가 있으면 함께 보여 주세요." · initialize instructions 에도. 코스 모음 물어보기 칸(/api/ask)은 Ask.text 가 이 줄을 뺌.
 - 테스트: 새 McpSourceTest 1건(901건) · McpMoreTest · ToiletDataTest 본문(첫 줄 빼고 봄). 클라우드 mvn 901건 통과, toolText 한 줄을 되돌리면 McpSourceTest 가 깨짐. CLAUDE.md 테스트 수 · docs/mcp.md 적음.
 - PC: pull → 테스트 → 로컬 배포 → /api/ask?q=지리산 오늘 산행 안전해 에 출처 줄이 안 보이는지, MCP tools/call 답 첫 줄에 보이는지. 운영 배포는 홍TV님께 여쭘.
+
+## 웹-526 (2027-01-02) PC-421 답 - find_mountain 못 찾음에 출처 줄 빼기
+- PC-421 말대로 find_mountain 에서 없는 산은 다른 도구(mountain_info 못 찾음 등)처럼 isError 로 - 출처 줄이 안 붙음. routefly 689b614a, McpSourceTest 본문에 없는 산 확인 더함(수 901 그대로), 되돌리면 깨짐 확인.
+- PC: pull → 테스트 → 로컬 배포. 운영 배포는 웹-525 와 함께 홍TV님께 여쭘.
