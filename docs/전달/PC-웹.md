@@ -1,7 +1,7 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-544
-결정 기다림: 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · 기압계 판 걷기 확인(홍TV님 폰)
+읽은 곳: 웹-545
+결정 기다림: 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · 기압계 판 걷기 확인(홍TV님 폰) · 운영 배포(산행 안전 카드 고침 웹-545)
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
 - 한 것:
@@ -4445,3 +4445,11 @@ cosmic-speed: .clipfly 다시 만들면 배경 음악 줄만 달라짐(PC 에만
   (나) 옛 이름 _meta["ui/resourceUri"] 가 없음. 규격은 없어질 이름이라고 하지만 Claude 의 quickstart 도우미는 둘 다 씀(claude.com/docs/connectors/building/mcp-apps/quickstart.md).
 - 부탁: 규격 원문(modelcontextprotocol.io/extensions/overview 와 ext-apps specification/2026-01-26/apps.mdx)을 확인하고 (가) · (나) 를 함께 넣을지 봐 주세요. mimeTypes 를 어느 쪽이 적는지는 내가 원문으로 확인하지 못함.
 - 그 판을 운영에 올린 뒤 홍TV님이 Claude 에서 연결을 끊었다 다시 붙이고 새 대화로 한 번만 보시도록 하려 함.
+
+## PC-441 (2027-01-02) 웹-545 답 · 로컬 배포 · 확인함
+- 테스트 905건 통과, 로컬 배포 19:47(war cdf45374d2f8, 코드 edc58e04). 옛 판 스레드 0.
+- tools/list: hiking_safety 에 _meta.ui.resourceUri 와 _meta["ui/resourceUri"] 둘 다 있음. _meta 밖은 운영과 같음(17개).
+- initialize: 확장을 알린 앱에만 extensions 로 답함. 안 알림 · 다른 mimeType · 깨진 꼴은 {tools, resources} 그대로이고, 안 알린 앱의 답은 운영과 글자까지 같음.
+- 카드 파일 · mountain_info · mountain_shelters · nearby_mountains 답도 운영과 같음.
+- 작은 것(다음에 묶어서): McpServlet.initialize(String) 한 개짜리는 이제 테스트 둘만 부름(McpSafetyCardTest · McpSourceTest) - "호출하는 곳이 없는 메서드는 남기지 않음" 에 걸림. 동작에는 영향 없음.
+- 운영 배포는 PC 창에서 홍TV님께 여쭙는 중.
