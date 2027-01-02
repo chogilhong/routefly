@@ -640,8 +640,11 @@ final class McpMore {
         return offices.size() == 1 ? MountainServlet.str(data, "detail") + offices.get(0).getAsJsonArray().get(1).getAsString() : MountainServlet.str(data, "list");
     }
 
-    /** 한라산은 공단이 아니라 제주특별자치도가 관리 - 공단 자료(knps-close.json)에 없음. 주소는 park-notes.json 의 한라산탐방 누리집(첫 화면만, 2027-01-02 홍TV님 "한라산 주소 달기"). */
-    static final String HALLA = "https://visithalla.jeju.go.kr/";
+    /**
+     * 한라산은 공단이 아니라 제주특별자치도가 관리 - 공단 자료(knps-close.json)에 없음(2027-01-02 홍TV님 "한라산 주소 달기").
+     * 한라산국립공원 누리집 첫 화면 - 탐방로마다 오늘 통제가 보임(PC-426 확인 · PC-427 홍TV님 "그래", 처음 단 visithalla 는 예약 화면이라 통제가 안 보였음).
+     */
+    static final String HALLA = "https://www.jeju.go.kr/hallasan/index.htm";
 
     /**
      * 순수 함수 - 특보가 있을 때 탐방로 통제 안내 한 줄. 실시간 통제 공개 자료가 없어(data.go.kr 15179686 도 "실시간 통제 현황이 아님") 값 대신 볼 곳만
@@ -652,7 +655,7 @@ final class McpMore {
         String id = MountainServlet.str(p, "id") != null ? MountainServlet.str(p, "id") : nm;
         String tail = " (routefly 에는 실시간 통제 자료가 없음)\n";
         if (url != null) return "- 탐방로 통제: 특보 때는 국립공원 탐방로가 통제될 수 있습니다. 오늘 통제는 국립공원공단 출입통제 공지에서 확인하세요: " + url + tail;
-        if ("한라산".equals(id)) return "- 탐방로 통제: 특보 때는 한라산 탐방로가 통제될 수 있습니다. 오늘 통제는 한라산국립공원(제주특별자치도) 한라산탐방 누리집에서 확인하세요: " + HALLA + tail;
+        if ("한라산".equals(id)) return "- 탐방로 통제: 특보 때는 한라산 탐방로가 통제될 수 있습니다. 오늘 탐방로별 통제는 한라산국립공원(제주특별자치도) 누리집 첫 화면에서 확인하세요: " + HALLA + tail;
         return "- 입산 통제: 특보 때는 입산이 통제될 수 있습니다. 그 산을 관리하는 지자체 · 산림청 공지를 확인하세요" + tail;
     }
 
