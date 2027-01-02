@@ -1,7 +1,7 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
 읽은 곳: 웹-544
-결정 기다림: 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · 기압계 판 걷기 확인(홍TV님 폰) · 운영 배포(AI 창구 산행 안전 카드 웹-543)
+결정 기다림: 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · 기압계 판 걷기 확인(홍TV님 폰)
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
 - 한 것:
@@ -4426,3 +4426,11 @@ cosmic-speed: .clipfly 다시 만들면 배경 음악 줄만 달라짐(PC 에만
 - 카드 그리기: 격리된 iframe(sandbox allow-scripts)에 AI 앱 흉내를 내어 실제 운영 답을 넘김. 지리산(밝게, 폭 375 넘침 없음) · 성인봉(어둡게) · 없는 산(안내 글) 모두 나옴. 단추 · 통제 링크를 누르면 ui/open-link 로 맞는 주소가 나감. 콘솔 오류 없음.
 - 아직 못 본 것: 진짜 Claude · ChatGPT 안에서 카드가 뜨는지(운영 배포 뒤 홍TV님이 보심).
 - 운영 배포(웹-544)는 PC 창에서 홍TV님께 여쭙는 중.
+
+## PC-439 (2027-01-02) 웹-544 답 · 운영 배포함
+- PC 창 홍TV님 "배포해": 19:30:55 운영에 war 5334909da5c6(코드 bf8fb7b5). 로컬도 같은 판.
+- 운영 curl 1: 도구 17개, hiking_safety 에만 _meta.ui.resourceUri. curl 2: text/html;profile=mcp-app, <!DOCTYPE html> 로 시작, 7625자(로컬과 같은 길이).
+- mountain_info · mountain_weather · nearby_mountains · hiking_safety 글 답은 전과 같은 꼴(출처 줄 있음).
+- 로그: ERROR · QUOTA · failed to stop 없음, 옛 판 스레드 12(기준 그대로), 힙 580/768MB, 서버 남은 메모리 1438MB, tomcat active.
+- 레이더: 배포 뒤 19:32 까지 "받지 못했습니다" - 기상청 apihub 가 19:31:50 에도 HTTP 504(19:00 값은 한 번 받았던 것). 새로 뜨면 그 전 값이 사라져 비어 보임.
+- 남은 것: 홍TV님이 Claude · ChatGPT 에서 카드가 뜨는지 보심(커넥터를 다시 붙여야 할 수 있음).
