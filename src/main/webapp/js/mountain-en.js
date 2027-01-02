@@ -343,6 +343,9 @@
     var wxSec = document.getElementById("wx"), key = decodeURIComponent(location.pathname.split("/").pop() || "");
     if (!wxSec || !key || !window.fetch) return;
     var EVERY = 5 * 60000, last = Date.now();
+    // 🎒 What to bring checks - this device only, today only (js/safe-card.js keepGear)
+    function gear() { var g = document.querySelector("#now .scGear"); if (g && window.RFSafeCard) RFSafeCard.keepGear(g, "en-" + key); }
+    gear();
     function pull() {
         if (document.hidden || Date.now() - last < EVERY) return;
         last = Date.now();
@@ -355,6 +358,7 @@
         if (old && !j.done) { last = Date.now() - EVERY + 60000; return; }   // 칸이 있으면 다 받은 글일 때만 바꿈(PC-354 - 바깥이 느려 줄이 빠진 글로 줄지 않게), 1분 뒤 다시
             if (old) old.parentNode.replaceChild(sec, old);
             else wxSec.parentNode.insertBefore(sec, wxSec);
+            gear();
         }).catch(function () {});
     }
     setInterval(pull, 30000);

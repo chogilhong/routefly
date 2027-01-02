@@ -34,14 +34,14 @@ public class NowBlockTest {
         LocalDateTime now = LocalDateTime.of(2026, 11, 24, 11, 30);
         String b = NowBlock.block("설악산", safety("서울특별시"), wx, now, false);
         assertTrue(b, b.startsWith("<section id=\"now\"><h2>🕒 지금 설악산</h2><p class=\"dim\">2026-11-24 11:30 에 routefly 서버가 받아 둔"));
-        assertTrue(b, b.contains("<li><span>기상특보: 서울특별시에 "));
+        assertTrue(b, b.contains("\"><span>기상특보: 서울특별시에 "));
         assertTrue(b, b.contains(" 발표)</span></li>"));
-        assertTrue(b, b.contains("<li><span>레이더 비(정상 15km 안 관측 지점): 2곳에서 비 · 가까운 곳 북동쪽 3.2km · 가장 센 곳 보통 비(시간당 4.5mm) (2026-11-24 11:20 관측)</span></li>"));
-        assertTrue(b, b.contains("<li><span>산불위험(산림청): 낮음 - 서울특별시 평균 지수 12 (2026-10-18 17시 분석)</span></li>"));
-        assertTrue(b, b.contains("<li><span>정상 날씨 오늘 11-24(화): "));
-        assertTrue(b, b.contains("<li><span>정상 날씨 내일 11-25(수): 맑음 · 최저 -12°C · 최고 -2°C"));
+        assertTrue(b, b.contains("\"><span>레이더 비(정상 15km 안 관측 지점): 2곳에서 비 · 가까운 곳 북동쪽 3.2km · 가장 센 곳 보통 비(시간당 4.5mm) (2026-11-24 11:20 관측)</span></li>"));
+        assertTrue(b, b.contains("\"><span>산불위험(산림청): 낮음 - 서울특별시 평균 지수 12 (2026-10-18 17시 분석)</span></li>"));
+        assertTrue(b, b.contains("\"><span>정상 날씨 오늘 11-24(화): "));
+        assertTrue(b, b.contains("\"><span>정상 날씨 내일 11-25(수): 맑음 · 최저 -12°C · 최고 -2°C"));
         assertTrue("예보 발표 시각", b.contains("(기상청 단기예보 2026-11-24 11:00 발표)</span></li>"));
-        assertTrue(b, b.contains("<li><span>미세먼지: 미세먼지 좋음 · 초미세먼지 좋음 - 간성읍 측정소 (2026-11-24 13:00 측정)</span></li>"));
+        assertTrue(b, b.contains("\"><span>미세먼지: 미세먼지 좋음 · 초미세먼지 좋음 - 간성읍 측정소 (2026-11-24 13:00 측정)</span></li>"));
 
         JsonObject noSido = safety("서울특별시");
         noSido.remove("sido");

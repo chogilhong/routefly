@@ -127,7 +127,7 @@ final class NowBlock {
     }
 
     static String block(String name, JsonObject sf, JsonObject wx, LocalDateTime now, boolean en) {
-        List<String> li = new ArrayList<>();
+        List<String> li = new ArrayList<>(), cls = new ArrayList<>();   // cls - 줄마다 카드 모양(SafeCard 한 벌: 맨 위 판단 띠 scBan · 칸 t-*)
         JsonObject w = obj(sf, "warn");
         if (w != null && arr(w, "lines") != null && sf.has("sido")) {   // 내 시도를 모르면(응급실 주소에서 얻음) "이 산에 특보 없음" 이라 하지 않음
             List<String> mine = new ArrayList<>();
@@ -144,14 +144,17 @@ final class NowBlock {
                             : "⚠ " + String.join(" · ", mine) + " in effect for " + (many ? "a province of its trailheads" : isle ? "this island" : "this province"))
                     + tm(str(w, "tm"), "issued")
                     : "기상특보: " + (mine.isEmpty() ? (part ? where + "에는 특보 없음 - 들머리 일부 시 · 도는 확인하지 못함(기상청 특보 화면에서 확인)" : where + "에 발효 중인 특보 없음") : "⚠ " + (many ? "" : where + "에 ") + String.join(" · ", mine) + " 발효 중") + tm(str(w, "tm"), "발표"));
+            cls.add(!mine.isEmpty() ? "scBan bad" : part ? "scBan unk" : "scBan ok");
         } else if (sf != null && sf.size() > 0 && !sf.has("unavailable")) {   // 받은 안전 답인데 // 특보 · 시도를 못 받음 - 줄을 그냥 빼면 "특보 없음" 처럼 읽힘(PC-361)
             li.add(en ? "Weather warnings (KMA): could not be checked just now - see the KMA warning map" : "기상특보: 지금 확인하지 못함(기상청 특보 화면에서 확인)");
+            cls.add("scBan unk");
         }
         JsonObject r = obj(sf, "rain");
         if (r != null && str(r, "tm") != null) {
             JsonArray rs = arr(r, "rain");
             Double cnt = dbl(r, "count");
             String head = en ? "Rain radar (stations within 15 km of the summit): " : "레이더 비(정상 15km 안 관측 지점): ", obs = " (" + clock(str(r, "tm"), now) + (en ? " observed)" : " 관측)");
+            cls.add(cnt == null || cnt == 0 || rs == null || rs.size() == 0 ? "t-rain" : "t-rain bad");
             if (cnt == null || cnt == 0 || rs == null || rs.size() == 0) li.add(head + (en ? "no rain" : "비 없음") + obs);
             else {
                 JsonObject n0 = rs.get(0).getAsJsonObject();
@@ -167,6 +170,7 @@ final class NowBlock {
         JsonObject f = obj(sf, "fire");
         if (f != null && dbl(f, "level") != null) {
             int lv = Math.max(0, Math.min(3, dbl(f, "level").intValue()));
+            cls.add(lv >= 2 ? "t-fire bad" : "t-fire");
             li.add(en ? "Wildfire risk (Korea Forest Service): " + FIRE_EN[lv] + (McpMore.n(f, "meanavg") != null ? " · mean index " + McpMore.n(f, "meanavg") : "")
                     + (str(f, "date") != null ? " (analysed " + str(f, "date") + ":00)" : "")
                     : "산불위험(산림청): " + McpMore.FIRE[lv] + (str(f, "name") != null ? " - " + str(f, "name") : "") + (McpMore.n(f, "meanavg") != null ? " 평균 지수 " + McpMore.n(f, "meanavg") : "")
@@ -178,6 +182,7 @@ final class NowBlock {
             LocalDate today = now.toLocalDate();
             for (LocalDate d : new LocalDate[] {today, today.plusDays(1)}) {
                 String day = dayLine(we, d, d.equals(today) ? now.getHour() : 0, en);
+                if (day != null) cls.add("t-wx");
                 if (day != null) li.add(wxHead + (en ? (d.equals(today) ? "today " : "tomorrow ") + d.toString().substring(5) + " ("
                         + d.getDayOfWeek().getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.ENGLISH) + "): "
                         : (d.equals(today) ? "오늘 " : "내일 ") + McpMore.dayName(d.toString()) + ": ") + day);
@@ -190,6 +195,7 @@ final class NowBlock {
         JsonObject a = obj(wx, "air");
         if (a != null && !a.has("unavailable") && (str(a, "pm10Word") != null || str(a, "pm25Word") != null)) {
             String p10 = str(a, "pm10Word"), p25 = str(a, "pm25Word");
+            cls.add("나쁨".equals(p10) || "매우나쁨".equals(p10) || "나쁨".equals(p25) || "매우나쁨".equals(p25) ? "t-air bad" : "t-air");
             li.add(en ? "Air quality (AirKorea): " + (p10 != null ? "PM10 " + AIR_EN.getOrDefault(p10, p10) : "") + (p25 != null ? (p10 != null ? " · " : "") + "PM2.5 " + AIR_EN.getOrDefault(p25, p25) : "")
                     + (str(a, "time") != null ? " (" + str(a, "time") + " measured)" : "")
                     : "미세먼지: " + (p10 != null ? "미세먼지 " + p10 : "") + (p25 != null ? " · 초미세먼지 " + p25 : "")
@@ -198,10 +204,10 @@ final class NowBlock {
         if (li.isEmpty()) return null;
         StringBuilder b = new StringBuilder("<section id=\"now\"><h2>🕒 ").append(en ? "Now at " : "지금 ").append(esc(name)).append("</h2><p class=\"dim\">");
         if (en) b.append("Written from KMA · Korea Forest Service values the routefly server held at ").append(now.format(AT))
-                .append(" KST (refreshes itself every 5 minutes while this page is open). If this is old, check the weather and safety sections below or the KMA.</p><ul class=\"wl\">");
-        else b.append(now.format(AT)).append(" 에 routefly 서버가 받아 둔 기상청 · 산림청 값으로 쓴 글입니다(화면을 열어 두면 5분마다 저절로 새로 받음). 시각이 지난 글이면 아래 날씨 · 안전 칸이나 기상청에서 다시 보세요.</p><ul class=\"wl\">");
-        for (String s : li) b.append("<li><span>").append(esc(s)).append("</span></li>");
-        return b.append("</ul></section>").toString();
+                .append(" KST (refreshes itself every 5 minutes while this page is open). If this is old, check the weather and safety sections below or the KMA.</p><ul class=\"wl sc\">");
+        else b.append(now.format(AT)).append(" 에 routefly 서버가 받아 둔 기상청 · 산림청 값으로 쓴 글입니다(화면을 열어 두면 5분마다 저절로 새로 받음). 시각이 지난 글이면 아래 날씨 · 안전 칸이나 기상청에서 다시 보세요.</p><ul class=\"wl sc\">");
+        for (int i = 0; i < li.size(); i++) b.append("<li class=\"").append(cls.get(i)).append("\"><span>").append(esc(li.get(i))).append("</span></li>");
+        return b.append("</ul>").append(SafeCard.html(sf, wx, now, en, name)).append("</section>").toString();
     }
 
     /** course-kit rainWord(en) 와 같은 기상청 강수강도 말. */

@@ -57,6 +57,7 @@
         // 링크는 보이는 글만 한글로(…/m/설악산, PC-376 홍TV님), href 는 그대로
         var show = function (text) {
             askOut.textContent = "";
+            askOut.classList.remove("scOut");
             String(text).split(/(https?:\/\/[^\s)]+)/).forEach(function (part, i) {
                 if (i % 2) { var a = document.createElement("a"); a.href = part; a.textContent = part; try { a.textContent = decodeURI(part); } catch (e) { /* 깨진 주소 - 그대로 */ } if (part.indexOf(location.host) < 0) { a.target = "_blank"; a.rel = "noopener"; } askOut.appendChild(a); }
                 else askOut.appendChild(document.createTextNode(part));
@@ -70,6 +71,17 @@
             var slow = setTimeout(function () { show("답을 찾는 중입니다… 여러 곳의 예보를 모으는 질문(주말 날씨 좋은 산 등)은 처음에 10초 넘게 걸릴 수 있습니다."); }, 3000);   // PC-359: 주말 첫 답 12.5초
             fetch(askBase + "api/ask?q=" + encodeURIComponent(q)).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
                 clearTimeout(slow);
+                // 산행 안전은 카드로(2027-01-02 홍TV님 "세 곳 한꺼번에" - js/safe-card.js, AI 창구 카드 · 산 페이지 🕒 칸과 같은 모양)
+                var card = j && j.ok && j.tool === "hiking_safety" && window.RFSafeCard ? RFSafeCard.build(j.text, { gearKey: "ask" }) : null;
+                if (card) {
+                    askOut.textContent = "";
+                    askOut.classList.add("scOut");
+                    if (card.title) askOut.appendChild(Object.assign(document.createElement("b"), { className: "scTitle", textContent: "⛑ " + card.title.replace(" 둘레 오늘의 산행 안전", " 오늘의 산행 안전") }));
+                    askOut.appendChild(card.el);
+                    if (card.page) { var go = document.createElement("a"); go.className = "scGo"; go.href = card.page; try { go.textContent = "⛰️ " + decodeURI(card.page).split("/").pop() + " 산 페이지 ›"; } catch (e) { go.textContent = "⛰️ 산 페이지 ›"; } askOut.appendChild(go); }
+                    askOut.hidden = false;
+                    return;
+                }
                 show(j && j.text ? j.text : "지금은 답을 받지 못했습니다. 잠시 뒤 다시 물어 주세요.");
             }).catch(function () { clearTimeout(slow); show("지금은 답을 받지 못했습니다(연결). 잠시 뒤 다시 물어 주세요."); });
         };
@@ -450,6 +462,9 @@
     var wxSec = document.getElementById("wx"), key = decodeURIComponent(location.pathname.split("/").pop() || "");
     if (!wxSec || !key || !window.fetch) return;
     var EVERY = 5 * 60000, last = Date.now();
+    // 🎒 갖고 갈 것 체크 - 이 기기 안에만, 그날만(js/safe-card.js keepGear - 5분마다 새 글이 와도 그대로)
+    function gear() { var g = document.querySelector("#now .scGear"); if (g && window.RFSafeCard) RFSafeCard.keepGear(g, key); }
+    gear();
     function pull() {
         if (document.hidden || Date.now() - last < EVERY) return;
         last = Date.now();
@@ -462,6 +477,7 @@
         if (old && !j.done) { last = Date.now() - EVERY + 60000; return; }   // 칸이 있으면 다 받은 글일 때만 바꿈(PC-354 - 바깥이 느려 줄이 빠진 글로 줄지 않게), 1분 뒤 다시
             if (old) old.parentNode.replaceChild(sec, old);
             else wxSec.parentNode.insertBefore(sec, wxSec);
+            gear();
         }).catch(function () {});
     }
     setInterval(pull, 30000);

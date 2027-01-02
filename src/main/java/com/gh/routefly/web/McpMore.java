@@ -4,6 +4,7 @@ import java.io.InputStream;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.List;
@@ -39,7 +40,7 @@ final class McpMore {
         {"mountain_weather", "산 날씨",
             "Weather near a Korean mountain summit: KMA short-range forecast (hourly, about 3 days), mid-range forecast (4-10 days) and the nearest fine-dust reading, from routefly(루트플라이). Answers are in Korean."},
         {"hiking_safety", "오늘의 산행 안전",
-            "Today's hiking safety near a Korean mountain: KMA weather warnings, radar rain within 15 km, Korea Forest Service wildfire risk, UV index and the nearest emergency rooms, from routefly(루트플라이). In an emergency call 119."},
+            "Today's hiking safety near a Korean mountain: KMA weather warnings, radar rain within 15 km, Korea Forest Service wildfire risk, UV index, the nearest emergency rooms, summit weather by hour and a what-to-bring list picked from those values, from routefly(루트플라이). In an emergency call 119."},
         {"mountain_courses", "등산 코스",
             "Hiking courses that pass near a Korean mountain summit, with distance, climb, highest point and a course page URL (map, elevation profile, 3D flyover, phone trail guide), from routefly(루트플라이)."},
         {"parking_near_mountain", "들머리 주차장",
@@ -118,6 +119,16 @@ final class McpMore {
 
     // ------------------------------------------------------------------ 부르기
 
+    /** 산행 안전 카드의 시간대별 · 갖고 갈 것에 쓰는 정상 날씨(/api/wx - 같은 담아 두기). 못 받으면 null(그때는 갖고 갈 것을 특보 · 관측만으로). */
+    static JsonObject wxOf(Function<String, JsonElement> api, String at) {
+        try {
+            JsonElement e = api.apply("/api/wx?" + at);
+            return e != null && e.isJsonObject() ? e.getAsJsonObject() : null;
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
     /** 산 하나(p - 우리 자료에서 찾은 것)로 도구 부르기. api - McpApi(시험에서는 받아 둔 답). */
     static JsonObject call(JsonElement id, String name, JsonObject p, JsonArray peaks, String base, Function<String, JsonElement> api) {
         JsonObject s = McpServlet.brief(p, base);
@@ -129,8 +140,8 @@ final class McpMore {
                 return fromApi(id, s, nm + " 정상 자리 날씨 - 단기예보(시간별) · 중기예보(4 ~ 10일) · 미세먼지(가까운 측정소). 자료: 기상청 · 에어코리아. 정상은 보통 더 춥고 바람이 셉니다.",
                         api.apply("/api/wx?" + at), "weather", McpMore::wxText);
             case "hiking_safety":
-                return fromApi(id, s, nm + " 둘레 오늘의 산행 안전 - 기상특보 · 레이더 비(15km, 지난 10분 관측) · 산불위험 · 자외선 · 가까운 응급실. 자료: 기상청 · 산림청 · 국립중앙의료원. 위급하면 119.",
-                        api.apply("/api/safety?" + at + moreParam(p, courseRows(api, lat, lon))), "safety", o -> safetyText(o, closeLine(p, nm, close)));
+                return fromApi(id, s, nm + " 둘레 오늘의 산행 안전 - 기상특보 · 레이더 비(15km, 지난 10분 관측) · 산불위험 · 자외선 · 가까운 응급실 · 정상 시간대별 날씨 · 갖고 갈 것. 자료: 기상청 · 산림청 · 국립중앙의료원. 위급하면 119.",
+                        api.apply("/api/safety?" + at + moreParam(p, courseRows(api, lat, lon))), "safety", o -> safetyText(o, closeLine(p, nm, close)) + "\n" + SafeCard.text(o, wxOf(api, at), LocalDateTime.now(WeatherServlet.KST)).trim());
             case "mountain_courses":
                 return courses(id, s, nm, courseRows(api, lat, lon), base);
             case "parking_near_mountain":

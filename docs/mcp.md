@@ -136,6 +136,8 @@ routefly(루트플라이)는 우리나라 산의 등산 · 걷기 코스를 3D �
 
 ## 산행 안전 카드(MCP Apps, 2027-01-02 홍TV님 "안전 카드 만들기")
 
+- 2027-01-02 홍TV님 "세 곳 한꺼번에": 카드 모양을 Google AI Studio 화면처럼(맨 위 판단 띠 · 칸 · 정상 시간대별 표 · 🎒 갖고 갈 것). hiking_safety 답 글 끝에 "- 정상 시간대별 날씨:" · "- 갖고 갈 것:" 줄(SafeCard.text, /api/wx 를 같은 담아 두기로 한 번 더 부름). 카드 그리기는 js/safe-card.js 조각을 그대로(SafeCardSyncTest). 칸 이름에는 쌍점을 넣지 않음(카드가 첫 쌍점으로 나눔).
+
 - MCP 첫 공식 확장 MCP Apps. 이름은 @modelcontextprotocol/ext-apps 2.2.0(npm) 그대로 - 문서 사이트는 이 환경에서 못 열어 패키지의 형 정의(spec.types.d.ts · constants.d.ts)로 확인.
 - hiking_safety 도구에 `_meta.ui.resourceUri = "ui://routefly/safety-card.html"`. initialize capabilities 에 resources. resources/list · resources/templates/list(빈 것) · resources/read(mimeType `text/html;profile=mcp-app`, `_meta.ui.prefersBorder` true).
 - 카드(src/main/resources/mcp/safety-card.html): ui/initialize(protocolVersion 2026-01-26) → ui/notifications/initialized → ui/notifications/tool-result 의 content 글을 줄마다 칸으로. ⚠ 특보 줄은 빨간 칸. 링크는 ui/open-link. 크기는 ui/notifications/size-changed. hostContext.theme 로 밝은 · 어두운.

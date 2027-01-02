@@ -4,30 +4,189 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>routefly 산행 안전</title>
-<!-- 🤖 AI 창구 산행 안전 카드(MCP Apps, 2027-01-02 홍TV님 "안전 카드 만들기"). AI 앱이 hiking_safety 답을 이 카드로 보여 줌.
-     바깥으로 나가는 요청 없음(글은 도구 답 content 글 그대로 - 지어내지 않음). 못 그리는 앱은 같은 글을 그대로 씀. McpSafetyCardTest. -->
+<!-- 🤖 AI 창구 산행 안전 카드(MCP Apps, 2027-01-02 홍TV님 "안전 카드 만들기" → "세 곳 한꺼번에" - 맨 위 판단 띠 · 칸 · 시간대별 표 · 갖고 갈 것). AI 앱이 hiking_safety 답을 이 카드로 보여 줌.
+     바깥으로 나가는 요청 없음(글은 도구 답 content 글 그대로 - 지어내지 않음). 못 그리는 앱은 같은 글을 그대로 씀. McpSafetyCardTest.
+     아래 safe-card 조각 둘(css · js)은 css/mountain.css · js/safe-card.js 와 같아야 함(SafeCardSyncTest) - 그쪽을 고치고 복사. -->
 <style>
-  :root { color-scheme: light dark; --bg: #ffffff; --fg: #1d2430; --sub: #5d6878; --line: #e3e8ef; --bad: #c62828; --badbg: #fdecec; --ok: #2e7d32; --acc: #0b7a75; }
-  html.dark { --bg: #161b22; --fg: #e6edf3; --sub: #9aa6b2; --line: #2d353f; --bad: #ff7b72; --badbg: #3a1d1d; --ok: #7ee787; --acc: #4fd1c5; }
-  html, body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.5 -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+  :root { color-scheme: light dark; --bg: #ffffff; --tx: #1d2430; --dim: #5d6878; --ln: #e3e8ef; --sky: #0b7a75; }
+  html.dark { --bg: #161b22; --tx: #e6edf3; --dim: #9aa6b2; --ln: #2d353f; --sky: #4fd1c5; }
+  html, body { margin: 0; background: var(--bg); color: var(--tx); font: 14px/1.5 -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
   .card { padding: 14px 16px 12px; }
   h1 { font-size: 16px; margin: 0 0 2px; }
-  .src { color: var(--sub); font-size: 12px; margin: 0 0 10px; }
-  .row { display: flex; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
-  .ic { width: 22px; flex: none; text-align: center; }
-  .lb { width: 92px; flex: none; color: var(--sub); }
-  .val { flex: 1; min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
-  .row.bad .val { color: var(--bad); font-weight: 600; }
-  .row.bad { background: var(--badbg); margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
-  .sub { display: block; color: var(--sub); font-weight: 400; font-size: 13px; }
-  a, button.lk { color: var(--acc); background: none; border: 0; padding: 0; font: inherit; cursor: pointer; text-decoration: underline; }
-  .foot { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; border-top: 1px solid var(--line); padding-top: 10px; margin-top: 2px; font-size: 13px; color: var(--sub); }
-  .go { margin-left: auto; background: var(--acc); color: var(--bg); border-radius: 8px; padding: 7px 12px; text-decoration: none; font-weight: 600; }
-  .wait { color: var(--sub); padding: 18px 0; }
+  .src { color: var(--dim); font-size: 12px; margin: 0; }
+  a, button.lk { color: var(--sky); background: none; border: 0; padding: 0; font: inherit; cursor: pointer; text-decoration: underline; }
+  .foot { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; border-top: 1px solid var(--ln); padding-top: 10px; margin-top: 12px; font-size: 13px; color: var(--dim); }
+  .go { margin-left: auto; background: var(--sky); color: var(--bg); border-radius: 8px; padding: 7px 12px; text-decoration: none; font-weight: 600; }
+  .wait { color: var(--dim); padding: 18px 0; }
+/* safe-card { - 산행 안전 카드 한 벌(2027-01-02 홍TV님 "세 곳 한꺼번에" - 산 페이지 🕒 칸 · 💬 물어보기 · AI 창구 카드 safety-card.html 에 그대로, SafeCardSyncTest) */
+.sc { list-style:none; margin:8px 0 0; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:14.5px; }
+.sc li { position:relative; padding:10px 12px 10px 38px; border-radius:10px; background:rgba(127,127,127,0.10); overflow-wrap:anywhere; word-break:keep-all; line-height:1.5; }
+.sc li::before { position:absolute; left:11px; top:9px; font-size:16px; content:"•"; }
+.sc li.scBan { grid-column:1 / -1; font-size:16px; font-weight:700; border-left:4px solid #ffb84d; background:rgba(255,184,77,0.14); }
+.sc li.scBan::before { content:"⚠️"; top:11px; }
+.sc li.scBan.bad { border-left-color:#e53935; background:rgba(229,57,53,0.16); padding-left:14px; }
+.sc li.scBan.bad::before { content:none; }   /* 특보 글이 ⚠ 로 시작함 */
+.sc li.scBan.ok { border-left-color:#43a047; background:rgba(67,160,71,0.14); }
+.sc li.scBan.ok::before { content:"✅"; }
+.sc li.bad:not(.scBan) { box-shadow:inset 3px 0 0 #e53935; }
+.sc li.t-rain::before { content:"🌧️"; } .sc li.t-fire::before { content:"🔥"; } .sc li.t-wx::before { content:"⛰️"; } .sc li.t-air::before { content:"😷"; }
+.sc li.t-uv::before { content:"☀️"; } .sc li.t-er::before { content:"🏥"; } .sc li.t-map::before { content:"🗺️"; } .sc li.t-close::before { content:"⛔"; }
+.sc li.t-wide { grid-column:1 / -1; }
+.sc li b { font-weight:700; }
+.sc .scSub { display:block; color:var(--dim); font-size:13px; }
+.scWrap { overflow-x:auto; margin:12px 0 0; }
+.scHours { width:100%; border-collapse:collapse; font-size:14px; font-variant-numeric:tabular-nums; }
+.scHours caption { text-align:left; font-weight:700; padding:0 0 6px; }
+.scHours caption small { font-weight:400; color:var(--dim); font-size:12px; }
+.scHours th { color:var(--dim); font-weight:600; font-size:12.5px; text-align:left; padding:4px 6px; border-bottom:1px solid var(--ln); white-space:nowrap; }
+.scHours td { padding:6px; border-bottom:1px solid var(--ln); white-space:nowrap; }
+.scHours small { color:var(--dim); margin-left:2px; }
+.scGear { margin:12px 0 0; }
+.scGear ul { list-style:none; margin:6px 0 0; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
+.scGear label { display:flex; gap:8px; align-items:baseline; min-height:36px; padding:4px 0; cursor:pointer; }
+.scGear small { color:var(--dim); }
+.scGear input { width:18px; height:18px; flex:none; margin:0; position:relative; top:3px; }
+@media (max-width:520px) { .sc, .scGear ul { grid-template-columns:1fr; } .scHours th, .scHours td { padding:5px 4px; } }
+/* } safe-card */
 </style>
 </head>
 <body>
 <div class="card" id="card"><div class="wait" id="wait">루트플라이 산행 안전 정보를 받는 중…</div></div>
+<script>
+/* safe-card { - 산행 안전 카드 한 벌(2027-01-02 홍TV님 "세 곳 한꺼번에"). AI 창구 hiking_safety 답 글 → 카드(맨 위 판단 띠 · 칸 · 시간대별 표 · 갖고 갈 것).
+   쓰는 곳: 코스 모음 💬 물어보기(js/mountain.js) · AI 창구 카드(src/main/resources/mcp/safety-card.html 에 이 조각을 그대로 - SafeCardSyncTest 가 견줌, 고칠 때는 여기 먼저 고치고 복사).
+   글은 textContent 로만(받은 글을 HTML 로 넣지 않음). 모양은 산 페이지 🕒 칸(NowBlock · SafeCard.html)과 같은 class(css/mountain.css 의 safe-card 조각). */
+(function (root) {
+  "use strict";
+  var CLS = [[/^기상특보/, "scBan"], [/^전국 특보/, "t-map"], [/통제/, "t-close bad"], [/^레이더 비/, "t-rain"], [/^산불위험/, "t-fire"], [/^자외선/, "t-uv"], [/^가까운 응급실/, "t-er t-wide"]];
+  var LABEL = { "레이더 비(15km 안 관측 지점)": "레이더 비", "산불위험(산림청)": "산불위험", "자외선 지수(하루 가장 높을 때)": "자외선", "가까운 응급실(직선 거리)": "가까운 응급실" };
+
+  // 순수 함수 - 답 글 → { title, rows:[{label, val, subs[]}], page, note }
+  function parse(text) {
+    var out = { title: null, rows: [], page: null, note: null }, cur = null;
+    String(text || "").split("\n").forEach(function (ln) {
+      if (!ln.trim() || /^출처: 루트플라이/.test(ln)) return;
+      var m;
+      if ((m = /^산 페이지: (https:\/\/\S+)/.exec(ln))) { out.page = m[1]; return; }
+      if ((m = /^- ([^:]+): ?(.*)$/.exec(ln))) { cur = { label: m[1], val: m[2], subs: [] }; out.rows.push(cur); return; }
+      if (/^- /.test(ln)) { cur = { label: "", val: ln.slice(2), subs: [] }; out.rows.push(cur); return; }
+      if (/^\s+\S/.test(ln) && cur) { cur.subs.push(ln.trim()); return; }
+      if (!out.title) { out.title = ln.split(" - ")[0]; return; }
+      out.note = (out.note ? out.note + " " : "") + ln.trim();
+    });
+    return out;
+  }
+
+  // 순수 함수 - 시간대별 한 줄 "01-02(토) 15시: 맑음 · -7°C(체감 -15°C) · 바람 8.6m/s · 강수확률 0%" → [시각, 하늘, 기온(체감), 바람, 강수확률]
+  function hourCells(s) {
+    var i = s.indexOf(": "), c = ["", "", "", "", ""];
+    if (i < 0) return null;
+    c[0] = s.slice(0, i).replace(/^\d{2}-\d{2}\((.)\)/, "$1").trim();
+    s.slice(i + 2).split(" · ").forEach(function (p) {
+      if (/°C/.test(p)) c[2] = p;
+      else if (/^바람 /.test(p)) c[3] = p.slice(3);
+      else if (/^강수확률 /.test(p)) c[4] = p.slice(5);
+      else c[1] = p;
+    });
+    return c;
+  }
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  // 글 속 https 주소를 링크로 - opt.link(url) 가 있으면 단추(AI 앱에 열어 달라고), 없으면 새 창 링크
+  function withLinks(parent, s, opt) {
+    var re = /https:\/\/[^\s)]+/g, last = 0, m;
+    while ((m = re.exec(s))) {
+      if (m.index > last) parent.appendChild(document.createTextNode(s.slice(last, m.index)));
+      var name = /weather\.go\.kr/.test(m[0]) ? "기상청 특보 화면" : /knps\.or\.kr/.test(m[0]) ? "국립공원공단 통제 공지" : /jeju\.go\.kr/.test(m[0]) ? "한라산국립공원 누리집" : "열기", a;
+      if (opt && opt.link) { a = el("button", "lk", name); a.type = "button"; (function (u) { a.onclick = function () { opt.link(u); }; })(m[0]); }
+      else { a = el("a", null, name); a.href = m[0]; a.target = "_blank"; a.rel = "noopener"; }
+      parent.appendChild(a);
+      last = m.index + m[0].length;
+    }
+    if (last < s.length) parent.appendChild(document.createTextNode(s.slice(last)));
+  }
+
+  // 답 글 → 카드 DOM(칸이 하나도 없으면 null). opt.link(url) - 링크 열기(AI 앱 카드), opt.gearKey - 갖고 갈 것 체크를 이 기기에 남길 열쇠(없으면 남기지 않음)
+  function build(text, opt) {
+    var d = parse(text), box = el("div", "scCard"), ul = el("ul", "wl sc"), table = null, gear = null;
+    if (!d.rows.length) return null;
+    d.rows.forEach(function (r) {
+      if (/^정상 시간대별 날씨/.test(r.label)) {
+        table = el("table", "scHours");
+        var cap = el("caption", null, "정상 시간대별 날씨");
+        if (r.val) cap.appendChild(el("small", null, " " + r.val));
+        table.appendChild(cap);
+        var hr = el("tr");
+        ["시각", "하늘", "기온(체감)", "바람", "강수확률"].forEach(function (h) { hr.appendChild(el("th", null, h)); });
+        table.appendChild(hr);
+        r.subs.forEach(function (s) {
+          var c = hourCells(s);
+          if (!c) return;
+          var tr = el("tr");
+          c.forEach(function (v, k) {
+            var m = k === 2 && /^(.+?°C)\(체감 (.+)\)$/.exec(v), td = el("td", null, m ? m[1] : v);   // 기온(체감)은 산 페이지 표처럼 체감을 작게
+            if (m) td.appendChild(el("small", null, "(" + m[2] + ")"));
+            tr.appendChild(td);
+          });
+          table.appendChild(tr);
+        });
+        return;
+      }
+      if (/^갖고 갈 것/.test(r.label)) {
+        gear = el("div", "scGear");
+        gear.appendChild(el("b", null, "🎒 갖고 갈 것"));
+        var gl = el("ul");
+        r.subs.forEach(function (s) {
+          var i = s.indexOf(" - "), li = el("li"), lb = el("label"), cb = el("input");
+          cb.type = "checkbox";
+          var sp = el("span", null, i < 0 ? s : s.slice(0, i));
+          lb.appendChild(cb);
+          if (i >= 0) sp.appendChild(el("small", null, " - " + s.slice(i + 3)));
+          lb.appendChild(sp);
+          li.appendChild(lb);
+          gl.appendChild(li);
+        });
+        gear.appendChild(gl);
+        return;
+      }
+      var cls = "", i;
+      for (i = 0; i < CLS.length; i++) if (CLS[i][0].test(r.label)) { cls = CLS[i][1]; break; }
+      if (cls === "scBan") cls += /^⚠/.test(r.val) ? " bad" : /확인하지 못함/.test(r.val) ? " unk" : " ok";
+      else if (/^⚠/.test(r.val)) cls += " bad";
+      var li = el("li", cls || "t-wide"), sp = el("span");
+      if (r.label) sp.appendChild(el("b", null, (LABEL[r.label] || r.label) + " "));
+      withLinks(sp, r.val, opt);
+      r.subs.forEach(function (s) { var sub = el("small", "scSub"); withLinks(sub, s, opt); sp.appendChild(sub); });
+      li.appendChild(sp);
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    if (table) { var w = el("div", "scWrap"); w.appendChild(table); box.appendChild(w); }
+    if (gear) { box.appendChild(gear); if (opt && opt.gearKey) keepGear(gear, opt.gearKey); }
+    return { el: box, title: d.title, page: d.page };
+  }
+
+  // 갖고 갈 것 체크를 이 기기 안에만(localStorage, 그날만 - 날이 바뀌면 새로). 산 페이지 🕒 칸(5분마다 새 글)도 같은 것을 씀
+  function keepGear(gear, key) {
+    var k = "rf-gear-" + key + "-" + new Date().toISOString().slice(0, 10), on = [];
+    try { on = JSON.parse(localStorage.getItem(k) || "[]"); } catch (e) { on = []; }
+    [].forEach.call(gear.querySelectorAll("label"), function (lb) {
+      var cb = lb.querySelector("input"), sp = lb.querySelector("span"), name = (sp && sp.firstChild ? sp.firstChild.textContent : lb.textContent).trim();
+      cb.checked = on.indexOf(name) >= 0;
+      cb.addEventListener("change", function () {
+        var i = on.indexOf(name);
+        if (cb.checked && i < 0) on.push(name);
+        if (!cb.checked && i >= 0) on.splice(i, 1);
+        try { localStorage.setItem(k, JSON.stringify(on)); } catch (e) { /* 막힘 - 이번 화면만 */ }
+      });
+    });
+  }
+
+  root.RFSafeCard = { parse: parse, hourCells: hourCells, build: build, keepGear: keepGear };
+})(typeof window !== "undefined" ? window : this);
+/* } safe-card */
+</script>
 <script>
 (function () {
   "use strict";
@@ -48,55 +207,17 @@
     request("ui/open-link", { url: url }).then(function (r) { if (r && r.isError) window.open(url, "_blank", "noopener"); });
   }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-  // 글 속 https 주소를 누르는 링크로(글은 textContent 로만 - 받은 글을 HTML 로 넣지 않음)
-  function withLinks(parent, s) {
-    var re = /https:\/\/[^\s)]+/g, last = 0, m;
-    while ((m = re.exec(s))) {
-      if (m.index > last) parent.appendChild(document.createTextNode(s.slice(last, m.index)));
-      var b = el("button", "lk", /weather\.go\.kr/.test(m[0]) ? "기상청 특보 화면" : /knps\.or\.kr/.test(m[0]) ? "국립공원공단 통제 공지" : /jeju\.go\.kr/.test(m[0]) ? "한라산국립공원 누리집" : "열기");
-      b.type = "button";
-      (function (u) { b.onclick = function () { openLink(u); }; })(m[0]);
-      parent.appendChild(b);
-      last = m.index + m[0].length;
-    }
-    if (last < s.length) parent.appendChild(document.createTextNode(s.slice(last)));
-  }
-  var ICON = { "기상특보": "⚠", "전국 특보": "🗺", "탐방로 통제": "⛔", "입산 통제": "⛔", "레이더 비(15km 안 관측 지점)": "🌧", "산불위험(산림청)": "🔥", "자외선 지수(하루 가장 높을 때)": "☀", "가까운 응급실(직선 거리)": "🏥" };
-  var LABEL = { "레이더 비(15km 안 관측 지점)": "레이더 비", "산불위험(산림청)": "산불위험", "자외선 지수(하루 가장 높을 때)": "자외선", "가까운 응급실(직선 거리)": "응급실" };
-
-  // 순수 함수 - 도구 답 글 → { title, rows:[{label, val, subs[], bad}], page }
-  function parse(text) {
-    var out = { title: null, rows: [], page: null, note: null }, cur = null;
-    String(text || "").split("\n").forEach(function (ln) {
-      if (!ln.trim() || /^출처: 루트플라이/.test(ln)) return;
-      var m;
-      if ((m = /^산 페이지: (https:\/\/\S+)/.exec(ln))) { out.page = m[1]; return; }
-      if ((m = /^- ([^:]+): ?(.*)$/.exec(ln))) { cur = { label: m[1], val: m[2], subs: [], bad: /^⚠/.test(m[2]) }; out.rows.push(cur); return; }
-      if (/^\s+\S/.test(ln) && cur) { cur.subs.push(ln.trim()); return; }
-      if (!out.title) { out.title = ln.split(" - ")[0]; return; }
-      out.note = (out.note ? out.note + " " : "") + ln.trim();
-    });
-    return out;
-  }
-  window.rfParse = parse;   // 테스트용
+  window.rfParse = RFSafeCard.parse;   // 테스트용
 
   function render(result) {
     var text = "";
     (result && result.content || []).forEach(function (c) { if (c && c.type === "text" && !text) text = c.text; });
-    var d = parse(text), card = document.getElementById("card");
+    var d = result && result.isError ? null : RFSafeCard.build(text, { link: openLink }), card = document.getElementById("card");
     card.textContent = "";
-    if (result && result.isError || !d.rows.length) { card.appendChild(el("div", "wait", text || "루트플라이 답을 받지 못했습니다.")); sizeChanged(); return; }
+    if (!d) { card.appendChild(el("div", "wait", text || "루트플라이 답을 받지 못했습니다.")); sizeChanged(); return; }
     card.appendChild(el("h1", null, "⛑ " + (d.title || "오늘의 산행 안전").replace(" 둘레 오늘의 산행 안전", " 오늘의 산행 안전")));
     card.appendChild(el("p", "src", "루트플라이(routefly) · 자료: 기상청 · 산림청 · 국립중앙의료원"));
-    d.rows.forEach(function (r) {
-      var row = el("div", "row" + (r.bad ? " bad" : "")), v = el("div", "val");
-      row.appendChild(el("div", "ic", ICON[r.label] || "•"));
-      row.appendChild(el("div", "lb", LABEL[r.label] || r.label));
-      withLinks(v, r.val.replace(/^⚠ /, ""));
-      r.subs.forEach(function (s) { var sp = el("span", "sub"); withLinks(sp, s); v.appendChild(sp); });
-      row.appendChild(v);
-      card.appendChild(row);
-    });
+    card.appendChild(d.el);
     var foot = el("div", "foot");
     foot.appendChild(el("span", null, "위급하면 119"));
     if (d.page) {
@@ -121,7 +242,7 @@
   });
 
   if (window.parent !== window) {
-    request("ui/initialize", { appInfo: { name: "routefly-safety-card", version: "1.0.0" }, appCapabilities: {}, protocolVersion: PROTOCOL })
+    request("ui/initialize", { appInfo: { name: "routefly-safety-card", version: "1.1.0" }, appCapabilities: {}, protocolVersion: PROTOCOL })
       .then(function (r) { theme(r && r.hostContext); notify("ui/notifications/initialized", {}); sizeChanged(); });
   }
 })();
