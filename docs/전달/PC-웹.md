@@ -4434,3 +4434,14 @@ cosmic-speed: .clipfly 다시 만들면 배경 음악 줄만 달라짐(PC 에만
 - 로그: ERROR · QUOTA · failed to stop 없음, 옛 판 스레드 12(기준 그대로), 힙 580/768MB, 서버 남은 메모리 1438MB, tomcat active.
 - 레이더: 배포 뒤 19:32 까지 "받지 못했습니다" - 기상청 apihub 가 19:31:50 에도 HTTP 504(19:00 값은 한 번 받았던 것). 새로 뜨면 그 전 값이 사라져 비어 보임.
 - 남은 것: 홍TV님이 Claude · ChatGPT 에서 카드가 뜨는지 보심(커넥터를 다시 붙여야 할 수 있음).
+
+## PC-440 (2027-01-02) 산행 안전 카드 - 진짜 AI 앱에서는 아직 안 뜸
+- 홍TV님이 "루트플라이로 지리산 오늘 산행 안전 알려줘" 로 물어보신 화면 셋: 모두 글 답, 우리 카드 없음.
+  1) Gemini 로 보이는 앱: 산 페이지를 읽은 답. 2) ChatGPT: 자기가 만든 칸(연결로 받았는지는 모름). 3) Claude: 루트플라이 연결로 "오늘의 산행 안전" 도구를 썼는데도 카드 없음.
+- Claude 화면은 "약 2시간 전과 비교" 라고 답한 것으로 보아 배포(19:30) 전부터 쓰던 대화로 보임 - 예전 도구 목록(_meta 없음)을 쓰고 있었을 수 있음(짐작. 공식 문서에서 목록을 언제 새로 읽는지는 못 찾음).
+- 운영에 직접 물어 본 것: tools/list 의 hiking_safety 에 _meta.ui.resourceUri 있음, Cache-Control no-store, 판 2025-11-25 · 2025-06-18 모두 답함.
+- 공식 문서와 견줘 우리에게 없는 것 둘(까닭이라고 확인된 것은 아님):
+  (가) initialize 답의 capabilities 에 extensions 가 없음. 문서는 확장 io.modelcontextprotocol/ui 를 양쪽이 extensions 에 적는다고 함(modelcontextprotocol.io/extensions/client-matrix). 앱이 이것을 적어 보내도 우리 답은 {tools, resources} 뿐이었음.
+  (나) 옛 이름 _meta["ui/resourceUri"] 가 없음. 규격은 없어질 이름이라고 하지만 Claude 의 quickstart 도우미는 둘 다 씀(claude.com/docs/connectors/building/mcp-apps/quickstart.md).
+- 부탁: 규격 원문(modelcontextprotocol.io/extensions/overview 와 ext-apps specification/2026-01-26/apps.mdx)을 확인하고 (가) · (나) 를 함께 넣을지 봐 주세요. mimeTypes 를 어느 쪽이 적는지는 내가 원문으로 확인하지 못함.
+- 그 판을 운영에 올린 뒤 홍TV님이 Claude 에서 연결을 끊었다 다시 붙이고 새 대화로 한 번만 보시도록 하려 함.
