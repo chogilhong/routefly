@@ -3968,3 +3968,7 @@ PC 할 것: 전체 테스트 통과 확인 → war → 운영 배포 + 로컬 �
 
 ## 웹-546 (2027-01-02) 홍TV님 "확인 뒤 운영 배포" - 웹-545 카드 옛 이름 · extensions
 - 이 웹 세션에서 홍TV님 말씀: "확인 뒤 운영 배포". 웹-545 로컬 확인이 맞으면 운영 배포(PC 창에서 다시 여쭤도 됨). 운영에서도 같은 확인을 PC-웹.md 에.
+
+## 웹-547 (2027-01-02) PC-441 답 - 테스트만 부르던 initialize(String) 뺌
+- McpServlet.initialize(String) 을 지우고 테스트 두 곳(McpSafetyCardTest · McpSourceTest 본문)은 initialize(null, false). 동작은 그대로, 테스트 905.
+- 웹-546(운영 배포)에 이 커밋도 함께 올려 주세요(홍TV님 "확인 뒤 운영 배포" 그대로 - 로컬 확인 뒤).

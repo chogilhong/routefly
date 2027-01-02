@@ -18,7 +18,7 @@ public class McpSafetyCardTest {
 
     @Test
     public void 카드_알리기와_읽기() throws Exception {
-        assertTrue("resources 를 알림", McpServlet.initialize(null).getAsJsonObject("capabilities").has("resources"));
+        assertTrue("resources 를 알림", McpServlet.initialize(null, false).getAsJsonObject("capabilities").has("resources"));
         JsonObject safety = null;
         for (JsonElement e : rpc("tools/list", "{}").getAsJsonObject("result").getAsJsonArray("tools")) {
             JsonObject t = e.getAsJsonObject();

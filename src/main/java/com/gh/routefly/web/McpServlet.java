@@ -289,10 +289,6 @@ public class McpServlet extends HttpServlet {
         }
     }
 
-    static JsonObject initialize(String asked) {
-        return initialize(asked, false);
-    }
-
     /** ui - 앱이 MCP Apps 를 알렸으면 우리도 capabilities.extensions 에 같은 이름으로 답함(알리지 않은 앱에는 지금 꼴 그대로 - PlayMCP 등). */
     static JsonObject initialize(String asked, boolean ui) {
         JsonObject r = new JsonObject();

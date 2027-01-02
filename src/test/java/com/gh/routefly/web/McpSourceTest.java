@@ -22,6 +22,6 @@ public class McpSourceTest {
         JsonObject none = McpServlet.handle(com.google.gson.JsonParser.parseString("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"find_mountain\",\"arguments\":{\"query\":\"없는산이름\"}}}").getAsJsonObject(),
                 McpServletTest.peaks(), null, McpServletTest.BASE, (x, y) -> null);
         assertFalse("없는 산 찾지 못함에도 안 붙임(PC-421)", Ask.answerText(none).startsWith(McpServlet.SOURCE));
-        assertTrue(McpServlet.initialize(null).get("instructions").getAsString().contains("출처로 루트플라이(routefly)를 밝히고"));
+        assertTrue(McpServlet.initialize(null, false).get("instructions").getAsString().contains("출처로 루트플라이(routefly)를 밝히고"));
     }
 }
