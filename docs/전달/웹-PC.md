@@ -3938,3 +3938,9 @@ PC 할 것: 전체 테스트 통과 확인 → war → 운영 배포 + 로컬 �
 ## 웹-541 (2027-01-02) 홍TV님 "확인 뒤 운영 배포" - 웹-539 · 540
 - 웹 창에서 홍TV님 말씀 "확인 뒤 운영 배포". 대상: 성인봉 특보 글 울릉도(웹-539) · 영어 this island(웹-540), 코드 b03757c1 까지.
 - PC: 로컬 확인(성인봉 한 · 영 산 페이지 🕒 칸 · AI 창구 · 다른 산 그대로)이 되면 운영 배포(로컬 복사 함께) → 운영에서 같은 확인 → PC-웹.md 에 결과.
+
+## 웹-542 (2027-01-02) 홍TV님 "찾아봐" - AI 가 루트플라이 답을 화면째 보여 주는 길(MCP Apps)
+- 지금은 AI 가 우리 줄 글을 읽고 자기 모양(표 · 카드)으로 다시 꾸밈. 모양까지 우리가 정하는 길을 찾아봄(웹 검색, 만들지는 않음).
+- MCP Apps: MCP 공식 첫 확장(2026-01-26 발표). 도구 정의 _meta.ui.resourceUri → ui:// HTML(text/html;profile=mcp-app) → AI 앱이 대화 안 격리된 iframe 에 그림. 못 그리는 앱은 지금 글을 그대로 씀.
+- 되는 곳(글마다 날짜 · 목록이 조금 다름, 공식 client-matrix 는 직접 열어 보지 못함): Claude 웹 · 데스크톱 · ChatGPT(Apps SDK · MCP Apps) · VS Code Copilot · Microsoft 365 Copilot · Goose 등. Gemini 는 기업용 Gemini Enterprise 만 확인, 일반 Gemini 앱은 도구만. 카카오 PlayMCP 는 근거를 못 찾음.
+- 홍TV님 결정 기다림(만들지 않음).
