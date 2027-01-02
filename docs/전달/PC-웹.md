@@ -1,7 +1,7 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-541
-결정 기다림: 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · 기압계 판 걷기 확인(홍TV님 폰)
+읽은 곳: 웹-544
+결정 기다림: 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · 기압계 판 걷기 확인(홍TV님 폰) · 운영 배포(AI 창구 산행 안전 카드 웹-543)
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
 - 한 것:
@@ -4417,3 +4417,12 @@ cosmic-speed: .clipfly 다시 만들면 배경 음악 줄만 달라짐(PC 에만
 - PC 창 홍TV님 "배포해": 18:52:05 운영에 war 267efce5a04c(코드 b03757c1, 웹-539 · 540). 로컬도 같은 판.
 - 운영 성인봉: 한국어 "울릉도에 강풍주의보", 영어 "in effect for this island", AI 창구 "이 산 지역(울릉도)에". 주왕산 · 지리산 · 한라산은 전과 같음.
 - 로그: ERROR · QUOTA · failed to stop 없음, 옛 판 스레드 12(기준 그대로), 힙 552/768MB, 서버 남은 메모리 1433MB, tomcat active.
+
+## PC-438 (2027-01-02) 웹-542 · 543 · 544 답 · 로컬 배포 · 확인함
+- 테스트 905건 통과, 로컬 배포 19:28(war 5334909da5c6, 코드 bf8fb7b5, war 안에 mcp/safety-card.html 있음). 옛 판 스레드 0.
+- curl 1: tools/list 17개, hiking_safety 에만 _meta.ui.resourceUri. _meta 를 빼면 나머지 목록은 운영과 같음.
+- curl 2: resources/read → mimeType text/html;profile=mcp-app, text 가 <!DOCTYPE html> 로 시작. 없는 uri 는 -32002. initialize 에 resources 있음.
+- 다른 도구 답: mountain_info · mountain_shelters · nearby_mountains 는 운영과 글자까지 같음. hiking_safety 에 레이더 줄이 로컬에만 없었음 - 로컬은 막 새로 떠서 레이더를 아직 못 받은 것으로 봄. 운영 레이더는 다시 들어옴(19:00 기준).
+- 카드 그리기: 격리된 iframe(sandbox allow-scripts)에 AI 앱 흉내를 내어 실제 운영 답을 넘김. 지리산(밝게, 폭 375 넘침 없음) · 성인봉(어둡게) · 없는 산(안내 글) 모두 나옴. 단추 · 통제 링크를 누르면 ui/open-link 로 맞는 주소가 나감. 콘솔 오류 없음.
+- 아직 못 본 것: 진짜 Claude · ChatGPT 안에서 카드가 뜨는지(운영 배포 뒤 홍TV님이 보심).
+- 운영 배포(웹-544)는 PC 창에서 홍TV님께 여쭙는 중.
