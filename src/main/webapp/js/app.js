@@ -1450,6 +1450,8 @@
         // 영상에서만 지형을 코스 높낮이에 맞춰 더 돋우고 음영을 진하게(2026-11-23 홍TV님 "고저가 잘 표현이 안 되어서 실감이 조금 덜하네")
         if (map.getTerrain && map.getTerrain()) map.setTerrain({ source: "terrain", exaggeration: RF.videoRelief(c.ele) });
         if (map.getLayer("hillshade")) map.setPaintProperty("hillshade", "hillshade-exaggeration", 0.75);
+        // 찍을 때는 지도 그림을 키움 - 세로는 높이 1920, 가로는 긴 쪽 1920(PC-465: 창 800 이면 세로 영상이 450x800)
+        if (VIDEO.rec && map.setPixelRatio) { var box = map.getContainer(); map.setPixelRatio(RF.videoPixelRatio(box.clientWidth, box.clientHeight, window.devicePixelRatio, VIDEO.tall)); }
         map.once("idle", function () {
             anim.d = VIDEO.from * c.total;
             if (VIDEO.rec) videoRecord(c, credit.textContent);
@@ -1524,6 +1526,9 @@
             g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle";
             var y = H * 0.4;
             if (info.name) { g.font = "bold " + Math.round(fs * 0.9) + "px sans-serif"; g.fillText(info.name, W / 2, y, W * 0.9); y += fs * 1.4; }
+            // 끝 가까이(300m) 지난 곳 자막(정상에서 끝나는 코스의 "▲ 정상") - 끝 카드에 덮여 흐리게만 보였음(PC-465)
+            var last = caps.filter(function (x) { return x.d >= c.total - 300; }).pop();
+            if (last) { g.font = "bold " + Math.round(fs * 0.8) + "px sans-serif"; g.fillText(last.text, W / 2, y, W * 0.9); y += fs * 1.4; }
             g.font = "bold " + fs + "px sans-serif";
             g.fillText(km(c.total) + " km" + (vpTop != null ? T(" · 최고 ", " · max ") + num(vpTop) + " m" : ""), W / 2, y, W * 0.9);
             g.font = "bold " + Math.round(fs * 0.7) + "px sans-serif";
@@ -1589,8 +1594,7 @@
                 g.fillStyle = "#fff"; g.fillRect(px - 6, py - 6, pw + 12, ph2 + 12);
                 g.drawImage(on.img, px, py, pw, ph2);
             }
-            drawCap(fs);
-            if (ending) drawEnd(fs);
+            if (ending) drawEnd(fs); else drawCap(fs);
             // 출처 줄(늘 - OSM ODbL · 지형 · 등산로 자료) - 끝 카드 위에도
             var cs = Math.max(16, Math.round(W / 70));
             if (!ending) drawProfile(cs);

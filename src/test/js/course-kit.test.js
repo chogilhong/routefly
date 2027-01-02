@@ -1247,6 +1247,8 @@ tick().then(function () {
         [true, "index.html?video=1&rec=1&secs=40&tall=1#c=g1", "index.html?video=1&tall=1"]);
     eq("세로 자르기 - 넓은 PC 화면은 가운데 9:16, 이미 좁으면 그대로", [RF.videoCrop(1920, 1080, true), RF.videoCrop(1920, 1080, false), RF.videoCrop(1080, 2340, true)],
         [{ sx: 656, sw: 608, W: 608, H: 1080 }, { sx: 0, sw: 1920, W: 1920, H: 1080 }, { sx: 0, sw: 1080, W: 886, H: 1920 }]);
+    eq("찍을 때 지도 배율 - 세로는 높이 1920 · 가로는 긴 쪽 1920 · 기기 배율보다 작게 안 함 · 3 까지(PC-465)",
+        [RF.videoPixelRatio(1280, 800, 1, true), RF.videoPixelRatio(1280, 800, 1, false), RF.videoPixelRatio(400, 860, 2.625, true), RF.videoPixelRatio(600, 400, 1, true)], [2.4, 1.5, 2.625, 3]);
     var vc = { lat: [37.0, 37.001, 37.002, 37.003], lon: [128.0, 128.0, 128.0, 128.0], dist: [0, 111, 222, 333], total: 333,
         pois: [{ name: "갈림길", dist_m: 100, off_route_m: 5 }, { name: "먼 주차장", dist_m: 0, off_route_m: 400 }, { name: "대청봉", dist_m: 330, off_route_m: 10, ele_m: 1708, ele_official: true }] };
     eq("지나는 곳 자막 - 들머리 빼고 · 명산이 150m 안 지점을 이김 · 공식 높이만", RF.videoCaps(vc, [{ id: "설악산", name: "설악산 대청봉", lat: 37.003, lon: 128.0 }, { name: "먼 산", lat: 38, lon: 128 }], { "설악산": 1708, "먼 산": 900 }, false),

@@ -1733,6 +1733,15 @@
     }
 
     /**
+     * 순수 함수 - 영상을 찍는 동안 지도 그림의 픽셀 배율(PC-465: 세로 영상이 창 높이만큼만 나왔음 - 창 800 이면 450x800). cw · ch - 지도 칸 CSS 크기, dpr - 기기 배율.
+     * 세로는 높이 1920, 가로는 긴 쪽 1920 이 되게 키움(기기 배율보다 작게는 안 함, 3 까지).
+     */
+    function videoPixelRatio(cw, ch, dpr, tall) {
+        var d = dpr > 0 ? dpr : 1, need = tall ? 1920 / Math.max(1, ch) : 1920 / Math.max(1, cw, ch);
+        return Math.min(3, Math.max(d, need));
+    }
+
+    /**
      * 순수 함수 - 3D 비행 영상의 지점 자막(2027-01-02 다1 - 지나는 곳 이름이 영상에 없었음). 코스 지점(c.pois - 경로에서 먼 들머리 · 입구 isAccess 는 뺌)과
      * 100대 명산 정상(peaks [{name, lat, lon}] · elev {id 또는 이름: 공식 높이} - 코스 점에서 80m 안일 때만). 높이는 공식 값만(지점 ele_official · 명산 elev).
      * 돌려줌 [{d(코스 거리 m), text}] 거리 차례. 150m 안에 둘이면 명산을 남김, 같은 글은 한 번.
@@ -2685,6 +2694,7 @@
         isAccess: isAccess,
         videoOpts: videoOpts,
         videoCrop: videoCrop,
+        videoPixelRatio: videoPixelRatio,
         videoCaps: videoCaps,
         reverseCourse: reverseCourse,
         infoText: infoText,
