@@ -842,7 +842,15 @@
         try { f = RF.flyStart(got.rec, EN, keepEnds); } catch (e) { RFDialog.alert(T("영상을 준비하지 못했습니다: ", "Could not prepare the video: ") + (e && e.message || e)); return; }
         if (f.short) { RFDialog.alert(f.short); return; }
         // 앱에서도 우리 글자 창(브라우저 confirm 은 앱에서 CANCEL · OK 영어 - 2026-11-27 PC)
-        RFDialog.confirm(f.msg, { ok: T("시작", "Start") }).then(function (yes) { if (yes) flyGo(got, f, hash); });
+        RFDialog.confirm(f.msg, { ok: T("시작", "Start") }).then(function (yes) {
+            if (!yes) return;
+            // 넓은 화면(PC · 폰 가로)은 영상 모양을 고름 - 세로(쇼츠)면 가운데 9:16 만(2027-01-02 다1)
+            if (window.innerWidth <= window.innerHeight) { flyGo(got, f, hash); return; }
+            RFDialog.confirm(T("영상 모양을 골라 주세요.", "Choose the video shape."), { ok: T("▯ 세로(쇼츠)", "▯ Vertical (Shorts)"), cancel: T("▭ 가로", "▭ Landscape") }).then(function (tall) {
+                if (tall) f.url = RF.videoTallUrl(f.url);
+                flyGo(got, f, hash);
+            });
+        });
     }
     function flyGo(got, f, hash) {
         var ids = Object.keys(got.photos || {});

@@ -24,7 +24,7 @@ public class ManualTextFixTest {
         String ck = read("src/main/webapp/js/course-kit.js"), tj = read("src/main/webapp/js/trip.js");
         assertTrue("3D 영상 뒤 돌아오는 곳은 이 화면", ck.contains("초 동안 날며 영상을 만들고 이 화면으로 돌아옵니다.") && ck.contains("then comes back to this screen."));
         assertFalse("따라가기로 돌아온다고 하지 않음", ck.contains("영상을 만들고 따라가기 화면으로 돌아옵니다"));
-        assertTrue("기록 보기는 우리 글자 창으로 묻고 시작", tj.contains("RFDialog.confirm(f.msg, { ok: T(\"시작\", \"Start\") }).then(function (yes) { if (yes) flyGo(got, f, hash); });"));
+        assertTrue("기록 보기는 우리 글자 창으로 묻고 시작", tj.contains("RFDialog.confirm(f.msg, { ok: T(\"시작\", \"Start\") }).then(function (yes) {\n            if (!yes) return;") && tj.contains("flyGo(got, f, hash); return; }"));
         assertFalse("브라우저 confirm 은 쓰지 않음", tj.contains("confirm(f.msg)) return;"));
         assertTrue("메모 칸은 가고 사진 메모는 안 감",
             ck.contains("(메모는 운영자 점검에만 씀). 시각 · 사진 · 사진 메모는 보내지 않습니다.") && !ck.contains("시각 · 사진 · 메모는 보내지 않습니다"));

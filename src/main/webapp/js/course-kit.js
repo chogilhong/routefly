@@ -2956,8 +2956,8 @@
             photos: notes.filter(function (n) { return n.photo; }).map(function (n) { return { lat: n.lat, lon: n.lon, photo: n.photo }; }) }));
         var secs = Math.max(20, Math.min(60, Math.round(rc.total / 250)));
         return { secs: secs, url: "index.html?video=1&rec=1&secs=" + secs + (en ? "&lang=en" : "") + "#c=" + encodeURIComponent(id),
-            msg: L("3D 화면에서 " + secs + "초 동안 날며 영상을 만들고 이 화면으로 돌아옵니다. 화면을 켜 둔 채 기다려 주세요. 영상 모양은 지금 화면 모양 그대로입니다(폰을 세로로 들면 세로 영상).",
-                "The 3D screen flies for " + secs + " s while recording, then comes back to this screen. Keep the screen on. The video has the shape of your screen (hold the phone upright for a vertical video).") };
+            msg: L("3D 화면에서 " + secs + "초 동안 날며 영상을 만들고 이 화면으로 돌아옵니다. 화면을 켜 둔 채 기다려 주세요. 영상 모양은 지금 화면 모양 그대로입니다(폰을 세로로 들면 세로 영상, 넓은 화면은 세로(쇼츠) · 가로를 고름).",
+                "The 3D screen flies for " + secs + " s while recording, then comes back to this screen. Keep the screen on. The video has the shape of your screen (hold the phone upright for a vertical video; on a wide screen you choose vertical (Shorts) or landscape).") };
     }
 
     /** 기록의 위치 셈 {fix: 받은 위치, poor: 오차 100m 넘어 안 씀, jump: 튐, acc · near: 기록에 안 넣음} - 숫자만, 없으면 null. */
@@ -4937,7 +4937,52 @@
         var from = Math.min(Math.max(num("from") || 0, 0), 1), to = num("to") == null ? 1 : Math.min(Math.max(num("to"), 0), 1), secs = num("secs");
         if (to <= from) { from = 0; to = 1; }
         // rec - 내 기록 3D 비행을 이 화면에서 영상 파일로 만듦(2026-11-22 홍TV님 - 유튜버용, app.js videoRecord)
-        return { sat: /[?&]sat=1(&|$)/.test(q), secs: secs == null ? null : Math.min(Math.max(secs, 3), 120), from: from, to: to, rec: /[?&]rec=1(&|$)/.test(q) };
+        // tall - 세로(쇼츠 9:16)로 잘라 찍음(2027-01-02 발전 검토 다1 - 넓은 PC 화면에서도 쇼츠 모양)
+        return { sat: /[?&]sat=1(&|$)/.test(q), secs: secs == null ? null : Math.min(Math.max(secs, 3), 120), from: from, to: to, rec: /[?&]rec=1(&|$)/.test(q), tall: /[?&]tall=1(&|$)/.test(q) };
+    }
+
+    /**
+     * 순수 함수 - 3D 비행 영상 그림 크기(2027-01-02 다1). w · h - 지도 그림(픽셀), tall - 세로(쇼츠 9:16)로 가운데를 잘라 씀(화면이 이미 그보다 좁으면 그대로).
+     * 돌려줌 {sx, sw, W, H} - 지도에서 가져올 가로 자리 · 폭, 영상 크기(긴 쪽 1920 까지 · 짝수).
+     */
+    function videoCrop(w, h, tall) {
+        var sw = tall && w * 16 > h * 9 ? Math.round(h * 9 / 16) : w, sx = Math.round((w - sw) / 2), k = Math.min(1, 1920 / Math.max(sw, h));
+        return { sx: sx, sw: sw, W: Math.round(sw * k / 2) * 2, H: Math.round(h * k / 2) * 2 };
+    }
+
+    /** 순수 함수 - 영상 주소를 세로(쇼츠)로: # 앞에 &tall=1. */
+    function videoTallUrl(url) {
+        var u = String(url || ""), i = u.indexOf("#");
+        return i < 0 ? u + "&tall=1" : u.slice(0, i) + "&tall=1" + u.slice(i);
+    }
+
+    /**
+     * 순수 함수 - 3D 비행 영상의 지점 자막(2027-01-02 다1 - 지나는 곳 이름이 영상에 없었음). 코스 지점(c.pois - 경로에서 먼 들머리 · 입구 isAccess 는 뺌)과
+     * 100대 명산 정상(peaks [{name, lat, lon}] · elev {id 또는 이름: 공식 높이} - 코스 점에서 80m 안일 때만). 높이는 공식 값만(지점 ele_official · 명산 elev).
+     * 돌려줌 [{d(코스 거리 m), text}] 거리 차례. 150m 안에 둘이면 명산을 남김, 같은 글은 한 번.
+     */
+    function videoCaps(c, peaks, elev, en) {
+        var out = [], nm = function (x) { return en ? enName(x) : String(x); };
+        ((c && c.pois) || []).forEach(function (p) {
+            var n = String(p.name || "").trim();
+            if (!n || p.dist_m == null || isAccess(p)) return;
+            out.push({ d: +p.dist_m, text: nm(n) + (p.ele_official && p.ele_m != null ? " " + num(+p.ele_m) + " m" : ""), peak: false });
+        });
+        (peaks || []).forEach(function (pk) {
+            var e = elev && elev[pk.id || pk.name], bi = -1, bd = 80;
+            if (e == null || !c || !c.lat) return;
+            for (var i = 0; i < c.lat.length; i++) { var x = distM(pk.lat, pk.lon, c.lat[i], c.lon[i]); if (x <= bd) { bd = x; bi = i; } }
+            if (bi >= 0) out.push({ d: c.dist[bi], text: "▲ " + nm(pk.name) + " " + num(+e) + " m", peak: true });
+        });
+        out.sort(function (a, b) { return a.d - b.d; });
+        var kept = [], seen = {};
+        out.forEach(function (x) {
+            if (seen[x.text]) return;
+            var last = kept[kept.length - 1];
+            if (last && x.d - last.d < 150) { if (x.peak && !last.peak) { delete seen[last.text]; kept[kept.length - 1] = x; seen[x.text] = 1; } return; }
+            kept.push(x); seen[x.text] = 1;
+        });
+        return kept.map(function (x) { return { d: x.d, text: x.text }; });
     }
 
     function isTopName(name) { return /(봉|산|령|재|고개|峰|정상)(\s*\(.*\))?$/.test(String(name || "").trim()); }
@@ -7973,7 +8018,7 @@
     }
 
     global.RF = {
-        LINE_COLOR: LINE_COLOR, num: num, km: km, hm: hm, notifyDeploy: notifyDeploy, searchPlaceholder: searchPlaceholder, fromApi: fromApi, gpxToApi: gpxToApi, recordCourse: recordCourse, trimEnds: trimEnds, trailEnds: trailEnds, recordGpx: recordGpx, flyTrack: flyTrack, flyStart: flyStart, FLY_TRIM_M: FLY_TRIM_M, vidBackUrl: vidBackUrl, videoReady: videoReady, videoProfile: videoProfile, terrainEles: terrainEles, withEles: withEles, gpxRecord: gpxRecord, attrShort: attrShort, isGpxId: isGpxId, gpxId: gpxId, storeGpx: storeGpx, storedGpx: storedGpx, isAccess: isAccess, isTopName: isTopName, endsHigh: endsHigh, videoOpts: videoOpts, reverseCourse: reverseCourse, reverseName: reverseName, cleanName: cleanName, nameParts: nameParts, infoText: infoText, nearSign: nearSign, signText: signText, nearToilets: nearToilets, toiletText: toiletText, spotIcon: spotIcon, PARKS: PARKS, parkOf: parkOf, mountainOf: mountainOf, regionNames: regionNames, stampKey: stampKey, summitName: summitName, shelterOf: shelterOf, guideMaps: guideMaps, routeGuides: routeGuides, baseStyle: baseStyle, stampOf: stampOf, safeDecode: safeDecode, urlQuery: urlQuery, peakHref: peakHref, mountainQuery: mountainQuery, whenSeen: whenSeen, nearName: nearName, keyTap: keyTap, canonicalHref: canonicalHref, tmapHref: tmapHref, csvRows: csvRows, mergeRows: mergeRows, backupDue: backupDue, saveCsvFile: saveCsvFile, readCsvFile: readCsvFile, tmapLinks: tmapLinks, setCanonical: setCanonical, snapOut: snapOut, gridCells: gridCells, stampsDue: stampsDue, peakKey: peakKey, peaksDue: peaksDue, peakGapM: peakGapM, peakCourses: peakCourses, isClosedTrail: isClosedTrail, isHiddenCourse: isHiddenCourse, centerCourses: centerCourses, isComplete: isComplete, seriesProgress: seriesProgress, trailCourses: trailCourses, chainOrder: chainOrder, geoOrder: geoOrder, azWord: azWord, spotText: spotText, dangerAhead: dangerAhead, viewAt: viewAt, spotKey: spotKey, spotSummary: spotSummary, nearSpot: nearSpot, nearestExit: nearestExit, gpsGap: gpsGap, flightMs: flightMs, videoRelief: videoRelief, summitIndex: summitIndex, showName: showName, nameText: nameText, dedupePois: dedupePois, at: at, grade: grade, ascentLeft: ascentLeft,
+        LINE_COLOR: LINE_COLOR, num: num, km: km, hm: hm, notifyDeploy: notifyDeploy, searchPlaceholder: searchPlaceholder, fromApi: fromApi, gpxToApi: gpxToApi, recordCourse: recordCourse, trimEnds: trimEnds, trailEnds: trailEnds, recordGpx: recordGpx, flyTrack: flyTrack, flyStart: flyStart, FLY_TRIM_M: FLY_TRIM_M, vidBackUrl: vidBackUrl, videoReady: videoReady, videoProfile: videoProfile, terrainEles: terrainEles, withEles: withEles, gpxRecord: gpxRecord, attrShort: attrShort, isGpxId: isGpxId, gpxId: gpxId, storeGpx: storeGpx, storedGpx: storedGpx, isAccess: isAccess, isTopName: isTopName, endsHigh: endsHigh, videoOpts: videoOpts, videoCrop: videoCrop, videoTallUrl: videoTallUrl, videoCaps: videoCaps, reverseCourse: reverseCourse, reverseName: reverseName, cleanName: cleanName, nameParts: nameParts, infoText: infoText, nearSign: nearSign, signText: signText, nearToilets: nearToilets, toiletText: toiletText, spotIcon: spotIcon, PARKS: PARKS, parkOf: parkOf, mountainOf: mountainOf, regionNames: regionNames, stampKey: stampKey, summitName: summitName, shelterOf: shelterOf, guideMaps: guideMaps, routeGuides: routeGuides, baseStyle: baseStyle, stampOf: stampOf, safeDecode: safeDecode, urlQuery: urlQuery, peakHref: peakHref, mountainQuery: mountainQuery, whenSeen: whenSeen, nearName: nearName, keyTap: keyTap, canonicalHref: canonicalHref, tmapHref: tmapHref, csvRows: csvRows, mergeRows: mergeRows, backupDue: backupDue, saveCsvFile: saveCsvFile, readCsvFile: readCsvFile, tmapLinks: tmapLinks, setCanonical: setCanonical, snapOut: snapOut, gridCells: gridCells, stampsDue: stampsDue, peakKey: peakKey, peaksDue: peaksDue, peakGapM: peakGapM, peakCourses: peakCourses, isClosedTrail: isClosedTrail, isHiddenCourse: isHiddenCourse, centerCourses: centerCourses, isComplete: isComplete, seriesProgress: seriesProgress, trailCourses: trailCourses, chainOrder: chainOrder, geoOrder: geoOrder, azWord: azWord, spotText: spotText, dangerAhead: dangerAhead, viewAt: viewAt, spotKey: spotKey, spotSummary: spotSummary, nearSpot: nearSpot, nearestExit: nearestExit, gpsGap: gpsGap, flightMs: flightMs, videoRelief: videoRelief, summitIndex: summitIndex, showName: showName, nameText: nameText, dedupePois: dedupePois, at: at, grade: grade, ascentLeft: ascentLeft,
         nextPoi: nextPoi, snap: snap, indexAt: indexAt, fillTrackEle: fillTrackEle, trimTrack: trimTrack, gpxTracks: gpxTracks, trackStats: trackStats, splitTrack: splitTrack, joinTracks: joinTracks, joinPlan: joinPlan, trackGpx: trackGpx, courseFetch: courseFetch, recKey: recKey, myRecords: myRecords, ownerDevice: ownerDevice, courseGpxFree: courseGpxFree, courseGpxCredit: courseGpxCredit, gpxSource: gpxSource, mergeSource: mergeSource, submitAgree: submitAgree, submitBody: submitBody, submitProblem: submitProblem, submitFail: submitFail, submitSheet: submitSheet, courseName: courseName, courseSource: courseSource, sourceText: sourceText, cutMiddle: cutMiddle, osmRoute: osmRoute, WALK_WAYS: WALK_WAYS, trailsToElements: trailsToElements, overlapShare: overlapShare, gpxCheck: gpxCheck, turnWord: turnWord, bearingOf: bearingOf, utmk: utmk, nationalPoint: nationalPoint,
         sunset: sunset, sunrise: sunrise, KINDS: KINDS, kindOf: kindOf, personSvg: personSvg, groupPois: groupPois, declutter: declutter, courseNo: courseNo, cumAscent: cumAscent, moveStats: moveStats, speedProfile: speedProfile, speedBuckets: speedBuckets, famousMarks: famousMarks, famousFetch: famousFetch, trackSegments: trackSegments, stopsAlong: stopsAlong, recordPark: recordPark, segText: segText, SEG_COLORS: SEG_COLORS, measureSamples: measureSamples, measureZoom: measureZoom, courseBetween: courseBetween, measureSum: measureSum, routeEnds: routeEnds, routeFlips: routeFlips, joinId: joinId, parseJoinId: parseJoinId, splitTrails: splitTrails, sliceCourse: sliceCourse, titledName: titledName, endsText: endsText, dedupeSegs: dedupeSegs, mergeBare: mergeBare, gapFill: gapFill, flattenSel: flattenSel, chainShape: chainShape, planWalk: planWalk, trailHeads: trailHeads, viaTrim: viaTrim, noteTrailName: noteTrailName, officialName: officialName, courseAccess: courseAccess, officialMatches: officialMatches, dedupePlaceNames: dedupePlaceNames, spotsByZoom: spotsByZoom, headLoopName: headLoopName, loopExamples: loopExamples, aliasName: aliasName, nameNodes: nameNodes, headAlias: headAlias, parkRules: parkRules, rulesText: rulesText, gateAlerts: gateAlerts, chainPick: chainPick, tapPick: tapPick, closeLoop: closeLoop, loopTrack: loopTrack, reverseTrack: reverseTrack, longestJump: longestJump, densify: densify, simplifyTrack: simplifyTrack, JOIN_GAP_M: JOIN_GAP_M, pxToLine: pxToLine, reverseSel: reverseSel, joinCourses: joinCourses, routePlaces: routePlaces, placeName: placeName, peakNearM: peakNearM, climbBetween: climbBetween, kcal: kcal, steps: steps, standardMs: standardMs, legMs: legMs, lateAt: lateAt, joinDraw: joinDraw, nextTextScale: nextTextScale, textLabel: textLabel, textButton: textButton, nextTheme: nextTheme, themeButton: themeButton, fitPath: fitPath, scheduleRows: scheduleRows, weatherWord: weatherWord, wxCols: wxCols, wxTable: wxTable, kmaLink: kmaLink, pcpText: pcpText, summitTemp: summitTemp, distM: distM, recordSkip: recordSkip, kmStep: kmStep, poiIcon: poiIcon, profile: profile, miniMap: miniMap,
         nameIn: function (s) { return LANG === "en" && s != null ? enName(s) : s; },

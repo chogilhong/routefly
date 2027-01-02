@@ -1467,7 +1467,8 @@
     function videoRecord(c, credit) {
         var info = {};
         try { info = JSON.parse(sessionStorage.getItem("rf-fly-rec") || "{}") || {}; } catch (e) { /* 없음 */ }
-        var src = map.getCanvas(), k = Math.min(1, 1920 / Math.max(src.width, src.height)), W = Math.round(src.width * k / 2) * 2, H = Math.round(src.height * k / 2) * 2;
+        // 세로(쇼츠) - 넓은 화면이면 가운데 9:16 만(VIDEO.tall, 2027-01-02 다1). 코스 자리는 늘 지도 가운데라 잘려도 보임
+        var src = map.getCanvas(), crop = RF.videoCrop(src.width, src.height, VIDEO.tall), W = crop.W, H = crop.H;
         var out = document.createElement("canvas"), g = out.getContext("2d");
         out.width = W; out.height = H;
         var type = ["video/mp4;codecs=avc1.42E01E", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"].filter(function (t) {
@@ -1499,7 +1500,36 @@
             fam = f;
             setTop();
             topPeaks = f.peaks.filter(function (pk) { return f.elev[pk.id || pk.name] != null; }).map(function (pk) { return { lat: pk.lat, lon: pk.lon, ele: +f.elev[pk.id || pk.name] }; });
-        }, function () { /* 선 높이 그대로 */ });
+            caps = RF.videoCaps(c, f.peaks, f.elev, EN);
+        }, function () { caps = RF.videoCaps(c, [], {}, EN); });
+        // 지나는 곳 자막(2027-01-02 다1) - 그 거리를 지나면 3초, 코스 지점 · 100대 명산 정상(공식 높이만)
+        var caps = RF.videoCaps(c, [], {}, EN), capOn = null, capAt = 0;
+        function drawCap(fs) {
+            var now = performance.now();
+            caps.forEach(function (x) { if (!x.shown && anim.d >= x.d) { x.shown = true; capOn = x; capAt = now; } });
+            if (!capOn || now - capAt > 3000) return;
+            var cf = Math.round(fs * 0.8), y = Math.round(H * 0.3);
+            g.save();
+            g.font = "bold " + cf + "px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+            var tw = Math.min(W * 0.9, g.measureText(capOn.text).width + cf * 1.2);
+            g.fillStyle = "rgba(15,23,42,0.72)";
+            g.beginPath(); if (g.roundRect) g.roundRect((W - tw) / 2, y - cf * 0.9, tw, cf * 1.8, cf * 0.5); else g.rect((W - tw) / 2, y - cf * 0.9, tw, cf * 1.8); g.fill();
+            g.fillStyle = "#fff"; g.fillText(capOn.text, W / 2, y, W * 0.86);
+            g.restore();
+        }
+        /** 끝 카드(2027-01-02 다1) - 날기가 끝나면 2.5초: 이름 · 거리 · 최고(기록 보기 요약과 같은 값). */
+        function drawEnd(fs) {
+            g.save();
+            g.fillStyle = "rgba(15,23,42,0.6)"; g.fillRect(0, 0, W, H);
+            g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle";
+            var y = H * 0.4;
+            if (info.name) { g.font = "bold " + Math.round(fs * 0.9) + "px sans-serif"; g.fillText(info.name, W / 2, y, W * 0.9); y += fs * 1.4; }
+            g.font = "bold " + fs + "px sans-serif";
+            g.fillText(km(c.total) + " km" + (vpTop != null ? T(" · 최고 ", " · max ") + num(vpTop) + " m" : ""), W / 2, y, W * 0.9);
+            g.font = "bold " + Math.round(fs * 0.7) + "px sans-serif";
+            g.fillText("routefly.kr", W / 2, y + fs * 1.5);
+            g.restore();
+        }
         /** 고도 그래프 - 지나온 곳은 코스 선 색으로 채우고 지금 자리에 점, 위에 최고 높이(기록 보기 그래프와 같은 모양). */
         function drawProfile(cs) {
             if (!vp) return;
@@ -1534,8 +1564,8 @@
             g.restore();
         }
         function draw() {
-            g.drawImage(src, 0, 0, W, H);
-            var fs = Math.max(26, Math.round(W / 26)), p = eleReady ? at(ec, anim.d) : null, oe = eleReady ? RF.officialEleAt(c, anim.d) : null;
+            g.drawImage(src, crop.sx, 0, crop.sw, src.height, 0, 0, W, H);
+            var fs = Math.max(26, Math.round(Math.min(W, H * 0.75) / 26)), p = eleReady ? at(ec, anim.d) : null, oe = eleReady ? RF.officialEleAt(c, anim.d) : null;
             g.save();
             g.shadowColor = "rgba(0,0,0,0.75)"; g.shadowBlur = 8;
             g.fillStyle = "#fff"; g.textBaseline = "top";
@@ -1559,9 +1589,11 @@
                 g.fillStyle = "#fff"; g.fillRect(px - 6, py - 6, pw + 12, ph2 + 12);
                 g.drawImage(on.img, px, py, pw, ph2);
             }
-            // 출처 줄(늘 - OSM ODbL · 지형 · 등산로 자료)
+            drawCap(fs);
+            if (ending) drawEnd(fs);
+            // 출처 줄(늘 - OSM ODbL · 지형 · 등산로 자료) - 끝 카드 위에도
             var cs = Math.max(16, Math.round(W / 70));
-            drawProfile(cs);
+            if (!ending) drawProfile(cs);
             g.save();
             g.font = cs + "px sans-serif"; g.textBaseline = "bottom";
             g.fillStyle = "rgba(0,0,0,0.55)"; g.fillRect(0, H - lines.length * (cs + 4) - 12, W, lines.length * (cs + 4) + 12);
@@ -1569,6 +1601,7 @@
             lines.forEach(function (l, i) { g.fillText(l, 20, H - 6 - (lines.length - 1 - i) * (cs + 4)); });
             g.restore();
         }
+        var ending = 0;   // 끝 카드를 그리기 시작한 때
         var mr = new MediaRecorder(out.captureStream(30), { mimeType: type, videoBitsPerSecond: 8000000 }), chunks = [];
         mr.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
         mr.onstop = function () {
@@ -1580,7 +1613,8 @@
         mr.start(1000);
         (function frame() {
             draw();
-            if (window.routeflyVideo.done) { setTimeout(function () { draw(); mr.stop(); }, 600); return; }
+            if (window.routeflyVideo.done && !ending) ending = performance.now();
+            if (ending && performance.now() - ending > 2500) { mr.stop(); return; }
             requestAnimationFrame(frame);
         })();
     }

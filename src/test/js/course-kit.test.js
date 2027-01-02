@@ -1240,8 +1240,18 @@ tick().then(function () {
     eq("남설악 → 희운각대피소", RF.noteTrailName(PN, "kmp-2322010401-1", "설악산(대청봉) 1코스 · 남설악탐방지원센터 → 소청대피소"), "설악산(대청봉) 1코스 · 남설악탐방지원센터 → 희운각대피소");
     // 3D 영상 모드(?video=1 - 쇼츠 마무리 3D 비행, 2026-11-20 홍TV님)
     eq("영상 모드 설정", [RF.videoOpts("?lang=ko"), RF.videoOpts("?video=1"), RF.videoOpts("?video=1&secs=15&from=0.5&to=0.9&sat=1"), RF.videoOpts("?video=1&secs=999&from=0.8&to=0.2"), RF.videoOpts("?video=10")],
-        [null, { sat: false, secs: null, from: 0, to: 1, rec: false }, { sat: true, secs: 15, from: 0.5, to: 0.9, rec: false }, { sat: false, secs: 120, from: 0, to: 1, rec: false }, null]);
+        [null, { sat: false, secs: null, from: 0, to: 1, rec: false, tall: false }, { sat: true, secs: 15, from: 0.5, to: 0.9, rec: false, tall: false }, { sat: false, secs: 120, from: 0, to: 1, rec: false, tall: false }, null]);
     eq("영상 모드 - 내 기록 영상 만들기(rec=1)", RF.videoOpts("?video=1&rec=1&secs=40").rec, true);
+    // 3D 비행 영상 다듬기(2027-01-02 다1): 세로(쇼츠) 자르기 · 지나는 곳 자막
+    eq("세로 영상 주소", [RF.videoOpts("?video=1&rec=1&tall=1").tall, RF.videoTallUrl("index.html?video=1&rec=1&secs=40#c=g1"), RF.videoTallUrl("index.html?video=1")],
+        [true, "index.html?video=1&rec=1&secs=40&tall=1#c=g1", "index.html?video=1&tall=1"]);
+    eq("세로 자르기 - 넓은 PC 화면은 가운데 9:16, 이미 좁으면 그대로", [RF.videoCrop(1920, 1080, true), RF.videoCrop(1920, 1080, false), RF.videoCrop(1080, 2340, true)],
+        [{ sx: 656, sw: 608, W: 608, H: 1080 }, { sx: 0, sw: 1920, W: 1920, H: 1080 }, { sx: 0, sw: 1080, W: 886, H: 1920 }]);
+    var vc = { lat: [37.0, 37.001, 37.002, 37.003], lon: [128.0, 128.0, 128.0, 128.0], dist: [0, 111, 222, 333], total: 333,
+        pois: [{ name: "갈림길", dist_m: 100, off_route_m: 5 }, { name: "먼 주차장", dist_m: 0, off_route_m: 400 }, { name: "대청봉", dist_m: 330, off_route_m: 10, ele_m: 1708, ele_official: true }] };
+    eq("지나는 곳 자막 - 들머리 빼고 · 명산이 150m 안 지점을 이김 · 공식 높이만", RF.videoCaps(vc, [{ id: "설악산", name: "설악산 대청봉", lat: 37.003, lon: 128.0 }, { name: "먼 산", lat: 38, lon: 128 }], { "설악산": 1708, "먼 산": 900 }, false),
+        [{ d: 100, text: "갈림길" }, { d: 333, text: "▲ 설악산 대청봉 1,708 m" }]);
+    eq("자막 - 명산 자료가 없으면 지점 이름 · 높이", RF.videoCaps(vc, [], {}, false), [{ d: 100, text: "갈림길" }, { d: 330, text: "대청봉 1,708 m" }]);
     (function () {
         // GPX · 자르기에 쓰는 기록(한국 시각 2026-11-22 10:00 부터 20분, 점 셋)
         var KST = function (y, mo, d, h, mi, se) { return Date.UTC(y, mo - 1, d, h - 9, mi, se); };

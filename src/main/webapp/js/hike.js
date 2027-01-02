@@ -2538,7 +2538,12 @@
         try {
             var f = RF.flyStart(rec, EN);
             if (f.short) { hAlert(f.short); return; }
-            hAlert(f.msg, { ok: T("시작", "Start") }).then(function () { location.href = f.url; });
+            hAlert(f.msg, { ok: T("시작", "Start") }).then(function () {
+                // 넓은 화면(PC · 폰 가로)은 영상 모양을 고름 - 세로(쇼츠)면 가운데 9:16 만(2027-01-02 다1)
+                if (window.innerWidth <= window.innerHeight) { location.href = f.url; return; }
+                hAsk(T("영상 모양을 골라 주세요.", "Choose the video shape."), { ok: T("▯ 세로(쇼츠)", "▯ Vertical (Shorts)"), cancel: T("▭ 가로", "▭ Landscape") })
+                    .then(function (tall) { location.href = tall ? RF.videoTallUrl(f.url) : f.url; });
+            });
         } catch (e) { hAlert(T("영상을 준비하지 못했습니다: ", "Could not prepare the video: ") + (e && e.message || e)); }
     }
     /** 3D 화면이 만든 영상(rf-video "last")을 저장 - 한 번 저장하면 지움(기록 보기와 같은 RF.videoReady). */

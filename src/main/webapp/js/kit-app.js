@@ -1719,7 +1719,46 @@
         var from = Math.min(Math.max(num("from") || 0, 0), 1), to = num("to") == null ? 1 : Math.min(Math.max(num("to"), 0), 1), secs = num("secs");
         if (to <= from) { from = 0; to = 1; }
         // rec - 내 기록 3D 비행을 이 화면에서 영상 파일로 만듦(2026-11-22 홍TV님 - 유튜버용, app.js videoRecord)
-        return { sat: /[?&]sat=1(&|$)/.test(q), secs: secs == null ? null : Math.min(Math.max(secs, 3), 120), from: from, to: to, rec: /[?&]rec=1(&|$)/.test(q) };
+        // tall - 세로(쇼츠 9:16)로 잘라 찍음(2027-01-02 발전 검토 다1 - 넓은 PC 화면에서도 쇼츠 모양)
+        return { sat: /[?&]sat=1(&|$)/.test(q), secs: secs == null ? null : Math.min(Math.max(secs, 3), 120), from: from, to: to, rec: /[?&]rec=1(&|$)/.test(q), tall: /[?&]tall=1(&|$)/.test(q) };
+    }
+
+    /**
+     * 순수 함수 - 3D 비행 영상 그림 크기(2027-01-02 다1). w · h - 지도 그림(픽셀), tall - 세로(쇼츠 9:16)로 가운데를 잘라 씀(화면이 이미 그보다 좁으면 그대로).
+     * 돌려줌 {sx, sw, W, H} - 지도에서 가져올 가로 자리 · 폭, 영상 크기(긴 쪽 1920 까지 · 짝수).
+     */
+    function videoCrop(w, h, tall) {
+        var sw = tall && w * 16 > h * 9 ? Math.round(h * 9 / 16) : w, sx = Math.round((w - sw) / 2), k = Math.min(1, 1920 / Math.max(sw, h));
+        return { sx: sx, sw: sw, W: Math.round(sw * k / 2) * 2, H: Math.round(h * k / 2) * 2 };
+    }
+
+    /**
+     * 순수 함수 - 3D 비행 영상의 지점 자막(2027-01-02 다1 - 지나는 곳 이름이 영상에 없었음). 코스 지점(c.pois - 경로에서 먼 들머리 · 입구 isAccess 는 뺌)과
+     * 100대 명산 정상(peaks [{name, lat, lon}] · elev {id 또는 이름: 공식 높이} - 코스 점에서 80m 안일 때만). 높이는 공식 값만(지점 ele_official · 명산 elev).
+     * 돌려줌 [{d(코스 거리 m), text}] 거리 차례. 150m 안에 둘이면 명산을 남김, 같은 글은 한 번.
+     */
+    function videoCaps(c, peaks, elev, en) {
+        var out = [], nm = function (x) { return en ? enName(x) : String(x); };
+        ((c && c.pois) || []).forEach(function (p) {
+            var n = String(p.name || "").trim();
+            if (!n || p.dist_m == null || isAccess(p)) return;
+            out.push({ d: +p.dist_m, text: nm(n) + (p.ele_official && p.ele_m != null ? " " + num(+p.ele_m) + " m" : ""), peak: false });
+        });
+        (peaks || []).forEach(function (pk) {
+            var e = elev && elev[pk.id || pk.name], bi = -1, bd = 80;
+            if (e == null || !c || !c.lat) return;
+            for (var i = 0; i < c.lat.length; i++) { var x = distM(pk.lat, pk.lon, c.lat[i], c.lon[i]); if (x <= bd) { bd = x; bi = i; } }
+            if (bi >= 0) out.push({ d: c.dist[bi], text: "▲ " + nm(pk.name) + " " + num(+e) + " m", peak: true });
+        });
+        out.sort(function (a, b) { return a.d - b.d; });
+        var kept = [], seen = {};
+        out.forEach(function (x) {
+            if (seen[x.text]) return;
+            var last = kept[kept.length - 1];
+            if (last && x.d - last.d < 150) { if (x.peak && !last.peak) { delete seen[last.text]; kept[kept.length - 1] = x; seen[x.text] = 1; } return; }
+            kept.push(x); seen[x.text] = 1;
+        });
+        return kept.map(function (x) { return { d: x.d, text: x.text }; });
     }
 
     function isTopName(name) { return /(봉|산|령|재|고개|峰|정상)(\s*\(.*\))?$/.test(String(name || "").trim()); }
@@ -2645,6 +2684,8 @@
         storedGpx: storedGpx,
         isAccess: isAccess,
         videoOpts: videoOpts,
+        videoCrop: videoCrop,
+        videoCaps: videoCaps,
         reverseCourse: reverseCourse,
         infoText: infoText,
         parkOf: parkOf,

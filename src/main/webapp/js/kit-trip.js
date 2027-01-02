@@ -957,8 +957,8 @@
             photos: notes.filter(function (n) { return n.photo; }).map(function (n) { return { lat: n.lat, lon: n.lon, photo: n.photo }; }) }));
         var secs = Math.max(20, Math.min(60, Math.round(rc.total / 250)));
         return { secs: secs, url: "index.html?video=1&rec=1&secs=" + secs + (en ? "&lang=en" : "") + "#c=" + encodeURIComponent(id),
-            msg: L("3D 화면에서 " + secs + "초 동안 날며 영상을 만들고 이 화면으로 돌아옵니다. 화면을 켜 둔 채 기다려 주세요. 영상 모양은 지금 화면 모양 그대로입니다(폰을 세로로 들면 세로 영상).",
-                "The 3D screen flies for " + secs + " s while recording, then comes back to this screen. Keep the screen on. The video has the shape of your screen (hold the phone upright for a vertical video).") };
+            msg: L("3D 화면에서 " + secs + "초 동안 날며 영상을 만들고 이 화면으로 돌아옵니다. 화면을 켜 둔 채 기다려 주세요. 영상 모양은 지금 화면 모양 그대로입니다(폰을 세로로 들면 세로 영상, 넓은 화면은 세로(쇼츠) · 가로를 고름).",
+                "The 3D screen flies for " + secs + " s while recording, then comes back to this screen. Keep the screen on. The video has the shape of your screen (hold the phone upright for a vertical video; on a wide screen you choose vertical (Shorts) or landscape).") };
     }
 
     /** 기록의 위치 셈 {fix: 받은 위치, poor: 오차 100m 넘어 안 씀, jump: 튐, acc · near: 기록에 안 넣음} - 숫자만, 없으면 null. */
@@ -1879,6 +1879,12 @@
      */
     function isAccess(p) { return +p.off_route_m > (isTopName(p.name) ? 160 : 100); }
 
+    /** 순수 함수 - 영상 주소를 세로(쇼츠)로: # 앞에 &tall=1. */
+    function videoTallUrl(url) {
+        var u = String(url || ""), i = u.indexOf("#");
+        return i < 0 ? u + "&tall=1" : u.slice(0, i) + "&tall=1" + u.slice(i);
+    }
+
     function isTopName(name) { return /(봉|산|령|재|고개|峰|정상)(\s*\(.*\))?$/.test(String(name || "").trim()); }
 
     /** 순수 함수 - 길 → GPX 1.1 글(이름 · 종류 · 점마다 높이 · 시각이 있으면). */
@@ -2578,6 +2584,7 @@
         gpxRecord: gpxRecord,
         gpxId: gpxId,
         storeGpx: storeGpx,
+        videoTallUrl: videoTallUrl,
         infoText: infoText,
         baseStyle: baseStyle,
         keyTap: keyTap,

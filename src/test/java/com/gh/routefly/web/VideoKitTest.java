@@ -78,7 +78,7 @@ public class VideoKitTest {
             && read("src/main/webapp/js/kit-app.js").contains("function videoRelief(ele)"));
         assertTrue("3D 영상 오른쪽 아래 고도 그래프 - 지금 자리까지 색이 참(2026-11-25 홍TV님, 점은 course-kit.test.js videoProfile)",
             app.contains("vp = RF.videoProfile(ec.dist, ec.ele, ec.total, 400);") && app.contains("var done = Math.max(0, Math.min(1, anim.d / c.total)), cx = gx + done * gw;")
-            && app.contains("var cs = Math.max(16, Math.round(W / 70));\n            drawProfile(cs);"));
+            && app.contains("var cs = Math.max(16, Math.round(W / 70));\n            if (!ending) drawProfile(cs);"));
         assertTrue("그래프 \"최고\" 는 요약 \"가장 높은 곳\" 과 같은 RF.recordHighest - 기록 보기 · 3D 영상 모두, 영상 해발도 정상 50m 안은 공식 높이(2026-11-25 홍TV님 \"일치해야지\")",
             read("src/main/webapp/js/trip.js").contains("top: RF.recordHighest(rc, famRaw ? famRaw.peaks : [], famRaw ? famRaw.elev : {}) });")
             && read("src/main/webapp/js/trip.js").contains("drawProf();   // 그래프 \"최고\" 도 같은 값으로")
