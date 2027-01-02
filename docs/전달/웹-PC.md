@@ -3972,3 +3972,8 @@ PC 할 것: 전체 테스트 통과 확인 → war → 운영 배포 + 로컬 �
 ## 웹-547 (2027-01-02) PC-441 답 - 테스트만 부르던 initialize(String) 뺌
 - McpServlet.initialize(String) 을 지우고 테스트 두 곳(McpSafetyCardTest · McpSourceTest 본문)은 initialize(null, false). 동작은 그대로, 테스트 905.
 - 웹-546(운영 배포)에 이 커밋도 함께 올려 주세요(홍TV님 "확인 뒤 운영 배포" 그대로 - 로컬 확인 뒤).
+
+## 웹-548 (2027-01-02) 홍TV님 "이거 해줘" - 📢 소식 "AI 앱에 루트플라이 붙이는 법"(한 · 영)
+- data/news.json 맨 앞 ai-connect(title · body · title_en · body_en). PlayMCP 길(docs/mcp.md 4장 - 홍TV님 화면으로 적은 메뉴) · 주소를 직접 넣는 길(https://routefly.kr/routefly/api/mcp, 메뉴 이름은 앱마다 다를 수 있다고 적음) · 카드 · 119.
+- NewsPageTest 본문: 맨 위 한 줄이 새 글. 테스트 905.
+- PC 할 것: 로컬 배포(저절로 - news.json 이라 NewsServlet 재로드) → /news/#ai-connect · /en/news/#ai-connect · /m/ 맨 위 한 줄. 운영 배포는 홍TV님 "배포해" 뒤(웹-547 과 함께).

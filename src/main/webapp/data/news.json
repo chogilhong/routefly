@@ -1,5 +1,13 @@
 [
   {
+    "id": "ai-connect",
+    "date": "2027-01-02",
+    "title": "🤖 AI 앱에 루트플라이 붙이는 법",
+    "body": "Claude · ChatGPT · Gemini 같은 AI 앱에 루트플라이를 한 번 붙여 두면,\n\"루트플라이로 지리산 오늘 산행 안전 알려줘\" 처럼 물을 때 루트플라이가 기상특보 · 레이더 비 · 산불위험 · 응급실 · 코스를 찾아 답해요.\n붙이지 않고 물으면 AI 가 루트플라이를 부르지 않고 다른 곳에서 찾은 내용으로 답해요.\n\n가장 쉬운 길 - 카카오 PlayMCP(카카오 로그인)\n1) PlayMCP 루트플라이 페이지를 열고 '도구함에 추가'\nhttps://playmcp.kakao.com/mcp/125955745366802560\n2) PlayMCP 'AI 채팅' 에서 바로 물어봐도 되고,\nClaude 는 설정 > 커넥터 > 탐색 > PlayMCP > 연결,\nChatGPT 는 Plugins > + 에서 이름 PlayMCP · MCP 서버 주소 https://playmcp.kakao.com/mcp · 인증 OAuth 로 만든 뒤 카카오 로그인\n\n주소를 직접 넣는 길 - 로그인 없음\nClaude 의 사용자 지정 커넥터 · Gemini 의 맞춤 앱 · ChatGPT 의 플러그인(앱)에 아래 주소를 넣어요.\nhttps://routefly.kr/routefly/api/mcp\n메뉴 이름은 앱 판과 계정에 따라 조금 다를 수 있어요.\n\nClaude · ChatGPT 에서는 산행 안전 답이 루트플라이 카드로 보일 수 있어요. 카드가 안 보이면 연결을 껐다 켜고 새 대화에서 다시 물어보세요.\nAI 가 답을 줄이거나 바꿔 말할 수 있으니, 산에 가기 전에는 루트플라이 산 페이지와 기상청 특보도 함께 보세요. 위급하면 119.",
+    "title_en": "🤖 How to connect routefly to your AI app",
+    "body_en": "Connect routefly once to an AI app such as Claude, ChatGPT or Gemini.\nThen when you ask something like \"Use routefly: is it safe to hike Jirisan today?\", routefly looks up weather warnings, radar rain, wildfire risk, emergency rooms and trails to answer.\nIf it is not connected, the AI does not call routefly and answers from other sources.\n\nEasiest way - Kakao PlayMCP (Kakao login)\n1) Open the routefly page on PlayMCP and choose 'Add to toolbox' (도구함에 추가)\nhttps://playmcp.kakao.com/mcp/125955745366802560\n2) Ask right away in PlayMCP 'AI chat', or\nin Claude: Settings > Connectors > Browse > PlayMCP > Connect,\nin ChatGPT: Plugins > +, name PlayMCP, MCP server URL https://playmcp.kakao.com/mcp, authentication OAuth, then Kakao login\n\nAdding the address directly - no login\nAdd the address below as a custom connector in Claude, a custom app in Gemini or a plugin (app) in ChatGPT.\nhttps://routefly.kr/routefly/api/mcp\nMenu names may differ a little by app version and account.\n\nIn Claude and ChatGPT the hiking safety answer may show as a routefly card. If you do not see it, turn the connection off and on and ask again in a new chat.\nAnswers are in Korean. The AI may shorten or reword them, so before you go, also check the routefly mountain page and the KMA warnings. In an emergency call 119."
+  },
+  {
     "id": "newyear-2027",
     "date": "2027-01-01",
     "title": "🌅 2027 정미년, 새해 복 많이 받으세요",
