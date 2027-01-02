@@ -200,6 +200,7 @@ public class SafetyServlet extends HttpServlet {
             return t == null ? null : warn(t);
         });
         if (warn != null) out.add("warn", mark(warn, warnSidos(at, sidos)));
+        if (ulleung(at[0], at[1])) out.addProperty("warn_area", "울릉도");   // 특보 글의 곳 이름도 울릉도로(경상북도라 하면 경북 전체 특보로 읽힘 - PC-434, 홍TV님 "작업해")
         out.addProperty("source", "국립중앙의료원 · 산림청 · 기상청");
         return out;
     }
@@ -443,6 +444,7 @@ public class SafetyServlet extends HttpServlet {
 
     /** 순수 함수 - 안전 답의 시도 글: 여럿이면 줄임을 " · " 로("경남 · 전남 · 전북"), 하나면 그 이름, 모르면 null. */
     static String place(JsonObject sf) {
+        if (sf.has("warn_area")) return sf.get("warn_area").getAsString();   // 울릉도 - warnSidos 와 같은 곳
         if (sf.has("sidos") && sf.get("sidos").isJsonArray()) {
             List<String> s = new ArrayList<>();
             for (JsonElement e : sf.getAsJsonArray("sidos")) s.add(shortSido(e.getAsString()));

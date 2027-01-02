@@ -305,7 +305,7 @@ final class McpMore {
                 if (l.has("mine") && l.get("mine").getAsBoolean()) mine.add(SafetyServlet.lineText(l, str(l, "type")));
             }
             String where = SafetyServlet.place(o);
-            String at = where == null ? "이 산 시도" : "이 산 시도(" + where + ")";   // 여러 시도에 걸친 산은 들머리 시도까지(2027-01-01)
+            String at = where == null ? "이 산 시도" : (o.has("warn_area") ? "이 산 지역(" : "이 산 시도(") + where + ")";   // 울릉도는 시도가 아니라 지역(PC-434)   // 여러 시도에 걸친 산은 들머리 시도까지(2027-01-01)
             t.append("- 기상특보: ").append(mine.isEmpty() ? (!o.has("sido") ? "이 산 시도를 지금 확인하지 못함 - 전국 특보에서 이 산 지역을 확인하세요" : o.has("sidos_partial") ? at + "에는 특보 없음 - 들머리 일부 시 · 도는 확인하지 못함(기상청 특보 화면에서 확인)" : at + "에 발효 중인 특보 없음") : "⚠ " + at + "에 " + String.join(" · ", mine) + " 발효 중").append('\n');
             if (!mine.isEmpty() && closeLine != null) t.append(closeLine);
             if (!all.isEmpty() || !o.has("sido")) t.append("- 전국 특보: ").append(all.isEmpty() ? "없음" : String.join(" · ", all)).append(" (지역은 https://www.weather.go.kr/w/special-report/overall.do)\n");

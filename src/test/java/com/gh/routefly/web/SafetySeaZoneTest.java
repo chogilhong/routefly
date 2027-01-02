@@ -46,5 +46,15 @@ public class SafetySeaZoneTest {
         double[] palgong = {36.0166, 128.6948};
         assertEquals("육지 경북은 그대로", List.of("경상북도"), SafetyServlet.warnSidos(palgong, List.of("경상북도")));
         assertTrue(line(SafetyServlet.mark(w, List.of("경상북도")), "강풍주의보").get("mine").getAsBoolean());
+        // 글의 곳 이름도 울릉도(PC-434 - "경상북도에 강풍주의보" 는 경북 전체로 읽힘)
+        JsonObject sf = new JsonObject();
+        sf.addProperty("sido", "경상북도");
+        sf.addProperty("warn_area", "울릉도");
+        sf.add("warn", u);
+        assertEquals("울릉도", SafetyServlet.place(sf));
+        assertTrue(McpMore.safetyText(sf, null), McpMore.safetyText(sf, null).contains("⚠ 이 산 지역(울릉도)에 강풍주의보 발효 중"));
+        assertTrue(NowBlock.block("성인봉", sf, null, java.time.LocalDateTime.of(2026, 10, 18, 19, 0), false).contains("울릉도에 강풍주의보 발효 중"));
+        String sv = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("src/main/java/com/gh/routefly/web/SafetyServlet.java")), java.nio.charset.StandardCharsets.UTF_8);
+        assertTrue("안전 답이 울릉도면 warn_area", sv.contains("if (ulleung(at[0], at[1])) out.addProperty(\"warn_area\", \"울릉도\");"));
     }
 }
