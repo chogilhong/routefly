@@ -45,9 +45,11 @@ public class NowRefreshTest {
         assertFalse("줄이 없으면 html 없음", NowServlet.answer(ji, new NowBlock.Got(null, null, true), now, false).has("html"));
 
         assertTrue("/api 라 요청 제한을 받음", SecurityFilter.limited("/api/now"));
-        for (String[] f : new String[][] {{"src/main/webapp/js/mountain.js", "\"../api/now?m=\""}, {"src/main/webapp/js/mountain-en.js", "\"../../api/now?en=1&m=\""}}) {
+        // 한 · 영 한 벌 mountain-both.js(2027-01-02 마4) - 뿌리는 <html lang> 으로 ../ · ../../, 영어는 en=1
+        for (String[] f : new String[][] {{"src/main/webapp/js/mountain-both.js", "ROOT + \"api/now?\" + L(\"\", \"en=1&\") + \"m=\""}}) {
             String js = read(f[0]);
-            assertTrue(f[0], js.contains("fetch(" + f[1] + " + encodeURIComponent(key)).then("));
+            assertTrue(f[0], js.contains("fetch(" + f[1] + " + encodeURIComponent(key)).then(") && js.contains("ROOT = EN ? \"../../\" : \"../\""));
+            assertTrue("두 페이지가 붙임", read("src/main/java/com/gh/routefly/web/MountainServlet.java").contains("AssetVersion.of(\"js/mountain-both.js\")") && read("src/main/java/com/gh/routefly/web/MountainEn.java").contains("AssetVersion.of(\"js/mountain-both.js\")"));
             assertTrue("창이 숨어 있으면 묻지 않음 · 5분", js.contains("if (document.hidden || Date.now() - last < EVERY) return;") && js.contains("var EVERY = 5 * 60000"));
             assertTrue("서버 글이 지금 칸일 때만 바꿔 끼움", js.contains("if (!sec || sec.id !== \"now\") return;"));
             assertTrue("PC-354: 칸이 있으면 다 받은 글일 때만", js.contains("if (old && !j.done) {"));

@@ -2330,7 +2330,7 @@ public class MountainServlet extends HttpServlet {
                 + "<p class=\"support\" id=\"support\" hidden></p>"   // ☕ 후원(설정 donate.url 이 있을 때만 mountain.js 가 보임)
                 + "<p class=\"brand\"><a href=\"" + b + "/m/\"><img src=\"" + b + "/img/logo-dark.svg\" alt=\"routefly\" width=\"160\" height=\"50\"></a></p>"   // 로고만 - "🥾 따라가기 ›" 는 공통 메뉴 탭과 겹쳐 뺌(2026-12-06 홍TV님)
                 + "<p class=\"copy\">© 2026 홍TV · routefly. 코스 · 지도 자료의 권리는 위 출처에 있습니다.</p></main>"   // 저작권 표시(2026-10-17 홍TV님)
-                + (scripts ? "<script src=\"" + b + "/" + AssetVersion.of("js/kit-m.js") + "\"></script><script src=\"" + b + "/" + AssetVersion.of("js/safe-card.js") + "\"></script><script src=\"" + b + "/" + AssetVersion.of("js/mountain.js") + "\"></script>" : "")
+                + (scripts ? "<script src=\"" + b + "/" + AssetVersion.of("js/kit-m.js") + "\"></script><script src=\"" + b + "/" + AssetVersion.of("js/safe-card.js") + "\"></script><script src=\"" + b + "/" + AssetVersion.of("js/mountain-both.js") + "\"></script><script src=\"" + b + "/" + AssetVersion.of("js/mountain.js") + "\"></script>" : "")
                 + "<script src=\"" + b + "/" + AssetVersion.of("js/app-store.js") + "\"></script>"
                 + "<script src=\"" + b + "/" + AssetVersion.of("js/app-perm.js") + "\"></script>"   // 앱 접근권한 사전 안내 - 앱은 처음에 이 코스 모음(m/)으로 열림(early.js), 앱 안에서만 처음 한 번(2026-11-10 원스토어 검증 의견)
                 + "<script src=\"" + b + "/" + AssetVersion.of("js/nav.js") + "\"></script>"   // 공통 메뉴(폰 아래 탭 · 넓은 화면 위쪽 줄, 2026-12-06 홍TV님 "1, A 로")

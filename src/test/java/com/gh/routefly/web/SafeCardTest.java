@@ -101,6 +101,6 @@ public class SafeCardTest {
         assertTrue(more.contains("SafeCard.text(o, wxOf(api, at), LocalDateTime.now(WeatherServlet.KST))"));
         String mjs = new String(Files.readAllBytes(Paths.get("src/main/webapp/js/mountain.js")), StandardCharsets.UTF_8);
         assertTrue(mjs.contains("j.tool === \"hiking_safety\" && window.RFSafeCard ? RFSafeCard.build(j.text"));
-        assertTrue("🕒 칸 갖고 갈 것 체크는 이 기기에", mjs.contains("RFSafeCard.keepGear(g, key)"));
+        assertTrue("🕒 칸 갖고 갈 것 체크는 이 기기에(한 · 영 한 벌 mountain-both.js, 2027-01-02 마4)", new String(Files.readAllBytes(Paths.get("src/main/webapp/js/mountain-both.js")), StandardCharsets.UTF_8).contains("RFSafeCard.keepGear(g, L(\"\", \"en-\") + key)"));
     }
 }

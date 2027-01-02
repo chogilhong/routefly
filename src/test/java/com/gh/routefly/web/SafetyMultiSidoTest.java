@@ -99,7 +99,7 @@ public class SafetyMultiSidoTest {
         assertTrue(read("main/java/com/gh/routefly/web/MountainEn.java").contains(".append(MountainServlet.moreAttr(peak, courses)).append(\"><h2>Weather"));
         assertTrue(read("main/java/com/gh/routefly/web/NowServlet.java").contains("String more = SafetyServlet.heads(SafetyServlet.headKey(peak));"));
         assertTrue(read("main/java/com/gh/routefly/web/McpMore.java").contains("api.apply(\"/api/safety?\" + at + moreParam(p, courseRows(api, lat, lon)))"));
-        for (String f : new String[] {"mountain.js", "mountain-en.js"}) {
+        for (String f : new String[] {"mountain-both.js"}) {   // 한 · 영 한 벌(2027-01-02 마4)
             String js = read("main/webapp/js/" + f);
             assertTrue(f, js.contains("(box.getAttribute(\"data-m\") ? \"&m=\" + encodeURIComponent(box.getAttribute(\"data-m\")) : \"\")"));
             assertFalse(f, js.contains("data-more"));

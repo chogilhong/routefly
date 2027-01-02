@@ -88,7 +88,7 @@ public class CheckupRound10Test {
         assertTrue("G4 - 주석이 제자리", hike.contains("/** 위치 한 번 - 코스에 맞추고 화면을 고칩니다. */\n    function onFix(pos) {"));
         String rain = read("src/main/java/com/gh/routefly/web/RainServlet.java");
         assertTrue(rain.contains("resp.setHeader(\"Cache-Control\", \"no-store\");") && !rain.contains("Json.ok("));
-        for (String f : new String[] {"mountain.js", "mountain-en.js", "tools.js"}) {
+        for (String f : new String[] {"mountain-both.js", "tools.js"}) {
             assertTrue("A12 " + f, read("src/main/webapp/js/" + f).contains("j.unavailable && !j.rain"));
         }
     }

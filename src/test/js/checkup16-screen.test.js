@@ -449,7 +449,7 @@ function mapEarly(attrs, hash) {
     eq("보이기 전에는 안 부르고, 가까이 오면 한 번(15차 D7)", [before, far, n, obs[0].off, obs[0].o.rootMargin], [0, 0, 1, true, "300px"]);
     var M = read("js/mountain.js"), E = read("js/mountain-en.js");
     eq("한국어 · 영어 산 페이지 날씨 · 안전 모두 whenSeen", [/RF\.whenSeen\(box, ok\); \}\)\.then\(function \(\) \{\n        return fetch\("\.\.\/api\/wx/.test(M), /RF\.whenSeen\(box, ok\); \}\)\.then\(function \(\) \{\n        return fetch\("\.\.\/\.\.\/api\/wx/.test(E),
-        M.indexOf("window.RF.whenSeen(sec, go);") > 0, E.indexOf("window.RF.whenSeen(sec, go);") > 0], [true, true, true, true]);
+        read("js/mountain-both.js").indexOf("window.RF.whenSeen(sec, go);") > 0, !/api\/safety/.test(M + E)], [true, true, true, true]);   // 안전 칸은 한 · 영 한 벌 mountain-both.js(2027-01-02 마4)
 })();
 
 // ---- 16차 K8 · K9 · K13 · K14: 찾은 코스가 없을 때 · 키보드 · 화면 읽기

@@ -3,24 +3,7 @@
  * 한국어 화면(js/mountain.js)과 같은 자료를 영어로. 이 페이지는 /en/m/ 아래라 앱 뿌리는 두 단계 위(../../).
  */
 (function () {
-    // 🧗 가파른 산 순위에서 왔으면(?from=steep1 · steep2) "‹ 코스 모음" 이 그 표를 펼친 순위로(2026-10-18 홍TV님: 100대 명산 목록으로 갔음)
-    var fromSteep = /[?&]from=(steep[12])(?:&|$)/.exec(location.search), crumbA = document.querySelector(".crumb > a");
-    if (fromSteep && crumbA) crumbA.href = "./?open=" + fromSteep[1] + "#steep";
-    // 순위의 가장 가파른 코스(?c=코스 id) - 그 코스를 코스 목록 맨 위로 올리고 표시(2026-11-28 홍TV님 "그 코스가 뭔지 알려줘야" - 23개 가운데 어느 것인지 몰랐음).
-    // 접힌 코스 칸은 주소의 #trails 로 RF.foldOne 이 폄. mountain.js · mountain-en.js 같은 셈(둘 다 고침)
-    var stC = fromSteep && /[?&]c=([^&#]+)/.exec(location.search), stList = document.querySelector(".cs");
-    if (stC && stList) {
-        var stId = decodeURIComponent(stC[1].replace(/\+/g, " ")), stLi = [].filter.call(stList.children, function (x) { return x.getAttribute("data-id") === stId; })[0];
-        if (stLi) {
-            stList.insertBefore(stLi, stList.firstChild);
-            stLi.classList.add("stHi");
-            var stTag = document.createElement("span");
-            stTag.className = "stTag";
-            stTag.textContent = "🧗 Steepest trail";
-            var stB = stLi.querySelector("b");
-            if (stB) stB.appendChild(stTag);
-        }
-    }
+    // 🧗 가장 가파른 코스 표시 · ⛑️ 안전 칸 · 🕒 지금 칸 새 글은 js/mountain-both.js(한 · 영 한 벌, 2027-01-02 마4)
     // 코스 모음 첫 화면 검색칸(2026-11-07 전체 점검 2단계): 목록에 있는 산 이름이면 그 산 페이지로, 아니면 따라가기 검색(form 그대로 - 스크립트가 없어도 감)
     var mSearch = document.querySelector("form.mSearch"), FIND_WAIT_MS = 3000;
     if (mSearch && window.RF && window.RF.peakHref) mSearch.addEventListener("submit", function (e) {
@@ -205,19 +188,6 @@
     var box = document.getElementById("wx"), out = document.getElementById("wxBody"), cs = document.querySelector(".cs");
     if (!box || !out) return;
     var lat = +box.getAttribute("data-lat"), lon = +box.getAttribute("data-lon");
-    // ⛑️ 오늘의 산행 안전(api/safety - 2026-10-18 홍TV님) - 정상 자리로. 화면에 보일 때 한 번 받음(검색 로봇 · 위에서 나간 사람은 안 부름)
-    (function () {
-        var sec = document.getElementById("safe"), ul = document.getElementById("sfList"), er = document.getElementById("sfEr");
-        if (!sec || !ul || !window.RF.safetyRender) return;
-        var go = function () {
-            fetch("../../api/safety?lat=" + lat.toFixed(4) + "&lon=" + lon.toFixed(4) + (box.getAttribute("data-m") ? "&m=" + encodeURIComponent(box.getAttribute("data-m")) : "")).then(function (r) { return r.json(); }).then(function (j) {
-                if (!j || j.unavailable && !j.rain) { sec.hidden = true; return; }   // rain row even without the public key (review 10 A12)
-                window.RF.safetyRender(ul, er, j, true, 3);
-                if (!er.children.length) er.previousElementSibling.hidden = true;
-            }).catch(function () { ul.innerHTML = ""; var li = document.createElement("li"); li.textContent = "Could not load safety info right now."; ul.appendChild(li); });
-        };
-        window.RF.whenSeen(sec, go);
-    })();
     var rise = RF.sunrise(Date.now() + 86400000, lat, lon);
     if (cs && rise) Array.prototype.forEach.call(cs.children, function (li) {
         var span = li.querySelector("span");
@@ -337,30 +307,4 @@
         addMid();
         draw();
     }).catch(function () { show([sunLine(Date.now()), "Weather is not available right now."]); });
-})();
-// 🕒 지금 칸 - 화면이 보이는 동안 5분마다 새 글(2027-01-01 홍TV님 "권하는대로 하자" - 웹소켓 대신, 창이 숨어 있으면 묻지 않음). 서버 글(NowServlet · NowBlock)을 그대로 바꿔 끼움
-(function () {
-    var wxSec = document.getElementById("wx"), key = decodeURIComponent(location.pathname.split("/").pop() || "");
-    if (!wxSec || !key || !window.fetch) return;
-    var EVERY = 5 * 60000, last = Date.now();
-    // 🎒 What to bring checks - this device only, today only (js/safe-card.js keepGear)
-    function gear() { var g = document.querySelector("#now .scGear"); if (g && window.RFSafeCard) RFSafeCard.keepGear(g, "en-" + key); }
-    gear();
-    function pull() {
-        if (document.hidden || Date.now() - last < EVERY) return;
-        last = Date.now();
-        fetch("../../api/now?en=1&m=" + encodeURIComponent(key)).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
-            if (!j || !j.html) return;
-            var box = document.createElement("div"), old = document.getElementById("now");
-            box.innerHTML = j.html;
-            var sec = box.firstElementChild;
-            if (!sec || sec.id !== "now") return;
-        if (old && !j.done) { last = Date.now() - EVERY + 60000; return; }   // 칸이 있으면 다 받은 글일 때만 바꿈(PC-354 - 바깥이 느려 줄이 빠진 글로 줄지 않게), 1분 뒤 다시
-            if (old) old.parentNode.replaceChild(sec, old);
-            else wxSec.parentNode.insertBefore(sec, wxSec);
-            gear();
-        }).catch(function () {});
-    }
-    setInterval(pull, 30000);
-    document.addEventListener("visibilitychange", pull);
 })();

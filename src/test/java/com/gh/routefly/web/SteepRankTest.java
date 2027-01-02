@@ -203,7 +203,7 @@ public class SteepRankTest {
         SteepRank.Saved sv = SteepRank.fromJson(SteepRank.toJson(r, 1L));
         assertEquals("파일에도 코스 id", "c-77", sv.result.steepest.get(0).courseId);
         assertNull("옛 모양 파일(코스 id 칸 전)은 읽지 않고 다시 셈", SteepRank.fromJson(SteepRank.toJson(r, 1L).replace("\"v\":" + SteepRank.FILE_V + ",", "")));
-        for (String f : new String[] {"mountain.js", "mountain-en.js"}) {
+        for (String f : new String[] {"mountain-both.js"}) {   // 한 · 영 한 벌(2027-01-02 마4)
             String js = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("src/main/webapp/js/" + f)), java.nio.charset.StandardCharsets.UTF_8);
             assertTrue(f + " - ?c= 코스를 맨 위로 · 표시", js.contains("stList.insertBefore(stLi, stList.firstChild)") && js.contains("stLi.classList.add(\"stHi\")")
                     && js.contains("[?&]c=([^&#]+)") && js.contains("stTag"));
