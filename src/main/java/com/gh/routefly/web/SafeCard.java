@@ -211,7 +211,7 @@ final class SafeCard {
         List<Hour> hs = hours(we, now);
         if (!hs.isEmpty()) {
             b.append("<div class=\"scWrap\"><table class=\"scHours\"><caption>").append(en ? "Summit weather by hour" : "정상 시간대별 날씨").append("</caption><tr><th>")
-                    .append(en ? "Time</th><th>Sky</th><th>Temp</th><th>Wind</th><th>Rain</th></tr>" : "시각</th><th>하늘</th><th>기온(체감)</th><th>바람</th><th>강수확률</th></tr>");
+                    .append(en ? "Time</th><th>Sky</th><th>Temp (feels)</th><th>Wind</th><th>Rain</th></tr>" : "시각</th><th>하늘</th><th>기온(체감)</th><th>바람</th><th>강수확률</th></tr>");
             for (Hour h : hs) {
                 boolean today = h.at().toLocalDate().equals(now.toLocalDate());
                 b.append("<tr><td>").append(en ? (today ? "" : "Tmrw ") + String.format("%02d:00", h.at().getHour()) : (today ? "오늘 " : "내일 ") + h.at().getHour() + "시")

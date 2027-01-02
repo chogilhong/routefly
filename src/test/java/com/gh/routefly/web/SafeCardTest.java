@@ -93,7 +93,7 @@ public class SafeCardTest {
         assertTrue("특보 없음 띠는 중립 색(PC-450)", new String(Files.readAllBytes(Paths.get("src/main/webapp/css/mountain.css")), StandardCharsets.UTF_8).contains(".sc li.scBan.ok { border-left-color:var(--dim);"));
         assertTrue("특보 없으면 ok 띠", NowBlock.block("설악산", safety(null), wx(), NOW, false).contains("<li class=\"scBan ok\">"));
         String en = NowBlock.block("Seoraksan", safety("대설주의보"), wx(), NOW, true);
-        assertTrue(en.contains("<caption>Summit weather by hour</caption>") && en.contains("<td>12:00</td><td>Clear</td>") && en.contains("<td>Tmrw 06:00</td>") && en.contains("🎒 What to bring"));
+        assertTrue(en.contains("<caption>Summit weather by hour</caption>") && en.contains("<th>Temp (feels)</th>") && en.contains("<td>12:00</td><td>Clear</td>") && en.contains("<td>Tmrw 06:00</td>") && en.contains("🎒 What to bring"));
         assertFalse("영어 칸에 한글 없음", en.substring(en.indexOf("<div class=\"scWrap\">")).matches("(?s).*[가-힣].*"));
         // AI 창구 hiking_safety 가 붙이고, 💬 물어보기 · 카드가 같은 글을 그림
         String more = new String(Files.readAllBytes(Paths.get("src/main/java/com/gh/routefly/web/McpMore.java")), StandardCharsets.UTF_8);
