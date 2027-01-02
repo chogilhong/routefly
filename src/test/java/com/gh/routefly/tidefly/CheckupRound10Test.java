@@ -176,7 +176,7 @@ public class CheckupRound10Test {
         String html = read("src/main/webapp/tidefly.html");
         assertTrue("E7", html.contains("<meta property=\"og:title\"") && html.contains("<meta property=\"og:url\" content=\"https://routefly.kr/routefly/tidefly.html\">") && !html.contains("noindex"));   // 2026-11-18 검색에 냄(사이트맵에도)
         assertTrue("F1", js.contains("window.RF.socarLine(sc, pp && pp.socar, navigator.userAgent,") && read("src/main/webapp/js/kit-tidefly.js").contains("function socarLine("));
-        for (String f : new String[] {"mountain.js", "mountain-en.js"}) {
+        for (String f : new String[] {"mountain-both.js"}) {   // 찾기 칸은 한 · 영 한 벌(2027-01-02 마4 3단계)
             String mj = read("src/main/webapp/js/" + f);
             assertTrue("G3 " + f, mj.contains("FIND_WAIT_MS = 3000") && mj.contains("setTimeout(once(function () { if (ctl) ctl.abort(); go(); }), FIND_WAIT_MS);"));
         }

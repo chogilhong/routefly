@@ -37,7 +37,7 @@ public class FullReviewStage2Test {
 
     @Test
     public void searchScriptsWired() throws Exception {
-        for (String p : new String[] {"src/main/webapp/js/mountain.js", "src/main/webapp/js/mountain-en.js"})
+        for (String p : new String[] {"src/main/webapp/js/mountain-both.js"})   // 한 · 영 한 벌(2027-01-02 마4 3단계)
             assertTrue(p, read(p).contains("window.RF.peakHref(mSearch.elements.q.value, items)"));
         String hike = read("src/main/webapp/js/hike.js");
         assertTrue("따라가기는 ?q= 를 마지막 검색으로", hike.contains("var URL_Q = RF.urlQuery(location.search);") && hike.contains("last = { q: URL_Q, kind: \"\" }"));

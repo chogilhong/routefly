@@ -100,12 +100,13 @@ function mountainPage(file, sel, ids, fetchAnswer, now) {
     doc.createElement = function (t) { return El(t); };
     doc.createTextNode = function (t) { return { textContent: t }; };
     doc.documentElement = El("html");
+    doc.documentElement.lang = [].concat(file).some(function (f) { return /-en\.js$/.test(f); }) ? "en" : "ko";   // mountain-both.js 는 <html lang> 으로 말을 가름
     var ctx = { document: doc, RF: RF, navigator: { userAgent: "x" }, location: { search: "", pathname: "/en/m/x", href: "" }, console: console,
         sessionStorage: { setItem: function (k, v) { store[k] = v; }, getItem: function (k) { return store[k] || null; } },
         setTimeout: function (f, ms) { timers.push(ms); return 0; }, clearTimeout: function () { }, Date: now ? fixedDate(now) : Date, Promise: Promise, Math: Math, JSON: JSON, encodeURIComponent: encodeURIComponent,
         fetch: function (u) { fetches.push(u); var a = fetchAnswer && fetchAnswer(u); return a ? Promise.resolve({ ok: true, json: function () { return Promise.resolve(a); } }) : new Promise(function () { }); } };
     ctx.window = ctx;
-    vm.runInNewContext(read(file), ctx);
+    [].concat(file).forEach(function (f) { vm.runInNewContext(read(f), ctx); });   // 페이지 차례 그대로(mountain-both.js 먼저)
     return { doc: doc, fetches: fetches, store: store, body: body };
 }
 function trailList(n) {
@@ -119,7 +120,7 @@ function trailList(n) {
     var knps = JSON.parse(read("data/knps-close.json"));   // 북한산 가을철 11 ~ 12월(2022년 기록)
     var cs = trailList(5), lead = El("p", { "class": "lead" }), h1 = El("h1", { "data-park": "북한산" }), goA = El("a");   // 공원 산만 서버가 data-park(16차 K5, 한국어 페이지와 같게)
     goA.closest = function (q) { return q === ".go a" ? goA : null; };
-    var pg = mountainPage("js/mountain-en.js", { ".cs": cs, ".lead": lead, "h1[data-park]": h1 }, null, function (u) { return /knps-close/.test(u) ? knps : null; }, Date.parse("2026-11-15T03:00:00Z"));
+    var pg = mountainPage(["js/mountain-both.js", "js/mountain-en.js"], { ".cs": cs, ".lead": lead, "h1[data-park]": h1 }, null, function (u) { return /knps-close/.test(u) ? knps : null; }, Date.parse("2026-11-15T03:00:00Z"));
     var chips = cs.parentNode.children.filter(function (x) { return x.className === "days easy"; })[0];
     eq("영어 쉬운 코스 거르기 단추(15차 C6)", chips.children.map(function (b) { return b.textContent; }), ["All", "Within 2 h", "Within 4 h"]);
     chips.children[1].listeners.click[0]();

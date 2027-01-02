@@ -135,9 +135,9 @@ public class SpotsTest {
 
     @Test
     public void 코스_모음_찾기는_두_벌_모두_낚시_이름을_물음() throws Exception {
-        for (String f : new String[] {"mountain.js", "mountain-en.js"}) {
+        for (String f : new String[] {"mountain-both.js"}) {   // 한 · 영 한 벌(2027-01-02 마4 3단계) - 말은 L("ko", "en")
             String js = Files.readString(java.nio.file.Path.of("src/main/webapp/js", f), StandardCharsets.UTF_8);
-            assertTrue(f, js.contains("api/tidefly?find=") && js.contains("tidefly.html?lang=") && js.contains("mSearch.submit()"));
+            assertTrue(f, js.contains("api/tidefly?find=") && js.contains("tidefly.html?lang=\" + L(\"ko\", \"en\")") && js.contains("mSearch.submit()"));
         }
         assertFalse("위치를 보내지 않음 - 자리는 화면이 셈", Files.readString(java.nio.file.Path.of("src/main/webapp/js/tidefly.js"), StandardCharsets.UTF_8).contains("spots=1&lat"));
     }

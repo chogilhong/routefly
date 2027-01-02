@@ -107,9 +107,9 @@ public class FirstScreenSpeedTest {
                 + "</p><section id=\"near\"></section><p class=\"lead\">둘째</p>", html);
         assertEquals("기간이 아니면 그대로", "<p class=\"lead\">a</p>", MountainServlet.withFire("<p class=\"lead\">a</p>", java.time.Instant.parse("2026-07-01T00:00:00Z").toEpochMilli()));
         assertEquals("설명이 없는 화면은 그대로", "<p>a</p>", MountainServlet.withFire("<p>a</p>", autumn));
-        String js = web("js/mountain.js");
-        assertTrue("이미 있으면 스크립트가 다시 넣지 않음", js.contains("if (lead && fire && !fireP) {"));
-        assertTrue("받아 둔 옛 화면은 기간이 지나면 뺌", js.contains("if (fireP && window.RF && !fire) fireP.parentNode.removeChild(fireP);"));
+        String js = web("js/mountain-both.js");   // 한 · 영 한 벌(2027-01-02 마4 3단계)
+        assertTrue("이미 있으면 스크립트가 다시 넣지 않음", js.contains("if (!EN && lead && fire && !fireP) {"));
+        assertTrue("받아 둔 옛 화면은 기간이 지나면 뺌", js.contains("if (fireP && !fire) fireP.parentNode.removeChild(fireP);"));
     }
 
     @Test

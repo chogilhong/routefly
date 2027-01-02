@@ -24,12 +24,13 @@ public class MountainBothTest {
         String both = read("src/main/webapp/js/mountain-both.js");
         assertTrue("말 · 뿌리는 <html lang> 으로", both.contains("var EN = document.documentElement.lang === \"en\", ROOT = EN ? \"../../\" : \"../\";"));
         assertTrue("🌤 날씨 칸(2단계) - 한 · 영 같은 칸, 영어 주말 날씨도 같은 날짜 이름표", both.contains("out.appendChild(RF.wxTable(RF.wxCols(wx.hours, day, EN, 24), EN));")
-                && both.contains("window.RFMountain = { dayLabelEn: dayLabelEn };") && read("src/main/webapp/js/mountain-en.js").contains("window.RFMountain.dayLabelEn(d, t)"));
+                && both.contains("window.RFMountain = { dayLabelEn: dayLabelEn };") && both.contains("window.RFMountain.dayLabelEn(d, today)"));
         assertTrue(both.contains("L(\"🧗 가장 가파른 코스\", \"🧗 Steepest trail\")") && both.contains("window.RF.safetyRender(ul, er, j, EN, 3);") && both.contains("setInterval(pull, 30000);"));
         for (String f : new String[] {"mountain.js", "mountain-en.js"}) {
             String js = read("src/main/webapp/js/" + f);
             assertFalse(f + " - 두 벌로 다시 생기지 않게", js.contains("stList.insertBefore") || js.contains("api/safety?") || js.contains("api/now?") || js.contains("keepGear")
-                    || js.contains("api/wx?") || js.contains("function sunLine") || js.contains("RF.wxTable("));   // 🌤 날씨 칸도(2단계)
+                    || js.contains("api/wx?") || js.contains("function sunLine") || js.contains("RF.wxTable(")   // 🌤 날씨 칸도(2단계)
+                    || js.contains("mSearch.addEventListener") || js.contains("rf-fly-back") || js.contains("RF.easyOk(") || js.contains("knps-close") || js.contains("RF.sunriseStart(") || js.contains("api/weekend"));   // 3단계
         }
         // 두 페이지 모두 붙이고, 페이지 파일보다 먼저 · 오프라인 저장에도
         String ko = read("src/main/java/com/gh/routefly/web/MountainServlet.java"), en = read("src/main/java/com/gh/routefly/web/MountainEn.java");
