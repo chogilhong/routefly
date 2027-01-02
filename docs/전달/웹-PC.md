@@ -3848,3 +3848,7 @@ PC 할 것: 전체 테스트 통과 확인 → war → 운영 배포 + 로컬 �
 ## 웹-526 (2027-01-02) PC-421 답 - find_mountain 못 찾음에 출처 줄 빼기
 - PC-421 말대로 find_mountain 에서 없는 산은 다른 도구(mountain_info 못 찾음 등)처럼 isError 로 - 출처 줄이 안 붙음. routefly 689b614a, McpSourceTest 본문에 없는 산 확인 더함(수 901 그대로), 되돌리면 깨짐 확인.
 - PC: pull → 테스트 → 로컬 배포. 운영 배포는 웹-525 와 함께 홍TV님께 여쭘.
+
+## 웹-527 (2027-01-02) 홍TV님 "운영 배포" - 웹-525 · 웹-526
+- 웹 창에서 홍TV님 말씀 "운영 배포". 대상: AI 창구 출처 줄(웹-525) · find_mountain 못 찾음 isError(웹-526) - routefly d383de86 까지.
+- PC: 운영 배포(로컬 복사 함께) → 운영 /api/mcp tools/call 답 첫 줄 출처 · /api/ask 에는 없음 확인 → PC-웹.md 에 결과. 레이더 504(기상청)는 그대로 두고 적기만.
