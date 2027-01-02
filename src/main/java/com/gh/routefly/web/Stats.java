@@ -58,6 +58,8 @@ final class Stats {
     /** 그 날 광고 카드를 누른 (사람 해시 | 자리) - 한 사람이 한 자리를 여러 번 눌러도 한 번(2026-11-24). */
     private static final Set<String> adSeen = new HashSet<>();
     private static final Set<String> jsPageSeen = new HashSet<>();   // 사람 확인 순위 - "사람|화면" 하루 한 번(2026-11-26)
+    /** 그 날 기능을 쓴 (사람 해시 | 기능) - 한 사람이 같은 기능을 여러 번 써도 하루 한 번(2027-01-02 쓰임 세기). */
+    private static final Set<String> useSeen = new HashSet<>();
     private static byte[] salt = new byte[16];
     private static boolean loaded = false, dirty = false;
     /**
@@ -75,6 +77,7 @@ final class Stats {
         m.put("appSig", appSigSeen);
         m.put("ad", adSeen);
         m.put("jsPage", jsPageSeen);
+        m.put("use", useSeen);
         return java.util.Collections.unmodifiableMap(m);
     }
 
@@ -240,6 +243,36 @@ final class Stats {
         if (day == null || !jsSeen.contains(h) || adSeen.size() >= SEEN_MAX || !adSeen.add(h + "|" + area)) return false;
         if (!day.has("adClicks")) day.add("adClicks", new JsonObject());
         add(day.getAsJsonObject("adClicks"), area);
+        dirty = true;
+        return true;
+    }
+
+    /**
+     * 셀 기능(2027-01-02 홍TV님 "그럼 두 개 다 하시오" - 발전 검토: 따라가기 화면을 연 사람 가운데 실제로 산에서 쓴 사람이 몇인지 서버가 몰랐음).
+     * 화면이 보내는 것은 이 이름 하나뿐 - 위치 · 걸은 길 · 사진 · 코스 · 사람 값은 받지 않음. 이 표에 없는 이름은 세지 않음.
+     */
+    static final Map<String, String> USES = uses(
+            "follow-start", "따라가기 시작", "follow-end", "산행 끝내고 기록 남김", "gpx-open", "GPX 열기",
+            "video-make", "3D 영상 만듦", "c-follow", "코스 페이지 → 따라가기 단추", "c-safe", "코스 페이지 → 오늘 안전 단추");
+
+    private static Map<String, String> uses(String... kv) {
+        Map<String, String> m = new java.util.LinkedHashMap<>();
+        for (int i = 0; i < kv.length; i += 2) m.put(kv[i], kv[i + 1]);
+        return java.util.Collections.unmodifiableMap(m);
+    }
+
+    /**
+     * 기능 쓰임 한 번 - 그 날 "사람 확인"(화면 js 가 돈 방문자)만, 한 사람 · 한 기능 하루 한 번(아무나 되풀이해 부풀리지 못하게, adClick 과 같음). 센 것이면 true.
+     * 숫자는 "그 기능을 쓴 사람 수" - 따라가기를 하루 두 번 시작해도 한 번.
+     */
+    static synchronized boolean use(String ip, String key) {
+        load();
+        if (key == null || !USES.containsKey(key) || !today.equals(LocalDate.now(WeatherServlet.KST).toString())) return false;
+        String h = hash(ip);
+        JsonObject day = DAYS.get(today);
+        if (day == null || !jsSeen.contains(h) || useSeen.size() >= SEEN_MAX || !useSeen.add(h + "|" + key)) return false;
+        if (!day.has("uses")) day.add("uses", new JsonObject());
+        add(day.getAsJsonObject("uses"), USES.get(key));
         dirty = true;
         return true;
     }

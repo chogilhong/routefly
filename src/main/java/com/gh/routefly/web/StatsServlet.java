@@ -230,7 +230,7 @@ public class StatsServlet extends HttpServlet {
     static String page(Map<String, JsonObject> days, int n, Map<String, String> courseNames) {
         List<String> keys = new ArrayList<>(days.keySet());
         List<String> last = keys.subList(Math.max(0, keys.size() - n), keys.size());
-        Map<String, Integer> adClicks = new HashMap<>(), mountains = new HashMap<>(), enMountains = new HashMap<>(), courses = new HashMap<>(), pages = new HashMap<>(), refs = new HashMap<>(), devs = new HashMap<>(), bots = new HashMap<>(), engines = new HashMap<>();
+        Map<String, Integer> uses = new java.util.LinkedHashMap<>(), adClicks = new HashMap<>(), mountains = new HashMap<>(), enMountains = new HashMap<>(), courses = new HashMap<>(), pages = new HashMap<>(), refs = new HashMap<>(), devs = new HashMap<>(), bots = new HashMap<>(), engines = new HashMap<>();
         // 사람 확인 순위(2026-11-26 홍TV님) - 화면 js 가 돈 사람만, 한 사람 · 한 화면 하루 한 번(Stats.jsPage)
         Map<String, Integer> jsMountains = new HashMap<>(), jsEn = new HashMap<>(), jsCourses = new HashMap<>(), jsPages = new HashMap<>();
         Map<String, Integer> mcp = new HashMap<>(), mcpMountains = new HashMap<>();   // AI 창구 질문(2026-12-14 홍TV님 "진행해", Stats.mcp)
@@ -262,6 +262,7 @@ public class StatsServlet extends HttpServlet {
             if (d.has("mcp")) for (var e : d.getAsJsonObject("mcp").entrySet()) mcp.merge(e.getKey(), e.getValue().getAsInt(), Integer::sum);
             if (d.has("mcpMountains")) for (var e : d.getAsJsonObject("mcpMountains").entrySet()) mcpMountains.merge(e.getKey(), e.getValue().getAsInt(), Integer::sum);
             if (d.has("mcpMiss")) mcpMiss += d.get("mcpMiss").getAsInt();
+            if (d.has("uses")) for (var e : d.getAsJsonObject("uses").entrySet()) uses.merge(e.getKey(), e.getValue().getAsInt(), Integer::sum);   // 기능 쓰임(2027-01-02)
             if (d.has("adClicks")) for (var e : d.getAsJsonObject("adClicks").entrySet()) adClicks.merge(e.getKey(), e.getValue().getAsInt(), Integer::sum);   // 광고 카드 누름(2026-11-24)
             if (d.has("courses")) for (var e : d.getAsJsonObject("courses").entrySet()) courses.merge(e.getKey(), e.getValue().getAsInt(), Integer::sum);
             if (d.has("botKinds")) for (var e : d.getAsJsonObject("botKinds").entrySet()) bots.merge(e.getKey(), e.getValue().getAsInt(), Integer::sum);
@@ -294,6 +295,9 @@ public class StatsServlet extends HttpServlet {
         out.append(checkTable(days, last));   // 날마다 위 · 늘 펼침(2026-10-22 홍TV님)
         out.append(Access.section(System.currentTimeMillis()));   // 오늘 접속 분석 - 사람 확인 아래(2026-10-29 홍TV님)
         out.append("<section><h2>날마다</h2><table class=\"st\"><tr><th>날짜</th><th class=\"num\">방문자</th><th class=\"num\">사람 확인</th><th class=\"num\">모바일</th><th class=\"num\">PC</th><th class=\"num\">앱</th><th class=\"num\">화면</th><th class=\"num\">로봇</th></tr>").append(rows).append("</table></section>");
+        // 기능 쓰임(2027-01-02 홍TV님 "그럼 두 개 다 하시오" - 따라가기 시작 · 끝냄 · GPX · 3D 영상 · 코스 페이지 단추, 사람 확인된 방문자 · 한 사람 · 한 기능 하루 한 번). 날마다 바로 아래 · 늘 펼침
+        out.append(top("기능 쓰임 - 쓴 사람 수(" + last.size() + "일 - 01-02 부터, 사람 확인된 방문자만 · 한 사람 · 한 기능 하루 한 번 · 위치 · 기록은 안 받음)", uses, 20)
+                .replace("<tr><td>아직 없음</td></tr>", "<tr><td>아직 없음 - 따라가기 시작 · 산행 끝냄 · GPX 열기 · 3D 영상 · 코스 페이지 단추를 쓴 사람이 없음</td></tr>"));
         // 쿠팡 카드 누름 - 자리별(2026-11-24 홍TV님): 그 날 한 사람이 한 자리를 여러 번 눌러도 한 번, 운영자 · 로봇 빼고. 애드센스는 애드센스 관리 화면에서
         // 날마다 바로 아래 · 늘 펼침(2026-11-25 홍TV님 "광고 화면별 통계는 아직 안 보이네" - 맨 아래 접힌 칸이라 못 찾음)
         out.append(top("광고 카드 누름 - 자리별(" + last.size() + "일 - 쿠팡 카드, 사람 확인된 방문자만 · 한 사람 · 한 자리 하루 한 번)", adClicks, 20)
@@ -322,7 +326,7 @@ public class StatsServlet extends HttpServlet {
 
     /** 늘 펼친 칸(제목 앞글자) - 접지 않음(2026-10-21 홍TV님). */
     // "사람 확인 <small" - 사람 확인 표만(2026-11-30 홍TV님 "접고 펴고 할 수 있게 해줘. 다른 것처럼": "사람 확인" 으로 시작하는 인기 산 · 코스 · 화면별 순위까지 늘 펼쳐져 있었음)
-    static final List<String> ALWAYS = List.of("방문 추세", "사람 확인 <small", "오늘 접속 분석", "날마다", "광고 카드 누름", "AI 도구(MCP) 질문 - 도구별", "모바일 · PC 방문자");   // AI 질문 도구별은 늘 펼침 · 산별은 접음(2026-12-14)
+    static final List<String> ALWAYS = List.of("방문 추세", "사람 확인 <small", "오늘 접속 분석", "날마다", "기능 쓰임", "광고 카드 누름", "AI 도구(MCP) 질문 - 도구별", "모바일 · PC 방문자");   // AI 질문 도구별은 늘 펼침 · 산별은 접음(2026-12-14) · 기능 쓰임은 늘 펼침(2027-01-02)
 
     /**
      * 순수 함수 - 칸(section 의 h2 제목)마다 누르면 접고 펴는 details 로 감쌈(처음엔 접힘). {@link #ALWAYS} 칸은 그대로 늘 보임.

@@ -152,7 +152,7 @@ public class Checkup16ServerTest {
         assertEquals(600, rp.get(0).getAsJsonObject().get("dist_m").getAsInt());
         assertEquals(1000, rp.get(1).getAsJsonObject().get("dist_m").getAsInt());
         String cp = read(WEB + "CoursePageServlet.java");
-        assertTrue(cp.contains("course = MountainServlet.upward(List.of(course), peak).get(0);") && cp.contains("append(MountainServlet.revArg(c)).append(m).append(\"\\\">🥾 따라가기</a>\")"));
+        assertTrue(cp.contains("course = MountainServlet.upward(List.of(course), peak).get(0);") && cp.contains("append(MountainServlet.revArg(c)).append(m).append(\"\\\" data-use=\\\"c-follow\\\">🥾 이 코스 따라가기</a>\")"));
         JsonObject up = MountainServlet.upward(java.util.List.of(j("{\"name\":\"가야산 · 정상 → 해인사\",\"ascent_m\":50,\"descent_m\":700,\"start_lat\":" + gaya.get("lat") + ",\"start_lon\":" + gaya.get("lon")
                 + ",\"end_lat\":" + (gaya.get("lat").getAsDouble() - 0.03) + ",\"end_lon\":" + gaya.get("lon") + "}")), gaya).get(0);
         assertEquals("가야산 · 해인사 → 정상", up.get("name").getAsString());
@@ -161,7 +161,7 @@ public class Checkup16ServerTest {
         cpc.addProperty("course_id", "frst-1-a");
         cpc.addProperty("kind", "hike");
         cpc.addProperty("distance_m", 4000);
-        assertTrue("따라가기는 들머리부터", CoursePageServlet.page(cpc, null, null, null, null, new com.google.gson.JsonArray(), true, "", java.util.List.of(), null).contains("#c=frst-1-a&amp;rev=1\">🥾 따라가기</a>"));
+        assertTrue("따라가기는 들머리부터", CoursePageServlet.page(cpc, null, null, null, null, new com.google.gson.JsonArray(), true, "", java.util.List.of(), null).contains("#c=frst-1-a&amp;rev=1\" data-use=\"c-follow\">🥾 이 코스 따라가기</a>"));
         // G3 /c/ 최고 높이도 정상을 지나면 공식 높이 - /api/course 와 같은 Peaks.passed
         java.util.List<Peaks.Top> tops = java.util.List.of(new Peaks.Top(37.0, 127.0, 1708, "설악산", null));
         assertEquals(java.util.List.of(1708), Peaks.passed(tops, new double[] {36.999, 37.0001, 37.001}, new double[] {127.0, 127.0, 127.0}));

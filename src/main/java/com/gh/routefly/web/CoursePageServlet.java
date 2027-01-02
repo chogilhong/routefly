@@ -553,6 +553,18 @@ public class CoursePageServlet extends HttpServlet {
         String made = CourseSource.line(CourseSource.of(id), false);   // 출처 · 만든 이(2026-11-01 홍TV님 - 이름에 넣지 않고 따로 한 줄)
         if (!made.isEmpty()) b.append("<p class=\"dim made\">").append(esc(made)).append("</p>");
 
+        // 단추 - 맨 위로(2027-01-02 홍TV님 "두 개 다 하시오" - 발전 검토: 다음에서 코스 페이지로 온 손님 대부분이 한 화면만 보고 감, PC-455 · 456) ·
+        // 🥾 이 코스 따라가기 · ⛑ 오늘 이 산 안전(산 페이지 🕒 지금 칸). data-use - 누른 수만 셈(js/seen.js rfUse → /api/use)
+        String m = peakId != null ? "&amp;m=" + esc(MountainServlet.enc(peakId)) : "";
+        // 따라가기를 맨 앞 주 단추로(2026-11-07 전체 점검: 세 단추가 같은 테두리라 할 일이 눈에 안 띄었음)
+        b.append("<p class=\"go\"><a class=\"main\" href=\"").append(REL).append("/hike.html?lang=ko#c=").append(esc(id)).append(MountainServlet.revArg(c)).append(m).append("\" data-use=\"c-follow\">🥾 이 코스 따라가기</a>")
+                .append(peakId != null ? "<a class=\"safe\" href=\"" + REL + "/m/" + esc(MountainServlet.enc(peakId)) + "#now\" data-use=\"c-safe\">⛑ 오늘 이 산 안전</a>" : "")
+                .append("<a href=\"").append(REL).append("/index.html?lang=ko#c=").append(esc(id)).append(m).append("\">🛩 3D 로 미리 날기</a>");
+        double[] start = peak != null ? MountainServlet.trailhead(c, peak) : new double[] {c.get("start_lat").getAsDouble(), c.get("start_lon").getAsDouble()};
+        if (start != null) b.append("<a href=\"").append(esc(MountainServlet.kakaoTo(name.replaceFirst(" · .*$", "") + " 출발점", start)))
+                .append("\" target=\"_blank\" rel=\"noopener\">🚌 출발점 가는 길</a>");
+        if (start != null) b.append(MountainServlet.tmapA(name.replaceFirst(" · .*$", "") + " 출발점", start, "nav"));   // 🚗 티맵(휴대폰만, 2026-11-09)
+        b.append("</p>");
         // 요약
         Double steep = ele == null ? null : Steep.steepest(dist, ele);
         b.append("<dl class=\"sum\"><dt>거리</dt><dd>").append(String.format(Locale.ROOT, "%.2fkm", d / 1000.0)).append("</dd>");
@@ -578,16 +590,6 @@ public class CoursePageServlet extends HttpServlet {
             if (str(info, "notice") != null) b.append("<li>통제 · 알림: ").append(esc(str(info, "notice"))).append("</li>");
             b.append("</ul></section>");
         }
-        // 단추
-        String m = peakId != null ? "&amp;m=" + esc(MountainServlet.enc(peakId)) : "";
-        // 따라가기를 맨 앞 주 단추로(2026-11-07 전체 점검: 세 단추가 같은 테두리라 할 일이 눈에 안 띄었음)
-        b.append("<p class=\"go\"><a class=\"main\" href=\"").append(REL).append("/hike.html?lang=ko#c=").append(esc(id)).append(MountainServlet.revArg(c)).append(m).append("\">🥾 따라가기</a>")
-                .append("<a href=\"").append(REL).append("/index.html?lang=ko#c=").append(esc(id)).append(m).append("\">🛩 3D 로 미리 날기</a>");
-        double[] start = peak != null ? MountainServlet.trailhead(c, peak) : new double[] {c.get("start_lat").getAsDouble(), c.get("start_lon").getAsDouble()};
-        if (start != null) b.append("<a href=\"").append(esc(MountainServlet.kakaoTo(name.replaceFirst(" · .*$", "") + " 출발점", start)))
-                .append("\" target=\"_blank\" rel=\"noopener\">🚌 출발점 가는 길</a>");
-        if (start != null) b.append(MountainServlet.tmapA(name.replaceFirst(" · .*$", "") + " 출발점", start, "nav"));   // 🚗 티맵(휴대폰만, 2026-11-09)
-        b.append("</p>");
         // 🅿️ · 🚌 들머리 가는 길(배치가 들머리 1km 안에서 넣은 주차장 · 정류장 - 따라가기 hike.js accessOf 와 같은 고르기, 2026-11-07 전체 점검 4단계)
         List<Object[]> acc = access(pois);
         if (!acc.isEmpty()) {

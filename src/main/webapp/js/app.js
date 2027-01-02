@@ -1613,6 +1613,7 @@
     }
     /** 만든 영상을 따라가기에 넘김(IndexedDB rf-video "last" 하나만). */
     function flyVideoPut(v) {
+        if (window.rfUse) window.rfUse("video-make");   // 쓴 사람 수만(2027-01-02, seen.js) - 영상은 서버로 안 감
         return new Promise(function (resolve, reject) {
             var r = indexedDB.open("rf-video", 1);
             r.onupgradeneeded = function () { r.result.createObjectStore("v"); };

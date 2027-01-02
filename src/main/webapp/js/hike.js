@@ -1090,6 +1090,7 @@
     $("gpxOpen").addEventListener("click", function () { $("gpxFile").value = ""; $("gpxFile").click(); });
     /** GPX 글 → 이 기기에 두고 따라가기로 엶(📂 GPX 열기 · 앱이 받은 GPX 가 함께 씀). */
     function openGpxText(text, name) {
+        if (window.rfUse) window.rfUse("gpx-open");   // 쓴 사람 수만(2027-01-02, seen.js) - 파일 · 이름은 안 보냄
         // 걸은 기록 GPX(시각이 든 점 - 시계 · 폰 앱 · routefly 💾 GPX 파일 저장)면 먼저 물음: 📒 내 기록에 넣어 지도 위 사진 · 고도 · 속도 그래프로 볼지(2026-11-22 홍TV님 - 램블러 화면처럼)
         var got = null;
         try { got = RF.gpxRecord(text, false, name); } catch (e) { got = null; }
@@ -1926,6 +1927,7 @@
             return;
         }
         if (!sim && !keepNotes && RF.recordSkip(hike.walked, hike.track, c)) return;   // 알림 없이(2026-10-09 홍TV님)
+        if (!sim && window.rfUse) window.rfUse("follow-end");   // 쓴 사람 수만(2027-01-02, seen.js)
         var rec = { courseId: c.id, name: c.course.name, kind: c.course.kind, start: hike.start, end: now(),
                     walked: Math.round(hike.walked), done: Math.round(hike.d), track: hike.track };
         if (hike.notes.length) rec.notes = hike.notes.slice();
@@ -3031,6 +3033,7 @@
         if (!sim) notifyPermCheck();
         hike.sim = sim;
         hike.running = true;
+        if (!sim && window.rfUse) window.rfUse("follow-start");   // 쓴 사람 수만(2027-01-02, seen.js)
         hike.arrived = false;
         hike.bat20 = hike.bat10 = false;
         hike.gpsT = 0;   // GPS 끊김 알림 - 첫 위치를 받은 뒤부터 셈(2026-11-01 홍TV님)

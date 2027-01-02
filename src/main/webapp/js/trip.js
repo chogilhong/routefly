@@ -880,6 +880,7 @@
         if (!f) return;
         if (f.size > 8 * 1024 * 1024) { RFDialog.alert(T("파일이 너무 큽니다(8MB 까지).", "The file is too big (8 MB max).")); return; }
         if (location.hash === "#open") history.replaceState(null, "", location.pathname + location.search);   // 새 파일 - 돌아올 자리 표시는 따라가기를 누를 때 다시
+        if (window.rfUse) window.rfUse("gpx-open");   // 쓴 사람 수만(2027-01-02, seen.js) - 파일 · 이름은 안 보냄
         f.text().then(function (text) { openText(text, f.name); }).catch(function () { RFDialog.alert(T("파일을 읽지 못했습니다.", "Could not read the file.")); });
     });
     // 🛩 촬영이 끝나 이 화면으로 돌아옴(app.js 가 RF.vidBackUrl 로) - 여기서 💾 저장(2026-11-25 홍TV님 "촬영이 끝나면 그냥 이 자리에 있으면 돼")
