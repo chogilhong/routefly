@@ -31,7 +31,8 @@ public class McpMoreTest {
     }
 
     private static String text(JsonObject r) {
-        return r.getAsJsonArray("content").get(0).getAsJsonObject().get("text").getAsString();
+        String s = r.getAsJsonArray("content").get(0).getAsJsonObject().get("text").getAsString();
+        return s.startsWith(McpServlet.SOURCE + "\n") ? s.substring(McpServlet.SOURCE.length() + 1) : s;   // 첫 줄 출처(McpSourceTest)는 빼고 봄
     }
 
     private static boolean err(JsonObject r) {

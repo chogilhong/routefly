@@ -118,8 +118,8 @@ final class Ask {
         return c.isJsonObject() && c.getAsJsonObject().has("text") ? c.getAsJsonObject().get("text").getAsString() : null;
     }
 
-    /** 순수 함수 - 도구 답 글의 산 페이지 주소 꼬리표(?from=mcp)를 뺌(여기서 누른 것은 AI 도구에서 온 것이 아님 - 통계가 섞이지 않게). */
+    /** 순수 함수 - 도구 답 글의 AI 용 출처 줄(McpServlet.SOURCE)과 산 페이지 주소 꼬리표(?from=mcp)를 뺌(여기서 누른 것은 AI 도구에서 온 것이 아님 - 통계가 섞이지 않게). */
     static String text(String t) {
-        return t == null ? null : t.replace("?from=" + Stats.FROM_MCP, "");
+        return t == null ? null : t.replace(McpServlet.SOURCE + "\n", "").replace("?from=" + Stats.FROM_MCP, "");   // 출처 줄은 AI 에게만(우리 화면에는 뺌)
     }
 }

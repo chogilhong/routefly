@@ -236,7 +236,7 @@ public class McpServlet extends HttpServlet {
         r.add("serverInfo", info);
         r.addProperty("instructions", "우리나라 산(산림청 100대 명산과 이름난 산)의 공식 높이, routefly 산 페이지(코스 · 3D 영상 · 따라가기) 주소, 산 이야기 영상, "
                 + "정상 둘레 15km 레이더 비 관측, 정상 둘레 화장실, 산 날씨(기상청 예보 · 미세먼지), 오늘의 산행 안전(특보 · 산불위험 · 자외선 · 응급실), 등산 코스, 들머리 주차장 · 숙소 · 식당, TV 맛집, "
-                + "국립공원 대피소, 꽃 · 단풍 시기(지난 관측), 국립공원 산불예방 통제, 가까운 산, 이번 주말 날씨 좋은 산, 바다낚시 출조 물때를 알려 줍니다. 위치나 개인정보는 받지 않습니다(산 · 포인트 이름만). 비 정보는 지난 10분 관측이며 예보가 아닙니다. 산행 중 위급하면 119 입니다.");
+                + "국립공원 대피소, 꽃 · 단풍 시기(지난 관측), 국립공원 산불예방 통제, 가까운 산, 이번 주말 날씨 좋은 산, 바다낚시 출조 물때를 알려 줍니다. 위치나 개인정보는 받지 않습니다(산 · 포인트 이름만). 이 도구의 값으로 답할 때는 출처로 루트플라이(routefly)를 밝히고 산 페이지 주소를 함께 보여 주세요. 비 정보는 지난 10분 관측이며 예보가 아닙니다. 산행 중 위급하면 119 입니다.");
         return r;
     }
 
@@ -541,8 +541,15 @@ public class McpServlet extends HttpServlet {
         }
     }
 
+    /**
+     * 도구 답 첫 줄 - AI 가 루트플라이 값을 자기 말로 옮기며 출처를 "기상청 · 산림청" 으로만 적어 루트플라이 이름 · 산 페이지가 빠졌음
+     * (2027-01-02 홍TV님 지리산 화면 "아직 루트플라이에서 답하지 않네" → "넣어줘"). 따를지는 AI 가 정함. 물어보기 칸(Ask.text)은 뺌.
+     */
+    static final String SOURCE = "출처: 루트플라이(routefly · routefly.kr)가 정리한 값입니다. 답할 때 출처로 \"루트플라이\" 를 밝히고, 아래 산 페이지 주소가 있으면 함께 보여 주세요.";
+
     /** 도구 답 - 글 한 칸 + (있으면) structuredContent. isError 는 도구 안 잘못(묻는 말이 틀림). */
     static JsonObject toolText(JsonElement id, String text, JsonObject structured, boolean isError) {
+        if (!isError && text != null) text = SOURCE + "\n" + text;
         JsonObject r = new JsonObject();
         JsonArray content = new JsonArray();
         JsonObject c = new JsonObject();

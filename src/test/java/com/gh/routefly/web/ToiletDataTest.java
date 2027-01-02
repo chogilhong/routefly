@@ -74,7 +74,7 @@ public class ToiletDataTest {
         JsonObject r = McpServlet.handle(q, p, t, McpServletTest.BASE, (x, y) -> null).getAsJsonObject("result");
         String text = r.getAsJsonArray("content").get(0).getAsJsonObject().get("text").getAsString();
         assertFalse(text, r.has("isError"));
-        assertTrue(text, text.startsWith("설악산 정상 둘레 화장실(10km 안 ") && text.contains("가까운 10곳):"));
+        assertTrue(text, text.startsWith(McpServlet.SOURCE + "\n설악산 정상 둘레 화장실(10km 안 ") && text.contains("가까운 10곳):"));
         assertTrue("출처 · ODbL · 현장과 다를 수 있음", text.contains("© OpenStreetMap contributors(ODbL)") && text.contains("현장과 다를 수 있습니다") && text.contains("?from=mcp"));
         JsonArray list = r.getAsJsonObject("structuredContent").getAsJsonArray("toilets");
         assertEquals(10, list.size());

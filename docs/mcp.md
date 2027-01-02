@@ -129,3 +129,4 @@ routefly(루트플라이)는 우리나라 산의 등산 · 걷기 코스를 3D �
 
 - MCP Inspector(@modelcontextprotocol/inspector 2.19.0 --cli, transport http, https://routefly.kr/routefly/api/mcp): tools/list 세 툴 · mountain_info 월출산(천황봉 809m · 산 페이지 · 쇼츠) · find_mountain 설악 · rain_near_summit 한라산(레이더 22:00 관측, 비 없음) 모두 정상.
 - curl: initialize 2025-11-25 → 2025-11-25 · annotations 다섯 값 · 영문 설명에 routefly · GET 405 · 남의 Origin 403.
+- 2027-01-02 홍TV님 지리산 답 화면 "아직 루트플라이에서 답하지 않네" → 값은 루트플라이 것(특보 전남 · 전북 · 레이더 17:10 · 산불 다소 높음이 같음)인데 AI 가 출처를 "기상청 · 산림청" 으로만 적고 루트플라이 · 산 페이지를 뺌 → "넣어줘": 도구 답 첫 줄 McpServlet.SOURCE(루트플라이 출처 · 산 페이지 주소를 함께 보여 달라) · initialize instructions 에도 같은 말. 못 찾음 · 묻는 말 틀림(isError)에는 안 붙임, 물어보기 칸(/api/ask)은 Ask.text 가 뺌. 따를지는 AI 가 정함(McpSourceTest).
