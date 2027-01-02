@@ -177,7 +177,7 @@ public class Checkup17Test {
         assertTrue("위 줄 ‹", nav.contains("var back = box.classList.contains(\"rfBar\") ? backHref(location.pathname) : null;")
                 && nav.contains("if (ref === location.origin && history.length > 1) { e.preventDefault(); history.back(); }"));
         assertTrue("코스 찾기 탭 · 로고는 처음 화면", nav.contains("sessionStorage.setItem(\"rf-fold-home\", \"1\");")
-                && kit.contains("if (store.getItem(\"rf-fold-home\") === \"1\") { store.removeItem(\"rf-fold-home\"); store.removeItem(k); store.removeItem(\"rf-fold-y:\" + key); saved = null; fresh = false; }"));
+                && kit.contains("if (store.getItem(\"rf-fold-home\") === \"1\") { store.removeItem(\"rf-fold-home\"); store.removeItem(k); store.removeItem(\"rf-fold-y:\" + key); store.removeItem(\"rf-fold-a:\" + key); saved = null; fresh = false; }"));   // 보던 줄 기억도 지움(PC-470)
         assertTrue(read("src/main/webapp/css/nav.css").contains("html #pick .pickTop h1.ttl { font-size:min(16px, 5.6vw); }"));
     }
 
