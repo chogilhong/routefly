@@ -1358,13 +1358,30 @@ tick().then(function () {
     var hn = [mk("등산")]; ss["rf-fold:/m/"] = JSON.stringify(["등산"]);
     RF.foldMemory(fakeDoc(hn, "", "#now"), "/m/");
     eq("#now 는 자리 그대로 · 칸은 펼침", [went, hn[0].open], [[], true]);
+    // 보던 코스 줄을 잡아 되돌림(PC-470) - 돌아온 화면은 위 칸(날씨 표 · 안전)이 아직 비어 480px 짧음: 같은 y 가 아니라 그 코스가 같은 화면 자리에 오게
+    var rowTop = 812, li8 = { getAttribute: function (k) { return k === "data-id" ? "c8" : null; }, getBoundingClientRect: function () { return { top: rowTop - W.scrollY, bottom: rowTop - W.scrollY + 90, height: 90 }; } };
+    var sec = { id: "wx", getAttribute: function () { return null; }, getBoundingClientRect: function () { return { top: 200 - W.scrollY, bottom: 700 - W.scrollY, height: 500 }; } };
+    var adoc = function (extra) { var d = fakeDoc([mk("등산")]); d.querySelectorAll = function (q) { return /\.cs li/.test(q) ? [sec, li8] : [mk("등산")]; }; return d; };
+    ss = {}; W.scrollY = 0; went = [];
+    RF.foldMemory(adoc(), "/m/");
+    W.scrollY = 500; ev.pagehide();   // 코스 줄이 화면 위에서 312px(PC 가 잰 자리)
+    eq("떠날 때 화면 위 첫 줄 · 자리를 적음", JSON.parse(ss["rf-fold-a:/m/"]), { id: "c:c8", off: 312 });
+    rowTop = 812 - 480; W.scrollY = 0; went = [];   // 돌아오니 위 칸이 비어 코스가 480px 위에
+    RF.foldMemory(adoc(), "/m/");
+    eq("돌아오면 그 코스가 같은 자리(312px)로 - y 500 이 아니라 20", [went, li8.getBoundingClientRect().top], [[20], 312]);
+    rowTop = 812; ev.load();   // 날씨 칸이 차서 다시 480px 아래로
+    eq("위 칸이 차면 다시 맞춤", [went, li8.getBoundingClientRect().top], [[20, 500], 312]);
+    ss["rf-fold-a:/m/"] = JSON.stringify({ id: "c:c99", off: 10 }); ss["rf-fold-y:/m/"] = "700"; W.scrollY = 0; went = [];
+    RF.foldMemory(adoc(), "/m/");
+    eq("그 줄이 없으면 예전처럼 y", went, [700]);
+    delete ss["rf-fold-a:/m/"];
     // 아래 탭 "코스 찾기" · 로고로 오면(js/nav.js 가 rf-fold-home) 처음 화면처럼 - 펼친 칸 · 자리를 되살리지 않고 지움(2026-12-07 홍TV님)
     sandbox.window.sessionStorage.removeItem = function (k) { delete ss[k]; };
-    ss["rf-fold:/m/"] = JSON.stringify(["등산"]); ss["rf-fold-y:/m/"] = "900"; ss["rf-fold-home"] = "1"; went = [];
+    ss["rf-fold:/m/"] = JSON.stringify(["등산"]); ss["rf-fold-y:/m/"] = "900"; ss["rf-fold-a:/m/"] = "{}"; ss["rf-fold-home"] = "1"; went = [];
     var h2 = [mk("등산"), mk("걷기")];
     RF.foldMemory(fakeDoc(h2), "/m/");
     eq("코스 찾기 탭으로 오면 접힌 처음 그대로 · 자리 그대로", [h2.map(function (x) { return x.open; }), went], [[false, false], []]);
-    eq("기억 · 표시를 지움", [ss["rf-fold:/m/"], ss["rf-fold-y:/m/"], ss["rf-fold-home"]], [undefined, undefined, undefined]);
+    eq("기억 · 표시를 지움", [ss["rf-fold:/m/"], ss["rf-fold-y:/m/"], ss["rf-fold-a:/m/"], ss["rf-fold-home"]], [undefined, undefined, undefined, undefined]);
     var h3 = [mk("등산")]; ss["rf-fold:/m/"] = JSON.stringify(["등산"]);
     RF.foldMemory(fakeDoc(h3), "/m/");
     eq("표시가 없으면(뒤로 가기 · 산에서 돌아옴) 예전처럼 되살림", h3[0].open, true);

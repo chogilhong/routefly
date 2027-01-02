@@ -6736,7 +6736,7 @@
         try { saved = JSON.parse(store.getItem(k) || "null"); } catch (e) { /* 처음 · 막힘 */ }
         var fresh = !/[?&]open=/.test((doc.location && doc.location.search) || "");
         // 아래 탭 "코스 찾기" · 로고로 왔으면(js/nav.js 가 rf-fold-home 을 적음) 처음 열린 화면처럼 - 펼친 칸 · 보던 자리를 되살리지 않고 지움(2026-12-07 홍TV님)
-        try { if (store.getItem("rf-fold-home") === "1") { store.removeItem("rf-fold-home"); store.removeItem(k); store.removeItem("rf-fold-y:" + key); saved = null; fresh = false; } } catch (e) { /* 막힘 - 예전처럼 */ }
+        try { if (store.getItem("rf-fold-home") === "1") { store.removeItem("rf-fold-home"); store.removeItem(k); store.removeItem("rf-fold-y:" + key); store.removeItem("rf-fold-a:" + key); saved = null; fresh = false; } } catch (e) { /* 막힘 - 예전처럼 */ }
         if (Array.isArray(saved) && fresh)
             Array.prototype.forEach.call(doc.querySelectorAll(sel), function (d) { var on = saved.indexOf(title(d)) >= 0; if (d.open !== on) d.open = on; });
         // 보던 자리(세로 스크롤)도(2026-11-24 홍TV님 "보던 자리까지 되돌리기 해줘") - 떠날 때 적고, 칸을 되살린 뒤 그 자리로. 뒤에 붙는 칸(최근 본 산 · 주말 날씨)으로 밀리지 않게 다 읽은 뒤 한 번 더
@@ -6744,12 +6744,23 @@
         try { y = parseInt(store.getItem(yk), 10); } catch (e) { /* 처음 · 막힘 */ }
         // 주소에 #글(⛑ 오늘 이 산 안전 → #now 등)이 있으면 그 칸으로 - 보던 자리는 되살리지 않고 펼친 칸만(PC-460: 이미 본 산 페이지는 ⛑ 를 눌러도 전에 보던 자리로 갔음)
         if (/^#./.test((doc.location && doc.location.hash) || "")) y = null;
+        // 보던 줄 잡기(PC-470): 산 페이지는 보일 때 받는 칸(날씨 표 · 안전 칸)이 돌아온 화면에서 아직 비어 위쪽이 480px 짧았음 - 같은 y 로 가면 보던 코스가 화면 위로 지나감.
+        // 떠날 때 화면 맨 위에 걸친 코스 줄(.cs li[data-id]) · 칸(section[id])과 그 화면 안 자리를 적고, 돌아오면 그 줄이 같은 자리에 오게 y 를 셈(위 칸이 늦게 차도 fix 가 다시 맞춤). 못 찾으면 예전처럼 y
+        var ak = "rf-fold-a:" + key, anc = null;
+        try { anc = JSON.parse(store.getItem(ak) || "null"); } catch (e) { /* 처음 · 막힘 */ }
+        var anchors = function () { try { return Array.prototype.slice.call(doc.querySelectorAll(".cs li[data-id], section[id]")).filter(function (el) { return el && el.getBoundingClientRect; }); } catch (e) { return []; } };
+        var anchorId = function (el) { return el.getAttribute && el.getAttribute("data-id") != null ? "c:" + el.getAttribute("data-id") : "s:" + el.id; };
+        var want = function () {
+            if (!anc || !anc.id) return y;
+            var el = anchors().filter(function (x) { return anchorId(x) === anc.id; })[0], r = el && el.getBoundingClientRect();
+            return r && r.height > 0 ? Math.max(0, Math.round((global.scrollY || 0) + r.top - (anc.off || 0))) : y;
+        };
         if (fresh && y > 0 && global.scrollTo) {
             // 위쪽에 늦게 붙는 칸(앱 받기 · 산불 안내 · 최근 본 산)이 생기면 브라우저가 화면을 스스로 내려(스크롤 앵커링) 자리가 밀렸음(2026-11-24 PC: 폰 1186 → 1519, 영어 467 → 525).
             // 되살리는 동안(약 2.5초)만 앵커링을 끄고 몇 번 다시 맞춤 - 손님이 손대면(누름 · 휠 · 키) 바로 그만
-            var root = doc.documentElement, stop = false, fix = function () { if (!stop && Math.abs((global.scrollY || 0) - y) > 2) global.scrollTo(0, y); };
+            var root = doc.documentElement, stop = false, fix = function () { var t = want(); if (!stop && Math.abs((global.scrollY || 0) - t) > 2) global.scrollTo(0, t); };
             if (root && root.style) root.style.overflowAnchor = "none";
-            global.scrollTo(0, y);
+            global.scrollTo(0, want());
             if (global.addEventListener) {
                 ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (n) { global.addEventListener(n, function () { stop = true; }, { once: true, passive: true }); });
                 global.addEventListener("load", fix);
@@ -6759,7 +6770,15 @@
                 global.setTimeout(function () { if (root && root.style) root.style.overflowAnchor = ""; }, 2500);
             }
         }
-        if (global.addEventListener) global.addEventListener("pagehide", function () { try { store.setItem(yk, String(Math.round(global.scrollY || 0))); } catch (e) { /* 이번만 */ } });
+        if (global.addEventListener) global.addEventListener("pagehide", function () {
+            try {
+                store.setItem(yk, String(Math.round(global.scrollY || 0)));
+                // 화면에 보이는 것 가운데 코스 줄이 먼저(늦게 차는 칸 자체는 높이가 바뀜), 없으면 화면 안에서 시작하는 칸, 그것도 없으면 걸친 칸
+                var H = global.innerHeight || 800, vis = anchors().filter(function (el) { var r = el.getBoundingClientRect(); return r.height > 0 && r.bottom > 0 && r.top < H; });
+                var top = vis.filter(function (el) { return anchorId(el).charAt(0) === "c"; })[0] || vis.filter(function (el) { return el.getBoundingClientRect().top >= 0; })[0] || vis[0], tr = top && top.getBoundingClientRect();
+                if (top && (global.scrollY || 0) > 0) store.setItem(ak, JSON.stringify({ id: anchorId(top), off: Math.round(tr.top) })); else if (store.removeItem) store.removeItem(ak);
+            } catch (e) { /* 이번만 */ }
+        });
         doc.addEventListener("toggle", function (e) {
             if (!e.target || !e.target.matches || !e.target.matches(sel)) return;
             var open = [];
