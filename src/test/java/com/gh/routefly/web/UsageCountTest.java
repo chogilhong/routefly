@@ -72,6 +72,9 @@ public class UsageCountTest {
         assertTrue(read("src/main/webapp/privacy.html").contains("위치 · 걸은 길 · 사진 · 코스 · 파일은 보내지 않습니다"));
         assertTrue(read("src/main/webapp/privacy-en.html").contains("no location, track, photos, course or file"));
         assertTrue("요청 제한 안", SecurityFilter.limited("/api/use"));
+        // ⛑ 로 내려가면 🕒 제목이 폰 위 고정 줄(61px)에 가렸음(PC-459)
+        String css = read("src/main/webapp/css/mountain.css");
+        assertTrue(css.contains("#now { scroll-margin-top:72px; }") && css.contains("html.rfNavOn #now { scroll-margin-top:8px; }"));
     }
 
     private static int count(String day, String k) {

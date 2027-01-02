@@ -351,6 +351,8 @@ article.news a { color:var(--sky); }
 /* #글 로 들어오면 제목이 위 고정 줄에 가리지 않게(PC-366) - 폰은 제목 줄(.rfBar 61px) 밑, 넓은 화면은 nav.css 의 scroll-padding-top(두 줄 130px)이 이미 있어 조금만 */
 article.news { scroll-margin-top:72px; }
 @media (min-width:768px) { html.rfNavOn article.news { scroll-margin-top:8px; } }
+#now { scroll-margin-top:72px; }   /* ⛑ 오늘 이 산 안전(코스 페이지 → 산 페이지 #now) - 폰 위 고정 줄(61px)에 제목이 가렸음(PC-459), article.news 와 같은 꼴 */
+@media (min-width:768px) { html.rfNavOn #now { scroll-margin-top:8px; } }
 article.news .newsImg img { display:block; max-width:100%; height:auto; border-radius:12px; }   /* 소식 그림(2027-01-01 새해 인사) */
 /* safe-card { - 산행 안전 카드 한 벌(2027-01-02 홍TV님 "세 곳 한꺼번에" - 산 페이지 🕒 칸 · 💬 물어보기 · AI 창구 카드 safety-card.html 에 그대로, SafeCardSyncTest) */
 .sc { list-style:none; margin:8px 0 0; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:14.5px; }
