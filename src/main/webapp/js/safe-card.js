@@ -114,7 +114,7 @@
 
   // 갖고 갈 것 체크를 이 기기 안에만(localStorage, 그날만 - 날이 바뀌면 새로). 산 페이지 🕒 칸(5분마다 새 글)도 같은 것을 씀
   function keepGear(gear, key) {
-    var k = "rf-gear-" + key + "-" + new Date().toISOString().slice(0, 10), on = [];
+    var d = new Date(), k = "rf-gear-" + key + "-" + d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(), on = [];   // 이 기기 날짜(PC-450: 세계 표준시라 아침 9시에 지워졌음)
     try { on = JSON.parse(localStorage.getItem(k) || "[]"); } catch (e) { on = []; }
     [].forEach.call(gear.querySelectorAll("label"), function (lb) {
       var cb = lb.querySelector("input"), sp = lb.querySelector("span"), name = (sp && sp.firstChild ? sp.firstChild.textContent : lb.textContent).trim();

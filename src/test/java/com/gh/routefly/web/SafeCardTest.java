@@ -66,6 +66,10 @@ public class SafeCardTest {
         assertEquals("영어", "Crampons · gaiters", SafeCard.gear(safety("대설주의보"), wx(), NOW, true).get(0).item());
     }
 
+    private static String mjsOf() throws Exception {
+        return new String(Files.readAllBytes(Paths.get("src/main/webapp/js/mountain.js")), StandardCharsets.UTF_8);
+    }
+
     @Test
     public void 세_곳이_같은_셈() throws Exception {
         String t = SafeCard.text(safety("대설주의보"), wx(), NOW);
@@ -81,9 +85,15 @@ public class SafeCardTest {
         assertTrue(b.contains("<table class=\"scHours\"><caption>정상 시간대별 날씨</caption>"));
         assertTrue(b.contains("<tr><td>오늘 12시</td><td>맑음</td><td>-7°C<small>(-15.7°C)</small></td><td>8.6m/s</td><td>0%</td></tr>"));
         assertTrue(b.contains("<div class=\"scGear\" data-key=\"설악산\"><b>🎒 갖고 갈 것</b><ul><li><label><input type=\"checkbox\"><span>아이젠 · 스패츠 <small>- 대설 특보</small></span></label></li>"));
-        assertTrue("특보 없으면 초록 띠", NowBlock.block("설악산", safety(null), wx(), NOW, false).contains("<li class=\"scBan ok\">"));
+        JsonObject dust = JsonParser.parseString("{\"air\":{\"pm10Word\":\"나쁨\"}}").getAsJsonObject();
+        assertEquals("영어 미세먼지 까닭에 한글 없음(PC-450)", "air quality Unhealthy", SafeCard.gear(new JsonObject(), dust, NOW, true).get(0).why());
+        String sjs = new String(Files.readAllBytes(Paths.get("src/main/webapp/js/safe-card.js")), StandardCharsets.UTF_8);
+        assertFalse("체크 날짜는 이 기기 날짜(PC-450: 세계 표준시라 아침 9시에 지워짐)", sjs.contains("toISOString"));
+        assertTrue("물어보기 체크는 산마다(PC-450)", mjsOf().contains("gearKey: \"ask-\" +"));
+        assertTrue("특보 없음 띠는 중립 색(PC-450)", new String(Files.readAllBytes(Paths.get("src/main/webapp/css/mountain.css")), StandardCharsets.UTF_8).contains(".sc li.scBan.ok { border-left-color:var(--dim);"));
+        assertTrue("특보 없으면 ok 띠", NowBlock.block("설악산", safety(null), wx(), NOW, false).contains("<li class=\"scBan ok\">"));
         String en = NowBlock.block("Seoraksan", safety("대설주의보"), wx(), NOW, true);
-        assertTrue(en.contains("<caption>Summit weather by hour</caption>") && en.contains("<td>Today 12:00</td><td>Clear</td>") && en.contains("🎒 What to bring"));
+        assertTrue(en.contains("<caption>Summit weather by hour</caption>") && en.contains("<td>12:00</td><td>Clear</td>") && en.contains("<td>Tmrw 06:00</td>") && en.contains("🎒 What to bring"));
         assertFalse("영어 칸에 한글 없음", en.substring(en.indexOf("<div class=\"scWrap\">")).matches("(?s).*[가-힣].*"));
         // AI 창구 hiking_safety 가 붙이고, 💬 물어보기 · 카드가 같은 글을 그림
         String more = new String(Files.readAllBytes(Paths.get("src/main/java/com/gh/routefly/web/McpMore.java")), StandardCharsets.UTF_8);

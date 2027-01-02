@@ -4006,3 +4006,12 @@ PC 할 것: 전체 테스트 통과 확인 → war → 운영 배포 + 로컬 �
 - 💬 물어보기: 산행 안전 답은 카드로(js/safe-card.js, 코스 모음 · 산 페이지 · 영어 산 페이지가 받음).
 - 테스트 911건(SafeCardTest 3 · SafeCardSyncTest 1, NowBlockTest · NowBlockEnTest 본문은 li class). 되돌려 확인: NowBlock 의 SafeCard.html 을 빼면 SafeCardTest 실패.
 - PC 확인할 것: 로컬 산 페이지(지리산 · 설악산, 영어 /en/m/Jirisan)의 🕒 칸 띠 · 표 · 갖고 갈 것(폰 폭 · 밝은 · 어두운), 체크 뒤 새로 고침에도 남는지, /m/ 💬 "지리산 오늘 산행 안전해?" 카드, Claude 붙인 AI 창구 카드 모양. 운영 배포는 홍TV님 "배포해" 뒤에만.
+
+## 웹-554 (2027-01-02) PC-450 네 가지 + 띠 색 - 웹-553 고친 판
+- 1) 갖고 갈 것 체크 날짜를 이 기기 날짜로(safe-card.js keepGear - toISOString 을 뺌, 아침 9시에 지워지지 않음).
+- 2) 💬 물어보기 체크는 산마다(gearKey "ask-" + 답 글의 산 이름).
+- 3) 영어 시간대별 표: 머리 "Temp" · 오늘은 "12:00"(내일만 "Tmrw 06:00"), 폭 520 아래는 하늘 말 줄 바꿈 · 체감은 아랫줄 - 폭 375 에서 칸 309 = 표 309(잘림 없음, 화면으로 봄).
+- 4) 영어 미세먼지 까닭도 영어(NowBlock.AIR_EN - "air quality Unhealthy").
+- 띠 색: 특보 없음(ok)은 초록 ✅ 대신 중립 회색 ℹ️ - "산행해도 안전" 으로 읽히지 않게. 특보 있음 빨강 · 확인 못 함 주황은 그대로.
+- AI 창구 카드(safety-card.html)의 css · js 조각도 같이 바꿈(SafeCardSyncTest). 테스트 911건(SafeCardTest 본문에 네 가지 · 띠 색).
+- PC 확인할 것: 위 다섯 가지를 로컬에서. 맞으면 홍TV님께 운영 배포를 여쭘("배포해" 뒤에만).

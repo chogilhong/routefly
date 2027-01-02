@@ -72,7 +72,7 @@
             fetch(askBase + "api/ask?q=" + encodeURIComponent(q)).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
                 clearTimeout(slow);
                 // 산행 안전은 카드로(2027-01-02 홍TV님 "세 곳 한꺼번에" - js/safe-card.js, AI 창구 카드 · 산 페이지 🕒 칸과 같은 모양)
-                var card = j && j.ok && j.tool === "hiking_safety" && window.RFSafeCard ? RFSafeCard.build(j.text, { gearKey: "ask" }) : null;
+                var card = j && j.ok && j.tool === "hiking_safety" && window.RFSafeCard ? RFSafeCard.build(j.text, { gearKey: "ask-" + (String(j.text).split("\n").filter(function (l) { return / 둘레 오늘의 산행 안전/.test(l); })[0] || "").split(" 둘레")[0] }) : null;
                 if (card) {
                     askOut.textContent = "";
                     askOut.classList.add("scOut");

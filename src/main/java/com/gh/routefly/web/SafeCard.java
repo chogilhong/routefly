@@ -141,7 +141,7 @@ final class SafeCard {
         JsonObject a = obj(wx, "air");
         String p10 = str(a, "pm10Word"), p25 = str(a, "pm25Word");
         if (bad(p10) || bad(p25))
-            g.add(new Gear(en ? "Dust mask (KF80 or better)" : "보건용 마스크(KF80 이상)", (en ? "air quality " : "미세먼지 ") + (bad(p10) ? p10 : p25)));
+            g.add(new Gear(en ? "Dust mask (KF80 or better)" : "보건용 마스크(KF80 이상)", (en ? "air quality " + NowBlock.AIR_EN.getOrDefault(bad(p10) ? p10 : p25, "Unhealthy") : "미세먼지 " + (bad(p10) ? p10 : p25))));   // 영어에 한글 없이(PC-450)
         JsonObject f = obj(sf, "fire");
         Double lv = dbl(f, "level");
         if (has건조 || lv != null && lv >= 2)
@@ -211,10 +211,10 @@ final class SafeCard {
         List<Hour> hs = hours(we, now);
         if (!hs.isEmpty()) {
             b.append("<div class=\"scWrap\"><table class=\"scHours\"><caption>").append(en ? "Summit weather by hour" : "정상 시간대별 날씨").append("</caption><tr><th>")
-                    .append(en ? "Time</th><th>Sky</th><th>Temp (feels)</th><th>Wind</th><th>Rain</th></tr>" : "시각</th><th>하늘</th><th>기온(체감)</th><th>바람</th><th>강수확률</th></tr>");
+                    .append(en ? "Time</th><th>Sky</th><th>Temp</th><th>Wind</th><th>Rain</th></tr>" : "시각</th><th>하늘</th><th>기온(체감)</th><th>바람</th><th>강수확률</th></tr>");
             for (Hour h : hs) {
                 boolean today = h.at().toLocalDate().equals(now.toLocalDate());
-                b.append("<tr><td>").append(en ? (today ? "Today " : "Tmrw ") + String.format("%02d:00", h.at().getHour()) : (today ? "오늘 " : "내일 ") + h.at().getHour() + "시")
+                b.append("<tr><td>").append(en ? (today ? "" : "Tmrw ") + String.format("%02d:00", h.at().getHour()) : (today ? "오늘 " : "내일 ") + h.at().getHour() + "시")
                         .append("</td><td>").append(h.sky() == null ? "" : esc(en ? skyEn(h.sky()) : h.sky()))
                         .append("</td><td>").append(h.tmp() == null ? "" : fmt(h.tmp()) + "°C" + (h.feel() != null ? "<small>(" + fmt(h.feel()) + "°C)</small>" : ""))
                         .append("</td><td>").append(h.wsd() == null ? "" : fmt(h.wsd()) + "m/s").append("</td><td>").append(h.pop() == null ? "" : h.pop() + "%").append("</td></tr>");
