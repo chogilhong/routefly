@@ -51,7 +51,7 @@ public class SafetyMultiSidoTest {
         assertEquals("경남 · 전남 · 전북", SafetyServlet.place(sf));
         String ko = NowBlock.block("지리산", sf, null, java.time.LocalDateTime.of(2026, 10, 18, 19, 0), false);
         assertTrue(ko, ko.contains("⚠ 강풍주의보(전남 · 전북) · 호우주의보(전남 · 전북) 발효 중"));
-        String ai = McpMore.safetyText(sf);
+        String ai = McpMore.safetyText(sf, null);
         assertTrue(ai, ai.contains("⚠ 이 산 시도(경남 · 전남 · 전북)에 강풍주의보(전남 · 전북) · 호우주의보(전남 · 전북) 발효 중"));
         sf.add("warn", one);
         sf.remove("sidos");

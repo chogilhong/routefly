@@ -46,7 +46,7 @@ public class SafetyHeadsTest {
         assertFalse(ko, ko.contains("발효 중인 특보 없음"));
         String en = NowBlock.block("Gayasan", sf, null, AT, true);
         assertTrue(en, en.contains("some trailhead provinces could not be checked"));
-        assertTrue(McpMore.safetyText(sf).contains("에는 특보 없음 - 들머리 일부 시 · 도는 확인하지 못함"));
+        assertTrue(McpMore.safetyText(sf, null).contains("에는 특보 없음 - 들머리 일부 시 · 도는 확인하지 못함"));
         assertFalse("다 받은 것이 아님 - 산 페이지는 담지 않음", NowBlock.fetch(() -> sf, () -> new JsonObject(), 1000).done());
         sf.remove("sidos_partial");
         assertTrue(NowBlock.fetch(() -> sf, () -> new JsonObject(), 1000).done());

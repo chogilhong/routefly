@@ -41,7 +41,7 @@ public class SafetyPageQuotaTest {
         String ko = NowBlock.block("칠갑산", sf, null, AT, false);
         assertTrue(ko, ko.contains("기상특보: 지금 확인하지 못함(기상청 특보 화면에서 확인)"));
         assertTrue(NowBlock.block("Chilgapsan", sf, null, AT, true).contains("could not be checked just now"));
-        assertTrue(McpMore.safetyText(sf).contains("이 산 시도를 지금 확인하지 못함"));
+        assertTrue(McpMore.safetyText(sf, null).contains("이 산 시도를 지금 확인하지 못함"));
         assertFalse("그 페이지는 담지 않음", NowBlock.fetch(() -> sf, () -> new JsonObject(), 1000).done());
         JsonObject none = new JsonObject();
         none.addProperty("success", true);

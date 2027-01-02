@@ -102,15 +102,15 @@ public class McpMoreTest {
         sf.add("uv", SafetyServlet.uv(read("safety/uv.json")));
         sf.add("warn", SafetyServlet.mark(SafetyServlet.warn(read("safety/warn-status.json")), java.util.List.of("서울특별시")));
         sf.add("rain", JsonParser.parseString("{\"tm\":\"14:30\",\"seen\":9,\"count\":2,\"max\":4.5,\"rain\":[{\"km\":3.2,\"dir\":\"북동\",\"mmh\":1.0}]}"));
-        String t = McpMore.safetyText(sf);
+        String t = McpMore.safetyText(sf, null);
         assertTrue(t, t.contains("- 기상특보: "));
         assertTrue(t, t.contains("- 레이더 비(15km 안 관측 지점): 2곳 · 가까운 곳 북동쪽 3.2km · 가장 센 곳 보통 비(시간당 4.5mm) · 14:30 기준"));
         assertTrue(t, t.contains("- 산불위험(산림청): 낮음 (서울특별시 평균 지수 12 · 2026-10-18 17시 분석)"));
         assertTrue(t, t.contains("- 자외선 지수(하루 가장 높을 때): 10-18(일) "));
         assertTrue(t, t.contains("- 가까운 응급실(직선 거리):\n  "));
         JsonObject noKey = JsonParser.parseString("{\"success\":true,\"unavailable\":true,\"rain\":{\"tm\":\"14:30\",\"seen\":9,\"count\":0,\"max\":0,\"rain\":[]}}").getAsJsonObject();
-        assertEquals("키가 없어도 레이더는", "- 레이더 비(15km 안 관측 지점): 비 없음 · 14:30 기준\n- 특보 · 산불위험 · 자외선 · 응급실은 지금 받지 못했습니다.", McpMore.safetyText(noKey));
-        JsonObject r = McpMore.fromApi(null, new JsonObject(), "머리", noKey, "safety", McpMore::safetyText).getAsJsonObject("result");
+        assertEquals("키가 없어도 레이더는", "- 레이더 비(15km 안 관측 지점): 비 없음 · 14:30 기준\n- 특보 · 산불위험 · 자외선 · 응급실은 지금 받지 못했습니다.", McpMore.safetyText(noKey, null));
+        JsonObject r = McpMore.fromApi(null, new JsonObject(), "머리", noKey, "safety", o -> McpMore.safetyText(o, null)).getAsJsonObject("result");
         assertFalse("레이더만 있어도 답함", err(r));
         assertTrue(text(r), text(r).startsWith("머리\n- 레이더 비"));
 
