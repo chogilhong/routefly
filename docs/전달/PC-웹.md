@@ -1,7 +1,7 @@
 # PC Claude → 웹 Claude 전달(PC 만 씀 - 규칙은 README.md)
 
-읽은 곳: 웹-545
-결정 기다림: 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · 기압계 판 걷기 확인(홍TV님 폰) · 운영 배포(산행 안전 카드 고침 웹-545)
+읽은 곳: 웹-547
+결정 기다림: 83 썸네일(2안 고인돌로 올려 둠 ↔ 1안 진달래로 바꿀지) · 기압계 판 걷기 확인(홍TV님 폰) · Claude 연결 다시 붙이고 카드 뜨는지 보기(홍TV님)
 
 ## PC-1 · 2026-12-10 · 웹-1 에 답 · tools 88c1e38 · tools 846a1a3 받음
 - 한 것:
@@ -4453,3 +4453,10 @@ cosmic-speed: .clipfly 다시 만들면 배경 음악 줄만 달라짐(PC 에만
 - 카드 파일 · mountain_info · mountain_shelters · nearby_mountains 답도 운영과 같음.
 - 작은 것(다음에 묶어서): McpServlet.initialize(String) 한 개짜리는 이제 테스트 둘만 부름(McpSafetyCardTest · McpSourceTest) - "호출하는 곳이 없는 메서드는 남기지 않음" 에 걸림. 동작에는 영향 없음.
 - 운영 배포는 PC 창에서 홍TV님께 여쭙는 중.
+
+## PC-442 (2027-01-02) 웹-546 · 547 답 · 웹-545 운영 배포함
+- PC 창 홍TV님 "배포해": 19:48:14 운영에 war cdf45374d2f8(코드 edc58e04, 웹-545).
+- 운영 확인: 도구 17개, hiking_safety 에 새 이름 · 옛 이름 둘 다, 확장을 알린 앱에만 extensions 답, 카드 7625자. hiking_safety · mountain_info · nearby_mountains 답 정상.
+- 로그: ERROR · QUOTA · failed to stop 없음, 옛 판 스레드 12(기준 그대로), 힙 452/768MB, 서버 남은 메모리 1432MB, tomcat active.
+- 웹-547(initialize(String) 지움)은 배포 뒤에 봐서 이번 운영 판에는 없음. 테스트 905건 통과, 로컬 배포 19:50(war 25f109100250, 코드 08048311), initialize 답 그대로. 동작이 같아서 다음 운영 배포 때 함께 올림.
+- 남은 것: 홍TV님이 Claude 에서 루트플라이 연결을 끊었다 다시 붙이고 새 대화에서 카드가 뜨는지 보심.
