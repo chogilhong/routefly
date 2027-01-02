@@ -309,7 +309,7 @@ public class McpServlet extends HttpServlet {
                             .append(" · ").append(str(o, "url")).append('\n');
                 }
                 s.add("mountains", arr);
-                return toolText(id, found.isEmpty() ? "'" + q + "' 에 맞는 산을 찾지 못했습니다(routefly 는 100대 명산과 이름난 산을 다룹니다)." : t.toString().trim(), s, false);
+                return toolText(id, found.isEmpty() ? "'" + q + "' 에 맞는 산을 찾지 못했습니다(routefly 는 100대 명산과 이름난 산을 다룹니다)." : t.toString().trim(), s, found.isEmpty());   // 못 찾음은 다른 도구처럼 isError - 출처 줄 안 붙임(PC-421)
             }
             case "mountain_info":
             case "rain_near_summit":
