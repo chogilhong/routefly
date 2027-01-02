@@ -1302,7 +1302,7 @@ tick().then(function () {
 }).then(function () {
     // 코스 모음 접는 칸 기억(RF.foldMemory, 2026-11-24 홍TV님 "100대 명산을 펼쳐서 링크 타고 들어갔으면 돌아와도 펼쳐져 있는 상태로")
     var mk = function (t, open) { return { open: !!open, querySelector: function () { return { textContent: " " + t + " " }; }, matches: function () { return true; } }; };
-    var fakeDoc = function (ds, search) { var h = null; return { ds: ds, location: { search: search || "" }, querySelectorAll: function () { return ds; },
+    var fakeDoc = function (ds, search, hash) { var h = null; return { ds: ds, location: { search: search || "", hash: hash || "" }, querySelectorAll: function () { return ds; },
         addEventListener: function (n, f) { h = f; }, fire: function (d) { h({ target: d }); } }; };
     var ss = {}; sandbox.window.sessionStorage = { getItem: function (k) { return ss[k] || null; }, setItem: function (k, v) { ss[k] = v; } };
     var a = [mk("등산"), mk("⛰️ 100대 명산"), mk("걷기")], d1 = fakeDoc(a);
@@ -1341,6 +1341,11 @@ tick().then(function () {
     went = [];
     RF.foldMemory(fakeDoc([mk("등산")], "?open=peaks"), "/m/");
     eq("?open= 주소는 자리도 그대로", went, []);
+    // 주소에 #now(⛑ 오늘 이 산 안전)가 있으면 보던 자리로 되돌리지 않음 - 펼친 칸은 되살림(PC-460)
+    W.scrollY = 1515; ev.pagehide(); W.scrollY = 0; went = [];
+    var hn = [mk("등산")]; ss["rf-fold:/m/"] = JSON.stringify(["등산"]);
+    RF.foldMemory(fakeDoc(hn, "", "#now"), "/m/");
+    eq("#now 는 자리 그대로 · 칸은 펼침", [went, hn[0].open], [[], true]);
     // 아래 탭 "코스 찾기" · 로고로 오면(js/nav.js 가 rf-fold-home) 처음 화면처럼 - 펼친 칸 · 자리를 되살리지 않고 지움(2026-12-07 홍TV님)
     sandbox.window.sessionStorage.removeItem = function (k) { delete ss[k]; };
     ss["rf-fold:/m/"] = JSON.stringify(["등산"]); ss["rf-fold-y:/m/"] = "900"; ss["rf-fold-home"] = "1"; went = [];

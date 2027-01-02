@@ -503,6 +503,11 @@ public class CoursePageServlet extends HttpServlet {
         return out;
     }
 
+    /** 순수 함수 - 출발점 좌표가 있는 코스인가. */
+    static boolean hasStart(JsonObject c) {
+        return NowServlet.start(c) != null;
+    }
+
     /** 국립공원 스탬프투어 인증지가 코스 선에서 이만큼(m) 안이면 코스 페이지에 냄. */
     static final double STAMP_NEAR_M = 300;
 
@@ -558,7 +563,8 @@ public class CoursePageServlet extends HttpServlet {
         String m = peakId != null ? "&amp;m=" + esc(MountainServlet.enc(peakId)) : "";
         // 따라가기를 맨 앞 주 단추로(2026-11-07 전체 점검: 세 단추가 같은 테두리라 할 일이 눈에 안 띄었음)
         b.append("<p class=\"go\"><a class=\"main\" href=\"").append(REL).append("/hike.html?lang=ko#c=").append(esc(id)).append(MountainServlet.revArg(c)).append(m).append("\" data-use=\"c-follow\">🥾 이 코스 따라가기</a>")
-                .append(peakId != null ? "<a class=\"safe\" href=\"" + REL + "/m/" + esc(MountainServlet.enc(peakId)) + "#now\" data-use=\"c-safe\">⛑ 오늘 이 산 안전</a>" : "")
+                .append(peakId != null ? "<a class=\"safe\" href=\"" + REL + "/m/" + esc(MountainServlet.enc(peakId)) + "#now\" data-use=\"c-safe\">⛑ 오늘 이 산 안전</a>"
+                        : hasStart(c) ? "<a class=\"safe\" href=\"#now\" data-use=\"c-safe\">⛑ 오늘 출발점 안전</a>" : "")   // 산 페이지가 없는 코스는 이 페이지의 🕒 칸(2027-01-02 홍TV님 "출발점 안전 넣기")
                 .append("<a href=\"").append(REL).append("/index.html?lang=ko#c=").append(esc(id)).append(m).append("\">🛩 3D 로 미리 날기</a>");
         double[] start = peak != null ? MountainServlet.trailhead(c, peak) : new double[] {c.get("start_lat").getAsDouble(), c.get("start_lon").getAsDouble()};
         if (start != null) b.append("<a href=\"").append(esc(MountainServlet.kakaoTo(name.replaceFirst(" · .*$", "") + " 출발점", start)))
@@ -581,6 +587,9 @@ public class CoursePageServlet extends HttpServlet {
             if (!chip.isEmpty()) b.append("<dt>난이도</dt><dd>").append(chip).append(SteepRank.slopeText(d, asc, steep, false)).append("</dd>");
         }
         b.append("</dl>");
+        // 🕒 지금 이 코스 출발점 - 산 페이지가 없는 코스만(2027-01-02 홍TV님 "출발점 안전 넣기"). 페이지는 하루 담아 두므로 칸은 js/course-page.js 가 /api/now?c= 로 채움(출발점은 서버가 DB 에서)
+        if (peakId == null && hasStart(c)) b.append("<section id=\"now\" data-c=\"").append(esc(id)).append("\"><h2>🕒 지금 ").append(NowServlet.START_NAME)
+                .append("</h2><p class=\"dim\">기상청 · 산림청 특보 · 레이더 비 · 산불위험 · 날씨를 받는 중입니다(화면에서 js 가 켜져 있어야 보입니다).</p></section>");
         if (info != null) {   // 국립공원 공식 정보(route_course_info)
             Integer up = num(info, "up_min"), down = num(info, "down_min");
             b.append("<section><h2>국립공원 공식 안내</h2><ul class=\"tips\">");

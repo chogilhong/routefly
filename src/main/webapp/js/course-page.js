@@ -15,6 +15,20 @@
         a.textContent = "‹ " + name;
         a.addEventListener("click", function (e) { if (history.length > 1) { e.preventDefault(); history.back(); } });
     })();
+    // 🕒 지금 이 코스 출발점(산 페이지가 없는 코스만, 2027-01-02 홍TV님 "출발점 안전 넣기") - 코스 번호만 보냄, 출발점은 서버가 DB 에서. 글은 산 페이지 🕒 칸과 같은 NowBlock
+    (function () {
+        var old = document.getElementById("now"), cid = old && old.getAttribute("data-c");
+        if (!cid || !window.fetch) return;
+        fetch("../api/now?c=" + encodeURIComponent(cid)).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+            var box = document.createElement("div");
+            if (!j || !j.html) { old.querySelector("p").textContent = "지금은 받지 못했습니다. 잠시 뒤 다시 열어 주세요."; return; }
+            box.innerHTML = j.html;   // 우리 서버가 만든 칸(NowBlock 이 글을 모두 이스케이프)
+            var sec = box.firstElementChild;
+            if (!sec || sec.id !== "now") return;
+            old.parentNode.replaceChild(sec, old);
+            if (location.hash === "#now") sec.scrollIntoView();   // ⛑ 로 왔으면 채운 뒤 다시 그 자리
+        }).catch(function () { old.querySelector("p").textContent = "지금은 받지 못했습니다. 잠시 뒤 다시 열어 주세요."; });
+    })();
     var f = document.getElementById("ssForm");
     if (!f || !window.RF || !window.RF.staySearch) return;
     var partnersP = window.rfPartnersP || (window.rfPartnersP = fetch("../api/partners").then(function (r) { return r.json(); }));   // 한 화면에서 한 번 - PC 양옆 쿠팡 카드(ads.js)도 이 약속을 씀(window.rfPartnersP, 점검 15차 D8)
