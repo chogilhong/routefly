@@ -32,6 +32,10 @@ public class CourseStartSafetyTest {
         assertTrue(page.contains("<a class=\"safe\" href=\"#now\" data-use=\"c-safe\">⛑ 오늘 출발점 안전</a>"));
         int sec = page.indexOf("<section id=\"now\" data-c=\"frst-9-a\"><h2>🕒 지금 이 코스 출발점</h2>");
         assertTrue("요약 아래 칸", sec > page.indexOf("<dl class=\"sum\">") && sec > 0);
+        // 마3 처음 온 손님 길 - 단추 줄 바로 아래, 매뉴얼 1편 영상
+        int how = page.indexOf("<p class=\"howto\">처음이세요? <a href=\"https://youtu.be/nHchQthrvvg\"");
+        assertTrue("단추 뒤 · 요약 앞", how > page.indexOf("<p class=\"go\">") && how < page.indexOf("<dl class=\"sum\">"));
+        assertTrue(page.contains("data-use=\"c-howto\">▶ 따라가기 사용법 영상</a>") && Stats.USES.containsKey("c-howto"));
         // 산 페이지가 있는 코스는 산 페이지 🕒 칸으로(이 페이지에 칸 없음)
         JsonObject gaya = MountainServlet.find(JsonParser.parseString(read("src/main/webapp/data/mountains100.json")).getAsJsonObject().getAsJsonArray("peaks"), "가야산");
         String withPeak = CoursePageServlet.page(c, gaya, null, null, null, new com.google.gson.JsonArray(), false, "https://r.kr", java.util.List.of(), null);

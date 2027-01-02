@@ -253,7 +253,7 @@ final class Stats {
      */
     static final Map<String, String> USES = uses(
             "follow-start", "따라가기 시작", "follow-end", "산행 끝내고 기록 남김", "gpx-open", "GPX 열기",
-            "video-make", "3D 영상 만듦", "c-follow", "코스 페이지 → 따라가기 단추", "c-safe", "코스 페이지 → 오늘 안전 단추");
+            "video-make", "3D 영상 만듦", "c-follow", "코스 페이지 → 따라가기 단추", "c-safe", "코스 페이지 → 오늘 안전 단추", "c-howto", "코스 페이지 → 따라가기 사용법 영상");
 
     private static Map<String, String> uses(String... kv) {
         Map<String, String> m = new java.util.LinkedHashMap<>();

@@ -51,7 +51,7 @@ public class UsageCountTest {
         assertFalse("표에 없는 이름은 안 셈(아무 글이나 칸을 늘리지 못하게)", Stats.use(ip, "lat=37.5"));
         assertFalse(Stats.use(ip, null));
         assertEquals(before + 1, count(day, "따라가기 시작"));
-        assertEquals("이름은 여섯뿐", 6, Stats.USES.size());
+        assertEquals("이름은 일곱뿐(c-howto 더함 - 마3)", 7, Stats.USES.size());
         String pg = StatsServlet.page(Stats.days(), 7, null);
         assertTrue("늘 펼침", pg.contains("<section><h2>기능 쓰임 - 쓴 사람 수("));
         assertTrue("날마다 바로 아래, 광고 누름 위", pg.indexOf("<section><h2>기능 쓰임") > pg.indexOf("<section><h2>날마다</h2>") && pg.indexOf("<section><h2>기능 쓰임") < pg.indexOf("<section><h2>광고 카드 누름"));

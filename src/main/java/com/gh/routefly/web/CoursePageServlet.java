@@ -503,6 +503,9 @@ public class CoursePageServlet extends HttpServlet {
         return out;
     }
 
+    /** 매뉴얼 1편 따라가기(코스 모음 기능별 사용법 첫 줄과 같은 영상). */
+    static final String HOWTO_FOLLOW = "https://youtu.be/nHchQthrvvg";
+
     /** 순수 함수 - 출발점 좌표가 있는 코스인가. */
     static boolean hasStart(JsonObject c) {
         return NowServlet.start(c) != null;
@@ -571,6 +574,8 @@ public class CoursePageServlet extends HttpServlet {
                 .append("\" target=\"_blank\" rel=\"noopener\">🚌 출발점 가는 길</a>");
         if (start != null) b.append(MountainServlet.tmapA(name.replaceFirst(" · .*$", "") + " 출발점", start, "nav"));   // 🚗 티맵(휴대폰만, 2026-11-09)
         b.append("</p>");
+        // 처음 온 손님 길 하나(2027-01-02 발전 검토 마3, 홍TV님 "남은 작업 있으면 한꺼번에 작업해") - 코스 모음 매뉴얼 "1 따라가기" 영상(MountainServlet 안내 묶음과 같은 주소)
+        b.append("<p class=\"howto\">처음이세요? <a href=\"").append(HOWTO_FOLLOW).append("\" target=\"_blank\" rel=\"noopener\" data-use=\"c-howto\">▶ 따라가기 사용법 영상</a></p>");
         // 요약
         Double steep = ele == null ? null : Steep.steepest(dist, ele);
         b.append("<dl class=\"sum\"><dt>거리</dt><dd>").append(String.format(Locale.ROOT, "%.2fkm", d / 1000.0)).append("</dd>");
