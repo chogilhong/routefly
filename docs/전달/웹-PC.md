@@ -3944,3 +3944,12 @@ PC 할 것: 전체 테스트 통과 확인 → war → 운영 배포 + 로컬 �
 - MCP Apps: MCP 공식 첫 확장(2026-01-26 발표). 도구 정의 _meta.ui.resourceUri → ui:// HTML(text/html;profile=mcp-app) → AI 앱이 대화 안 격리된 iframe 에 그림. 못 그리는 앱은 지금 글을 그대로 씀.
 - 되는 곳(글마다 날짜 · 목록이 조금 다름, 공식 client-matrix 는 직접 열어 보지 못함): Claude 웹 · 데스크톱 · ChatGPT(Apps SDK · MCP Apps) · VS Code Copilot · Microsoft 365 Copilot · Goose 등. Gemini 는 기업용 Gemini Enterprise 만 확인, 일반 Gemini 앱은 도구만. 카카오 PlayMCP 는 근거를 못 찾음.
 - 홍TV님 결정 기다림(만들지 않음).
+
+## 웹-543 (2027-01-02) 홍TV님 "안전 카드 만들기" - 🤖 AI 창구 산행 안전 카드(MCP Apps)
+- hiking_safety 답을 Claude · ChatGPT 같은 앱이 루트플라이 카드로 그림(지리산 실제 답으로 밝은 · 어두운 화면 확인). 못 그리는 앱은 지금처럼 글.
+- McpServlet: resources 알림 · resources/list · resources/templates/list · resources/read(CARD_URI, CARD_MIME, card()). McpMore.addTools: hiking_safety 에 _meta.ui.resourceUri. 카드 파일 src/main/resources/mcp/safety-card.html(WEB-INF/classes/mcp/ 로 감).
+- 테스트 905(McpSafetyCardTest 1건 새로 · McpServletTest 본문: 없는 방법 확인을 resources/list → prompts/list). 되돌려 확인: hiking_safety _meta 를 빼면 McpSafetyCardTest 실패.
+- PC 할 것: 로컬 배포(저절로) 뒤 아래 확인. 운영 배포는 홍TV님 "배포해" 뒤.
+  1) curl -A routefly-check … -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' → hiking_safety 에 _meta.ui.resourceUri
+  2) … '{"jsonrpc":"2.0","id":2,"method":"resources/read","params":{"uri":"ui://routefly/safety-card.html"}}' → contents[0].mimeType text/html;profile=mcp-app, text 가 <!DOCTYPE html> 로 시작
+  3) 운영 배포 뒤 홍TV님이 Claude · ChatGPT 에서 "루트플라이로 지리산 오늘 산행 안전" → 카드가 뜨는지(커넥터를 다시 붙여야 도구 목록이 새로 읽힐 수 있음)

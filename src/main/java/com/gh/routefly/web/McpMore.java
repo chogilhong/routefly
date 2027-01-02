@@ -81,7 +81,16 @@ final class McpMore {
 
     /** 도구 목록에 더함. */
     static void addTools(JsonArray a) {
-        for (String[] t : MOUNTAIN) a.add(McpServlet.tool(t[0], t[1], t[2], "mountain", "Mountain name in Korean or routefly page id (e.g. 설악산, 백운산(광양))"));
+        for (String[] t : MOUNTAIN) {
+            JsonObject tool = McpServlet.tool(t[0], t[1], t[2], "mountain", "Mountain name in Korean or routefly page id (e.g. 설악산, 백운산(광양))");
+            if ("hiking_safety".equals(t[0])) {   // 산행 안전 카드(MCP Apps) - 그리는 앱만 씀(McpServlet.CARD_URI)
+                JsonObject meta = new JsonObject(), ui = new JsonObject();
+                ui.addProperty("resourceUri", McpServlet.CARD_URI);
+                meta.add("ui", ui);
+                tool.add("_meta", meta);
+            }
+            a.add(tool);
+        }
         for (String[] t : FREE) a.add(McpServlet.tool(t[0], t[1], t[2], t[3], t[4]));
     }
 

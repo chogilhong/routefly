@@ -60,7 +60,8 @@ public class McpServletTest {
             assertTrue(t.get("name").getAsString().matches("[A-Za-z0-9_-]{1,128}") && !t.get("name").getAsString().toLowerCase().contains("kakao"));
             assertEquals("object", t.getAsJsonObject("inputSchema").get("type").getAsString());
         }
-        assertEquals(-32601, McpServlet.handle(rpc("resources/list", null), p, null, BASE, (a, b) -> null).getAsJsonObject("error").get("code").getAsInt());
+        // resources/list 는 2027-01-02 산행 안전 카드(MCP Apps)부터 받음(McpSafetyCardTest) - 없는 방법은 그대로 -32601
+        assertEquals(-32601, McpServlet.handle(rpc("prompts/list", null), p, null, BASE, (a, b) -> null).getAsJsonObject("error").get("code").getAsInt());
         assertEquals("묶음(배열)은 안 받음", -32600, McpServlet.handle(JsonParser.parseString("[]"), p, null, BASE, (a, b) -> null).getAsJsonObject("error").get("code").getAsInt());
         assertTrue(McpServlet.originOk(null, ShareServlet.DEFAULT_HOSTS));
         assertTrue(McpServlet.originOk("https://routefly.kr", ShareServlet.DEFAULT_HOSTS));

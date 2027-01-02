@@ -133,3 +133,12 @@ routefly(루트플라이)는 우리나라 산의 등산 · 걷기 코스를 3D �
 - 2027-01-02 홍TV님 "안내 한 줄 넣기"(웹-528 - 실시간 탐방로 통제 공개 자료 없음): hiking_safety 답에 이 산 시도 특보가 있으면 "- 탐방로 통제: …국립공원공단 출입통제 공지(knps-close.json list · detail)" 한 줄, 국립공원 밖은 "- 입산 통제: …지자체 · 산림청 공지". 통제 여부 값은 넣지 않음(McpMore.closeLine · SafetyCloseLineTest).
 - 2027-01-02 홍TV님 "한라산 주소 달기"(PC-424): 한라산은 공단 자료에 없어(제주특별자치도 관리) 통제 안내 줄을 "한라산국립공원(제주특별자치도) 한라산탐방 누리집 https://visithalla.jeju.go.kr/" 로(첫 화면만 - park-notes.json 에 있는 누리집, 통제 세부 화면은 확인 못 함). McpMore.HALLA · closeLine.
 - 2027-01-02 PC-426 · 427: 한라산 주소를 visithalla(예약 화면이라 통제가 안 보임)에서 https://www.jeju.go.kr/hallasan/index.htm(한라산국립공원 누리집 첫 화면 - 탐방로별 오늘 통제)로, 홍TV님 PC 창 "그래".
+
+## 산행 안전 카드(MCP Apps, 2027-01-02 홍TV님 "안전 카드 만들기")
+
+- MCP 첫 공식 확장 MCP Apps. 이름은 @modelcontextprotocol/ext-apps 2.2.0(npm) 그대로 - 문서 사이트는 이 환경에서 못 열어 패키지의 형 정의(spec.types.d.ts · constants.d.ts)로 확인.
+- hiking_safety 도구에 `_meta.ui.resourceUri = "ui://routefly/safety-card.html"`. initialize capabilities 에 resources. resources/list · resources/templates/list(빈 것) · resources/read(mimeType `text/html;profile=mcp-app`, `_meta.ui.prefersBorder` true).
+- 카드(src/main/resources/mcp/safety-card.html): ui/initialize(protocolVersion 2026-01-26) → ui/notifications/initialized → ui/notifications/tool-result 의 content 글을 줄마다 칸으로. ⚠ 특보 줄은 빨간 칸. 링크는 ui/open-link. 크기는 ui/notifications/size-changed. hostContext.theme 로 밝은 · 어두운.
+- 바깥 요청 없음 · innerHTML 없음(받은 글은 textContent 로만). 값은 도구 글 그대로 - 카드가 새 값을 만들지 않음.
+- 못 그리는 앱(지금 Gemini 일반 앱 · PlayMCP 는 모름)은 지금처럼 글만 씀. 글 · structuredContent 는 바뀌지 않음.
+- AI 창구 답이 한국어만이라 카드도 한국어만(영어 도구 답이 생기면 함께).

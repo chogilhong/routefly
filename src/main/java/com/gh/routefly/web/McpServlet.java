@@ -215,6 +215,24 @@ public class McpServlet extends HttpServlet {
                 r.add("tools", tools());
                 return result(id, r);
             }
+            case "resources/list": {   // 🤖 산행 안전 카드(MCP Apps, 2027-01-02 홍TV님 "안전 카드 만들기")
+                JsonObject r = new JsonObject(), c = new JsonObject();
+                c.addProperty("uri", CARD_URI);
+                c.addProperty("name", "routefly 산행 안전 카드");
+                c.addProperty("description", "Card view for hiking_safety answers (routefly). No network access.");
+                c.addProperty("mimeType", CARD_MIME);
+                JsonArray a = new JsonArray();
+                a.add(c);
+                r.add("resources", a);
+                return result(id, r);
+            }
+            case "resources/templates/list": {
+                JsonObject r = new JsonObject();
+                r.add("resourceTemplates", new JsonArray());
+                return result(id, r);
+            }
+            case "resources/read":
+                return CARD_URI.equals(str(params, "uri")) ? result(id, card()) : error(id, -32002, "없는 자료입니다: " + str(params, "uri"));
             case "tools/call":
                 return call(id, str(params, "name"),
                         params.has("arguments") && params.get("arguments").isJsonObject() ? params.getAsJsonObject("arguments") : new JsonObject(), peaks, toilets, base, rain, api);
@@ -223,11 +241,44 @@ public class McpServlet extends HttpServlet {
         }
     }
 
+    /**
+     * 🤖 산행 안전 카드(MCP Apps - MCP 첫 공식 확장, @modelcontextprotocol/ext-apps 2.2.0 의 이름 그대로, 2027-01-02 홍TV님 "안전 카드 만들기").
+     * hiking_safety 도구의 _meta.ui.resourceUri 로 이 카드를 알리면, 그리는 앱(Claude · ChatGPT 등)이 resources/read 로 받아 대화 안 격리된 칸에 띄우고
+     * 도구 답(content 글)을 넘겨 줌. 못 그리는 앱은 지금처럼 글만 씀. 카드는 바깥 요청 없이 받은 글만 보여 줌(src/main/resources/mcp/safety-card.html).
+     */
+    static final String CARD_URI = "ui://routefly/safety-card.html", CARD_MIME = "text/html;profile=mcp-app";
+    private static volatile String cardHtml;
+
+    static JsonObject card() {
+        String html = cardHtml;
+        if (html == null) {
+            try (java.io.InputStream in = McpServlet.class.getResourceAsStream("/mcp/safety-card.html")) {
+                html = in == null ? "" : new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            } catch (java.io.IOException e) {
+                html = "";
+            }
+            cardHtml = html;
+        }
+        JsonObject c = new JsonObject(), meta = new JsonObject(), ui = new JsonObject();
+        c.addProperty("uri", CARD_URI);
+        c.addProperty("mimeType", CARD_MIME);
+        c.addProperty("text", html);
+        ui.addProperty("prefersBorder", true);
+        meta.add("ui", ui);
+        c.add("_meta", meta);
+        JsonArray a = new JsonArray();
+        a.add(c);
+        JsonObject r = new JsonObject();
+        r.add("contents", a);
+        return r;
+    }
+
     static JsonObject initialize(String asked) {
         JsonObject r = new JsonObject();
         r.addProperty("protocolVersion", asked != null && VERSIONS.contains(asked) ? asked : VERSIONS.get(0));
         JsonObject caps = new JsonObject();
         caps.add("tools", new JsonObject());
+        caps.add("resources", new JsonObject());   // 산행 안전 카드(ui://) - MCP Apps 를 그리는 앱만 읽음
         r.add("capabilities", caps);
         JsonObject info = new JsonObject();
         info.addProperty("name", NAME);
