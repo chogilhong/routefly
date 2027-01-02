@@ -205,12 +205,13 @@ final class SafeCard {
     }
 
     /** 순수 함수 - 산 페이지 🕒 칸 아래 시간대별 표 · 갖고 갈 것(NowBlock 이 붙임). 둘 다 없으면 "". */
-    static String html(JsonObject sf, JsonObject wx, LocalDateTime now, boolean en, String mountainKey) {
+    /** start - 코스 출발점 칸(NowBlock start): 표 이름을 "출발점 시간대별 날씨" 로(PC-461). */
+    static String html(JsonObject sf, JsonObject wx, LocalDateTime now, boolean en, String mountainKey, boolean start) {
         StringBuilder b = new StringBuilder();
         JsonObject we = obj(wx, "weather");
         List<Hour> hs = hours(we, now);
         if (!hs.isEmpty()) {
-            b.append("<div class=\"scWrap\"><table class=\"scHours\"><caption>").append(en ? "Summit weather by hour" : "정상 시간대별 날씨").append("</caption><tr><th>")
+            b.append("<div class=\"scWrap\"><table class=\"scHours\"><caption>").append(en ? "Summit weather by hour" : start ? "출발점 시간대별 날씨" : "정상 시간대별 날씨").append("</caption><tr><th>")
                     .append(en ? "Time</th><th>Sky</th><th>Temp (feels)</th><th>Wind</th><th>Rain</th></tr>" : "시각</th><th>하늘</th><th>기온(체감)</th><th>바람</th><th>강수확률</th></tr>");
             for (Hour h : hs) {
                 boolean today = h.at().toLocalDate().equals(now.toLocalDate());

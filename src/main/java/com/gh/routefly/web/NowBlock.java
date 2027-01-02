@@ -127,6 +127,14 @@ final class NowBlock {
     }
 
     static String block(String name, JsonObject sf, JsonObject wx, LocalDateTime now, boolean en) {
+        return block(name, sf, wx, now, en, false);
+    }
+
+    /**
+     * start - 산 페이지가 없는 코스의 출발점 칸(2027-01-02 홍TV님 "출발점 안전 넣기", 한국어만): 값을 출발점 자리로 받았으므로 "정상" 대신 "출발점",
+     * 코스 페이지는 한 번만 받고(5분마다 새로 받지 않음) 아래 날씨 · 안전 칸이 없어 끝 글도 다르게(PC-461).
+     */
+    static String block(String name, JsonObject sf, JsonObject wx, LocalDateTime now, boolean en, boolean start) {
         List<String> li = new ArrayList<>(), cls = new ArrayList<>();   // cls - 줄마다 카드 모양(SafeCard 한 벌: 맨 위 판단 띠 scBan · 칸 t-*)
         JsonObject w = obj(sf, "warn");
         if (w != null && arr(w, "lines") != null && sf.has("sido")) {   // 내 시도를 모르면(응급실 주소에서 얻음) "이 산에 특보 없음" 이라 하지 않음
@@ -153,7 +161,7 @@ final class NowBlock {
         if (r != null && str(r, "tm") != null) {
             JsonArray rs = arr(r, "rain");
             Double cnt = dbl(r, "count");
-            String head = en ? "Rain radar (stations within 15 km of the summit): " : "레이더 비(정상 15km 안 관측 지점): ", obs = " (" + clock(str(r, "tm"), now) + (en ? " observed)" : " 관측)");
+            String head = en ? "Rain radar (stations within 15 km of the summit): " : start ? "레이더 비(출발점 15km 안 관측 지점): " : "레이더 비(정상 15km 안 관측 지점): ", obs = " (" + clock(str(r, "tm"), now) + (en ? " observed)" : " 관측)");
             cls.add(cnt == null || cnt == 0 || rs == null || rs.size() == 0 ? "t-rain" : "t-rain bad");
             if (cnt == null || cnt == 0 || rs == null || rs.size() == 0) li.add(head + (en ? "no rain" : "비 없음") + obs);
             else {
@@ -177,7 +185,7 @@ final class NowBlock {
                     + (str(f, "date") != null ? " (" + str(f, "date") + "시 분석)" : ""));
         }
         JsonObject we = obj(wx, "weather");
-        String wxHead = en ? "Summit weather " : "정상 날씨 ";
+        String wxHead = en ? "Summit weather " : start ? "출발점 날씨 " : "정상 날씨 ";
         if (we != null && !we.has("unavailable") && arr(we, "hours") != null) {
             LocalDate today = now.toLocalDate();
             for (LocalDate d : new LocalDate[] {today, today.plusDays(1)}) {
@@ -205,9 +213,10 @@ final class NowBlock {
         StringBuilder b = new StringBuilder("<section id=\"now\"><h2>🕒 ").append(en ? "Now at " : "지금 ").append(esc(name)).append("</h2><p class=\"dim\">");
         if (en) b.append("Written from KMA · Korea Forest Service values the routefly server held at ").append(now.format(AT))
                 .append(" KST (refreshes itself every 5 minutes while this page is open). If this is old, check the weather and safety sections below or the KMA.</p><ul class=\"wl sc\">");
+        else if (start) b.append(now.format(AT)).append(" 에 routefly 서버가 받아 둔 기상청 · 산림청 값으로 쓴 글입니다(이 코스 출발점 자리 - 정상은 더 춥고 바람이 셀 수 있음). 시각이 지난 글이면 이 페이지를 다시 열거나 기상청에서 다시 보세요.</p><ul class=\"wl sc\">");
         else b.append(now.format(AT)).append(" 에 routefly 서버가 받아 둔 기상청 · 산림청 값으로 쓴 글입니다(화면을 열어 두면 5분마다 저절로 새로 받음). 시각이 지난 글이면 아래 날씨 · 안전 칸이나 기상청에서 다시 보세요.</p><ul class=\"wl sc\">");
         for (int i = 0; i < li.size(); i++) b.append("<li class=\"").append(cls.get(i)).append("\"><span>").append(esc(li.get(i))).append("</span></li>");
-        return b.append("</ul>").append(SafeCard.html(sf, wx, now, en, name)).append("</section>").toString();
+        return b.append("</ul>").append(SafeCard.html(sf, wx, now, en, name, start)).append("</section>").toString();
     }
 
     /** course-kit rainWord(en) 와 같은 기상청 강수강도 말. */

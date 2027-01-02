@@ -49,5 +49,23 @@ public class CourseStartSafetyTest {
         assertTrue("코스 번호만 받음", sv.contains("req.getParameter(\"c\")") && !sv.contains("getParameter(\"lat\")") && sv.contains("SELECT start_lat, start_lon FROM route_course WHERE course_id = ?"));
         String js = read("src/main/webapp/js/course-page.js");
         assertTrue(js.contains("fetch(\"../api/now?c=\" + encodeURIComponent(cid))") && js.contains("sec.id !== \"now\""));
+        assertTrue("체크는 그날 이 기기에", js.contains("window.RFSafeCard.keepGear(g, \"c-\" + cid)"));
+    }
+
+    @Test
+    public void 출발점_말() throws Exception {
+        // PC-461: 출발점 자리 값인데 "정상 날씨" · "정상 시간대별 날씨" · "5분마다 저절로" · "아래 날씨 · 안전 칸" 으로 적혔음
+        JsonObject sf = new JsonObject();   // NowBlockTest 와 같은 실제 응답 조각
+        sf.addProperty("sido", "강원특별자치도");
+        sf.add("warn", SafetyServlet.mark(SafetyServlet.warn(read("src/test/resources/safety/warn-status.json")), java.util.List.of("강원특별자치도")));
+        sf.add("rain", JsonParser.parseString("{\"tm\":\"11:20\",\"seen\":9,\"count\":1,\"max\":1.0,\"rain\":[{\"km\":3.2,\"dir\":\"북동\",\"mmh\":1.0}]}"));
+        JsonObject wx = JsonParser.parseString(read("src/test/resources/wx/wx-baekdam.json")).getAsJsonObject();
+        java.time.LocalDateTime now = java.time.LocalDateTime.of(2026, 11, 24, 11, 30);
+        String st = NowBlock.block(NowServlet.START_NAME, sf, wx, now, false, true), pk = NowBlock.block("설악산", sf, wx, now, false, false);
+        assertNotNull(st);
+        assertTrue(st.contains("이 코스 출발점 자리") && !st.contains("5분마다") && !st.contains("아래 날씨 · 안전 칸"));
+        assertTrue("산 페이지 글은 그대로", pk.contains("5분마다 저절로 새로 받음") && pk.contains("정상 날씨") && pk.contains("정상 시간대별 날씨") && !pk.contains("출발점"));
+        assertTrue(st.contains("출발점 날씨") && st.contains("출발점 시간대별 날씨") && st.contains("레이더 비(출발점 15km"));
+        assertFalse(st.contains("정상 날씨") || st.contains("정상 시간대별") || st.contains("정상 15km"));
     }
 }

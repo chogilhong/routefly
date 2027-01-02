@@ -26,6 +26,8 @@
             var sec = box.firstElementChild;
             if (!sec || sec.id !== "now") return;
             old.parentNode.replaceChild(sec, old);
+            var g = sec.querySelector(".scGear");
+            if (g && window.RFSafeCard) window.RFSafeCard.keepGear(g, "c-" + cid);   // 갖고 갈 것 체크 - 그날 이 기기에만(산 페이지와 같은 safe-card.js, PC-461)
             if (location.hash === "#now") sec.scrollIntoView();   // ⛑ 로 왔으면 채운 뒤 다시 그 자리
         }).catch(function () { old.querySelector("p").textContent = "지금은 받지 못했습니다. 잠시 뒤 다시 열어 주세요."; });
     })();

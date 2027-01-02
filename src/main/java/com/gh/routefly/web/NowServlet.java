@@ -77,9 +77,9 @@ public class NowServlet extends HttpServlet {
         return new double[] {row.get("start_lat").getAsDouble(), row.get("start_lon").getAsDouble()};
     }
 
-    /** 순수 함수 - 산 답과 같은 꼴, 이름만 주어진 것. */
+    /** 순수 함수 - 산 답과 같은 꼴, 코스 출발점 칸(이름 · "출발점" 말). */
     static JsonObject answer(String name, NowBlock.Got g, LocalDateTime now) {
-        String html = NowBlock.block(name, g.safety(), g.wx(), now, false);
+        String html = NowBlock.block(name, g.safety(), g.wx(), now, false, true);   // 출발점 말(PC-461)
         JsonObject o = new JsonObject();
         o.addProperty("success", true);
         if (html != null) o.addProperty("html", html);
