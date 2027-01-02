@@ -92,7 +92,7 @@ public class SafetyMultiSidoTest {
         String sv = read("main/java/com/gh/routefly/web/SafetyServlet.java");
         assertTrue("주소로 좌표를 받지 않음(남이 몫을 쓸 수 있음)", sv.contains("JsonObject out = at(at, ip, more(heads(req.getParameter(\"m\"))));") && !sv.contains("req.getParameter(\"more\")"));
         assertTrue("들머리 행정동은 방문자 몫과 따로", sv.contains("WxServlet.region(m[0], m[1], \"heads\", HEAD_QUOTA)"));
-        assertTrue(sv.contains("if (warn != null) out.add(\"warn\", mark(warn, sidos));"));
+        assertTrue(sv.contains("if (warn != null) out.add(\"warn\", mark(warn, warnSidos(at, sidos)));"));
         String ms = read("main/java/com/gh/routefly/web/MountainServlet.java");
         assertEquals("한 · 영 🕒 칸", 2, ms.split("NowBlock.fetch\\(lat, lon, SafetyServlet.heads\\(SafetyServlet.headKey\\(peak\\), more\\(courses\\)\\)\\);", -1).length - 1);
         assertTrue(ms.contains(".append(moreAttr(peak, courses)).append(\"><h2>날씨"));

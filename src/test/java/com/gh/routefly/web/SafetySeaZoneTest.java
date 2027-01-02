@@ -33,4 +33,18 @@ public class SafetySeaZoneTest {
         assertEquals("제주도(제주도산지, 제주도동부), 경상북도(울릉도, 독도)", SafetyServlet.landAreas("제주도(제주도산지, 제주도동부), 제주도앞바다(제주도동부앞바다), 서해전해상, 경상북도(울릉도, 독도)"));
         assertEquals("", SafetyServlet.landAreas("동해중부전해상"));
     }
+
+    @Test
+    public void 울릉도는_울릉도_구역() throws Exception {
+        // 기상청 특보 현황 글 그대로 - 강풍주의보 구역 끝 "울릉도.독도" 가 경상북도 밖에 따로 있음(PC-430)
+        JsonObject w = SafetyServlet.warn(new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("src/test/resources/safety/warn-status.json")), java.nio.charset.StandardCharsets.UTF_8));
+        double[] seong = {37.498058, 130.867004};   // mountains100.json 성인봉
+        assertEquals(List.of("울릉도"), SafetyServlet.warnSidos(seong, List.of("경상북도")));
+        JsonObject u = SafetyServlet.mark(w, SafetyServlet.warnSidos(seong, List.of("경상북도")));
+        assertTrue("성인봉에 강풍주의보", line(u, "강풍주의보").get("mine").getAsBoolean());
+        assertFalse("육지만인 호우는 안 붙음", line(u, "호우주의보").get("mine").getAsBoolean());
+        double[] palgong = {36.0166, 128.6948};
+        assertEquals("육지 경북은 그대로", List.of("경상북도"), SafetyServlet.warnSidos(palgong, List.of("경상북도")));
+        assertTrue(line(SafetyServlet.mark(w, List.of("경상북도")), "강풍주의보").get("mine").getAsBoolean());
+    }
 }

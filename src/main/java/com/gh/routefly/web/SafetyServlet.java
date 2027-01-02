@@ -199,7 +199,7 @@ public class SafetyServlet extends HttpServlet {
             String t = OpenApi.get(WARN_URL + "?serviceKey=" + k + "&pageNo=1&numOfRows=10&dataType=JSON", "SAFETY-WARN");
             return t == null ? null : warn(t);
         });
-        if (warn != null) out.add("warn", mark(warn, sidos));
+        if (warn != null) out.add("warn", mark(warn, warnSidos(at, sidos)));
         out.addProperty("source", "국립중앙의료원 · 산림청 · 기상청");
         return out;
     }
@@ -426,6 +426,19 @@ public class SafetyServlet extends HttpServlet {
             } else cur.append(c);
         }
         return out.toString();
+    }
+
+    /** 순수 함수 - 울릉도 · 독도 둘레(바다뿐이라 넉넉한 네모). */
+    static boolean ulleung(double lat, double lon) {
+        return lat > 37.2 && lat < 37.6 && lon > 130.7 && lon < 132.0;
+    }
+
+    /**
+     * 순수 함수 - 특보를 맞출 시도. 울릉도는 특보 구역 글에 경상북도와 따로 "울릉도.독도" 로 나와, 성인봉에 발효 중인 강풍주의보가 빠지고
+     * 육지 경북의 한파 · 건조가 붙었음(PC-430, 2027-01-02 홍TV님 "풍랑 살펴보기" 뒤). 울릉도면 "울릉도" 한 낱말로만 맞춤(경상북도(울릉도 …) 꼴도 걸림).
+     */
+    static List<String> warnSidos(double[] at, List<String> sidos) {
+        return ulleung(at[0], at[1]) ? List.of("울릉도") : sidos;
     }
 
     /** 순수 함수 - 안전 답의 시도 글: 여럿이면 줄임을 " · " 로("경남 · 전남 · 전북"), 하나면 그 이름, 모르면 null. */
